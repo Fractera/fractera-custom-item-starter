@@ -5,7 +5,8 @@
 //   slice <N>   everything needed to plan and build version N, and nothing else: its new and grown branches with their answers, the titles
 //               of what they stand on, what it does without, its items, and what the tests of the earlier versions showed
 //   show <n>    one branch: its question, its answer, how it grows, what it needs and who needs it
-//   head        what quiz.json holds besides the tree
+//   head        what quiz.json holds besides the tree and the references
+//   references  the similar products: their areas, their scenarios, what cannot be seen from outside
 
 import { aliveIn, byKey, changeIn, currentVersion, entries, formIn, planGaps, planNotes, planProblems, versionCounts, versionTree, versions, without } from './quiz-plan.mjs'
 
@@ -155,7 +156,7 @@ export function headText(quiz) {
   const { tree: _tree, stages: _stages, references, decisions, ...head } = quiz ?? {}
   return JSON.stringify({
     ...head,
-    ...(references ? { references: `${references.products?.length ?? 0} products, ${references.scenarios?.length ?? 0} scenarios — read them in quiz.json` } : {}),
+    ...(references ? { references: `${references.products?.length ?? 0} products, ${references.scenarios?.length ?? 0} scenarios — npm run quiz:tree -- references` } : {}),
     decisions: (Array.isArray(decisions) ? decisions : []).slice(-10),
     versions: versions(quiz).map((s) => `${s.n} «${s.name ?? ''}» ${s.done ? 'works' : s.status ?? 'draft'}`),
   }, null, 1)

@@ -32,7 +32,8 @@ A word of the person, a term in this file or a skill that can be read two ways �
 term that two places use → into the glossary in the same commit.
 
 1. **On wake into building:** read `current-step.md`, then `pre-steps/` — a non-empty intake is named to the person first. If
-   the element has a product quiz, read its index `development-docs/product/quiz.json` too (the modules only when a task needs them).
+   the element has a product quiz, read its versions — `npm run quiz:tree -- plan` — and never the whole `quiz.json`: a big tree would be
+   paid for at every wake (core step 871; the rest by slices, the modules only when a task needs them — skill `product-quiz`).
 1a. **A wish that changes what the product does** («and also I need…»: a new role, a new kind of thing, a new money flow, an
    outside service) **and every task from the core's quiz page** («Product quiz, item S-NN …») → skill `product-quiz` first: the
    impact on the quiz before the plan of the step; the step names the items it serves in one line `Serves:` (node step 536).

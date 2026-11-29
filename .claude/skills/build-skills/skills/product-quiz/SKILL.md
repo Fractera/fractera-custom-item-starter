@@ -1,10 +1,10 @@
 ---
 name: product-quiz
 description: >
-  Builder skill. The product quiz — what the product is, in product words, before code (`development-docs/product/`). Load it when
-  the person wants a new product («I want to make…», «let's plan it»), a task comes from the core's quiz page («Product quiz…»), a
-  request adds or changes what the product does (a role, a money flow, an outside service), and when a larger step closes. Not for
-  texts, design or a small fix.
+  Builder skill. The product quiz — what the product is and the versions it grows by, in product words, before code. Load it when the
+  person wants a new product («I want to make…»), a task comes from the core's quiz page («Product quiz…»), a request adds or changes
+  what the product does (a role, a money flow, an outside service), when a version was tried or a larger step closes. Not for texts,
+  design or a small fix.
 model: opus
 effort: max
 ---
@@ -29,20 +29,23 @@ feature affects).
 Two kinds of file, both JSON, so the core's page and `npm run check:product` read them the same way:
 
 - `quiz.json` — `vision` {text, status}, `actors` [{id `A-NN`, name, text}], `modules` (the order of the module files),
-  `openQuestions` [{id `Q-NN`, text, about: item ids}], `notNow` [{id `N-NN`, text}], `stages` [{`n` 0, 1, 2… in order, `name`,
-  `works` (what works on its own after this stage), `items` (the items it serves), `ready` (an observable sign that it is done),
-  `status`, `confirmed`, `done` {date, said} — the person's words that the stage works, node step 590-4}], `decisions` [{date, said
-  (the person's words verbatim, in «…»), gist (English)}]. Older quizzes have
-  `slices` [{id `L-NN`, name, items}] — they are read as stages. A product like an existing one also has `references` — the
-  similar products, their areas, the scenarios they show and what cannot be seen from outside; its form and rules are in the skill
-  `product-clone`.
+  `openQuestions` [{id `Q-NN`, text, about: item ids}], `notNow` [{id `N-NN`, text}], `stages` — **the versions of the product**
+  [{`n` 1, 2, 3… in order, `name`, `works` (what works on its own in it), `items` (the items it serves), `ready` (an observable
+  sign), `proofs` (what it must prove), `status`, `confirmed`, `done` {date, said} — the person's words that it works}], `decisions`
+  [{date, said (the person's words verbatim, in «…»), gist (English)}]. Older quizzes count `stages` from 0 or have `slices` [{id
+  `L-NN`, name, items}]: they are read as before. A product like
+  an existing one also has `references` — the similar products, their areas, the scenarios they show and what cannot be seen from
+  outside; its form and rules are in the skill `product-clone`.
+- **`quiz.json` is never opened or edited by hand** (core step 871; Roma 2026-11-29: «Передавать такие огромные деревья в модель может
+  стоить очень дорого»). **Read a slice:** `npm run quiz:tree` the tree of a turn · `-- all` every title · `-- next` the node to ask ·
+  `-- show <n>` a branch · `-- head` all but the tree · `-- references` · `-- plan`, `-- v <N>`, `-- slice <N>` the versions. **Write operations:**
+  lists of operations through `npm run quiz:edit`, all or nothing, a wrong one is refused with the reason — `references/operations.md`.
 - **The tree** (core step 852; Roma 2026-11-24 — the marketplace's quiz «went deep into one branch and asked about everything»):
-  `tree` [{`n` "1", "1.2", "2.3.4"… by place, `title` 2–4 words, `q` the question, `a` the answer, `mark` `answered` (the person) ·
-  `agent` (filled by you) · `open`, `children`}], `depth` 1–5 (default 3), `freedom` 0–100 — the share of nodes below level 1 you
-  fill yourself (default 75), `version` {n, date} — written only by `npm run quiz:version`. Level 1 = the modules of the product.
-  `npm run quiz:tree` prints it numbered with
-  its marks and the counts per level; `npm run quiz:tree -- next` names the next node by the breadth rule; `npm run check:product`
-  refuses a tree that broke it.
+  `tree` [{`n` "1", "1.2", "2.3.4"… by place, `title` 1–4 words, `q` the question, `a` the answer, `mark` `answered` (the person) ·
+  `agent` (filled by you) · `open`, `children`; its version — `v` or `grows`, `needs`, `gone`, `why`, `key`: `references/versions.md`}],
+  `depth` 1–5 (default 3), `freedom` 0–100 — the share of nodes below level 1 you fill yourself (default 75), `version` {n, date} —
+  the approved revision, written only by `npm run quiz:version`. Level 1 = the modules of the product. `npm run check:product`
+  refuses a tree that broke the breadth rule and a plan that cannot work.
 - `modules/<slug>.json` — {slug, title, text, items}. An item: `id` (`S-NN` scenario · `R-NN` rule · `E-NN` entity), `kind`,
   `title`, `text`, `actor` (scenarios), `acceptance` (an observable fact: «the list narrows when a word is typed»), `dependsOn`
   (item ids), `status` (`draft` · `confirmed`), `confirmed` {date, said} when confirmed, `builtBefore` only for work done before
@@ -68,12 +71,8 @@ Rules of the form:
 
 **Where, and how without reading code.** The quiz lives in `development-docs/product/` (listed in `development-docs/README.md`, so
 the guard of the development documents allows it). This section is the whole format: never open a guard (`scripts/check-*.mjs`),
-a script, the code or another skill to learn it — `npm run check:product` names what is wrong in its own words. A new quiz starts
-as `quiz.json`; module files come with the first scenarios:
-
-```json
-{ "vision": { "text": "…", "status": "draft" }, "actors": [], "modules": [], "openQuestions": [], "notNow": [], "stages": [], "decisions": [] }
-```
+a script, the code or another skill to learn it — `npm run check:product` names what is wrong in its own words. Module files
+(`modules/<slug>.json`, written by hand; their order — the operation `quiz` with `modules`) come with the first scenarios.
 
 ✗ 2026-10-20 (node step 548-14): the first session of a new element took 11 model requests and 850 thousand tokens — it read its
 code, the media doors, the A2A card and two guards to learn where the quiz goes, before it asked the person anything.
@@ -125,47 +124,42 @@ The test is one question: **does it change what the product does for someone?** 
    Then every branch to level 2 (a new branch is caught up to the same level), then level 3 the same way — **never follow one answer
    down its branch while another branch is not at that level** (`npm run quiz:tree -- next` names the node). Below level 1 fill the F
    share yourself, marked `agent` — but **money, ownership, publication and secrets are asked of the person at any F**, each with your
-   recommendation. At the last level: the counts per level and one question — deeper everywhere, or in one branch.
-   **Every turn ends with the whole tree** — the output of `npm run quiz:tree` (numbered, 2–4 words each, ✓ the person · ◇ you · ○
-   open) and the link to your quiz page in the core (`<the node's architect address>/<lang>/<your id>/product-design/quiz`, «Скачать
-   результат» there gives the PDF): the person corrects by number — «for 2.3.4 add …» lands exactly in 2.3.4. Before you say a
-   version or a PDF is ready, read it yourself: `npm run quiz:pdf` saves the same PDF the person downloads (your own key, your quiz
+   recommendation. At the last level: the counts per level and one question — deeper everywhere, in one branch, or on to the versions.
+   **Every turn ends with `npm run quiz:tree`** (numbered, ✓ the person · ◇ you · ○ open) — whole up to 40 branches; a bigger tree: its
+   modules, what is open, and your line on what this turn changed — and the link to your quiz page in the core (`<the node's architect
+   address>/<lang>/<your id>/product-design/quiz`, «Скачать результат» there gives the PDF): the person corrects by number — «for
+   2.3.4 add …» lands exactly in 2.3.4. Before you say a
+   revision or a PDF is ready, read it yourself: `npm run quiz:pdf` saves the same PDF the person downloads (your own key, your quiz
    only) — never ask them to send it to you.
-   **Versions** (core step 852-5): the person approves the quiz as it stands («утверди квиз», «approve») → `npm run quiz:version --
-   approve` — a commit of `quiz.json` tagged `quiz-v<N>`, pushed when your repository is connected; a tree `quiz:tree` refuses is never
-   approved. «Go back to version N» (their words, or the core's line «вернуться к версии N») → `npm run quiz:version -- restore N`: a
-   NEW version equal to N — nothing is moved or deleted; `npm run quiz:version` lists them. Never write `version` by hand.
+   **Revisions** — the approved copies (core step 852-5; «version» is the product's): «утверди квиз», «approve» → `npm run quiz:version
+   -- approve` — a commit of `quiz.json` tagged `quiz-v<N>`, pushed when your repository is connected; a wrong tree or plan is never
+   approved. «Go back to revision N» (theirs, or the core's line) → `npm run quiz:version -- restore N`: a NEW revision equal to N —
+   nothing is moved or deleted; past a tested version it is refused. `npm run quiz:version` lists them; `version` is never written by hand.
    **Your Mini App's «Квиз»** (core step 852-6/7, `tg/_widgets/dynamic/widget-dynamic-tg-quiz/`): the tree makes the addresses
-   `/tg/quiz/1/2` and `/tg/quiz/v3` by itself; the person sets depth and F there — the door writes those two fields into `quiz.json`,
-   so read them at every turn and commit the file with your next quiz turn. «⟦came from the section: Квиз › 1.2 …⟧» with a question
-   under it — the person answers that node: write the answer into it.
-   **A quiz from before the tree** (✗ 2026-11-25 fractera.ai: the marketplace's tree lived as text in current-step.md, quiz.json had
-   none, so no bot saw the quiz): quiz.json without \`tree\` while your tree is written elsewhere — on the first quiz turn move it into
-   \`tree\` as it is (numbers, 2–4-word titles, marks: answered by the person · filled by you · open), \`npm run quiz:tree\` must pass,
-   commit «Bring the product quiz to the tree». No tree anywhere — build level 1 with the person first.
+   `/tg/quiz/1/2` (a branch), `/tg/quiz/p2` (a version) and `/tg/quiz/v3` (a revision) by itself; the person sets depth and F there —
+   the door writes those two fields into `quiz.json`: commit the file with your next quiz turn. «⟦came from the section: Квиз › 1.2 …⟧» with a question
+   under it — the person answers that node: write the answer into it; «Квиз › Версия 2» — they speak of that version or its test.
+   **A quiz from before the tree** (✗ 2026-11-25 fractera.ai: the marketplace's tree lived as text in current-step.md, so no bot saw the
+   quiz): `npm run quiz:tree` shows no tree while yours is written elsewhere — on the first quiz turn move it in with `add` as it is
+   (numbers, titles, marks), commit «Bring the product quiz to the tree». No tree anywhere — build level 1 with the person first.
    **One question at a time inside a level.** Never a list of twenty. Lead with your own assumption from the request and the passport
    (`npm run passport -- me`) — never from the code — and ask the person to confirm or correct it: «Here is what I assume: …
    Right?» A question you cannot derive is asked plainly.
 5. **Choices as numbered text** («1 — …, 2 — …, 3 — your own»): the Telegram plugin drops buttons, and text arrives everywhere.
 6. **Order:** the vision (who, what pain, what counts as success) → the tree's level 1 (the modules) → the tree in breadth, from which
-   the actors, scenarios, rules and open questions are written → the stages.
-7. **Stages 0 … N, each working on its own — planned on two levels** (owner of the node, 2026-10-22 and 2026-10-23: «планирование
-   каждого следующего этапа на предварительном уровне в общих характеристиках может быть создано сразу же … Но при этом детальное
-   проектирование каждого этапа запускается только после завершения предыдущего этапа»). **First level, at once** — right after the
-   study or the interview, every stage as a draft (`name`, `works`, `ready`, `items`), five to eight of them, confirmed one at a time.
-   The order to propose, then fit to the product: **0** — static pages filled with primary data loaded from JSON (for example the pages
-   of a catalogue): enough for search engines to know the project exists; **1** — sign-in and a protected route: the node already has
-   sign-in and the database (its elements auth and data), so this stage connects them and never builds them; **2** — a small interface
-   in which the person changes what the home page shows; then one capability per stage (a form to submit, payments…), each working by
-   itself even when the main goal is not reached yet. Where the primary data comes from is a question to the person: their own data,
-   an open dataset, an API they may use — never another site's texts, images or data (node step 538). **Second level, one stage at a
-   time** — only the current stage (the lowest `n` without `done`) is planned in detail: its steps, each one business feature of this
-   stage with the lines `Stage: N` and `Serves: …` (skill `use-development-docs`). `npm run check:product` refuses a step planned for a
-   later stage.
+   the actors, scenarios, rules and open questions are written → the versions.
+7. **The second phase — the product grows by versions** (core step 871; Roma: «приступать к разработке большого дерева нам нельзя»).
+   The tree is the final plan, never built whole. When it is filled, or the person says «enough», read **`references/versions.md`** and
+   cut it: two or three first slices of different kinds, each with a use of its own; the person picks the smallest that proves the idea;
+   every branch gets its version, every version what it must prove, the last one holds the whole tree. Only the version being built (the
+   lowest `n` without `done`) gets steps, each one business feature of it with `Stage: N` and `Serves: …` (skill
+   `use-development-docs`); all you read for it is `npm run quiz:tree -- slice <N>`. The person tries it, and its test corrects every
+   later version. Sign-in, the database and card payments are in the node: a version connects them, never builds them. Where the first data comes from
+   is a question to the person: their own, an open dataset, an API they may use — never another site's texts, images or data (step 538).
 8. **Write as you go,** each item as a `draft`; show the person what you wrote, item by item, with its number.
 9. **The first session of a new element** (a task from the core's main agent in your intake). Born after node step 736: the main
    agent has already written its draft of your quiz (`development-docs/product/quiz.json`, `vision` and `stages` as drafts, its open
-   questions) and your step 1 «analyse the product quiz» (`current-step.md`, `steps-new/1-…`) — do step 1: enough to build stage 0 →
+   questions) and your step 1 «analyse the product quiz» (`current-step.md`, `steps-new/1-…`) — do step 1: enough to build version 1 →
    plan step 2 and give the three confirming lines; not enough → the questions into `openQuestions`, then one message to the main
    agent (`npm run tell-core`) and stop. Born before 736 (no quiz): put the task's words into `current-step.md` as the vision draft,
    ask the first question — who it is for, what pain, what counts as success — and stop: report done.
@@ -198,6 +192,9 @@ The page puts a ready line into the terminal: «Product quiz, item S-03 «…»�
 - **An item:** restate in one sentence what you think they mean, ask one clarifying question, then the §4 form; edit only after
   «yes».
 - **An open question:** take their answer, show which items it changes, edit after «yes», and remove the question.
+- **A branch** («branch 1.2 …») — like an item; its answer goes in with `set`, with `change` once it lives in a working version.
+- **A version** («version 2 …») — `references/versions.md` §2–3; **«What the test of version 2 showed»** — its §5, one proof at a time;
+  **«Cut the tree into versions»** — the second phase.
 - **«Continue»:** show the open questions first, one at a time.
 - **«Start deep planning»:** §3.
 
@@ -209,13 +206,12 @@ The page puts a ready line into the terminal: «Product quiz, item S-03 «…»�
   something that used to be here».
 - **Closing a step** that served items: ask not «does it work» but «what promised in S-NN is now true», name the item and quote its
   acceptance; the summary in `steps-done/` keeps its `Serves:` line.
-- **A stage is done** when its `ready` sign is true on the person's screen and every scenario it serves is done — proved by listing
-  them, never by «broadly ready». Only the person confirms a stage, in words, like an item: record `done: { date, said }` with their
-  words verbatim.
+- **A version works** when its `ready` sign is true on the person's screen, every scenario it serves is done — proved by listing them,
+  never by «broadly ready» — and every proof has its result. Only the person says it: one batch holds the results, `done` and what
+  the test changes, in their words (`references/versions.md` §5).
 - **Then back to the quiz before any new step** (owner of the node, 2026-10-23: «вновь вернуться в продуктовый Quiz для того чтобы
-  продолжить с планированием следующего глобального этапа»): what the finished stage taught may change the next one — show its draft
-  again, take the person's corrections, confirm it, and only then plan its steps. The core's quiz page shows which stage is current
-  and the steps of each stage.
+  продолжить с планированием следующего глобального этапа»): the test corrects every later version, the next one is made again from
+  it and from the final plan, the person says «yes» — only then its steps.
 
 ## 7. Offering deep planning
 
@@ -262,7 +258,7 @@ deployed. A red line is fixed before the commit.
 - Add behaviour of the system nobody asked for (timers, polling, automatic links between elements) because the quiz «implies» it —
   ask first, in the words of what the person will see.
 - Copy the list of steps into the quiz, translate the quiz, or put people's personal data in it.
-- Plan steps ahead: the quiz holds every stage (what works, by which sign); only the current stage gets its steps, and the next one
-  is planned in detail after the person says the current one works.
+- Build the big tree at once, cut one branch into a ladder of small pieces, or build anything of a later version on the way.
+- Plan steps ahead: only the version being built gets its steps; the next one is planned after the person says this one works.
 
 Requests that bring this skill — the full list, moved from its description in 717-4: «Product quiz, item S-03 …», «Product quiz: let's continue…».

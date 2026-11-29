@@ -107,6 +107,25 @@ t('NEGATIVE — a proven version is history', () => {
   good(tried(), { op: 'set', n: '1.1', title: 'The search' }) // a better title is no change of history
 })
 
+t('NEGATIVE — «done» closes the version at once: the same batch changes the later trees, never the tree it just called working', () => {
+  const end = [{ op: 'confirm', v: 1, said: '«да»' }, { op: 'result', id: 'P-01', result: 'refuted', said: '«не ищут»', effect: 'a picture' }, { op: 'done', v: 1, said: '«работает»', openObligations: ['search.words'] }]
+  assert.match(refused(shop(), ...end, { op: 'set', n: '1.1', a: 'by a picture' }), /version 1 works, its tree is history, and this would change 1\.1 «Search»/)
+  const q = good(shop(), ...end, { op: 'change', n: '1.1', from: 2, a: 'by a picture', why: 'P-01' })
+  assert.deepEqual([versionTree(q, 1)[0].children[0].text, versionTree(q, 2)[0].children[0].text], ['by words', 'by a picture'])
+  assert.deepEqual(q.stages[0].done, { date: today, said: '«работает»', openObligations: ['search.words'] })
+  // before «done» the version being tried is corrected freely
+  good(shop(), end[0], end[1], { op: 'set', n: '1.1', a: 'by a picture' })
+})
+
+t('a product that was being built joins: its built branches get the versions that brought them, in one batch — and are history from then on', () => {
+  const done = { date: '2026-10-01', said: '«работает»' }
+  const old = { tree: shop().tree.map((x) => structuredClone(x)), stages: [0, 1].map((n) => ({ n, name: `s${n}`, works: 'x', ready: 'x', status: 'confirmed', confirmed: done, ...(n ? {} : { done }) })) }
+  for (const e of entries(old)) { delete e.node.v; delete e.node.needs }
+  const q = good(old, { op: 'set', n: '1', v: 0 }, { op: 'set', n: ['1.2', '2'], v: 1 }, { op: 'proof', v: 1, text: 'People pay', about: ['2'] })
+  assert.deepEqual(entries(q).map((e) => `${e.node.n} v${e.first}`), ['1 v0', '1.1 v0', '1.2 v1', '2 v1', '2.1 v1'])
+  assert.match(refused(q, { op: 'set', n: '1.1', a: 'by a picture' }), /version 0 works, its tree is history/)
+})
+
 t('NEGATIVE — only the person\'s words confirm, finish and answer; in their order', () => {
   assert.match(refused(shop(), { op: 'confirm', v: 1 }), /only the person says this/)
   assert.match(refused(shop(), { op: 'done', v: 1, said: '«работает»' }), /version 1 was never confirmed/)
@@ -149,8 +168,24 @@ t('the rest of quiz.json: questions, decisions with the person\'s words, the vis
   assert.deepEqual([q.openQuestions[0].id, q.decisions[0].date, q.vision.status, q.depth], ['Q-01', today, 'draft', 4])
   assert.deepEqual(good(q, { op: 'take', part: 'openQuestions', id: 'Q-01' }).openQuestions, [])
   assert.match(refused(q, { op: 'put', part: 'decisions', value: { gist: 'x' } }), /only the person says this/)
-  assert.match(refused(q, { op: 'put', part: 'tree', value: {} }), /«part» is one of actors · openQuestions · notNow · decisions/)
+  assert.match(refused(q, { op: 'put', part: 'tree', value: {} }), /«part» is one of actors · openQuestions · notNow · decisions · products/)
+  assert.match(refused(q, { op: 'take', part: 'decisions', id: 'x' }), /a decision is the person's word: it stays/)
   assert.match(refused(q, { op: 'quiz', depth: 9 }), /depth is a whole number 1–5/)
+  assert.deepEqual(good(q, { op: 'quiz', modules: ['classes', 'booking'] }).modules, ['classes', 'booking'])
+  assert.match(refused(q, { op: 'quiz', modules: ['../secrets'] }), /«modules» lists the files of modules\//)
+  assert.equal(good(q, { op: 'version', n: 1, nature: 'different' }).stages[0].nature, 'different')
+})
+
+t('the references of a product like an existing one are written by the same operations, each list with its own numbers', () => {
+  const q = good(shop(), { op: 'put', part: 'products', value: { name: 'A shop', rules: 'allowed', source: 'knowledge' } }, { op: 'put', part: 'areas', value: { name: 'The list' } },
+    { op: 'put', part: 'scenarios', value: { area: 'AR-01', name: 'Find a thing', seenIn: ['REF-1'] } }, { op: 'put', part: 'unknowns', value: { text: 'The order of the list', decision: 'ours' } })
+  assert.deepEqual(Object.values(q.references).map((x) => x[0].id), ['REF-1', 'AR-01', 'O-01', 'U-01'])
+  const set = good(q, { op: 'put', part: 'scenarios', value: { id: 'O-01', stage: 2 } })
+  assert.deepEqual([set.references.scenarios.length, set.references.scenarios[0].name, set.references.scenarios[0].stage], [1, 'Find a thing', 2])
+  assert.deepEqual(good(set, { op: 'take', part: 'scenarios', id: 'O-01' }).references.scenarios, [])
+  assert.match(refused(set, { op: 'take', part: 'products', id: 'REF-9' }), /no REF-9 in products/)
+  assert.equal(good(set, { op: 'put', part: 'products', value: { name: 'B', rules: 'unknown', source: 'knowledge' } }).references.products[1].id, 'REF-2')
+  assert.equal(shop().references, undefined)
 })
 
 t('a quiz that was wrong before may still be edited; the old errors are counted, not blamed on the batch', () => {
@@ -208,6 +243,9 @@ t('the commands in a real folder: an operation list from stdin or a file; a refu
     assert.equal(readFileSync(file, 'utf8'), bytes)
     assert.match(run('quiz-tree.mjs', []).out, /✓ 1 Каталог\nглубина 3/)
     assert.match(run('quiz-tree.mjs', ['show', '1']).out, /✓ 1 Каталог · без версии/)
+    assert.equal(run('quiz-tree.mjs', ['references']).code, 1)
+    run('quiz-edit.mjs', [], JSON.stringify([{ op: 'put', part: 'areas', value: { name: 'Список' } }]))
+    assert.equal(JSON.parse(run('quiz-tree.mjs', ['references']).out).areas[0].id, 'AR-01')
     assert.deepEqual([run('quiz-tree.mjs', ['slice', '7']).code, run('quiz-tree.mjs', ['nonsense']).code, run('quiz-tree.mjs', ['plan']).code], [1, 1, 0])
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

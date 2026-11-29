@@ -10,7 +10,7 @@
 //   npm run quiz:tree              the end of every turn: the numbered tree with marks and versions, depth, freedom, revision, counts per
 //                                  level. A tree of more than 40 branches prints its modules and what is open; `all` prints it whole
 //   npm run quiz:tree -- next      the next node to ask by the breadth rule (or «the level is done» with the counts)
-//   npm run quiz:tree -- plan · v <N> · slice <N> · show <n> · head     what an agent reads instead of quiz.json (quiz-text.mjs, core 871)
+//   npm run quiz:tree -- plan · v <N> · slice <N> · show <n> · head · references     what an agent reads instead of quiz.json (quiz-text.mjs, core 871)
 // The versions of the PRODUCT are computed by `quiz-plan.mjs`; `version` of quiz.json is the approved copy of the quiz — its revision.
 
 import { entries } from './quiz-plan.mjs'
@@ -144,6 +144,7 @@ if (typeof process !== 'undefined' && /[\\/]quiz-tree\.mjs$/.test(process.argv?.
   if (what === 'slice') print(sliceText(quiz, Number(value), lang, (quiz.modules ?? []).flatMap((m) => read('modules', `${m}.json`)?.items ?? [])))
   if (what === 'show') print(branchText(quiz, String(value ?? ''), lang))
   if (what === 'head') print(headText(quiz))
+  if (what === 'references') print(quiz.references ? JSON.stringify(quiz.references, null, 1) : null)
   if (what !== undefined && what !== 'all') print(null)
   const p = treeProblems(quiz)
   console.log(checklist(quiz, lang, { all: what === 'all' }))

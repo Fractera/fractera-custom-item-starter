@@ -80,11 +80,13 @@ Every building task is a step, even a five-line fix. The number is the next one 
   step is active: the numbers of the product quiz items the step serves (`development-docs/product/`), for example
   `Serves: S-03, R-02`, or `Serves: none`. The core reads only this line to show, next to each item of the quiz, which steps work
   on it and in what state (planned · in progress · done). The quiz itself keeps no list of steps: a second list would drift.
-- **A step of a product with stages is one business feature at one stage** (node step 590-4; owner of the node, 2026-10-23:
+- **A step of a product with versions is one business feature of one version** (node step 590-4; a stage of the quiz is a version of
+  the product since the core's step 871; owner of the node, 2026-10-23:
   «Каждый шаг разработки это по сути какая-то определённая стадия определённой бизнес фичи»): its plan and summary carry the line
-  `Stage: N` next to `Serves:`, and it is named by the feature («The launch list of the day»), never by a layer («all doors»). Only the
-  current stage — the lowest `n` without `done` in `quiz.json` — gets steps: `npm run check:product` refuses a plan of a later stage.
-  The core's quiz page lists the steps of each stage from this line.
+  `Stage: N` next to `Serves:`, and it is named by the feature («The launch list of the day»), never by a layer («all doors»). `N` is
+  the version being built — `npm run quiz:tree -- plan` names it, and `npm run quiz:tree -- slice <N>` is all the plan reads of the
+  quiz. `npm run check:product` refuses a plan of a later version, and a first step while a tree of ten or more branches is not cut into
+  versions. The core's quiz page lists the steps of each version from this line.
 - **Every substep names its pass** (node step 590-5) — `Pass: design` (sections, widgets, page skeletons), `Pass: main` (code, doors,
   data) or `Pass: texts` (the words people read) — in that order inside a step. One pass runs in one session: when the next substep
   belongs to another pass, write `current-step.md` and switch with `npm run pass -- <pass> "<the substep>"` (`.claude/modes/build.md`,

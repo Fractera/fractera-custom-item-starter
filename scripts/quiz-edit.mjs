@@ -11,12 +11,13 @@
 //   the tree      add {to,title,q?,a?,mark?,v?|grows?,as?} · set {n|[n…],title?,q?,a?,mark?,v?|grows?,why?} · move {n,to} · remove {n}
 //   the graph     need {n,on:[…],at?} · unneed {n,on:[…],at?}        (`at` — a version of `grows`; without it, the whole branch)
 //   after a test  change {n,from,a,on?,why?} — from that version on it is something else · drop {n,from,why?} — from then on it is no more
-//   the versions  version {n,name?,works?,ready?,items?} · insert {before,name,works,ready} · cut {n} — only an empty later one
+//   the versions  version {n,name?,works?,ready?,items?,nature?} · insert {before,name,works,ready} · cut {n} — only an empty later one
 //   the proofs    proof {v,text,about?} · unproof {id} · result {id,result:"confirmed"|"refuted",said,effect?}
-//   the person    confirm {v,said} · done {v,said} — only their own words, verbatim
-//   the rest      put {part,value} · take {part,id} (actors · openQuestions · notNow · decisions) · vision {text?,said?} · quiz {depth?,freedom?,language?,title?}
+//   the person    confirm {v,said} · done {v,said,openObligations?} — only their own words, verbatim
+//   the rest      put {part,value} · take {part,id} (actors · openQuestions · notNow · decisions; of the references: products · areas ·
+//                 scenarios · unknowns) · vision {text?,said?} · quiz {depth?,freedom?,language?,title?,modules?}
 // 🔒 A PROVEN VERSION IS HISTORY: an operation that would change the tree of a version called working is refused — use `change` or `drop`
-// from the version being built now.
+// from the version being built now. `done` closes it at once: what follows in the same batch cannot change its tree either.
 
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -25,19 +26,21 @@ import { currentVersion, entries, formIn, planProblems, versionCounts, versions 
 import { treeProblems } from './quiz-tree.mjs'
 
 export const EMPTY = { vision: { text: '', status: 'draft' }, actors: [], modules: [], openQuestions: [], notNow: [], stages: [], decisions: [] }
-const PARTS = { actors: 'A', openQuestions: 'Q', notNow: 'N', decisions: null }
-const FIELDS = {
+const PARTS = { actors: 'A', openQuestions: 'Q', notNow: 'N', decisions: null, products: 'REF', areas: 'AR', scenarios: 'O', unknowns: 'U' }
+const OF_REFERENCES = ['products', 'areas', 'scenarios', 'unknowns']
+/** The operations and their fields — the table of references/versions.md is checked against it (quiz-skill.test.mjs). */
+export const FIELDS = {
   add: ['to', 'title', 'q', 'a', 'mark', 'v', 'grows', 'as'], set: ['n', 'title', 'q', 'a', 'mark', 'v', 'grows', 'why'], move: ['n', 'to'], remove: ['n'],
   need: ['n', 'on', 'at'], unneed: ['n', 'on', 'at'], change: ['n', 'from', 'a', 'on', 'why'], drop: ['n', 'from', 'why'],
-  version: ['n', 'name', 'works', 'ready', 'items'], insert: ['before', 'name', 'works', 'ready'], cut: ['n'],
-  proof: ['v', 'text', 'about'], unproof: ['id'], result: ['id', 'result', 'said', 'effect'], confirm: ['v', 'said'], done: ['v', 'said'],
-  put: ['part', 'value'], take: ['part', 'id'], vision: ['text', 'said'], quiz: ['depth', 'freedom', 'language', 'title'],
+  version: ['n', 'name', 'works', 'ready', 'items', 'nature'], insert: ['before', 'name', 'works', 'ready'], cut: ['n'],
+  proof: ['v', 'text', 'about'], unproof: ['id'], result: ['id', 'result', 'said', 'effect'], confirm: ['v', 'said'], done: ['v', 'said', 'openObligations'],
+  put: ['part', 'value'], take: ['part', 'id'], vision: ['text', 'said'], quiz: ['depth', 'freedom', 'language', 'title', 'modules'],
 }
 
 const filled = (v) => typeof v === 'string' && v.trim() !== ''
 const must = (ok, why) => { if (!ok) throw new Error(why) }
 const many = (v) => (Array.isArray(v) ? v : [v])
-const next = (letter, list) => `${letter}-${String(Math.max(0, ...list.map((x) => Number(/^[A-Z]-(\d+)$/.exec(x?.id ?? '')?.[1] ?? 0))) + 1).padStart(2, '0')}`
+const next = (letters, list) => `${letters}-${String(Math.max(0, ...list.map((x) => Number(/^[A-Z]+-(\d+)$/.exec(x?.id ?? '')?.[1] ?? 0))) + 1).padStart(letters === 'REF' ? 1 : 2, '0')}`
 
 /** Everything that is wrong in a quiz: its tree and its plan. */
 export const quizProblems = (quiz) => [...treeProblems(quiz), ...planProblems(quiz)]
@@ -85,6 +88,11 @@ export function applyOps(source, ops, { today = new Date().toISOString().slice(0
   const stage = (n) => { const s = versions(quiz).find((x) => x.n === n); must(s, `no version ${JSON.stringify(n)} (versions: ${versions(quiz).map((x) => x.n).join(', ') || 'none yet'})`); return s }
   const open = (n) => { const s = stage(n); must(!s.done, `version ${n} works already: it is history`); return s }
   const ahead = (n) => { open(n); const now = currentVersion(quiz); must(n >= now, `version ${n} is before the one being built (${now})`); return n }
+  const partOf = (part) => {
+    must(Object.hasOwn(PARTS, part), `«part» is one of ${Object.keys(PARTS).join(' · ')}`)
+    const home = OF_REFERENCES.includes(part) ? (quiz.references ??= {}) : quiz
+    return (home[part] = Array.isArray(home[part]) ? home[part] : [])
+  }
   const words = (said) => { must(filled(said), 'only the person says this: «said» holds their own words, verbatim'); return said.trim() }
   const because = (node, why) => { if (why !== undefined) node.why = [...new Set([...(node.why ?? []), ...many(why)])] }
   const grow = (node, op) => {
@@ -197,7 +205,7 @@ export function applyOps(source, ops, { today = new Date().toISOString().slice(0
     version(op) {
       const list = versions(quiz)
       const found = list.find((s) => s.n === op.n)
-      const set = Object.fromEntries(['name', 'works', 'ready', 'items'].filter((f) => op[f] !== undefined).map((f) => [f, op[f]]))
+      const set = Object.fromEntries(['name', 'works', 'ready', 'items', 'nature'].filter((f) => op[f] !== undefined).map((f) => [f, op[f]]))
       if (found) {
         open(op.n)
         Object.assign(found, set)
@@ -266,13 +274,13 @@ export function applyOps(source, ops, { today = new Date().toISOString().slice(0
       const s = open(op.v)
       must(op.v === currentVersion(quiz), `version ${currentVersion(quiz)} is being built: it works first`)
       must(s.status === 'confirmed', `version ${op.v} was never confirmed`)
-      s.done = { date: today, said: words(op.said) }
+      s.done = { date: today, said: words(op.said), ...(op.openObligations === undefined ? {} : { openObligations: many(op.openObligations) }) }
+      past.set(op.v, history(quiz).get(op.v))
       return () => `✓ version ${op.v} works`
     },
     put(op) {
-      must(Object.hasOwn(PARTS, op.part), `«part» is one of ${Object.keys(PARTS).join(' · ')}`)
       must(op.value && typeof op.value === 'object', '«value» is the item to keep')
-      const list = (quiz[op.part] = Array.isArray(quiz[op.part]) ? quiz[op.part] : [])
+      const list = partOf(op.part)
       const value = op.part === 'decisions' ? { date: today, ...op.value } : { ...op.value, id: op.value.id ?? next(PARTS[op.part], list) }
       if (op.part === 'decisions') words(value.said)
       const at = value.id ? list.findIndex((x) => x?.id === value.id) : -1
@@ -280,9 +288,10 @@ export function applyOps(source, ops, { today = new Date().toISOString().slice(0
       return () => `${at >= 0 ? '~' : '+'} ${op.part} ${value.id ?? value.date}`
     },
     take(op) {
-      must(Object.hasOwn(PARTS, op.part) && PARTS[op.part], `«part» is one of ${Object.keys(PARTS).filter((k) => PARTS[k]).join(' · ')}`)
-      must((quiz[op.part] ?? []).some((x) => x?.id === op.id), `no ${op.id} in ${op.part}`)
-      quiz[op.part] = quiz[op.part].filter((x) => x?.id !== op.id)
+      must(op.part !== 'decisions', 'a decision is the person\'s word: it stays')
+      const list = partOf(op.part)
+      must(list.some((x) => x?.id === op.id), `no ${op.id} in ${op.part}`)
+      list.splice(list.findIndex((x) => x?.id === op.id), 1)
       return () => `− ${op.id}`
     },
     vision(op) {
@@ -294,6 +303,7 @@ export function applyOps(source, ops, { today = new Date().toISOString().slice(0
     quiz(op) {
       const set = Object.entries(op).filter(([k]) => k !== 'op')
       must(set.length, 'nothing to set')
+      must(op.modules === undefined || (Array.isArray(op.modules) && op.modules.every((x) => /^[a-z0-9][a-z0-9-]{0,63}$/.test(x))), '«modules» lists the files of modules/ by name, without «.json»')
       for (const [k, v] of set) quiz[k] = v
       return () => `~ ${set.map(([k, v]) => `${k} ${v}`).join(', ')}`
     },
@@ -313,7 +323,8 @@ export function applyOps(source, ops, { today = new Date().toISOString().slice(0
   renumber(quiz.tree)
 
   const now = history(quiz)
-  const rewritten = [...past].flatMap(([v, was]) => {
+  // A version called working before its branches had versions (a product that was being built before 871) has no tree to protect yet.
+  const rewritten = [...past].filter(([, was]) => was.size).flatMap(([v, was]) => {
     const is = now.get(v) ?? new Map()
     const changed = [...new Set([...was.keys(), ...is.keys()])].filter((node) => was.get(node) !== is.get(node))
     return changed.length ? [`version ${v} works, its tree is history, and this would change ${changed.slice(0, 8).map((x) => `${x.n} «${x.title}»`).join(', ')}: use «change» or «drop» from version ${currentVersion(quiz) ?? 'N'}`] : []

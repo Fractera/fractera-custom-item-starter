@@ -2,7 +2,7 @@
 name: product-clone
 description: >
   Builder skill. The person wants a product like an existing one — «like Product Hunt», «a clone of X», «make it work as X does».
-  Load it before the product quiz plans such a product: site rules first, then how it works, its areas and scenarios, stages 0…N
+  Load it before the product quiz plans such a product: site rules first, then how it works, its areas and scenarios, its versions
   of the person's own product.
 ---
 
@@ -90,7 +90,8 @@ account that «не должен быть реальным пользовате�
 
 ## 5. The map — what the references show
 
-Into `quiz.json` → `references`:
+Kept in the quiz as `references` — every row by the operation `put` (the parts `products`, `areas`, `scenarios`, `unknowns`; skill
+`product-quiz`, `references/operations.md`), read with `npm run quiz:tree -- references`. What the rows hold:
 
 ```json
 {
@@ -100,7 +101,7 @@ Into `quiz.json` → `references`:
     { "id": "REF-2", "name": "…", "url": "https://…", "rules": "forbidden", "source": "screenshots" }
   ],
   "areas": [{ "id": "AR-01", "name": "Daily list" }],
-  "scenarios": [{ "id": "O-01", "area": "AR-01", "name": "See the launches of the day", "seenIn": ["REF-1", "REF-2"], "stage": 0 }],
+  "scenarios": [{ "id": "O-01", "area": "AR-01", "name": "See the launches of the day", "seenIn": ["REF-1", "REF-2"], "stage": 1 }],
   "unknowns": [{ "id": "U-01", "text": "How the daily order is computed", "question": "Q-04" }]
 }
 ```
@@ -113,19 +114,19 @@ that becomes an open question (`Q-NN`) or the person's decision.
 The product's own items — `S-NN` scenarios, `R-NN` rules, `E-NN` entities in `modules/` — are written in product words as
 `product-quiz` says; a scenario of a reference becomes an item only when the person wants it.
 
-## 6. Stages 0…N — five to eight
+## 6. The versions — what comes when
 
-Stage 0 — static pages with the person's own primary data from JSON (enough for search engines to know the project); stage 1 —
-sign-in, connected from the node (its auth and data elements), never built; each next stage adds one capability and works on its
-own. Every scenario of the references goes to a stage (`stage`) or to «not now» (`notNow`, an `N-NN` of the quiz). Confirm the stages
-one at a time, like items. All stages are drafted at once; only the current one is planned in detail into steps (skill `product-quiz`
-§3, node step 590-4).
+A product like an existing one grows by versions too (skill `product-quiz`, its second phase; a version is a stage of the quiz): the
+first is the smallest slice that proves the idea — static pages with the person's own primary data when being found is the risk. Sign-in
+is connected from the node (its auth and data elements), never built. Every scenario of the references goes to a version (`stage`) or
+to «not now» (`notNow`, an `N-NN` of the quiz). The person says «yes» to each version; only the one being built gets steps (node step
+590-4).
 
 ## 7. Metrics — when the quiz is done
 
 `npm run check:product` prints them after its OK line: the references by source · the areas covered · the parity (scenarios with a
-stage / all, «not now» apart) · how many each stage brings. Done when every area is covered, every scenario has a stage or «not now»,
-no unknown is left without a question or a decision, and the person confirmed the stages. After a stage is built, its cost —
+version / all, «not now» apart) · how many each version brings. Done when every area is covered, every scenario has a version or «not now»,
+no unknown is left without a question or a decision, and the person confirmed the versions. After a version is built, its cost —
 `npm run qa:agent` in the core — goes into the step's summary.
 
 ## 8. The line you do not cross (node step 538)
@@ -147,4 +148,4 @@ product — REA's records in `study/`, screenshots, notes — describes another 
 
 - Ask the node to analyse a site before §2, or a site whose rules forbid it.
 - Store screenshots in git, or carry a person's name or face from them into the quiz.
-- Plan a stage nobody can see working on its own, or guess what the original computes behind the screen.
+- Plan a version nobody can see working on its own, or guess what the original computes behind the screen.
