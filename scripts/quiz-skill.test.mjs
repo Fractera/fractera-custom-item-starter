@@ -1,7 +1,7 @@
 // THE QUIZ SKILL SAYS ONLY WHAT WORKS (core step 871-3). An agent builds from these texts and reads no code, so a command, an operation or
 // a field that does not exist costs it a refused turn. Every example of the skill is run here, in order, on the tree the text itself shows:
 //   references/operations.md  its lists of operations, on an empty quiz; its table is the one of quiz-edit.mjs, field by field
-//   references/versions.md    the tree of its first text block; then every list of operations, and every line «N branches · …» is what
+//   references/versions.md    the tree of its first text fence; then every list of operations, and every line «N branches · …» is what
 //                             the command prints at that place
 //   SKILL.md and both         every `npm run <x>` is in package.json, every reference named is a file, every slice of the tree
 //                             (`npm run quiz:tree -- <what>`, or only `-- <what>`) answers on that tree
@@ -54,7 +54,7 @@ t('operations.md: its lists of operations work one after another on an empty qui
 
 t('versions.md: its example runs from the tree to the second version, and every printed line is what the command says there', () => {
   const list = fences(texts.versions)
-  assert.ok(list[0]?.kind === 'text', 'its first block is the tree')
+  assert.ok(list[0]?.kind === 'text', 'its first fence is the tree')
   example = quizOf(list[0].body)
   let lines = 0
   for (const b of list.slice(1)) {

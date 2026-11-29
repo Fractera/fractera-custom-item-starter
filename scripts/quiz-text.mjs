@@ -111,18 +111,18 @@ export function sliceText(quiz, v, lang = 'en', items = []) {
   const leaves = before === null ? [] : all.filter((e) => e.node.gone === v && aliveIn(e, before))
   const mine = items.filter((x) => (s.items ?? []).includes(x.id))
   const past = versions(quiz).filter((x) => x.n < v).flatMap((x) => (x.proofs ?? []).filter((p) => p.result).map((p) => `v${x.n} ${proofLine(p, map)}`))
-  const block = (title, list) => (list.length ? [`${title}:`, ...list.map((x) => (x.startsWith('  ') ? x : `  ${x}`))] : [])
+  const part = (title, list) => (list.length ? [`${title}:`, ...list.map((x) => (x.startsWith('  ') ? x : `  ${x}`))] : [])
   return [
     `v${v} «${s.name ?? ''}» — ${state(quiz, s, w)} · ${w.of(counts[at].alive, total)}${growth(counts[at], at === 0) ? ` (${growth(counts[at], at === 0)})` : ''}`,
     `${w.works}: ${s.works ?? '—'}`,
     `${w.ready}: ${s.ready ?? '—'}`,
-    ...block(w.proves, (s.proofs ?? []).map((p) => proofLine(p, map))),
-    ...block(w.build, rows),
+    ...part(w.proves, (s.proofs ?? []).map((p) => proofLine(p, map))),
+    ...part(w.build, rows),
     ...(stands.size ? [`${w.stands}: ${[...stands].map((x) => `${x.node.n} ${x.node.title}`).join(' · ')}`] : []),
     ...(leaves.length ? [`${w.leaves}: ${leaves.map((e) => `${e.node.n} ${e.node.title}${e.node.why?.length ? ` (${e.node.why.join(', ')})` : ''}`).join(' · ')}`] : []),
     ...lackLines(quiz, v, w),
-    ...block(w.items, mine.map((x) => `${x.id} ${x.title ?? ''}${x.acceptance ? ` — ${x.acceptance}` : ''}`)),
-    ...block(w.shown, past),
+    ...part(w.items, mine.map((x) => `${x.id} ${x.title ?? ''}${x.acceptance ? ` — ${x.acceptance}` : ''}`)),
+    ...part(w.shown, past),
   ].join('\n')
 }
 
