@@ -41,7 +41,8 @@ pay, open a checkout, install a starter or call the store.
   the author mark.
 - **A custom element does not offer itself** (Roma, 2026-11-24, step 854).
 - **What the store takes** (R-02): the element's name and its repository's name end with «starter»; the Fractera build structure; a
-  repository of the author, private, its token given on the store's own page — never through a door, a chat or a file.
+  private repository of the author. The author gives nobody a token: they install the GitHub App «Fractera Starter Reader» on that one
+  repository («Only select repositories», GitHub's own page) and take access back by uninstalling it. A public repository needs no App.
 
 ## 5. What is sold, and the money
 
