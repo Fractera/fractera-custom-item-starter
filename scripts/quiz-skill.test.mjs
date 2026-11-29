@@ -22,8 +22,8 @@ if (!existsSync(files.skill)) { console.log('===QUIZ_SKILL_TEST_OK=== this eleme
 let passed = 0
 const t = (name, fn) => { try { fn(); passed += 1; console.log(`  ✓ ${name}`) } catch (e) { console.error(`  ✗ ${name}\n    ${e.message}`); process.exitCode = 1 } }
 const read = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n')
-/** The fenced blocks of a text in their order: { kind, body }. */
-const blocks = (text) => [...text.matchAll(/^ *```(json|text)\n([\s\S]*?)^ *```$/gm)].map((m) => ({ kind: m[1], body: m[2].trimEnd() }))
+/** The fenced parts of a text in their order: { kind, body }. */
+const fences = (text) => [...text.matchAll(/^ *```(json|text)\n([\s\S]*?)^ *```$/gm)].map((m) => ({ kind: m[1], body: m[2].trimEnd() }))
 const operations = (b) => { const v = b.kind === 'json' ? JSON.parse(b.body) : null; return Array.isArray(v) ? v : null }
 
 /** A quiz from a printed tree: «✓ 1.2 Title», two spaces a level. */
@@ -47,13 +47,13 @@ const texts = Object.fromEntries(Object.entries(files).map(([k, f]) => [k, exist
 let example = null
 
 t('operations.md: its lists of operations work one after another on an empty quiz', () => {
-  const lists = blocks(texts.operations).map(operations).filter(Boolean)
+  const lists = fences(texts.operations).map(operations).filter(Boolean)
   assert.ok(lists.length, 'it shows no list of operations')
   assert.deepEqual(quizProblems(lists.reduce(run, {})), [])
 })
 
 t('versions.md: its example runs from the tree to the second version, and every printed line is what the command says there', () => {
-  const list = blocks(texts.versions)
+  const list = fences(texts.versions)
   assert.ok(list[0]?.kind === 'text', 'its first block is the tree')
   example = quizOf(list[0].body)
   let lines = 0
