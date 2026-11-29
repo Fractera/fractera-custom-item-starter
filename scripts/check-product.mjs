@@ -35,12 +35,18 @@
 //    предыдущего этапа»): a stage called done carries the person's words (`done.date`, `done.said`); a `Stage: N` line of a step names
 //    an existing stage; a plan in `steps-new/` (or the active small step) for a stage after the current one — the first without `done` —
 //    is refused. A reopened step of an earlier stage is legal.
+// 10. the versions of the product (core step 871; Roma 2026-11-29: «приступать к разработке большого дерева нам нельзя»): a stage IS a
+//    version. What is wrong in the plan (`quiz-plan.mjs`: a branch before what it needs or before its parent, a circle of needs, a version
+//    called working with an unanswered proof…) is refused; new quizzes count versions from 1, older ones from 0. A first step of a tree of
+//    10+ branches is refused until every branch has its version and every version says what it must prove — unless a version works already
+//    (a product that was being built before 871 goes on; what is missing is printed).
 // No quiz yet → only the studies of this machine are counted. Not in `prebuild`: a broken quiz must not stop the site from being deployed.
 //
 // What it does not see: whether the words are product words, whether an item is true, whether the person really said «yes».
 
 import fs from "node:fs"
 import path from "node:path"
+import { BIG_TREE, entries, planGaps, planNotes, planProblems } from "./quiz-plan.mjs"
 import { treeProblems } from "./quiz-tree.mjs"
 
 const argRoot = process.argv.indexOf("--root")
@@ -135,12 +141,16 @@ for (const s of Array.isArray(quiz?.slices) ? quiz.slices : [])
 
 // 852: the quiz as a tree walked in breadth — numbers, marks, depth 1–5, freedom 0–100 %, the four questions always asked (scripts/quiz-tree.mjs).
 for (const p of treeProblems(quiz)) problems.push(p)
+// 871: the versions of the product — what cannot work (scripts/quiz-plan.mjs).
+for (const p of planProblems(quiz)) problems.push(p)
 
 const filled = (v) => typeof v === "string" && v.trim() !== ""
 const stages = Array.isArray(quiz?.stages) ? quiz.stages : []
+// 871: a stage is a version of the product: new quizzes count from 1 («первая версия»), older ones from 0.
+const base = stages[0]?.n === 0 ? 0 : 1
 stages.forEach((s, i) => {
   const where = `stage ${s?.n ?? `#${i}`}`
-  if (s?.n !== i) problems.push(`${where} — stages are numbered 0, 1, 2… in order: here ${i} is expected`)
+  if (s?.n !== base + i) problems.push(`${where} — versions are numbered in order from 1 (older quizzes from 0): here ${base + i} is expected`)
   if (!filled(s?.name)) problems.push(`${where} — no name`)
   if (!filled(s?.works)) problems.push(`${where} — no «works»: what works on its own after this stage`)
   if (!filled(s?.ready)) problems.push(`${where} — no «ready»: an observable sign that the stage is done`)
@@ -277,6 +287,14 @@ for (const f of stepFiles) {
     problems.push(`${rel}: stage ${n} is planned in detail before stage ${current} is done — the current stage is built first`)
 }
 
+// 10. The big tree is never built whole: its versions come before the first step.
+const branches = entries(quiz).length
+const gaps = planGaps(quiz)
+const planned = stepFiles.filter((f) => fs.existsSync(f) && !f.includes(`${path.sep}steps-done${path.sep}`) && (STAGE.test(fs.readFileSync(f, "utf8")) || SERVES.test(fs.readFileSync(f, "utf8"))))
+if (branches >= BIG_TREE && gaps.length && planned.length && !stages.some((s) => s?.done)) {
+  problems.push(`${planned.map((f) => path.relative(ROOT, f).replaceAll("\\", "/")).join(", ")}: a step is planned before the tree of ${branches} branches has its versions (${gaps.join("; ")}) — the smallest first version comes first (skill product-quiz, references/versions.md)`)
+}
+
 if (problems.length) {
   console.error(`===PRODUCT_QUIZ_FAIL=== ${problems.length} problem(s):`)
   for (const p of problems) console.error("  " + p)
@@ -284,3 +302,5 @@ if (problems.length) {
 }
 console.log(`===PRODUCT_QUIZ_OK=== ${items.length} items in ${(quiz?.modules ?? []).length} modules, ${(quiz?.openQuestions ?? []).length} open questions, ${stages.length} stages${stages.length ? ` (current: ${current ?? "all done"})` : ""}, studies ${studyFolders.length}, ledgers ${ledgers}, obligations ${obligations.size}`)
 if (referenceLine) console.log(referenceLine)
+if (branches && gaps.length) console.log(`versions of the product — missing: ${gaps.slice(0, 6).join(" · ")}${gaps.length > 6 ? ` · and ${gaps.length - 6} more` : ""}`)
+for (const n of planNotes(quiz)) console.log(`versions of the product — look again: ${n}`)

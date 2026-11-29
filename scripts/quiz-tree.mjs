@@ -7,10 +7,18 @@
 //
 // Pure functions, no fs: `check-product.mjs` validates with them, `npm run quiz:tree` prints the turn's checklist with them.
 //
-//   npm run quiz:tree            the numbered tree with marks, depth, freedom, version and the counts per level — the end of every turn
-//   npm run quiz:tree -- next    the next node to ask by the breadth rule (or «the level is done» with the counts)
+//   npm run quiz:tree              the end of every turn: the numbered tree with marks and versions, depth, freedom, revision, counts per
+//                                  level. A tree of more than 40 branches prints its modules and what is open; `all` prints it whole
+//   npm run quiz:tree -- next      the next node to ask by the breadth rule (or «the level is done» with the counts)
+//   npm run quiz:tree -- plan · v <N> · slice <N> · show <n> · head     what an agent reads instead of quiz.json (quiz-text.mjs, core 871)
+// The versions of the PRODUCT are computed by `quiz-plan.mjs`; `version` of quiz.json is the approved copy of the quiz — its revision.
+
+import { entries } from './quiz-plan.mjs'
+import { SIGN, pathOf } from './quiz-text.mjs'
 
 export const MARKS = ['answered', 'agent', 'open']
+/** A bigger tree is not printed whole at every turn: the page and the Mini App show it, `all` prints it. */
+export const WHOLE = 40
 export const DEPTH = { min: 1, max: 5, default: 3 }
 export const FREEDOM = { min: 0, max: 100, default: 75 }
 // Asked of the person at ANY freedom, with the agent's recommendation (Roma: «деньги, владение, публикация и секреты»).
@@ -82,15 +90,27 @@ export function counts(quiz) {
   return by
 }
 
-const SIGN = { answered: '✓', agent: '◇', open: '○' }
-
-/** The turn's checklist: the whole tree numbered, each node 2–4 words with its mark, then depth, freedom, version and the counts. */
-export function checklist(quiz, lang = 'en') {
+/** The turn's checklist: the tree numbered, each node 2–4 words with its mark and its versions, then depth, freedom, revision and counts.
+ * A tree of more than WHOLE branches (and no `all`): its modules with what is inside, then the open nodes. */
+export function checklist(quiz, lang = 'en', { all = false } = {}) {
   const ru = lang === 'ru'
-  const lines = flatten(quiz?.tree).map(({ node, level }) => `${'  '.repeat(level - 1)}${SIGN[node?.mark] ?? '?'} ${node?.n} ${node?.title ?? ''}`)
+  const list = entries(quiz)
+  const row = (e, level = e.level) => `${'  '.repeat(level - 1)}${SIGN[e.node?.mark] ?? '?'} ${e.node?.n} ${e.node?.title ?? ''}${pathOf(e) ? ` · ${pathOf(e)}` : ''}`
+  const lines = []
+  if (all || list.length <= WHOLE) lines.push(...list.map((e) => row(e)))
+  else {
+    const inside = (e) => list.filter((x) => { for (let p = x.parent; p; p = p.parent) if (p === e) return true; return false })
+    for (const e of list.filter((x) => x.level === 1)) {
+      const kids = inside(e)
+      const n = (mark) => kids.filter((x) => x.node.mark === mark).length
+      lines.push(`${row(e)}${kids.length ? ` — ${ru ? 'внутри' : 'inside'} ${kids.length}: ${n('answered')}✓ ${n('agent')}◇ ${n('open')}○` : ''}`)
+    }
+    const open = list.filter((e) => e.level > 1 && e.node.mark === 'open')
+    lines.push(...open.slice(0, 10).map((e) => row(e, 2)), ...(open.length > 10 ? [`  … ${ru ? 'и ещё' : 'and'} ${open.length - 10}${ru ? '' : ' more'} ○`] : []))
+  }
   const c = counts(quiz)
   const per = Object.keys(c).sort().map((l) => `${ru ? 'ур.' : 'L'}${l}: ${c[l].nodes} (${c[l].answered}✓ ${c[l].agent}◇ ${c[l].open}○)`).join(' · ')
-  const v = quiz?.version ? ` · ${ru ? 'версия' : 'version'} ${quiz.version.n}${quiz.version.date ? ` (${quiz.version.date})` : ''}` : ''
+  const v = quiz?.version ? ` · ${ru ? 'редакция' : 'revision'} ${quiz.version.n}${quiz.version.date ? ` (${quiz.version.date})` : ''}` : ''
   return [
     ...lines,
     `${ru ? 'глубина' : 'depth'} ${quiz?.depth ?? DEPTH.default} · F ${quiz?.freedom ?? FREEDOM.default}%${v}`,
@@ -99,22 +119,33 @@ export function checklist(quiz, lang = 'en') {
   ].join('\n')
 }
 
-// The command: read development-docs/product/quiz.json of this element.
-if (import.meta.url === `file://${process.argv[1]}`) {
+// The command: read development-docs/product/quiz.json of this element. By the file's name, not by its address: compared as
+// `file://` + path it never matched on Windows, with a space in the path or through a link, and the command printed nothing (core 871-2).
+if (typeof process !== 'undefined' && /[\\/]quiz-tree\.mjs$/.test(process.argv?.[1] ?? '')) {
   const { readFileSync } = await import('node:fs')
   const { join, dirname } = await import('node:path')
   const { fileURLToPath } = await import('node:url')
-  const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-  let quiz = null
-  try { quiz = JSON.parse(readFileSync(join(root, 'development-docs', 'product', 'quiz.json'), 'utf8')) } catch { /* none */ }
+  const { branchText, headText, planText, sliceText, versionText } = await import('./quiz-text.mjs')
+  const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'development-docs', 'product')
+  const read = (...p) => { try { return JSON.parse(readFileSync(join(docs, ...p), 'utf8')) } catch { return null } }
+  const quiz = read('quiz.json')
   if (!quiz) { console.log('===QUIZ_TREE=== no development-docs/product/quiz.json yet'); process.exit(0) }
-  const lang = process.argv.includes('--en') ? 'en' : process.argv.includes('--ru') ? 'ru' : (process.env.QUIZ_LANG ?? 'en')
-  if (process.argv[2] === 'next') {
+  const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
+  // The quiz is in the person's language, so its texts are too.
+  const lang = process.argv.includes('--en') ? 'en' : process.argv.includes('--ru') ? 'ru' : (process.env.QUIZ_LANG ?? (quiz.language === 'ru' ? 'ru' : 'en'))
+  const [what, value] = args
+  const print = (text) => { console.log(text ?? `===QUIZ_TREE=== ${what}: nothing at «${value ?? ''}» (npm run quiz:tree -- plan lists the versions, all — the branches)`); process.exit(text === null ? 1 : 0) }
+  if (what === 'next') {
     const x = nextToAsk(quiz)
-    console.log(x ? `===QUIZ_NEXT=== ${x.node.n} «${x.node.title}» (level ${x.level})${x.node.q ? ` — ${x.node.q}` : ''}` : '===QUIZ_NEXT=== every node is filled — report the counts per level and ask: deeper everywhere, or in one branch')
-    process.exit(0)
+    print(x ? `===QUIZ_NEXT=== ${x.node.n} «${x.node.title}» (level ${x.level})${x.node.q ? ` — ${x.node.q}` : ''}` : '===QUIZ_NEXT=== every node is filled — report the counts per level and ask: deeper everywhere, in one branch, or cut the tree into versions')
   }
+  if (what === 'plan') print(planText(quiz, lang))
+  if (what === 'v') print(versionText(quiz, Number(value), lang))
+  if (what === 'slice') print(sliceText(quiz, Number(value), lang, (quiz.modules ?? []).flatMap((m) => read('modules', `${m}.json`)?.items ?? [])))
+  if (what === 'show') print(branchText(quiz, String(value ?? ''), lang))
+  if (what === 'head') print(headText(quiz))
+  if (what !== undefined && what !== 'all') print(null)
   const p = treeProblems(quiz)
-  console.log(checklist(quiz, lang))
+  console.log(checklist(quiz, lang, { all: what === 'all' }))
   if (p.length) { console.log(`===QUIZ_TREE_PROBLEMS=== ${p.length}\n${p.map((x) => `  ✗ ${x}`).join('\n')}`); process.exit(1) }
 }

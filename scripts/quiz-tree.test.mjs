@@ -24,7 +24,7 @@ t('the checklist numbers every node with its mark and says depth, F, version and
   assert.match(c, /^✓ 1 Catalogue of elements$/m)
   assert.match(c, /^  ◇ 1\.2 Search by meaning$/m)
   assert.match(c, /^  ○ 2\.2 Refunds$/m)
-  assert.match(c, /глубина 3 · F 75% · версия 1 \(2026-11-25\)/)
+  assert.match(c, /глубина 3 · F 75% · редакция 1 \(2026-11-25\)/)
 })
 
 t('NEGATIVE CONTROL — down one branch first: 1.1 answered while level 1 still has an open branch is refused', () => {
@@ -42,6 +42,19 @@ t('refused: wrong numbers, a level-1 branch filled by the agent, too deep, a bad
   const p = treeProblems(bad).join('\n')
   for (const re of [/numbered «2», its place says «1»/, /level-1 branch is the person's/, /deeper than the quiz's depth 1/, /freedom is a whole percent/, /without an answer/]) assert.match(p, re)
   assert.match(treeProblems({ depth: 6 }).join(), /depth is a whole number 1–5/)
+})
+
+t('871: every branch says its version; a tree of more than 40 branches prints its modules and what is open, `all` — the whole', () => {
+  const q = { stages: [{ n: 1 }, { n: 2 }], tree: [{ ...good.tree[0], v: 1 }, { ...good.tree[1], grows: [{ v: 1, a: 'free' }, { v: 2 }] }] }
+  assert.match(checklist(q), /^✓ 1 Catalogue of elements · v1$/m)
+  assert.match(checklist(q), /^✓ 2 Buying an element · v1→v2$/m)
+  assert.match(checklist(q), /^  ○ 2\.2 Refunds · v2$/m)
+  const big = { tree: Array.from({ length: 2 }, (_, i) => node(String(i + 1), 'Module', 'answered', Array.from({ length: 24 }, (_, k) => node(`${i + 1}.${k + 1}`, 'Point', k < 12 ? 'open' : 'agent')))) }
+  const short = checklist(big, 'ru')
+  assert.match(short, /^✓ 1 Module — внутри 24: 0✓ 12◇ 12○$/m)
+  assert.match(short, /^  … и ещё 14 ○$/m)
+  assert.ok(short.split('\n').length < 20, short)
+  assert.equal(checklist(big, 'ru', { all: true }).split('\n').length, 50 + 3)
 })
 
 t('a quiz without a tree (older quizzes) passes untouched', () => assert.deepEqual(treeProblems({ vision: { text: 'x' } }), []))

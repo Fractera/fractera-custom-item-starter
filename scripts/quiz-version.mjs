@@ -1,10 +1,13 @@
-// THE VERSIONS OF THE PRODUCT QUIZ (core step 852-5; Roma 2026-11-24: «каждая утверждённая версия — тег git quiz-v<N>, откат — новая
+// THE REVISIONS OF THE PRODUCT QUIZ — its approved copies (core step 852-5; «версия» is the product's since 871, the tags stay; Roma 2026-11-24: «каждая утверждённая версия — тег git quiz-v<N>, откат — новая
 // версия»). A version is a commit of `development-docs/product/quiz.json` tagged `quiz-v<N>`; nothing is ever moved or deleted, so going
 // back to N is a NEW version whose tree equals N's. The Mini App («Квиз → Версии») and the core's quiz page read these tags.
 //
 //   npm run quiz:version                     the versions: N, date, the current one
 //   npm run quiz:version -- approve          the person approved the quiz as it stands: version N+1 = commit + tag (push when a remote is)
 //   npm run quiz:version -- restore <N>      the person asked to go back to N: a new version N' with N's tree, depth and freedom
+//
+// 871: a quiz whose tree or versions are wrong is never approved; going back past a version that works is refused — it would erase what
+// its test showed (change the branches from the version being built now: `npm run quiz:edit`).
 //
 // Pure helpers are exported for the test (scripts/quiz-version.test.mjs); the command runs git in this element's folder only.
 
@@ -27,6 +30,12 @@ export const nextVersion = (tags) => (versionsOf(tags).at(-1) ?? 0) + 1
 /** The quiz stamped as version n of date: the tree untouched, `restoredFrom` only when it came back from an older version. */
 export function stamp(quiz, n, date, restoredFrom = null) {
   return { ...quiz, version: { n, date, ...(restoredFrom ? { restoredFrom } : {}) } }
+}
+
+/** The versions of the product that work now and did not in the old copy: what a restore would erase. */
+export const erased = (now, old) => {
+  const working = (q) => (Array.isArray(q?.stages) ? q.stages : []).filter((s) => s?.done).map((s) => s.n)
+  return working(now).filter((v) => !working(old).includes(v))
 }
 
 /** What a restore keeps of the old version: its tree, depth, freedom and title — the version stamp is new. */
@@ -64,8 +73,9 @@ if (isMain) {
   if (!quiz) { console.log(`===QUIZ_VERSION_FAILED=== no ${QUIZ_FILE}`); process.exit(1) }
   if (cmd === 'approve') {
     const { treeProblems } = await import('./quiz-tree.mjs')
-    const p = treeProblems(quiz)
-    if (p.length) { console.log(`===QUIZ_VERSION_FAILED=== the tree has ${p.length} problem(s) — npm run quiz:tree shows them; fix before approving`); process.exit(1) }
+    const { planProblems } = await import('./quiz-plan.mjs')
+    const p = [...treeProblems(quiz), ...planProblems(quiz)]
+    if (p.length) { console.log(`===QUIZ_VERSION_FAILED=== the tree has ${p.length} problem(s) — npm run quiz:tree and npm run quiz:tree -- plan show them; fix before approving`); process.exit(1) }
     const n = nextVersion(tags())
     commitAndTag(stamp(quiz, n, today), n, `Product quiz: version ${n} approved by the person`)
     process.exit(0)
@@ -74,6 +84,8 @@ if (isMain) {
     const from = Number(arg)
     if (!Number.isInteger(from) || !versionsOf(tags()).includes(from)) { console.log(`===QUIZ_VERSION_FAILED=== no version «${arg ?? ''}» — npm run quiz:version lists them`); process.exit(1) }
     const old = JSON.parse(git('show', `quiz-v${from}:${QUIZ_FILE}`))
+    const lost = erased(quiz, old)
+    if (lost.length) { console.log(`===QUIZ_VERSION_FAILED=== revision ${from} is older than the test of version(s) ${lost.join(', ')} of the product: going back would erase what it showed — change the branches from the version being built now (npm run quiz:edit, «change» or «drop»)`); process.exit(1) }
     const n = nextVersion(tags())
     commitAndTag(restored(old, n, today, from), n, `Product quiz: version ${n} = version ${from}, restored at the person's word`)
     process.exit(0)

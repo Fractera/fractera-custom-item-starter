@@ -5,7 +5,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { nextVersion, restored, versionsOf } from './quiz-version.mjs'
+import { erased, nextVersion, restored, versionsOf } from './quiz-version.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 let failed = 0
@@ -13,12 +13,13 @@ const ok = (cond, name) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}`); i
 
 ok(versionsOf(['quiz-v2', 'v0.3.1', 'quiz-v10', 'quiz-vx']).join() === '2,10', 'only quiz-v<N> tags count, in order')
 ok(nextVersion([]) === 1 && nextVersion(['quiz-v1', 'quiz-v3']) === 4, 'the next number is one past the highest')
+ok(erased({ stages: [{ n: 1, done: {} }, { n: 2, done: {} }, { n: 3 }] }, { stages: [{ n: 1, done: {} }] }).join() === '2' && erased({}, {}).length === 0, '871: what a restore would erase')
 ok(restored({ tree: [1], version: { n: 1 } }, 3, 'd', 1).version.restoredFrom === 1, 'a restore names where it came from')
 
 const dir = mkdtempSync(join(tmpdir(), 'quiz-version-'))
 try {
   mkdirSync(join(dir, 'scripts')); mkdirSync(join(dir, 'development-docs', 'product'), { recursive: true })
-  for (const f of ['quiz-version.mjs', 'quiz-tree.mjs']) copyFileSync(join(here, f), join(dir, 'scripts', f))
+  for (const f of ['quiz-version.mjs', 'quiz-tree.mjs', 'quiz-plan.mjs', 'quiz-text.mjs']) copyFileSync(join(here, f), join(dir, 'scripts', f))
   const g = (...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8' }).trim()
   g('init', '-q'); g('config', 'user.email', 'test@example.invalid'); g('config', 'user.name', 'test')
   const file = join(dir, 'development-docs', 'product', 'quiz.json')
@@ -35,6 +36,11 @@ try {
   ok(/QUIZ_VERSION_FAILED=== no version «9»/.test(run('restore', '9')), 'negative: a version that does not exist is refused')
   write({ depth: 1, tree: [{ n: '1', title: 'A', mark: 'answered', a: 'x', children: [{ n: '1.1', title: 'B', mark: 'open' }] }] })
   ok(/QUIZ_VERSION_FAILED=== the tree has/.test(run('approve')), 'negative: a broken tree is not approved')
+  write({ tree: [{ n: '1', title: 'A', mark: 'answered', a: 'x', v: 5 }], stages: [{ n: 1, name: 'One' }] })
+  ok(/QUIZ_VERSION_FAILED=== the tree has 1 problem/.test(run('approve')), 'negative 871: a plan that cannot work is not approved')
+  write({ depth: 3, freedom: 75, tree: v1tree, stages: [{ n: 1, name: 'One', status: 'confirmed', done: { date: 'd', said: '«работает»' } }] })
+  const bytes = readFileSync(file, 'utf8')
+  ok(/revision 1 is older than the test of version\(s\) 1 of the product/.test(run('restore', '1')) && readFileSync(file, 'utf8') === bytes, 'negative 871: going back never erases what a version that works has shown')
   ok(versionsOf(g('tag').split('\n')).join() === '1,2,3', 'no tag was made by the refusals')
 } finally { rmSync(dir, { recursive: true, force: true }) }
 
