@@ -1,13 +1,15 @@
 // @local — the widget «Квиз» of this element's Telegram Mini App (core step 852-7; Roma, Telegram 1299): the analytics panel on top
 // (branches, depth, questions, answers, open, % complete, each level's breadth), the depth and automation dials, the open questions to
-// read, the tree's level 1, the approved versions, and the ways out — the browser and the chat. Drawn on the server from
+// read, the tree's level 1, the revisions, and the ways out — the browser and the chat. 871: once the tree is cut, the version being
+// built and what it must prove come first; before that the way to cut it stands under the analytics. Drawn on the server from
 // `development-docs/product/quiz.json` at render; the dials are the one island.
 
 import { TgHead } from "../../../_components/tg-head.client"
 import { TgGroup, TgNote, TgRows } from "../../../_components/tg-list"
-import { openNodes, quizStats, quizVersions, readQuiz } from "../../../_libs/quiz"
+import { openNodes, quizGrowth, quizStats, quizVersions, readQuiz } from "../../../_libs/quiz"
 import { fill, plural } from "../../../_libs/words"
 import { QuizDials } from "./dials.client"
+import { Growth } from "./growth"
 import { Analytics, nodeRow, WaysOut } from "./parts"
 import { quizUi } from "./ui.i18n"
 
@@ -35,12 +37,16 @@ export function Widget({ lang }: { lang: string }) {
   const started = stats.questions > 0
   const open = openNodes(quiz)
   const versions = quizVersions()
+  const growth = quizGrowth(quiz)
+  const versionsBlock = started || growth.versions.length ? <Growth growth={growth} lang={lang} ui={ui} /> : null
   const line = quiz.version ? fill(ui.version, { n: quiz.version.n, date: quiz.version.date ?? "" }) : ui.draft
   return (
     <div className="flex flex-col gap-5 pb-10" data-block="tg-quiz" data-app-column="">
       <TgHead line={quiz.title ? `${quiz.title} · ${line}` : line} title={ui.title} />
       <div className="flex flex-col gap-6 px-3" data-block="tg-quiz-body">
+        {growth.planned ? versionsBlock : null}
         {started ? <Analytics stats={stats} ui={ui} /> : <TgNote>{ui.treeNone}</TgNote>}
+        {growth.planned ? null : versionsBlock}
         <QuizDials depth={stats.depth} freedom={stats.freedom} lang={lang} ui={ui.dials} />
         {started ? (<>
         <TgGroup
@@ -60,7 +66,7 @@ export function Widget({ lang }: { lang: string }) {
         </>) : null}
         <TgGroup title={ui.versionsTitle}>
           {versions.length
-            ? <TgRows rows={versions.map((v) => ({ title: `v${v.n}`, hint: v.date, href: `${href}/v${v.n}`, aside: quiz.version?.n === v.n ? "●" : null }))} />
+            ? <TgRows rows={versions.map((v) => ({ title: fill(ui.revision, { n: v.n }), hint: v.date, href: `${href}/v${v.n}`, aside: quiz.version?.n === v.n ? "●" : null }))} />
             : <TgNote>{ui.versionsNone}</TgNote>}
         </TgGroup>
         <WaysOut ask={open[0]?.q ?? null} href={href} lang={lang} path={[ui.title]} ui={ui} />
