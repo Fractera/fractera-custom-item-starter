@@ -3,9 +3,10 @@
 // grows, what it cannot work without and who needs it (the screen of a branch). The trees are computed by `scripts/quiz-plan.mjs`, the
 // same module `npm run quiz:tree` and the core's page use.
 
+import { P, Small } from "@/components/ui/typography"
 import { TgHead } from "../../../_components/tg-head.client"
 import { TgGroup, TgNote, TgRows } from "../../../_components/tg-list"
-import { type Growth, type GrowthVersion, nodeHref, type Quiz, type QuizNode } from "../../../_libs/quiz"
+import { type Growth, type GrowthVersion, nodeHref, type Quiz, type QuizNode, type QuizProof } from "../../../_libs/quiz"
 import { fill } from "../../../_libs/words"
 import { byKey, entries, isPlanned, type VersionNode, versionTree, without } from "@/scripts/quiz-plan.mjs"
 import { change, RESULT } from "./growth"
@@ -28,15 +29,13 @@ export function ProductScreen({ quiz, growth, version, ui, lang }: { quiz: Quiz;
   const state = version.state === "done" && version.done?.date ? `${ui.states.done} · ${version.done.date}` : ui.states[version.state]
   return (
     <div className="flex flex-col gap-5 pb-10" data-app-column="" data-block="tg-quiz-product">
-      <TgHead back={{ href: `/${lang}/tg/quiz`, label: ui.title }} line={`${title} · ${state}`} title={version.name || title} />
+      <TgHead back={{ href: `/${lang}/tg/quiz`, label: ui.title }} line={[version.name, state].filter(Boolean).join(" · ")} title={title} />
       <div className="flex flex-col gap-6 px-3" data-block="tg-quiz-product-body">
         {version.works ? <Card data-block="m4kzq" label={ui.works} text={version.works} /> : null}
         {version.ready ? <Card data-block="r7tdp" label={ui.ready} text={version.ready} /> : null}
         {proofs.length || growth.planned ? (
           <TgGroup title={ui.proves}>
-            {proofs.length
-              ? <TgRows rows={proofs.map((p) => ({ title: `${RESULT[p.result ?? "none"] ?? RESULT.none} ${p.text}`, hint: [p.said, p.effect ? `${ui.effect}: ${p.effect}` : null].filter(Boolean).join(" → ") || null }))} />
-              : <TgNote>{ui.noProofs}</TgNote>}
+            {proofs.length ? proofs.map((p, i) => <Proof divided={i > 0} key={p.id} proof={p} ui={ui} />) : <TgNote>{ui.noProofs}</TgNote>}
           </TgGroup>
         ) : null}
         {nodes.length ? (
@@ -52,6 +51,17 @@ export function ProductScreen({ quiz, growth, version, ui, lang }: { quiz: Quiz;
         {lacks.length ? <TgNote>{ui.lacks}: {lacks.map((x) => `${x.n} ${x.title}${x.from === null ? "" : ` (v${x.from})`}`).join(" · ")}</TgNote> : null}
         <WaysOut ask={fill(tried && proofs.length ? ui.testAsk : ui.productAsk, { n })} href={`/${lang}/tg/quiz/p${n}`} lang={lang} path={[ui.title, title]} ui={ui} />
       </div>
+    </div>
+  )
+}
+
+/** A proof whole: what had to be proven, the person's words and what they change — a row would cut them to one line. */
+function Proof({ proof, divided, ui }: { proof: QuizProof; divided: boolean; ui: QuizUi }) {
+  return (
+    <div className={divided ? "flex flex-col gap-1.5 border-border border-t px-4 py-3.5" : "flex flex-col gap-1.5 px-4 py-3.5"} data-block="tg-quiz-proof" data-result={proof.result ?? "none"}>
+      <P data-block="tg-quiz-proof-text" className="text-pretty">{RESULT[proof.result ?? "none"] ?? RESULT.none} {proof.text}</P>
+      {proof.said ? <Small data-block="tg-quiz-proof-said" className="border-border border-l-2 pl-2">{proof.said}</Small> : null}
+      {proof.effect ? <Small data-block="tg-quiz-proof-effect"><span className="font-medium">{ui.effect}:</span> {proof.effect}</Small> : null}
     </div>
   )
 }
@@ -74,7 +84,8 @@ export function BranchGrowth({ quiz, node, ui, lang }: { quiz: Quiz; node: QuizN
   const rows = (list: typeof all) => list.map((x) => ({ title: `${x.node.n} ${x.node.title}`, aside: path(x.forms) || null, href: nodeHref(lang, x.node.n ?? "") }))
   return (
     <>
-      {e.forms.length > 1 ? <TgGroup title={ui.grows}><TgRows rows={e.forms.map((f) => ({ title: `v${f.v}`, hint: f.a || null }))} /></TgGroup> : null}
+      {/* Its last form is the answer above; the earlier ones are whole, each with its version. */}
+      {e.forms.slice(0, -1).map((f) => <Card data-block="w5hxe" key={f.v} label={`${ui.grows} · v${f.v}`} text={f.a} />)}
       {needed.length ? <TgGroup title={ui.needs}><TgRows rows={rows(needed)} /></TgGroup> : null}
       {users.length ? <TgGroup title={ui.neededBy}><TgRows rows={rows(users)} /></TgGroup> : null}
     </>
