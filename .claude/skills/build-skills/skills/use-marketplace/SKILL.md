@@ -1,11 +1,10 @@
 ---
 name: use-marketplace
 description: >
-  Builder skill. The Fractera marketplace from your side: the store on fractera.ai sells starters, the client
-  «Маркетплейс» keeps the person's recommendations and cart, the core holds the payer's window and the install. Load it when a
-  hand nobody here has might come as a starter, when the person says «найди стартер», «купить», «предложить этот элемент»,
-  first thinks of selling this element («а это можно продать?» — §4 is told at once), asks a price or a refund, and before
-  you buy or install anything yourself.
+  Builder skill. The Fractera marketplace from your side: the store on fractera.ai, the client «Маркетплейс» (recommendations, cart),
+  the core's payment window and install. Load it when a hand nobody here has might be a starter, when the person says «найди
+  стартер», «купить», «предложить этот элемент», first thinks of selling it («а это можно продать?», §4), asks a price or a refund,
+  and before you buy or install anything.
 ---
 
 # The Fractera marketplace — your side of it
