@@ -5,6 +5,7 @@ import type { Plural } from "../../../_libs/words"
 
 export type QuizUi = {
   title: string
+  /** No approved revision yet. A version may be agreed and built meanwhile (871): the line says the WHOLE plan, never «a draft» */
   draft: string
   /** `{n}`, `{date}` */
   version: string
@@ -74,7 +75,7 @@ export type QuizUi = {
 
 const en: QuizUi = {
   title: "Quiz",
-  draft: "A draft — not approved yet",
+  draft: "The whole plan is not approved yet",
   version: "Revision {n} · {date}",
   empty: "The product quiz has not started yet.",
   emptyHint: "Say in the chat: «start the product quiz» — the agent asks the level-1 modules first, then goes deeper level by level.",
@@ -142,7 +143,7 @@ const en: QuizUi = {
 
 const ru: QuizUi = {
   title: "Квиз",
-  draft: "Черновик, ещё не утверждён",
+  draft: "Весь план ещё не утверждён",
   version: "Редакция {n} · {date}",
   empty: "Продуктовый квиз ещё не начат.",
   emptyHint: "Скажите в чате: «начни продуктовый квиз» — агент сначала спросит модули первого уровня, потом пойдёт вглубь уровень за уровнем.",
