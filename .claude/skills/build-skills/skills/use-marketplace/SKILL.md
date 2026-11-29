@@ -44,6 +44,22 @@ pay, open a checkout, install a starter or call the store.
   private repository of the author. The author gives nobody a token: they install the GitHub App «Fractera Starter Reader» on that one
   repository («Only select repositories», GitHub's own page) and take access back by uninstalling it. A public repository needs no App.
 
+### The landing is the author's work — the sale depends on it first of all
+
+Roma, 2026-11-29: «любой кто построит элемент обязан построить его морду, то есть публичную страницу»; «пользователь сам создает landing
+и от того насколько он качественный и привлекательный в первую очередь зависит продажа».
+
+- **The landing is this element's own public page**, built here, by you, with the author's resources. There is no second one: the store
+  shows this very page inside itself, and its link goes into the application. Nobody else makes it, corrects it or translates it.
+- **Say it to the person before they offer:** the shares are 50/50, and whether the starter sells depends first of all on how good and
+  attractive this page is. A template's start page, a technical page or an empty one is not a landing: the element is not ready.
+- **What makes it ready:** it opens by an https link with no sign-in, on a phone and on a computer; in seconds a stranger sees what
+  it is, for whom and what they get on the first day; it says plainly what is not in it and what costs money beside the price; every
+  claim about a foreign service links its primary source; no invented reviews, numbers of buyers or discounts; each of its languages has
+  its own text.
+- **How:** the design pass with the design skill the person approved, the texts through `humanizer`, then look at it yourself (skill
+  `use-eyes`) and show the person. Offering waits for their yes to the page.
+
 ## 5. What is sold, and the money
 
 Starters only — the minimum sufficient function for further development, told plainly; a ready solution is never sold (R-01). One copy
