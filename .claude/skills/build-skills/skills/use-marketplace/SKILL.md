@@ -83,6 +83,9 @@ Starters only — the minimum sufficient function for further development, told 
 per buyer: a bought starter installs again for free (R-05). The author sets a one-time price; free starters exist; shares 50/50; no
 refund unless the law requires it — a failed install is repeated for free. Whoever pays buys for the whole project.
 
+**root is an ordinary custom element** — never a type of starter and never a privilege (Roma, 2026-11-30, Telegram 2285–2287). Whoever
+wants their own site or app buys (or creates) a custom starter and chooses themselves the internet address it answers at.
+
 ## 6. What works today (the core's skill `marketplace` §8 keeps the newest state)
 
 The store's search v2 answers live, its catalogue empty. The client element, the purchase, the install and the sending of applications

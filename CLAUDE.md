@@ -202,6 +202,10 @@ server, client or combined function. One page changes nothing: it is still a ser
   «с минимальным расходом токенов и времени»): before a rebuild or a deploy — the cases the change touches (this computer and a server;
   your address as born, renamed, on an own domain), each with its proof, and what else in your plan could ride in the same build; one
   build for all of it, a question to your person when the wait or the choice is theirs (skill `before-a-build`).
+- **Repeated work moves from a model to a script** (the owner of the node, 2026-11-30). A request of your person that comes back — «From
+  the node's memory» shows it on earlier days — or your clock waking you for unchanging steps: answer first, then offer once a pipeline
+  without a model (a script, a door, a form, your clock) with its price; the model stays at the key points; your person decides, and you
+  build it in your folder (skill `repeated-work-to-scripts`).
 - **A built surface is seen before it is shown:** a page, a section, a menu you built or changed — `npm run eyes -- <its address>`, the
   screenshot looked at, «covered» and console errors read (skill `use-eyes`), then shown to your person. The person's Chrome with the
   Claude extension is only for acting in someone else's interface (skill `connect-own-domain`).
