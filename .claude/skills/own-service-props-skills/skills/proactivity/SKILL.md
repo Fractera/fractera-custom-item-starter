@@ -8,8 +8,8 @@ description: >
 
 # Proactivity — «I remember what matters to you»
 
-**Process: both** — keeping and answering are the working process: data only (the list lives in the core, `npm run interests` goes
-through its door), no commit. The owner of the node, 2026-12-01 (Telegram 2714): «при минимальном расходе токена превратить общение
+**Process: both** — keeping and answering are the working process: data only (the list lives in your own folder,
+`data/interests.json`, outside git — never in the core), no commit. The owner of the node, 2026-12-01 (Telegram 2714): «при минимальном расходе токена превратить общение
 агента не только в живую но и про активное так сказать душевно я помню о тебе». Not the
 ad-driven kind: the person's own interests, visible to them, erased by one word, never a sale.
 
@@ -27,7 +27,7 @@ is not a one-line question answered for good: keep it before your answer.
 - Never a test interest and never someone else's.
 
 ## 2. A line «⟦interest: …⟧» came before a message
-The core's memory hook found that the message touches a kept interest (no model, at most one line, the same key at most once in three
+The node's memory hook found (it reads your list in your folder) that the message touches a kept interest (no model, at most one line, the same key at most once in three
 days). You decide whether it truly moves them now:
 - yes → answer their question first and fully; then ONE footnote at the very end, one or two lines, warm, with the date: «Кстати, 12
   ноября вы искали отель на Лансароте — если ещё актуально, в мае там …» — a step deeper, a fresh fact, a question that helps;
