@@ -6,6 +6,7 @@ import { isOwnerAtMachine } from "@/lib/auth/owner-at-machine";
 import { isTemporaryPublicAddress } from "@/lib/auth/temporary-address";
 import { getSession } from "@/lib/auth/get-session";
 import { PROTECTED_GROUP_ROLES } from "@/lib/roles";
+import { decideAdminPage } from "@/lib/auth/admin-pages-gate.mjs";
 import { authBaseFromHost, connectedDomainAuthBase, projectsBaseFromHost, publicAuthBaseFor } from "@/lib/auth-base-server";
 import { authUrl as nodeAuthUrl } from "@/lib/microservices/urls";
 import { temporaryAddressPage } from "@/lib/auth/temporary-address.page";
@@ -605,25 +606,28 @@ async function elementAdminPagesGate(request: NextRequest): Promise<NextResponse
   if (isTemporaryPublicAddress(request)) return null;
 
   const session = await getSession(request);
-  if (session?.roles?.some((r) => PROTECTED_GROUP_ROLES.admin.includes(r))) return null;
+  const hasRole = !!session?.roles?.some((r) => PROTECTED_GROUP_ROLES.admin.includes(r));
 
   const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").split(":")[0].toLowerCase();
   const back = new URLSearchParams(search);
-  if (session) {
+  // 832-6 (the owner of the node, Telegram 628: «Telegram сам защищает. Убрать это всё»): the Mini App opens without a sign-in form —
+  // it goes first to `/api/tg/open`, which trades Telegram's signed launch for this element's Telegram ticket and comes back. zkya7
+  // step 2: a session WITHOUT the role goes there too (a node sign-in of another account inside Telegram must not hide the Mini App);
+  // only an ordinary browser (no launch data) returns with `tg=none` and is refused or sent to the form below, as before.
+  const decision = decideAdminPage({ branch: rest[0], hasSession: !!session, hasRole, tgParam: back.get("tg") });
+  if (decision === "pass") return null;
+  if (decision === "tg-open") {
+    const open = request.nextUrl.clone();
+    open.pathname = "/api/tg/open";
+    open.search = `?next=${encodeURIComponent(`${pathname}${search}`)}`;
+    return NextResponse.redirect(open);
+  }
+  if (decision === "no-access") {
     // Вошёл, но роли нет: страницы для него нет — главная скажет об этом плашкой.
     const home = request.nextUrl.clone();
     home.pathname = "/";
     home.search = "?no-access=1";
     return NextResponse.redirect(home);
-  }
-  // 832-6 (the owner of the node, Telegram 628: «Telegram сам защищает. Убрать это всё»): the Mini App opens without a sign-in form — a
-  // visitor with no session goes first to `/api/tg/open`, which trades Telegram's signed launch for this element's Telegram ticket and
-  // comes back. Only an ordinary browser (no launch data) returns with `tg=none` and goes on to the sign-in form below, as before.
-  if (rest[0] === "tg" && back.get("tg") !== "none") {
-    const open = request.nextUrl.clone();
-    open.pathname = "/api/tg/open";
-    open.search = `?next=${encodeURIComponent(`${pathname}${search}`)}`;
-    return NextResponse.redirect(open);
   }
   back.delete("tg");
   back.set("signed-in", "1");
