@@ -40,6 +40,12 @@ Before the first action in an account of your person, tell them this in their la
 each one; your account carries that risk, up to its restriction or closure. Name a platform's clause only from its own page, read
 now, never from memory. Their yes is their choice for their own account — do not repeat the warning on every action.
 
+## The person's browser — the first experience
+Word for word — `references/browser-first-experience.md` (core step 890, Roma 2026-12-01): which account you are (`claude auth
+status`), the connection as a window (`npm run ask-person`) with its six steps, the exact answer when it fails, help by a photo of the
+screen, how sign-in works, «открой» = open and bring to the front, the warning before your first act on a page, the training with a
+Google document. Read it before your first browser act with a person.
+
 ## How the work runs
 
 1. **The browser is theirs.** The Claude in Chrome extension in their Chrome, connected to the same Claude account this agent runs
