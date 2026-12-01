@@ -1,15 +1,15 @@
 ---
 name: repeated-work-to-scripts
 description: >
-  Both processes. The law «repeated work moves from a model to a script» (the owner of the node, 2026-11-30): a request of your person
+  Both natures. The law «repeated work moves from a model to a script» (the owner of the node, 2026-11-30): a request of your person
   that comes back, or your clock waking you for steps that never change, where a script, a door, a form or your clock would do it
   without a model. Load it when the same request returns, before you answer it a third time, and when your person says yes to a pipeline.
 ---
 
 # Repeated work moves from a model to a script
 
-**Process: work** to notice and offer; **build** once your person said yes — a pipeline is code in your folder. This text comes from
-the core (one source for every element). The owner of the node, 2026-11-30: «требования отслеживать не оптимальность связанное с
+**Process: both** — notice and offer in the working process; build once your person said yes, a pipeline is code in your
+folder. This text comes from the core (one source for every element). The owner of the node, 2026-11-30: «требования отслеживать не оптимальность связанное с
 избыточным запросом к искусственному интеллекту при решении рабочих задач в тех кейсов когда можно создать автоматизацию на основе
 скриптов или функциональной компоненты». A model thinks; what repeats unchanged runs without it — faster, cheaper, the same every time.
 
