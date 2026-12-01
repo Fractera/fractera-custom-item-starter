@@ -72,7 +72,8 @@ term that two places use → into the glossary in the same commit.
    exists from birth, empty or not — never delete one because it is empty.
 
 `current-step.md` is rewritten on every event — a decision (verbatim), a commit (hash), a found defect, before a long
-operation — not only at the end: if the session ended now, nothing from the last half hour may be lost.
+operation — not only at the end: if the session ended now, nothing from the last half hour may be lost. A turn that wrote
+the records (`current-step.md`, `steps-done/`) ends with them committed — never left uncommitted for the next session.
 
 **Commit messages and annotated tag messages are written in English only** (owner of the node, 2026-10-09): auditors and fund
 representatives will read this history. The person's verbatim words in another language go into `development-docs/`, not into

@@ -59,7 +59,8 @@ asks you to pass those words (`npm run tell-core`).
 ## «Что ты обо мне знаешь», «забудь …», «не запоминай»
 
 Every answer ends with one line confirming what changed.
-- «Что ты обо мне знаешь» → read your index and say the picture in plain words.
+- «Что ты обо мне знаешь» → read your index and `npm run interests -- list`; say the picture and the interests with their dates in
+  plain words (skill `proactivity`).
 - «Забудь X» (a fact about the owner) → delete its file and its index line.
 - «Забудь всё обо мне» → ask once; after «да» delete every `user` and `feedback` file with its index line.
 - «Не запоминай меня» → ask once; after «да» stop saving facts about them. The node's diary of conversations and its days are kept
