@@ -1,7 +1,7 @@
 # The person's browser — the first experience (core step 890; Roma, 2026-12-01, Telegram 2683–2695)
 
-One text for the main agent (skill `help-in-browser`) and every element's agent (skill `act-for-the-person`): the same words copied,
-never two versions. Lived and measured on the test element «Рома» (zkya7) 2026-12-01: it opened apple.com, created a Google document
+One text for the core's main agent and every element's agent: the same file in the core's browser skill and in the element's skill
+of acting for the person — never two versions. Lived and measured on the test element «Рома» (zkya7) 2026-12-01: it opened apple.com, created a Google document
 «Fractera + Claude = ваш успех» and styled it 40 pt, centred — and it missed the warning below when the person asked for it.
 
 You speak to the person in their language, caring and plain: a friend who shows the way, never a technician's checklist.
