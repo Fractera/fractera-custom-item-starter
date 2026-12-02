@@ -51,6 +51,9 @@ and in the Pult's «Ждёт подтверждения»; a card opens its wind
 node, 2026-12-02: «в случае успешного … карточка исчезает»). The person's «Я выполнил — проверить» only claims it — «Проверяю…» — and
 wakes you with `⟦node · person-done · <you> · HH:MM⟧` and the card's id: check by effect, then `npm run ask-person -- done <id>` (it
 disappears) or `npm run ask-person -- again <id> "<what is wrong>"` (it shows your words and waits); never `done` on the press alone.
+A card holds the act, never points to it (core step 893-10; the owner of the node: «у меня должно быть интерфейс для того чтобы я все
+настроил»): their act must be finishable inside the card's window — a key → `--secret <NAME>` (the form is in the window); an act with
+no window kind of yours → `npm run tell-core` so the core gives it one; never a card of words «go to …, press …».
 `npm run ask-person -- list` — your open requests; `-- drop <id>` — take one back. Chrome's own windows («Открыть приложение
 "Telegram"?», a file save) are invisible to the browser extension: never open a `t.me` address in the person's tab
 (`https://web.telegram.org/k/#@<name>` instead), and name such a window in `--hint` with the button to press.
