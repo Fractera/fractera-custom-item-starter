@@ -9,6 +9,8 @@ export type TgAgentUi = {
   natives: string; more: string; less: string; off: string
   online: string; windowOf: string; usedOf: string; asks: string; asksCount: string; asksNone: string; badge: { coding: string; waiting: string; sleeping: string }
   modelPick: string; effortPick: string; effortFixed: string; switchTo: string; switching: string; willSwitch: string; asleepNoSwitch: string; switchFailed: string
+  /** 898-6 (core step 898; Roma 3034): the account the agent runs on does not work — the crimson card instead of the fuel */
+  inactive: string; none: string; inactiveWhy: string; noneWhy: string; signIn: string; nodeOnly: string
 }
 
 const en: TgAgentUi = {
@@ -24,6 +26,10 @@ const en: TgAgentUi = {
   modelPick: "Model", effortPick: "Effort", effortFixed: "This model runs on effort medium.", switchTo: "Switch", switching: "Switching…",
   willSwitch: "I switch to {m} when the current turn ends", asleepNoSwitch: "The agent is asleep — write to it, and the model can be changed.",
   switchFailed: "It did not go through — try again.",
+  inactive: "Subscription inactive", none: "No Claude subscription",
+  inactiveWhy: "Claude does not accept this agent's sign-in: it expired, was revoked, or a payment did not go through. The agent cannot answer until it signs in again.",
+  noneWhy: "The agent is not signed in to a Claude account and cannot work.", signIn: "Sign in to Claude",
+  nodeOnly: "The agent runs on the node's subscription — the node's architect signs it in from the main bot's Panel.",
 }
 
 const ru: TgAgentUi = {
@@ -39,6 +45,10 @@ const ru: TgAgentUi = {
   modelPick: "Модель", effortPick: "Усилие", effortFixed: "У этой модели усилие medium.", switchTo: "Переключить", switching: "Переключаю…",
   willSwitch: "Переключусь на {m}, когда закончу текущий ход", asleepNoSwitch: "Агент спит — напишите ему, и модель можно будет сменить.",
   switchFailed: "Не вышло — попробуйте ещё раз.",
+  inactive: "Подписка неактивна", none: "Нет подписки Claude",
+  inactiveWhy: "Claude не принимает вход этого агента: срок входа истёк, вход отозван или не прошла оплата. Агент не ответит, пока не войдёт заново.",
+  noneWhy: "Агент не вошёл в аккаунт Claude и не может работать.", signIn: "Войти в Claude",
+  nodeOnly: "Агент работает на подписке узла — войти в неё может архитектор узла из Пульта главного бота.",
 }
 
 const ALL: Record<string, TgAgentUi> = { en, ru }

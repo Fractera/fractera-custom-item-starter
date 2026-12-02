@@ -7,6 +7,7 @@
 import { ChevronRight } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -20,7 +21,8 @@ import type { TgWaitUi } from "./tg-wait.i18n"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 
 type Window = { used: number; resetsAt: string | null } | null
-type Answer = { agent: Agent & { email?: string | null }; live: boolean; context: { percent: number; size: number | null; used?: number | null } | null; limits: { fiveHour: Window; sevenDay: Window } | null; asks?: WaitAsk[]; notices?: WaitNotice[]; natives?: { name: string; description: string | null; on: boolean }[] }
+type Claude = { state: "ok" | "none" | "inactive" | "limit"; until: string | null; at: string | null }
+type Answer = { agent: Agent & { email?: string | null; claude?: Claude; signIn?: string | null }; live: boolean; context: { percent: number; size: number | null; used?: number | null } | null; limits: { fiveHour: Window; sevenDay: Window } | null; asks?: WaitAsk[]; notices?: WaitNotice[]; natives?: { name: string; description: string | null; on: boolean }[] }
 
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (h, k: string) => (k in v ? String(v[k]) : h))
 /** The Pult's rule of the context colour: calm to half, warm to three quarters, hot after. */
@@ -43,6 +45,21 @@ function Native({ n, i, ui }: { n: { name: string; description: string | null; o
     <div className={cn("flex flex-col gap-0.5 px-4 py-3", i > 0 && "border-border border-t")} data-block="tg-home-native">
       <span className="flex items-center justify-between gap-2 font-medium text-[length:var(--fs-body)]">{n.name}{n.on ? null : <Badge data-block="sqtur" variant="secondary">{ui.off}</Badge>}</span>
       {n.description ? <Small data-block="tgh13" className="line-clamp-2">{n.description}</Small> : null}
+    </div>
+  )
+}
+
+/** 898-6 (core step 898; Roma 3034: «вместо информации о том какая у него подписка будет показано окно аналогичное … лимит исчерпан»): the
+ *  account the agent runs on does not work — crimson in place of the fuel; «Войти в Claude» goes to the core's sign-in page, carrying this
+ *  launch's signed data (the hash), so the core checks the same bot. No link (the node's account) — who signs it in, in one line. */
+function ClaudeOut({ c, signIn, ui }: { c: Claude; signIn: string | null; ui: TgAgentUi }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-xl bg-(--tg-tile-red) px-4 py-4 text-(--tg-tile-fg)" data-block="tg-home-claude-out" data-claude-state={c.state}>
+      <Metric data-block="tghc1" className="text-[length:var(--fs-h2)]">{c.state === "none" ? ui.none : ui.inactive}</Metric>
+      <span className="text-[length:var(--fs-body)] text-pretty">{c.state === "none" ? ui.noneWhy : ui.inactiveWhy}</span>
+      {signIn
+        ? <Button className="mt-1 bg-(--tg-tile-fg) text-(--tg-tile-red) hover:bg-(--tg-tile-fg)/90" data-block="tg-home-claude-signin" onClick={() => window.location.assign(`${signIn}${window.location.hash}`)} size="lg">{ui.signIn}</Button>
+        : <span className="text-[length:var(--fs-small)] text-pretty opacity-90">{ui.nodeOnly}</span>}
     </div>
   )
 }
@@ -78,6 +95,7 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
     </div>
   )
   const asks = got.asks ?? []
+  const out = a.claude && (a.claude.state === "none" || a.claude.state === "inactive") ? a.claude : null
   return (
     <div className="flex flex-col gap-6" data-block="tg-home-agent">
       <Small data-block="tg-home-online" className="-mt-4 flex items-center gap-1.5 px-4">
@@ -97,6 +115,7 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
         <CollapsibleContent data-block="t8zgb">{open ? <TgModelPick agent={a} lang={lang} onDone={load} ui={ui} /> : null}</CollapsibleContent>
       </Collapsible>
       <Group title={ui.fuel}>
+        {out ? <ClaudeOut c={out} signIn={a.signIn ?? null} ui={ui} /> : null}
         <div className="flex flex-col gap-1 rounded-xl bg-[var(--tg-card)] px-4 py-3" data-block="tg-home-context">
           <Small data-block="tgh07">{c?.size ? fill(ui.windowOf, { size: c.size.toLocaleString(lang) }) : ui.window}</Small>
           {c ? (
@@ -107,10 +126,12 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
             </>
           ) : <Small data-block="tgh10">{ui.noWindow}</Small>}
         </div>
-        <div className="grid grid-cols-2 gap-4 rounded-xl bg-[var(--tg-card)] px-4 py-3" data-block="tg-home-limits">
-          {w(got.limits?.fiveHour ?? null, ui.fiveHour)}
-          {w(got.limits?.sevenDay ?? null, ui.sevenDay)}
-        </div>
+        {out ? null : (
+          <div className="grid grid-cols-2 gap-4 rounded-xl bg-[var(--tg-card)] px-4 py-3" data-block="tg-home-limits">
+            {w(got.limits?.fiveHour ?? null, ui.fiveHour)}
+            {w(got.limits?.sevenDay ?? null, ui.sevenDay)}
+          </div>
+        )}
       </Group>
       {/* 893 (Roma 2827, 2849, 2860, 2864): two carousels — the cards for the person's hands and the notices; a card opens its window */}
       <TgWait asks={asks} dialogUi={dialogUi} lang={lang} notices={got.notices ?? []} reload={load} title={(n) => (n ? fill(ui.asksCount, { n }) : ui.asks)} ui={waitUi} />
