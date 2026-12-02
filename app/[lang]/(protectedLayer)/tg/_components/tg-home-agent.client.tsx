@@ -109,12 +109,21 @@ export function TgHomeAgent({ lang, ui }: { lang: string; ui: TgAgentUi }) {
           {w(got.limits?.sevenDay ?? null, ui.sevenDay)}
         </div>
       </Group>
-      <Group title={ui.asks}>
-        <div className="flex flex-col rounded-xl bg-[var(--tg-card)]" data-block="tg-home-asks">
-          {asks.length ? asks.map((x, i) => (
-            <p data-block="tgh11" className={cn("px-4 py-3 text-[length:var(--fs-body)]", i > 0 && "border-border border-t")} key={`${x.at}-${i}`}>{x.text}</p>
-          )) : <Small data-block="tgh12" className="px-4 py-3">{ui.asksNone}</Small>}
-        </div>
+      {/* 893 (Roma 2827, 2849): the count in the title; two or more cards — one sideways row that snaps, 85% wide so the next peeks */}
+      <Group title={asks.length ? fill(ui.asksCount, { n: asks.length }) : ui.asks}>
+        {asks.length ? (
+          <div className={cn("flex gap-2", asks.length > 1 && "snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden")} data-block="tg-home-asks">
+            {asks.map((x, i) => (
+              <div className={cn("min-w-0 rounded-xl bg-[var(--tg-card)] px-4 py-3", asks.length > 1 ? "flex-[0_0_85%] snap-start" : "flex-1")} data-block="tg-home-ask" key={`${x.at}-${i}`}>
+                <p data-block="tgh11" className="text-[length:var(--fs-body)] text-pretty">{x.text}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-xl bg-[var(--tg-card)]" data-block="tg-home-asks">
+            <Small data-block="tgh12" className="block px-4 py-3">{ui.asksNone}</Small>
+          </div>
+        )}
       </Group>
     </div>
   )
