@@ -113,5 +113,7 @@ export function TgBridge({ home }: { home: string }) {
   }, [])
   // 821: Telegram's own Back button — on every screen but the Mini App's home.
   useEffect(() => { tgPost("web_app_setup_back_button", { is_visible: path !== home }) }, [path, home])
+  // 893-9: the signed launch is kept for this tab — the core's key form checks it with this element's bot (`tg-wait.client.tsx`)
+  useEffect(() => { try { const d = new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData"); if (d) sessionStorage.setItem("tg-init", d) } catch { /* no storage */ } }, [])
   return null
 }

@@ -5,6 +5,8 @@
 import { elementName } from "../../../_libs/element-name"
 import { TgHomeAgent, TgNatives } from "../../../_components/tg-home-agent.client"
 import { tgAgentUi } from "../../../_components/tg-agent.i18n"
+import { tgWaitUi } from "../../../_components/tg-wait.i18n"
+import { appDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { TgHead } from "../../../_components/tg-head.client"
 import { TgIntro } from "../../../_components/tg-intro.client"
 import { TgSearch } from "../../../_components/tg-search.client"
@@ -27,7 +29,7 @@ export function Widget({ lang }: { lang: string }) {
       <TgHead line={ui.line} refresh={ui.refresh} title={elementName(lang)} />
       <div className="flex flex-col gap-6 px-3" data-block="tg-home-body">
         <TgSearch lang={lang} ui={ui.search} />
-        <TgHomeAgent lang={lang} ui={tgAgentUi(lang)} />
+        <TgHomeAgent dialogUi={appDialogUi(lang)} lang={lang} ui={tgAgentUi(lang)} waitUi={tgWaitUi(lang)} />
         <TgIntro ui={tgIntroUi(lang)} />
         <TgGroup title={ui.sections}>
           <TgRows

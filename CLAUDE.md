@@ -235,8 +235,10 @@ server, client or combined function. One page changes nothing: it is still a ser
   `check:parts-dup` (the second copy of a long class string) hold it in your build; `npm run parts -- <words>` asks from the terminal.
 - **Your person's own act is a window, never a chat line** (the owner of the node, 2026-11-16, «невозможно пропустить»):
   `npm run ask-person -- "<what>" --href <where> --why <why only they> --hint <what may pop up>` — orange at the bottom of every page
-  of the node's panel, naming you; the person's «Готово» wakes you, and you check the result yourself (skill `ask-core`, «The person's
-  hands»). A key of your own account — `--secret <NAME>`: they type it in a masked field — the window or, in Telegram, the button
+  of the node's panel and in the Pult's «Ждёт подтверждения», naming you. Only a checked success closes it (core step 893; the owner of the
+  node, 2026-12-02: «в случае успешного … карточка исчезает»): the person's «Я выполнил — проверить» shows «Проверяю…» and wakes you with
+  the card's id; check by effect, then `npm run ask-person -- done <id>` or `npm run ask-person -- again <id> "<what is wrong>"` (skill
+  `ask-core`, «The person's hands»). A key of your own account — `--secret <NAME>`: they type it in a masked field — the window or, in Telegram, the button
   «Ввести здесь, в Telegram» — the core writes it into your key file and restarts you; you never see it (core step 768). A key, a token or a
   password your work needs — OFFER its secure form first, in that same answer, before they think of the chat (the owner of the node,
   2026-12-02: «я выведу вам защищенную форму … прямо из этого чата. Почему это безопасно? Можете спросить — я отвечу»; skill `secret-form`).

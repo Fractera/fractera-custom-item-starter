@@ -1,0 +1,30 @@
+// Words of the Mini App's two carousels and the card's window (core step 893-9). `en` base, `ru` translation; the screen passes one
+// language to the island as a prop — the island imports only the type.
+export type TgWaitUi = {
+  notices: string; kinds: Record<"key" | "link" | "ask" | "cmd", string>; nkinds: Record<string, string>
+  actKey: string; actOpen: string; actClaim: string; actPage: string; checking: string; claimNote: string; againWas: string
+  copy: string; copied: string; keyLead: string; keyWhere: string; keyInBot: string; understood: string; closed: string; failed: string
+}
+
+const en: TgWaitUi = {
+  notices: "Notices · {n}", kinds: { key: "🔑 Key", link: "🔗 Link", ask: "✋ Request", cmd: "💻 Command" },
+  nkinds: { reminder: "⏰ Reminder", memory: "🟢 Deep memory", work: "⚙️ Working process", missed: "⚠️ An entry did not run", load: "📊 Node load" },
+  actKey: "Enter the key", actOpen: "Open", actClaim: "I did it — check", actPage: "Open the page", checking: "Checking…",
+  claimNote: "The card closes by itself once the element's agent has checked the result. The press alone never closes it.", againWas: "Not done",
+  copy: "Copy", copied: "Copied", keyLead: "The key goes straight into the node's secure form — past the chat, past the agents; no model ever sees it.",
+  keyWhere: "Where to get it", keyInBot: "Open the form with «🔒 Enter here, in Telegram» under the bot's message — this Mini App was opened too long ago.",
+  understood: "Got it", closed: "✓ Done — the card is closed", failed: "Not done: {reason}",
+}
+
+const ru: TgWaitUi = {
+  notices: "Уведомления · {n}", kinds: { key: "🔑 Ключ", link: "🔗 Ссылка", ask: "✋ Просьба", cmd: "💻 Команда" },
+  nkinds: { reminder: "⏰ Напоминание", memory: "🟢 Глубокая память", work: "⚙️ Рабочий процесс", missed: "⚠️ Запись не сработала", load: "📊 Нагрузка узла" },
+  actKey: "Ввести ключ", actOpen: "Открыть", actClaim: "Я выполнил — проверить", actPage: "Открыть страницу", checking: "Проверяю…",
+  claimNote: "Карточка закроется сама, когда агент элемента проверит результат. Само нажатие её не закрывает.", againWas: "Не получилось",
+  copy: "Скопировать", copied: "Скопировано", keyLead: "Ключ уйдёт прямо в защищённую форму узла — мимо чата и мимо агентов, ни одна модель его не видит.",
+  keyWhere: "Где взять", keyInBot: "Откройте форму кнопкой «🔒 Ввести здесь, в Telegram» под сообщением бота: это мини-приложение открыто слишком давно.",
+  understood: "Понятно", closed: "✓ Готово — карточка закрыта", failed: "Не получилось: {reason}",
+}
+
+const ALL: Record<string, TgWaitUi> = { en, ru }
+export const tgWaitUi = (lang: string): TgWaitUi => ALL[lang] ?? en

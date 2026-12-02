@@ -47,18 +47,20 @@ only agents talk to agents (`CLAUDE.md`, section 7).
 A step only your person may do — a password, a sign-in, a code, a /start, an irreversible click — is never a line in your chat: `npm run
 ask-person -- "<what to do, in the person's language>" --href <the page or https address> --why "<why only they can>" --hint "<what may
 pop up on the way and what to press>"`. The core shows an orange window at the bottom of every page of the node's panel, naming you,
-until the person presses «Готово»; the press wakes you with `⟦node · person-done · <you> · HH:MM⟧` — check the result yourself, then go
-on (the owner of the node, 2026-11-16: «уведомление на экране которое невозможно пропустить … и подтвердить о его завершении»).
+and in the Pult's «Ждёт подтверждения»; a card opens its window, and only a checked success closes it (core step 893; the owner of the
+node, 2026-12-02: «в случае успешного … карточка исчезает»). The person's «Я выполнил — проверить» only claims it — «Проверяю…» — and
+wakes you with `⟦node · person-done · <you> · HH:MM⟧` and the card's id: check by effect, then `npm run ask-person -- done <id>` (it
+disappears) or `npm run ask-person -- again <id> "<what is wrong>"` (it shows your words and waits); never `done` on the press alone.
 `npm run ask-person -- list` — your open requests; `-- drop <id>` — take one back. Chrome's own windows («Открыть приложение
 "Telegram"?», a file save) are invisible to the browser extension: never open a `t.me` address in the person's tab
 (`https://web.telegram.org/k/#@<name>` instead), and name such a window in `--hint` with the button to press.
 
 ## The person's hands in Telegram (core step 761-16b)
 
-When your person has a bot (yours, or the node's main bot), `ask-person` also sends them ONE message there with a reply button
-«Готово · <id>»; `--copy "<command>"` puts a command apart, with a copy button in the window. Their press arrives to you as a plain
-message «Готово · <id>» → `npm run ask-person -- done <id>` (`===ASK_ALREADY===` — closed in the panel already: say so), then check
-the result yourself.
+When your person has a bot (yours, or the node's main bot), `ask-person` also sends them ONE message there with «📲 Открыть» — it opens
+the card's window (your Mini App's when the message is your bot's, the Pult's when it is the main bot's); `--copy "<command>"` puts a
+command apart, with a copy button in the window. A «Готово · <id>» typed by hand still arrives as a message → check the result first,
+then `npm run ask-person -- done <id>` (`===ASK_ALREADY===` — closed already: say so).
 
 ## A key of yours — typed in the window (core step 768)
 

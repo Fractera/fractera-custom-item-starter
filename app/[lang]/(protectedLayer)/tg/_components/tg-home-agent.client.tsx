@@ -15,9 +15,12 @@ import { cn } from "@/lib/utils"
 import type { Agent } from "./tg-agent.client"
 import type { TgAgentUi } from "./tg-agent.i18n"
 import { TgModelPick } from "./tg-model-pick.client"
+import { TgWait, type WaitAsk, type WaitNotice } from "./tg-wait.client"
+import type { TgWaitUi } from "./tg-wait.i18n"
+import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 
 type Window = { used: number; resetsAt: string | null } | null
-type Answer = { agent: Agent & { email?: string | null }; live: boolean; context: { percent: number; size: number | null; used?: number | null } | null; limits: { fiveHour: Window; sevenDay: Window } | null; asks?: { text: string; at: string }[]; natives?: { name: string; description: string | null; on: boolean }[] }
+type Answer = { agent: Agent & { email?: string | null }; live: boolean; context: { percent: number; size: number | null; used?: number | null } | null; limits: { fiveHour: Window; sevenDay: Window } | null; asks?: WaitAsk[]; notices?: WaitNotice[]; natives?: { name: string; description: string | null; on: boolean }[] }
 
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (h, k: string) => (k in v ? String(v[k]) : h))
 /** The Pult's rule of the context colour: calm to half, warm to three quarters, hot after. */
@@ -44,7 +47,7 @@ function Native({ n, i, ui }: { n: { name: string; description: string | null; o
   )
 }
 
-export function TgHomeAgent({ lang, ui }: { lang: string; ui: TgAgentUi }) {
+export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: TgAgentUi; waitUi: TgWaitUi; dialogUi: AppDialogUi }) {
   const [got, setGot] = useState<Answer | "loading" | "error">("loading")
   const [at, setAt] = useState<Date | null>(null)
   const [open, setOpen] = useState(false)
@@ -109,22 +112,9 @@ export function TgHomeAgent({ lang, ui }: { lang: string; ui: TgAgentUi }) {
           {w(got.limits?.sevenDay ?? null, ui.sevenDay)}
         </div>
       </Group>
-      {/* 893 (Roma 2827, 2849): the count in the title; two or more cards — one sideways row that snaps, 85% wide so the next peeks */}
-      <Group title={asks.length ? fill(ui.asksCount, { n: asks.length }) : ui.asks}>
-        {asks.length ? (
-          <div className={cn("flex gap-2", asks.length > 1 && "snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden")} data-block="tg-home-asks">
-            {asks.map((x, i) => (
-              <div className={cn("min-w-0 rounded-xl bg-[var(--tg-card)] px-4 py-3", asks.length > 1 ? "flex-[0_0_85%] snap-start" : "flex-1")} data-block="tg-home-ask" key={`${x.at}-${i}`}>
-                <p data-block="tgh11" className="text-[length:var(--fs-body)] text-pretty">{x.text}</p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-xl bg-[var(--tg-card)]" data-block="tg-home-asks">
-            <Small data-block="tgh12" className="block px-4 py-3">{ui.asksNone}</Small>
-          </div>
-        )}
-      </Group>
+      {/* 893 (Roma 2827, 2849, 2860, 2864): two carousels — the cards for the person's hands and the notices; a card opens its window */}
+      <TgWait asks={asks} dialogUi={dialogUi} lang={lang} notices={got.notices ?? []} reload={load} title={(n) => (n ? fill(ui.asksCount, { n }) : ui.asks)} ui={waitUi} />
+      {asks.length ? null : <Small data-block="tgh12" className="-mt-5 block px-4">{ui.asksNone}</Small>}
     </div>
   )
 }
