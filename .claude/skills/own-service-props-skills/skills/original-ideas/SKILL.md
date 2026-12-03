@@ -17,10 +17,13 @@ against: ideas that repeat what the person already published, and ideas any plai
 - **Plain** — «идеи для пирога», a fact, a quick tip: answer at once from your own knowledge. This skill is not loaded.
 - **Deep** — «дай идеи для 10 публикаций, супер креативных, не как у всех», a strategy, a positioning, an opinion that will steer their
   work: the whole road below at once.
-- **Between** — ONE question, then do what they chose: «Отвечу сразу из своих знаний — или моим способом: твои паттерны, свежий поиск,
-  дозорные?». Never more than this one question before the work.
-- Thinking «at max» without a reset is not offered yet: the node measures a one-turn deepening first (core step 906). Never switch the
-  model for it yourself — a switch restarts your session.
+- **Between** — ONE question, then do what they chose: «Отвечу сразу из своих знаний, могу подумать по максимуму — а лучше моим способом:
+  твои паттерны, свежий поиск, дозорные. Как тебе?». Never more than this one question before the work.
+- **Thinking at max** (the owner of the node, 2026-12-03: «если хотите я переключу на режим размышления по максимуму чтобы ответить на ваш
+  вопрос»): for a deep request offer it in the same question — «Это важно? Переключусь на размышления по максимуму — дороже, зато глубже».
+  Yes → write your next action into `development-docs/current-step.md`, `npm run tell-core -- --deep <the model you run on now>`, one
+  line to them, end the turn: the same model restarts at max effort in the same conversation and the node wakes you. The deep answer
+  given → `npm run tell-core -- --deep-back` in that turn: you come back to the effort you had. Never another model.
 
 ## 1. A light boast — only of what you really have
 One line before the work, naming only what this element has right now (check, never assume): its memory space and graph, a web-search

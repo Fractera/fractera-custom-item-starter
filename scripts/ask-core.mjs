@@ -92,6 +92,42 @@ if (process.argv.includes('--reset')) {
     fail(`the core did not answer at ${at} — ${e instanceof Error ? e.message : e}`)
   }
 }
+// Core step 906 (the owner, 2026-12-03, Telegram 3413: «если хотите я переключу на режим размышления по максимуму чтобы ответить на ваш
+// вопрос»): `--deep <opus|sonnet|haiku>` — the same model you run on now, thinking at max: the core's door POST /api/agents/session
+// { action: model, model, effort: max, continue: true } for THIS element; when your turn ends the session restarts on it and the same
+// conversation goes on, the node wakes it with one line. The model is kept in your data (`deep.json`). `--deep-back` — the same model on
+// its usual effort when your deep answer is given; nobody wakes it — it waits for your person's next words.
+if (process.argv.includes('--deep') || process.argv.includes('--deep-back')) {
+  const me = ownId()
+  const at = coreUrl()
+  const nodeKey = env.SETTINGS_SECRET?.trim()
+  if (!me) fail('this element has no id (OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json → id)')
+  if (!at || !nodeKey) fail('the core is unknown here (NODE_DOMAIN_FILE → logs/runtime.json, SETTINGS_SECRET in .env.local)')
+  const dataDir = env.SERVICE_DATA_DIR?.trim() || join(root, 'data')
+  const file = join(dataDir, 'deep.json')
+  const back = process.argv.includes('--deep-back')
+  const door = (body) => fetch(`${at}/api/agents/session`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-node-key': nodeKey }, body: JSON.stringify({ service: me, ...body }), signal: AbortSignal.timeout(15000) })
+  let model = null
+  let effortBefore = null
+  if (back) { try { ({ model, effortBefore } = JSON.parse(readFileSync(file, 'utf8'))) } catch { fail('not deepened now (no deep.json) — nothing to return') } }
+  else {
+    model = process.argv[process.argv.indexOf('--deep') + 1]
+    // the effort you run on now, from the core (its record of your session) — the way back restores exactly it
+    try { const st = await (await door({ action: 'status' })).json(); if (typeof st.effort === 'string' && st.effort !== 'default') effortBefore = st.effort } catch { /* the model's usual effort on the way back */ }
+  }
+  if (!['opus', 'sonnet', 'haiku'].includes(model)) fail('--deep <opus|sonnet|haiku> — the model you run on now (your system prompt names it)')
+  try {
+    const r = await door({ action: 'model', model, ...(back ? (effortBefore ? { effort: effortBefore } : {}) : { effort: 'max', continue: true }) })
+    const b = await r.json().catch(() => ({}))
+    if (!b.ok) fail(`the core answered ${r.status}: ${b.reason ?? 'no reason'}`)
+    const { mkdirSync, writeFileSync, rmSync } = await import('node:fs')
+    if (back) { rmSync(file, { force: true }); console.log(`===DEEP_BACK_OK=== when this turn ends you run on ${model} at ${effortBefore ?? 'its usual effort'} again, the conversation goes on; nobody wakes you — your person's next words do`) }
+    else { mkdirSync(dataDir, { recursive: true }); writeFileSync(file, JSON.stringify({ model, effortBefore, at: new Date().toISOString() }) + '\n'); console.log(`===DEEP_OK=== when this turn ends you restart on ${model} at max effort in the same conversation and the node wakes you with one line: write your next action into development-docs/current-step.md now, tell your person one line, end the turn; after the deep answer — npm run tell-core -- --deep-back`) }
+    process.exit(0)
+  } catch (e) {
+    fail(`the core did not answer at ${at} — ${e instanceof Error ? e.message : e}`)
+  }
+}
 const words = process.argv.slice(2).filter((a) => !['--reply', '--tell', '--alarm'].includes(a)).join(' ').replace(/\s+/g, ' ').trim()
 const limit = reply ? 1500 : tell ? 1000 : 600
 if (words.length < (tell ? 2 : 10)) fail(reply ? 'reply-core -- "<the result of the task, a few lines>"' : tell ? 'tell-core -- [--alarm] "<the words for the architect>"' : 'ask-core -- "<one question in English, with the words of the area>"')
