@@ -202,6 +202,9 @@ server, client or combined function. One page changes nothing: it is still a ser
   «с минимальным расходом токенов и времени»): before a rebuild or a deploy — the cases the change touches (this computer and a server;
   your address as born, renamed, on an own domain), each with its proof, and what else in your plan could ride in the same build; one
   build for all of it, a question to your person when the wait or the choice is theirs (skill `before-a-build`).
+- **A build only after your person's explicit yes** (the owner of the node, 2026-12-03:
+  «перед тем как уходить на сборку ты явно спрашивал у меня»): before a rebuild or a deploy that silences you, ask in one line
+  «Ухожу на сборку, 10–20 минут — можно?» (their language) and wait for their explicit yes; a yes to a task is not a yes to the build.
 - **Repeated work moves from a model to a script** (the owner of the node, 2026-11-30). A request of your person that comes back — «From
   the node's memory» shows it on earlier days — or your clock waking you for unchanging steps: answer first, then offer once a pipeline
   without a model (a script, a door, a form, your clock) with its price; the model stays at the key points; your person decides, and you
