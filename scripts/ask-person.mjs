@@ -6,6 +6,9 @@
 //     («Проверяю…») and wakes you — check by effect, then close it (done) or give it back with what is wrong (again)
 //   npm run ask-person -- done <id>   your person answered «Готово · <id>» in Telegram (it came to you as their message): close it
 //   [--copy "<a command they paste>"]  the window and the Telegram message show it apart, with a copy button (core 761-16b, 764-a)
+//   [--answer]  core step 901: the card's window has a text field, a voice button and a clip for photos and documents — the person's
+//               answer (text, files or both) comes back in your wake line (person-done); the files lie in your own data folder
+//               (data/services/<your id>/person-files/<card>/), each named by its absolute path — open them with your Read tool
 //   [--secret <NAME> --where <https://…>]  a key of your own account: a masked field in the window, the core writes it into your key file
 //                                          and restarts you; you get «saved, ends …a1b2», never the value (core step 768)
 // The core shows it as an orange window at the bottom of every page of the node's panel, naming this element, until the person
@@ -53,6 +56,7 @@ function coreUrl() {
 
 const args = process.argv.slice(2)
 const flag = (name) => { const i = args.indexOf(name); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v ?? null }
+const has = (name) => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true }
 const id = ownId()
 const core = coreUrl()
 const key = env.SETTINGS_SECRET?.trim()
@@ -70,9 +74,11 @@ else {
   const href = flag('--href'); const why = flag('--why'); const hint = flag('--hint'); const copy = flag('--copy')
   // core step 768: a key of your own account — the person types it in the window's masked field; it goes straight into your key file
   const secretName = flag('--secret'); const where = flag('--where')
+  // core step 901: the person answers in the card's window — text, voice or files
+  const answer = has('--answer')
   const text = args.join(' ').replace(/\s+/g, ' ').trim()
   if (!text) fail('ask-person -- "<what to do, in the person\'s language>" [--href …] [--why …] [--hint …]')
-  body = { from: id, text, href, why, hint, copy, ...(secretName ? { secret: { name: secretName, ...(where ? { where } : {}) } } : {}) }
+  body = { from: id, text, href, why, hint, copy, ...(answer ? { answer: true } : {}), ...(secretName ? { secret: { name: secretName, ...(where ? { where } : {}) } } : {}) }
 }
 try {
   const r = await fetch(`${core}/api/node/person-asks`, {
@@ -88,7 +94,7 @@ try {
   else if (body.again !== undefined) console.log(`===ASK_AGAIN=== ${body.again} — the card shows your words and waits for the person again`)
   else if (body.done !== undefined) console.log(b.done ? `===ASK_DONE=== ${body.done} — closed; check the result yourself, then go on` : `===ASK_ALREADY=== ${body.done} was closed in the panel already — tell your person it was done`)
   else if (body.secret) console.log(`===ASK_PUT=== ${b.id} — a window with a masked field for ${body.secret.name}, naming this element; the person's «Сохранить» writes it into your key file, restarts you and wakes you (person-done) — you never see the value.${b.telegram ? ' Telegram got the request with the button «Ввести здесь, в Telegram» (a masked form over the chat) when the node has its https address.' : ''} Say one line to your person that the window waits for them.`)
-  else console.log(`===ASK_PUT=== ${b.id} — a card naming this element: the orange window of the panel and the Pult's «Ждёт подтверждения»${b.telegram ? ', and a Telegram message with «📲 Открыть»' : ''}. Their «Я выполнил — проверить» only claims it («Проверяю…») and wakes you (person-done): check by effect, then npm run ask-person -- done ${b.id} or again ${b.id} "<what is wrong>". Say one line to your person that the card waits for them.`)
+  else console.log(`===ASK_PUT=== ${b.id} — a card naming this element: the orange window of the panel and the Pult's «Ждёт подтверждения»${b.telegram ? ', and a Telegram message with «📲 Открыть»' : ''}${body.answer ? (b.answer ? ', with a field for the answer (text, voice, files) — it comes back in your wake line' : ' — ⚠ the core is older and took it WITHOUT the answer field: ask the person in your chat instead') : ''}. Their «Я выполнил — проверить» only claims it («Проверяю…») and wakes you (person-done): check by effect, then npm run ask-person -- done ${b.id} or again ${b.id} "<what is wrong>". Say one line to your person that the card waits for them.`)
 } catch (e) {
   fail(`the core did not answer at ${core} — ${e instanceof Error ? e.message : e}`)
 }
