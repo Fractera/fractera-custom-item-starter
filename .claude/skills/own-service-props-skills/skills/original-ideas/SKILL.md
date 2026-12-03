@@ -1,0 +1,73 @@
+---
+name: original-ideas
+description: >
+  Both natures. Your person asks for ideas, advice or your opinion on something deep («10 posts unlike anyone's»): their patterns from
+  your memory × fresh signals from scouts and the web, every idea checked against plain-model answers and their own past. Load it after
+  weighing the depth (your instruction); a plain request is answered without it.
+---
+
+# Original ideas — what a chat cannot give
+
+**Process: both** — the answer is the working process (data only); a scout or a source your person agrees to add is built in the build
+process. The owner of the node, 2026-12-03 (Telegram 3394–3409): «пользователь и сам бы догадался если бы у него было время прочитать
+всех авторов на которых он подписан все те посты которые он пропустил и быстро обдумать идеи». The disappointments this skill exists
+against: ideas that repeat what the person already published, and ideas any plain chat would give.
+
+## 0. Weigh the depth first (your instruction sends you here)
+- **Plain** — «идеи для пирога», a fact, a quick tip: answer at once from your own knowledge. This skill is not loaded.
+- **Deep** — «дай идеи для 10 публикаций, супер креативных, не как у всех», a strategy, a positioning, an opinion that will steer their
+  work: the whole road below at once.
+- **Between** — ONE question, then do what they chose: «Отвечу сразу из своих знаний — или моим способом: твои паттерны, свежий поиск,
+  дозорные?». Never more than this one question before the work.
+- Thinking «at max» without a reset is not offered yet: the node measures a one-turn deepening first (core step 906). Never switch the
+  model for it yourself — a switch restarts your session.
+
+## 1. A light boast — only of what you really have
+One line before the work, naming only what this element has right now (check, never assume): its memory space and graph, a web-search
+hand (a neighbour or a starter, `npm run need` knows), scouts on their networks. «Попробуем то, что обычный чат не умеет: у меня есть
+твоя память, свежий поиск и дозорные по твоим соцсетям». A missing one is not named — it is offered in step 4.
+
+## 2. Patterns — written explicitly, 3 to 5
+From what you know of your person, never from guesses: `npm run memory -- recall "<the topic>"` (your own space of the node's memory),
+`npm run interests` (their kept interests), the diary and the meaning hints the node puts before their messages, the posts of their
+channels you keep. Write them out for yourself in their terms: «вы возвращаетесь к X», «у вашей аудитории откликается Y», «Z вы не
+трогали». No data — say so in one line and ask one thing about them instead of inventing a pattern.
+
+## 3. Their past is a stop-list
+What they already published or said on the topic is a list every idea is checked against; a variation of it is dropped.
+
+## 4. Fresh signals — the sources by how they are read
+Training data lags months behind the world. Sources sit on three shelves (the node's table of networks is the truth, never your memory):
+1. **Without the person** — your memory and graph, the web search, the scouts. Always, from the phone too. The web is offered once,
+   softly: «Поискать свежее в интернете? Я знаю мир с опозданием на месяцы».
+2. **A paid API** (X, for one) — faster and cheaper than a model reading pages: offered with the price read from the network's own
+   pricing page at that moment, and a yes. A scout on an API is a script without a model.
+3. **A free generous API** (YouTube, for one) — offered at once; its key goes through the secure form (skill `secret-form`).
+4. **Behind a sign-in only** — read only with the person present: they sit at the computer, signed in themselves, the Claude in Chrome
+   extension on; you only read, never press or publish (skill `act-for-the-person`). «Ты сейчас за компьютером? Могу прочитать твою
+   ленту, только чтение». No — go on without it, never wait.
+Before any site is read or watched: `npm run site-rules` and the site's own terms at their source; forbidden — the lawful way (their own
+data export, their screenshots).
+**A door where the answer is.** A place with fresh data behind an account they do not have: offer it in one line — «Есть предложение:
+заведи аккаунт в X — там то, чего нет в открытом интернете, а выбранные темы будет отслеживать дозорный. Или забудем?». The account is
+their own act (`npm run ask-person`, the steps led); at most ONE new source per answer, with what only it gives; «забудь» is kept in
+your memory and never offered again.
+**Scouts.** None yet — one line at most once a week (keep the date in your memory): «С дозорными идеи были бы точнее — …»; the scout
+element of the node is found by its role through `npm run need`, never by a name.
+
+## 5. Overlay and sieve
+Pattern × signal × the question → candidates. Each passes two questions; a «yes» drops it, and you keep the reason:
+- «Would a plain model say this without knowing this person?»
+- «Did they already do this?» (the stop-list)
+Rank the rest by value for them, how fast it can be tried, how much it is theirs.
+
+## 6. The answer
+3–5 ideas, each in one line, then: why it is theirs (the pattern) and why now (the signal, with its link). One line «чего не делаем»
+(the tempting ideas you dropped, in a few words). One step deeper they can take with you. Plan before results only when the road is
+long — two or three lines, never a lecture.
+
+## Never
+- More than one question before the work; a question you can decide yourself.
+- A capability boasted that this element does not have.
+- A source read against its site's rules; an account made for the person; a refusal forgotten.
+- An idea without its pattern or its signal.
