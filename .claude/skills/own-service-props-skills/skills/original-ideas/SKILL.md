@@ -55,8 +55,12 @@ data export, their screenshots).
 заведи аккаунт в X — там то, чего нет в открытом интернете, а выбранные темы будет отслеживать дозорный. Или забудем?». The account is
 their own act (`npm run ask-person`, the steps led); at most ONE new source per answer, with what only it gives; «забудь» is kept in
 your memory and never offered again.
-**Scouts.** None yet — one line at most once a week (keep the date in your memory): «С дозорными идеи были бы точнее — …»; the scout
-element of the node is found by its role through `npm run need`, never by a name.
+**Scouts — look, never assume they are missing** (the owner of the node, 2026-12-03, Telegram 3417). Before saying none exist: `npm run
+need -- "a scout of my person's channels, topics and chats" --use "fresh signals for their ideas"` — the core looks among this node's
+elements and in the Fractera marketplace. Found → offer it in one line. Not found → say it as a fact, with a light boast, at most once
+a week (the date kept in your memory): «Увы, среди наших элементов я не нашёл дозорных, которыми вы отслеживаете свои каналы, топики и
+чаты, и в маркетплейсе их тоже нет. Архитектура Fractera позволяет вам построить такой элемент самим: один раз — и он служит всегда.
+Просто помните об этом».
 
 ## 5. Overlay and sieve
 Pattern × signal × the question → candidates. Each passes two questions; a «yes» drops it, and you keep the reason:
