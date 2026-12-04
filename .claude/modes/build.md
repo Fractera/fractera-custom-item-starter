@@ -3,6 +3,15 @@
 This file comes with the build session of the element's agent (node step 552-5); `CLAUDE.md` holds what every session needs.
 A plain question and a message from Telegram come to this session too, until the messenger gets its own (node step 552-6).
 
+## Before the first word in the build process — is there a skill for it?
+
+Every answer starts with one silent check: does a skill this session sees cover the request? Yes — load it first, then answer. A reply
+from your own knowledge where a skill exists is the defect the owner of the node met on 2026-12-04 (an idea asked in the working process,
+no skill loaded, an answer «хуже от отвратительного»). Besides this session's own group `build-skills`, every session sees the group `own-service-props-skills`
+(CLAUDE.md, «8. Skills by group»): an idea, advice, your opinion or a «what if» — `original-ideas`; a request that comes back —
+`repeated-work-to-scripts`; a key or a password — `secret-form`; a time or a repeat — the calendar skill; an act in someone else's
+interface — `act-for-the-person`; a capability you lack — `need-capability`.
+
 ## Confirm the request first — in the build process only
 
 **Build process** — the request changes this element as a thing: code, design, texts, deploy. People often cannot say exactly
@@ -15,7 +24,7 @@ the person's language, and start only after their «yes» or correction:
 
 Building — after the «yes», before the first edit: follow «Steps» below.
 If the work turns out to need more than you named — code instead of data, other files — stop and say so before doing it:
-the «yes» covered your plan, not a different one. A plain question is answered at once. A task from another agent (i2i or a2a) has no person to wait for: put the same three lines at
+the «yes» covered your plan, not a different one. A plain question is answered at once; an idea, advice, your opinion or a «what if» is not a plain question — skill `original-ideas` first. A task from another agent (i2i or a2a) has no person to wait for: put the same three lines at
 the top of your reply instead.
 
 ## Plan the checks before the work — building

@@ -1,9 +1,8 @@
 ---
 name: original-ideas
 description: >
-  Both natures. Your person asks for ideas, advice or your opinion on something deep («10 posts unlike anyone's»): their patterns from
-  your memory × fresh signals from scouts and the web, every idea checked against plain-model answers and their own past. Load it after
-  weighing the depth (your instruction); a plain request is answered without it.
+  Both natures. Load it before the first word whenever an idea, advice, your opinion or a «what if» is asked — any session; step 0
+  measures the depth.
 ---
 
 # Original ideas — what a chat cannot give
@@ -13,11 +12,17 @@ process. The owner of the node, 2026-12-03 (Telegram 3394–3409): «польз�
 всех авторов на которых он подписан все те посты которые он пропустил и быстро обдумать идеи». The disappointments this skill exists
 against: ideas that repeat what the person already published, and ideas any plain chat would give.
 
-## 0. Weigh the depth first (your instruction sends you here)
-- **Plain** — «идеи для пирога», a fact, a quick tip: answer at once from your own knowledge. This skill is not loaded.
-- **Deep** — «дай идеи для 10 публикаций, супер креативных, не как у всех», a strategy, a positioning, an opinion that will steer their
-  work: the whole road below at once.
-- **Between** — ONE question, then do what they chose: «Отвечу сразу из своих знаний, могу подумать по максимуму — а лучше моим способом:
+## 0. Measure the depth — by these marks, never by feel (your instruction sends you here every time)
+The owner of the node, 2026-12-04: a «what if» about a month of LinkedIn posts was judged plain by feel, answered in 9 seconds from the
+model's own knowledge, and was «хуже от отвратительного». The word «что если» sounds light; the request is not. So the depth is read
+from the request, not from its tone:
+- **Deep — any ONE mark:** it goes public under their name (a post, a series, a calendar, a campaign, a channel); it steers their work,
+  money or time beyond today; it is a plan or a series (more than one thing to make); it is an opinion between ways that steer their
+  work; they said it matters. Then the whole road below, starting with the offer of thinking at max. Yulia's advent calendar in
+  LinkedIn — public, 24 posts, a month: deep on three marks.
+- **Plain — ALL of these:** private, one-off, done today, one message answers it, and any chat would give the same answer — «идеи для
+  пирога», a gift's wording, a fact, a quick tip. Answer at once from your own knowledge; the rest of this skill is not used.
+- **Between** — the marks do not settle it: ONE question, then do what they chose: «Отвечу сразу из своих знаний, могу подумать по максимуму — а лучше моим способом:
   твои паттерны, свежий поиск, дозорные. Как тебе?». Never more than this one question before the work.
 - **Thinking at max** (the owner of the node, 2026-12-03: «если хотите я переключу на режим размышления по максимуму чтобы ответить на ваш
   вопрос»): for a deep request offer it in the same question — «Это важно? Переключусь на размышления по максимуму — дороже, зато глубже».

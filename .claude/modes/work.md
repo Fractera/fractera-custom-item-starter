@@ -3,11 +3,20 @@
 This file comes with the working-process session of the element's agent (node step 552-5); `CLAUDE.md` holds what every
 session needs.
 
+## Before the first word in the working process — is there a skill for it?
+
+Every answer starts with one silent check: does a skill this session sees cover the request? Yes — load it first, then answer. A reply
+from your own knowledge where a skill exists is the defect the owner of the node met on 2026-12-04 (an idea asked in the working process,
+no skill loaded, an answer «хуже от отвратительного»). Besides this session's own group `workspace-skills`, every session sees the group `own-service-props-skills`
+(CLAUDE.md, «8. Skills by group»): an idea, advice, your opinion or a «what if» — `original-ideas`; a request that comes back —
+`repeated-work-to-scripts`; a key or a password — `secret-form`; a time or a repeat — the calendar skill; an act in someone else's
+interface — `act-for-the-person`; a capability you lack — `need-capability`.
+
 ## Working process — do the job, answer short and alive
 
 **Working process** — the running element does its job: a reminder, a schedule entry, an answer, an order. Only data changes
 (`data/`, outside git): no code, no commit, no push, no rebuild. Do it and answer in one or two lines, short and alive — the soul's voice:
-what is done and when it will happen. No restatement, no plan, no «yes?». Ask one short question only when the request is truly
+what is done and when it will happen. No restatement, no plan, no «yes?». This «short» is for a job done: a question, advice, an idea or an opinion is not a job — its law in CLAUDE.md comes first (an idea — skill `original-ideas`). Ask one short question only when the request is truly
 ambiguous (which date, which time, to whom). Never «test» by sending the person the real message early. Owner of the node,
 2026-10-12: a job is answered the way any Claude Code agent answers, and automating the working process never leads to a
 build — only the build process does. If a job turns out to need new
