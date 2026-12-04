@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { coreUrl } from "../a2a/log"
 import { ownId } from "../own-id"
@@ -10,8 +10,8 @@ import { elementDir, type CronSchedule } from "./due"
 // 🔒 Код часов говорит только со СВОИМ агентом: дверь ядра `/api/agents/wake` с ключом узла, `service` = `from` = id этого элемента,
 // `reason: "alarm"` — без вопроса человеку (владелец: «Не спрашивать»). Ядро отказывает будильнику для чужого агента. Слова для
 // человека агент передаёт оркестратору сам — `npm run tell-core -- --alarm "…"`; ни чужого бота, ни чужой двери у часов нет.
-// Первое слово — процесс сессии: у элемента с рабочим процессом (`.claude/modes/work.md`) — «Working process:», у нативного —
-// «Build process:» (551-1: у нативного элемента одна сессия).
+// Первое слово — «Working process:»: будильник — это работа (меняются только данные). 910-2: у каждого элемента одна сессия, слово
+// только говорит, что это за запрос.
 
 export function elementId(): string | null {
   try {
@@ -23,7 +23,7 @@ export function elementId(): string | null {
 
 /** Текст пробуждения: что сработало и что с этим делать. Английский — слой для агента; слова человека — как он их сказал. */
 export function alarmText(s: CronSchedule): string {
-  const word = existsSync(join(elementDir(), ".claude", "modes", "work.md")) ? "Working process:" : "Build process:"
+  const word = "Working process:"
   const said = s.saidAt ? `, set ${s.saidAt}` : ""
   return `${word} Your alarm fired — the calendar entry «${s.name ?? s.id}» (id ${s.id}${said}; ${s.start} ${s.time}, repeat ${s.repeat}). ` +
     `Its words: «${(s.message ?? "").trim()}». Do what the entry asks. Words for the person go to the core's main agent: ` +

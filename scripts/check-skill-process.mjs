@@ -21,7 +21,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DIR = join(ROOT, '.claude', 'skills')
 const KIND = { 'Builder skill': 'build', 'Work skill': 'working', 'Both natures': 'both' }
-const GROUPS = ['build-skills', 'workspace-skills', 'messenger-skills', 'own-service-props-skills']
+// 910-2 (the owner of the node, 2026-12-04): one session — the working-process and messenger groups are gone.
+const GROUPS = ['build-skills', 'own-service-props-skills']
 
 const problems = []
 // 717-4: Claude Code gives the skill list 1 % of the window at 4 characters a token — 40,000 characters at 1M, 8,000 at 200k (2.1.322,
@@ -39,7 +40,7 @@ const seen = new Map()
 let count = 0
 // Таблица групп — вторая половина знания: навык без строки в таблице агент не найдёт по режиму. С 552-5 строки живут там, где
 // их читает сессия: общие группы — в CLAUDE.md («Skills by group»), группа режима — в его файле `.claude/modes/<режим>.md`.
-const TABLE_FILES = ['CLAUDE.md', '.claude/modes/build.md', '.claude/modes/work.md']
+const TABLE_FILES = ['CLAUDE.md', '.claude/modes/build.md']
 const tableIn = (f) => {
   const text = existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n') : ''
   const at = text.indexOf('| Group | Mode | Skills |')

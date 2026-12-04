@@ -3,7 +3,7 @@ name: use-development-docs
 description: >
   Builder skill. Carrying a building step in `development-docs/` so no work is lost when the session ends. Load it only when a
   step is bigger than one change: a plan with several results, a step that closes, a new task in the middle of a step, the context
-  running out, or before creating any file to track work. Not for a small task or a worker job (`order-summary`).
+  running out, or before creating any file to track work. Not for a small task or a job (only data changes).
 ---
 
 <!-- PROOF · PARTIAL 2026-10-07: loaded first after «yes», current-step.md kept on events; no plan in steps-new/; the pre-steps intake (added 2026-10-07) and glossary, backlog, cancelled, reports (added 2026-10-08, step 435-5) and the `Serves:` line (added 2026-10-18, node step 536-2) NOT proven · report: development-docs/proofs/2026-10-07-node-skills.md -->

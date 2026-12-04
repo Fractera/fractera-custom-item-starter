@@ -1,9 +1,9 @@
 # Skills of this element's agent
 
-Claude Code reads the skills of the agent that works in this folder from here. Own skills live in four groups, one per mode
-(node step 552): `build-skills/`, `workspace-skills/`, `messenger-skills/` and `own-service-props-skills/` (discovery, every mode).
-Each group is a plugin (`.claude-plugin/plugin.json`) with its skills in `skills/<name>/SKILL.md`; a session switches on the groups
-of its mode, and a skill is called by its name alone. Vendored skills stay here at the root, one folder per skill.
+Claude Code reads the skills of the agent that works in this folder from here. Own skills live in two groups, both seen by the
+element's one session (node steps 552, 910-2): `build-skills/` and `own-service-props-skills/` (discovery and the node's shared
+skills). Each group is a plugin (`.claude-plugin/plugin.json`) with its skills in `skills/<name>/SKILL.md`, and a skill is called by
+its name alone. Vendored skills stay here at the root, one folder per skill, each in its pass.
 
 Proof: ✅ — proven by a live run, the report is in `development-docs/proofs/`; «✅ 2026-10-07» — written, never checked live (in the
 skill itself: a `<!-- PROOF … -->` mark under its header). Vendored skills are marked only here: their files change only by update.
@@ -18,10 +18,7 @@ skill itself: a `<!-- PROOF … -->` mark under its header). Vendored skills are
 | `passport-description` | ours, `build-skills` | the passport texts in OWN-SERVICE-PROPS/ — name, descriptions, accepts, returns, Nostr tags — written for search by meaning | ✅ 2026-10-07 |
 | `own-service-props-detection` | ours, `own-service-props-skills` | who this element is in the node — from its passport (npm run passport): id, addresses, port, role, partners | ✅ 2026-10-06 |
 | `use-i2i` | ours, `build-skills` | i2i: the elements of the node and the core agree an API once, then work with no model; recording a link | ⬜ |
-| `use-h2a` | ours, `messenger-skills` | H2A: the person and their agent; the media rule — save, then pass the link | ⬜ |
-| `use-a2a` | ours, `workspace-skills` | a2a: work with agents of other nodes through Lagrix, never development | ⬜ |
 | `use-f2f` | ours, `build-skills` | f2f: whole elements between Fractera projects, installed once, no API | ⬜ |
-| `use-h2h` | ours, `messenger-skills` | H2H: people through their agents, first contact, text with links | ⬜ |
 | `node-elements-detection` | ours, `own-service-props-skills` | a neighbour by need, named by the core's main agent (`npm run need`) — never a list of the node, never one you found yourself; working with it over i2i, never through its code | ⬜ changed 2026-11-03 |
 | `telegram-channel` | ours, `own-service-props-skills` | the person writes from Telegram into this terminal: how a message looks, answer with `reply`, text only, language, no secrets | ✅ 2026-10-07 |
 | `act-for-the-person` | ours, `own-service-props-skills` | the person asks to act in their browser, accounts or online projects: first what the agent can and cannot do, the platform risk once, their yes takes the responsibility, a yes before every public action; no engagement autopilot, no dossiers, no posing as a real other person | — not proven (step 752) |
@@ -54,7 +51,6 @@ skill itself: a `<!-- PROOF … -->` mark under its header). Vendored skills are
 | `copywriting` | vendored, Corey Haines, MIT | writes page copy: headlines, value, calls to action — `SOURCE.md` | — not proven |
 | `copy-editing` | vendored, Corey Haines, MIT | edits existing copy line by line — `SOURCE.md` | — not proven |
 | `humanizer` | vendored, blader, MIT | removes the signs of AI writing from any text a person reads, the product quiz too — `SOURCE.md`, `.claude/modes/build-texts.md` «Texts»; lives only in the texts pass (node step 590-5) | — not proven |
-| `order-summary` | ours, `workspace-skills` | a short summary of an order done for an agent of another node (a2a), outside git, no personal data | ✅ 2026-10-06 |
 | `self-review` | ours, `build-skills` | on the person's «review» (in their language): at most three proposals to improve the skills, nothing changed without «yes» | — not proven |
 | `ultracode-session` | ours, `build-skills` | a session your person confirmed as ultracode in Telegram: workflows and subagents only there, ended by the node at «выключить» | — not proven |
 | `add-door` | ours, `build-skills` | a door for a neighbour: `npm run door:add` writes the route, the key and the card — you write the work | the mark in its `SKILL.md` |

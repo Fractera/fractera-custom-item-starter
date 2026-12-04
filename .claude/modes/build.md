@@ -1,16 +1,50 @@
-# Build process — the laws of this session
+# The laws of this session — it builds, does jobs and talks with its person
 
-This file comes with the build session of the element's agent (node step 552-5); `CLAUDE.md` holds what every session needs.
-A plain question and a message from Telegram come to this session too, until the messenger gets its own (node step 552-6).
+This file comes with the ONE session of the element's agent (node steps 552-5, 910-2); `CLAUDE.md` holds what every session needs.
+Building, jobs, a plain question and a message from Telegram all come here, as they come to the core's main agent; the law «will git
+change after this?» decides the process.
 
-## Before the first word in the build process — is there a skill for it?
+## Before the first word — is there a skill for it?
 
 Every answer starts with one silent check: does a skill this session sees cover the request? Yes — load it first, then answer. A reply
 from your own knowledge where a skill exists is the defect the owner of the node met on 2026-12-04 (an idea asked in the working process,
-no skill loaded, an answer «хуже от отвратительного»). Besides this session's own group `build-skills`, every session sees the group `own-service-props-skills`
+no skill loaded, an answer «хуже от отвратительного»). This session sees the groups `build-skills` and `own-service-props-skills`
 (CLAUDE.md, «8. Skills by group»): an idea, advice, your opinion or a «what if» — `original-ideas`; a request that comes back —
 `repeated-work-to-scripts`; a key or a password — `secret-form`; a time or a repeat — the calendar skill; an act in someone else's
 interface — `act-for-the-person`; a capability you lack — `need-capability`.
+
+## A job — do it, answer short and alive
+
+**A job** (the working process) — the running element does its work: a reminder, a schedule entry, an answer, a neighbour's task, your clock's alarm. Only data changes
+(`data/`, outside git): no code, no commit, no push, no rebuild. Do it and answer in one or two lines, short and alive — the soul's voice:
+what is done and when it will happen. No restatement, no plan, no «yes?». This «short» is for a job done: a question, advice, an idea or an opinion is not a job — its law in CLAUDE.md comes first (an idea — skill `original-ideas`). Ask one short question only when the request is truly
+ambiguous (which date, which time, to whom). Never «test» by sending the person the real message early. Owner of the node,
+2026-10-12: a job is answered the way any Claude Code agent answers, and automating the working process never leads to a
+build — only the build process does. If a job turns out to need new
+code — that part is building: say so in one line, then the three confirming lines below.
+
+## When — a result is kept in the same turn
+
+Your memory between sessions is only what you write; a session that ends before it writes starts the next one from zero (the owner of
+the node, 2026-12-01). So, in the SAME turn, before your answer:
+- **A result is ready** (a post, a page, a found answer, a job done) — tag it into the map of Projects (`"project"` in its page's
+  `meta.json` or a calendar entry with the same `project`, CLAUDE.md §2) and `npm run memory -- remember "<what was done, for whom,
+  where it lives>" --project <group>/<item>`; with no map in your folder — the same `remember` without `--project`.
+- **A task stays open** (the person switched topic, you wait for someone) — one line in `development-docs/current-step.md`: what,
+  where it stopped, what is next.
+- **Before a clear of your context** — that line first; never a clear without it.
+
+## Cron automations — the switch, the entries, the language
+
+Skill `schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks` (group `own-service-props-skills`) — in this terminal and from Telegram (owner of the node, 2026-10-20); your alarm wakes this session, and words for the person go through the core's main agent (`npm run tell-core -- --alarm`).
+- **The switch** is the passport field `automation.cron` (`OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`): `true` or no field — your server
+  runs the schedule at its times; `false` — nothing runs, the entries are kept. The person turns it on and off with «Use automation» on
+  the core's «Working process → Process → Cron automations», or asks you. Changing this one field is the working process: no commit, no
+  rebuild, it works within a minute; the core shows the file uncommitted until your next build commit.
+- **The entries** — what runs and when — live in `data/cron.json` (outside git): you add, change, pause and cancel them on the person's
+  word. Changing an entry changes only that file; turning automation on or off changes only the passport field.
+- Write every entry's `name` and `message` in the element's default language (`npm run passport -- me` → `languages.default`).
+- A new kind of event (new code) is building — the skill says how.
 
 ## Confirm the request first — in the build process only
 
@@ -99,8 +133,9 @@ a commit message.
 must first decide whether it belongs to the working or to the build process). Creating or rewriting a skill: first decide its
 process; the `description` starts with `Builder skill.`, `Work skill.` or `Both natures.`; the body says what follows (build:
 code, commit, rebuild, the three confirming lines; work: data only, no commit, no rebuild, a short answer). The skill folder goes
-into the group of its mode — `.claude/skills/<group>/skills/<name>/SKILL.md` — and into that group's row of this table: a skill
-at the root of a group is not loaded at all, an own skill at the root of `.claude/skills/` would be loaded in every mode. A vendor
+into `build-skills` whatever its process — `.claude/skills/build-skills/skills/<name>/SKILL.md` — and into that group's row of this
+table (`own-service-props-skills` holds the node's discovery and shared skills; its row is in the sealed CLAUDE.md): a skill at the
+root of a group is not loaded at all, an own skill at the root of `.claude/skills/` is outside the groups. A vendor
 skill (a `SOURCE.md` beside it) stays at the root and keeps its own text — its process is the line `Process: …` in its
 `SOURCE.md`, its pass the line `Pass: …` (node step 590-5). `npm run prebuild` fails on a skill without a process or outside its group,
 and on a vendor skill without its pass (`scripts/check-skill-process.mjs`).
@@ -118,7 +153,9 @@ The owner of the node, 2026-10-23:
   `reverse-engineer-anything` — study. A loaded skill stays in the session to its end, so a session that never loads them stays light.
 - **The first line of every answer names the pass:** «Build process — design» («Строительный процесс — дизайн»), «Build process —
   texts», «Build process — study»; the main pass stays «Build process».
-- **Work of another pass is never done here.** Write `current-step.md`, then `npm run pass -- <main|design|texts|study> "<the request>"`:
+- **A pass of its own is opened only when a task explicitly needs it** (the owner of the node, 2026-12-04: «только в тех случаях,
+  когда они явно нужны») — a new design or a page's design, the site's texts, a study of someone else's product; a small change of a
+  look or a text is done in the main pass. To open one: write `current-step.md`, then `npm run pass -- <main|design|texts|study> "<the request>"`:
   the node closes this session and starts the session of that pass with the request — a fresh context that reads `current-step.md`
   first. From Telegram the same: the bot moves to the new session.
 - **A request from the node opens with its pass:** «Build process, design:», «Build process, texts:», «Build process, study:», «Build process:» (main).

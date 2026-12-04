@@ -1,10 +1,7 @@
 // @api the Mini App's search: the person's question goes to this element's own agent
-import { existsSync } from "node:fs"
-import { join } from "node:path"
 import { NextRequest, NextResponse } from "next/server"
 import { coreUrl } from "@/lib/a2a/log"
 import { getSession } from "@/lib/auth/get-session"
-import { elementDir } from "@/lib/cron/due"
 import { sendTo } from "@/lib/cron/telegram"
 import { elementId } from "@/lib/cron/wake"
 import { adminOfMiniApp } from "../../_libs/admin-only"
@@ -31,7 +28,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ lan
   const key = process.env.SETTINGS_SECRET?.trim()
   if (!me || !core || !key) return NextResponse.json({ ok: false, reason: "no-core" }, { status: 503, headers: NO_STORE })
   const { lang } = await params
-  const word = existsSync(join(elementDir(), ".claude", "modes", "work.md")) ? "Working process:" : "Build process:"
+  // 910-2: one session — a search asked from the Mini App is a job
+  const word = "Working process:"
   try {
     const r = await fetch(`${core}/api/agents/wake`, {
       method: "POST",

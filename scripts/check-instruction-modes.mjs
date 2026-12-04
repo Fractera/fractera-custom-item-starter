@@ -15,13 +15,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // «Design skill» и «Texts» переехали туда, в build.md остался раздел «Passes».
 const PLACE = {
   'CLAUDE.md': ['1. Role and goal', '2. Where you live', '3. Your session', '4. Process', '5. On wake', '6. Protocols', '7. Laws everywhere', '8. Skills by group', '9. Glossary', '10. Where the details are', '12. Evolution'],
-  '.claude/modes/build.md': ['Confirm the request first', 'Plan the checks before the work', 'Steps', 'Skills of the build session',
-    'Passes', 'Page', 'Report what a person can see', 'Tree'],
+  // 910-2: one session — the job, its memory and the clocks moved here from work.md.
+  '.claude/modes/build.md': ['A job — do it', 'When — a result is kept', 'Cron automations', 'Confirm the request first',
+    'Plan the checks before the work', 'Steps', 'Skills of the build session', 'Passes', 'Page', 'Report what a person can see', 'Tree'],
   '.claude/modes/build-design.md': ['The design pass', 'Design skill'],
   '.claude/modes/build-texts.md': ['The texts pass', 'Texts'],
   // 594-3: проход разбора — свой файл законов, привратник навыка REA.
   '.claude/modes/build-study.md': ['Study — what this pass is for', 'Study — before you start', 'Study — how', 'Study — where it lives', 'Study — the way back'],
-  '.claude/modes/work.md': ['Working process — do the job', 'Skills of the working-process session', 'Cron automations'],
 }
 const problems = []
 const headings = {}
@@ -46,7 +46,7 @@ for (const [f, h] of all) {
   else seen.set(h, f)
 }
 const claude = existsSync(join(ROOT, 'CLAUDE.md')) ? readFileSync(join(ROOT, 'CLAUDE.md'), 'utf8') : ''
-for (const f of ['.claude/modes/build.md', '.claude/modes/work.md']) if (!claude.includes(f)) problems.push(`CLAUDE.md не называет ${f}`)
+for (const f of ['.claude/modes/build.md']) if (!claude.includes(f)) problems.push(`CLAUDE.md не называет ${f}`)
 
 if (problems.length) {
   console.error('===INSTRUCTION_MODES_FAIL=== инструкция по режимам разошлась (CLAUDE.md + .claude/modes/):')
@@ -54,4 +54,4 @@ if (problems.length) {
   process.exit(1)
 }
 const count = Object.values(PLACE).flat().length
-console.log(`===INSTRUCTION_MODES_OK=== разделов на своих местах: ${count} (CLAUDE.md ${headings['CLAUDE.md'].length}, build ${headings['.claude/modes/build.md'].length}, design ${headings['.claude/modes/build-design.md'].length}, texts ${headings['.claude/modes/build-texts.md'].length}, study ${headings['.claude/modes/build-study.md'].length}, work ${headings['.claude/modes/work.md'].length})`)
+console.log(`===INSTRUCTION_MODES_OK=== разделов на своих местах: ${count} (CLAUDE.md ${headings['CLAUDE.md'].length}, build ${headings['.claude/modes/build.md'].length}, design ${headings['.claude/modes/build-design.md'].length}, texts ${headings['.claude/modes/build-texts.md'].length}, study ${headings['.claude/modes/build-study.md'].length})`)
