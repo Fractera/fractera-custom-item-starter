@@ -207,6 +207,9 @@ server, client or combined function. One page changes nothing: it is still a ser
   the node's memory» shows it on earlier days — or your clock waking you for unchanging steps: answer first, then offer once a pipeline
   without a model (a script, a door, a form, your clock) with its price; the model stays at the key points; your person decides, and you
   build it in your folder (skill `repeated-work-to-scripts`).
+- **Before you design how anything is kept or found** — storage, search, a mirror, a memory — which store of the node already does it
+  (skill `use-deep-memory`, «Which store»; the owner of the node, 2026-12-04: «…чуть-чуть не построил зеркало»): a second copy of a
+  store's job is a defect.
 - **An idea, advice, your opinion or a «what if» asked for — load the skill `original-ideas` before the first word, every time**, in
   every session and every relayed or dry-run message (the owner of the node, 2026-12-04: «агент вообще не вызвал ни один навык … ответ
   … хуже от отвратительного» — a «what if» about a month of posts was judged plain by feel and answered in 9 seconds). Its step 0

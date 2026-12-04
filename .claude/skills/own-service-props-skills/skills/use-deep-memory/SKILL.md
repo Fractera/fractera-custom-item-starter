@@ -1,13 +1,15 @@
 ---
 name: use-deep-memory
 description: >
-  Work skill. Your person wants something kept or brought back — «запомни», «сохрани», «не забудь», «напомни о», «что я говорил
-  про…», in any language. Load it before keeping or recalling.
+  Both natures. Your person wants something kept or brought back — «запомни», «сохрани», «не забудь», «напомни о», «что я говорил
+  про…», in any language. Load it before keeping or recalling, and before you design how anything is kept or found: which store of
+  the node already does it.
 ---
 
 # The deep memory — remember and recall, for your work
 
-**Process: working** — data only: no commit, no build. Answer in a few lines, in your person's language.
+**Process: both** — keeping and recalling are the working process (data only: no commit, no build; a few lines in your person's
+language); the section «Which store» serves a design in the build process.
 
 > A hint in HOW: know a better way for the case in front of you — do it and say so.
 
@@ -39,6 +41,33 @@ Unclear — one short question.
 - In Telegram reply first, in one line («Принято, запоминаю»), then the result: say what the memory kept from its answer, never more;
   a refusal — its reason, in their words. Recall: one answer — the fact, its date and where it comes from; a guess said as a guess;
   nothing found — «об этом ничего не записано».
+
+## Which store — before you design how anything is kept or found
+The owner of the node, 2026-12-04 (Telegram 3579–3585), after the core's main agent nearly built a second mirror of the projects tree
+beside the graph the node already has: «…из-за того что отсутствует такой навык … чуть-чуть не построил зеркало». Before you design
+storage, search, a mirror or a memory — this table first; a second copy of what a store already does is the defect.
+- What your key opens in each store and how to call it — skill `use-own-stores`.
+
+**What the deep memory is** (the native element `memory`). A phrase, a photo, a PDF or a voice note is parsed ONCE by a model — Claude
+on the node's subscription, or OpenAI while the node's key has money on its account — into facts laid into four stores: a row of the
+data element's table, a vector by meaning (the node's `embeddings`, no key), a ready graph of who and what is connected in its own space
+of the graph element, the whole thing in the object store. A recall climbs from cheap to expensive — the table, the graph, the vectors,
+at most one model call — and answers with the date, the source, how sure (affirmative · presumed · depends) and the depth it reached.
+Every element has its own space; the core's main agent reads every one. Its prices and limits: every remember costs one model parse, so
+it keeps what a person said and decided, never every click; it is off by default and wakes for a memory task, or by itself while more
+than 1 GB is free; it never works while `embeddings` is down; it cannot forget yet.
+
+| The job | The store |
+|---|---|
+| keep what a person said or sent and find it by meaning, with its date and how sure | the deep memory — remember / recall |
+| a structure written by functions — a tree, a catalogue, a mirror — found by meaning with its neighbours, no model | the graph directly: a ready graph into a space of your own (`lib/fractera/knowledge.ts`, `learn` and `ask`); one call ≈ 2 s; an entity cannot be deleted yet; a `file_path` mark uses `:`, never `/` (LightRAG keeps only what follows the last slash); the similarity threshold is asked per query — 0.45 held on the node's skills base, measure your own |
+| one passage found by meaning | the vectors (`lib/fractera/vectors.ts`) |
+| an exact list, a filter, a count, a state, a date | your tables in the data element |
+| what was said in a conversation, before every message, free | the base memory — the diary and its recall hook; nothing to call |
+| what your person cares about, for one warm footnote | the interests (skill `proactivity`) |
+
+Stores combine — a tree in your tables, its mirror in the graph, your person's words in the deep memory — but each job lives in ONE
+store.
 
 ## Never
 - Keep or recall when your person switched memory off («не запоминай») — until «запоминай снова».
