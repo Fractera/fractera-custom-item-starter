@@ -135,9 +135,10 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   "<what they said>" [--in <folder id>] [--with "<name>"]` · `item <group> "<title>"` (a new item first, when none fits) · `event <id>
   <kind> "<words>" [--status planned|active|done] [--task …] [--got …] [--result …] [--entry <calendar id>] [--parent <event id>]` ·
   `step <event id> <status> [--got …] [--result …]` · `state` · `next <id> "<step>" [--entry <calendar id>]` · `summary`.
-- **When:** a matter that lives in time (a purchase, a deal, a series of posts, a search) → `find` first: one clearly → go on from its
-  `brief`; two close → one question with both titles, never a guess; none → `add` at the place that fits (a folder of the person's
-  own words — an account, «Reels»; `find` prints «places that fit») and tell the person the address. During the work — an `event` per
+- **When:** a matter that lives in time (a purchase, a deal, a series of posts, a search) → the line `⟦threads · …⟧` first (3b-3), no
+  line → `find`: one clearly → go on from its `brief`; two close → one question with both titles, never a guess; none → `add` at the
+  place that fits (a folder of the person's own words — an account, «Reels»; `find` prints «places that fit») and tell the person the
+  address. During the work — an `event` per
   meaningful step, never per click: a step you will do later is `--status planned` with its calendar entry; one under way — `active`;
   when it is done — `step <id> done --result "…"`. At the end of a turn that moved the file — `summary` and, if it changed, `state`.
 - **Time is the calendar's** (Roma 3602: «крон первичным а про активность вторично»): a file holds `next_entry`, a planned step `entry` —
@@ -168,6 +169,23 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   only in writing. The clear itself is the core's (`clear` is the main agent's command): write your state («prepare to reset» of the
   node's commands), then `npm run tell-core -- "clear my context: <the task closed, what is next>"`.
 - **The memory sleeps** by default: `===MEMORY_ASLEEP===` → `npm run tell-core` with the line it prints; go on from the pages meanwhile.
+
+## 3b-3. Threads — the file a vague phrase means (node step 912-4; the owner of the node, Telegram 3577: «Как ты определишь о чем он
+говорит о написании поста о свершении сделки?»; 3630: «чат предложит одну или несколько кнопок … перейти на соответствующую вкладку»)
+
+- **`⟦threads · …⟧`** before a message — the core's hook, no model, ≈ 0.1 s; never when they came from a file's chat (`came-from` names
+  it): your files whose cards are near their words, by meaning, by shared words or both (the line says which). **One clearly nearer** →
+  go on from `npm run projects -- brief <id>` without asking which (a match by words alone that does not fit their words — drop it).
+  **Close, ask which** → ONE question naming them, never a guess. **No line** and they speak of something earlier («продолжим», «на чём
+  остановились») → `find` before a new `add`; nothing → a new file at the place that fits, a question only when the place is unclear.
+- **In Telegram the answer carries buttons into this Mini App:** `npm run projects -- reply "<your answer or the question>" --chat
+  <chat_id> --open <id> [--open <id> …]` — your own bot sends your words with a button per file (a folder opens its level, `group/item`
+  the item where «＋ Добавить» starts one; one clearly → one, close → two or three, none → the place that fits). That message IS your
+  answer of the turn — no `reply` tool after it (the node keeps a turn's last reply only). `===PROJECTS_FAIL===` (no bot, an id the bot
+  never admitted, no HTTPS address) → the `reply` tool in plain words. In the terminal — plain words.
+- **Cards are found because the mirror writes them:** every run of `projects` and every write of the Mini App's door puts each changed
+  file's card into your vector collection `threads` — the title with its place, the first words, the newest step, the gist, the next
+  step. Titles and summaries in the person's words: «Задача 1» is found by nobody.
 
 ## 3c. The core's facts and the chat (node step 821)
 

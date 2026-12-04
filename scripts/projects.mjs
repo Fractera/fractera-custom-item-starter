@@ -13,10 +13,13 @@
 //   npm run projects -- state <id> <open|waiting|done|cancelled> ["<why>"]
 //   npm run projects -- next <id> "<the next step>" [--entry <calendar entry id>]
 //   npm run projects -- summary <id> "<two sentences>"
-//   npm run projects -- mirror                                                  write what the graph owes now
+//   npm run projects -- mirror                                                  write what the graph and the cards' vectors owe now
+//   npm run projects -- reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item> [--open …]
+//                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
 // Folders and files live in this element's database (`lib/projects/threads.mjs`, the only writer); every write is mirrored into this
 // element's own graph space by functions (`lib/projects/mirror.mjs`) in the same run — the graph asleep, the write stays and the mirror
-// is owed until the next run. The three numbers count by the calendar's own rule (`lib/cron/occurs.mjs` over data/cron.json).
+// is owed until the next run. 912-4: the same run puts every changed file's card into this element's vector collection `threads` — the
+// core's hook searches it before each message of the person and names the file a vague phrase means (`⟦threads · …⟧`). The three numbers count by the calendar's own rule (`lib/cron/occurs.mjs` over data/cron.json).
 // Lines start with ===PROJECTS_…=== for the agent; no key and no value is ever printed.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -24,7 +27,8 @@ import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
 import { addEvent, addFolder, addThread, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
-import { elementEnv, graphFor, sqlFor } from '../lib/projects/store.mjs'
+import { elementEnv, graphFor, sqlFor, vectorsFor } from '../lib/projects/store.mjs'
+import { BUTTONS_MAX, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -32,7 +36,7 @@ const env = elementEnv(ROOT)
 const [cmd, ...rest] = process.argv.slice(2)
 const many = (name) => rest.flatMap((a, i) => (a === `--${name}` && rest[i + 1] !== undefined ? [rest[i + 1]] : []))
 const one = (name) => many(name)[0] ?? null
-const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result'])
+const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open'])
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
 const LANG = one('lang') ?? (String(env.NEXT_PUBLIC_SUPPORTED_LANGUAGES ?? 'en').split(',')[0].trim() || 'en')
@@ -69,12 +73,13 @@ let store
 try { store = sqlFor(ROOT, env) } catch (e) { fail(e.message) }
 const { sql } = store
 const graph = graphFor(env)
+const vectors = vectorsFor(env)
 try { await ensureTables(sql) } catch (e) { fail(`the database does not answer (${store.where}): ${e.message}`) }
 
 async function mirror() {
   try {
-    const r = await flush({ sql, learn: graph.learn, placeOf, skeleton: skeletonGraph(SECTIONS, itemsOf) })
-    if (r.threads || r.tree) console.log(`===PROJECTS_MIRRORED=== ${r.threads} node(s), ${r.events} event(s)${r.tree ? ', the tree' : ''} → the graph space «projects»`)
+    const r = await flush({ sql, learn: graph.learn, vectors, placeOf, skeleton: skeletonGraph(SECTIONS, itemsOf) })
+    if (r.threads || r.tree) console.log(`===PROJECTS_MIRRORED=== ${r.threads} node(s), ${r.events} event(s)${r.tree ? ', the tree' : ''} → the graph space «projects»${r.cards ? ` · ${r.cards} card(s) → the vectors «threads»` : ''}`)
     return true
   } catch (e) {
     console.log(`===PROJECTS_MIRROR_OWED=== the graph did not take it (${clip(e.message, 200)}); the database keeps everything, the mirror catches up on the next run or \`npm run projects -- mirror\``)
@@ -127,6 +132,28 @@ if (cmd === 'show') {
   console.log(`===PROJECTS_SHOW=== ${folder ? await at(folder) : placeOf(project)} · ${numbers(n)} · page ${href(project, folder)}`)
   for (const t of list) console.log(t.kind === 'folder' ? `▸ ${t.title} · folder · id ${t.id}` : `- ${t.title} · ${t.state} · ${dateOf(t.last_event)} · id ${t.id}`)
   if (!list.length) console.log('empty: npm run projects -- folder … or add …')
+  process.exit(0)
+}
+
+// 912-4 (Roma 3630): the answer with buttons — a file opens its chat page, a folder its level, `group/item` the item where «＋ Добавить»
+// starts a new file. The words are the agent's whole answer of the turn: the node keeps only the last reply of a turn, so nothing after it.
+if (cmd === 'reply') {
+  const text = plain.join(' ').trim()
+  const chat = one('chat')
+  const opens = many('open')
+  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item> [--open …]', 2)
+  if (opens.length > BUTTONS_MAX) fail(`at most ${BUTTONS_MAX} buttons: one clearly nearer → one, close → two or three`, 2)
+  const buttons = []
+  for (const o of opens) {
+    const project = projectOf(o)
+    if (project) { buttons.push({ label: `＋ ${placeOf(project)}`, href: href(project) }); continue }
+    const node = isId(o) ? await getNode(sql, o) : null
+    if (!node) fail(`no file, folder or item «${clip(o, 60)}»`, 2)
+    buttons.push({ label: `${node.kind === 'folder' ? '📁' : '💬'} ${node.title}`, href: href(node.project, node.id) })
+  }
+  const r = await sendWithButtons(env, { chat, text, buttons })
+  if (!r.ok) fail(`not sent — ${r.detail}; answer in plain words with the reply tool instead`)
+  console.log(`===PROJECTS_REPLY=== sent with ${buttons.length} button(s) · ${r.detail} — this message is your answer of the turn: send nothing after it`)
   process.exit(0)
 }
 
@@ -205,7 +232,7 @@ try {
     const r = await setSummary(sql, id, words.join(' '))
     console.log(`===PROJECTS_SUMMARY=== ${r.id}`)
   } else if (cmd !== 'mirror') {
-    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | next | summary | mirror', 2)
+    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | next | summary | mirror | reply', 2)
   }
 } catch (e) {
   fail(e.message, 2)

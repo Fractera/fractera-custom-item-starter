@@ -3,7 +3,9 @@ import type { TimelineStep } from "@/_tools/thread-timeline/types/thread-timelin
 import { readPlan } from "@/lib/cron/due"
 import { entryChecks, hm, occursOn } from "@/lib/cron/occurs.mjs"
 import { db } from "@/lib/db"
+import { dataServiceReady } from "@/lib/fractera/data-service"
 import { learn } from "@/lib/fractera/knowledge"
+import { forget, remember } from "@/lib/fractera/vectors"
 import { elementRoot } from "@/lib/page-tree"
 import { flush, skeletonGraph } from "@/lib/projects/mirror.mjs"
 import { addFolder, addThread, briefOf, children, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf } from "@/lib/projects/threads.mjs"
@@ -164,8 +166,10 @@ export async function briefFor(thread: unknown, event: unknown): Promise<{ title
   return { title: node.title, place, step: focus ? events.find((e: Row) => e.id === focus)?.text ?? null : null, brief: briefOf({ node, events, place, focus }) }
 }
 
-/** What the graph owes, written now — after a write of the Mini App's door (the agent's command flushes its own writes). */
+/** What the graph and the cards' vectors owe, written now — after a write of the Mini App's door (the agent's command flushes its own
+ *  writes). 912-4: the cards' vectors — what the core's per-message hook searches — through this element's own vector client. */
 export async function mirrorNow(): Promise<void> {
   const tree = treeDir(elementRoot())
-  await flush({ sql, learn, placeOf, skeleton: skeletonGraph(SECTIONS, (s: string, g: string) => readItems(tree, s, g)) })
+  const vectors = dataServiceReady() ? { put: remember, drop: forget } : null
+  await flush({ sql, learn, vectors, placeOf, skeleton: skeletonGraph(SECTIONS, (s: string, g: string) => readItems(tree, s, g)) })
 }
