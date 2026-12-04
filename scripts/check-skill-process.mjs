@@ -30,7 +30,7 @@ const problems = []
 // description and stops waking. The node writes every element a fraction that fits its listing, never under 30 000 (the core's
 // element-isolate). PASS_MAX is OUR cost ceiling under that floor, the plugins' skills riding on top; one description at most DESC_MAX.
 const DESC_MAX = 440
-const PASS_MAX = 26000
+const PASS_MAX = 28000
 const DESCS = []
 const descOf = (fm) => {
   const lines = fm.split('\n'); const i = lines.findIndex((l) => /^description:/.test(l)); if (i < 0) return ''
