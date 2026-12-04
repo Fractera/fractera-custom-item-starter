@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { hm, isOff, occursOn, ymd } from "./occurs.mjs"
 import { join } from "node:path"
 
 // РАСПИСАНИЕ ЭЛЕМЕНТА — ЧТЕНИЕ И «ПОРА ЛИ» (шаг 465). Правило «бывает ли в этот день» то же, что у календаря ядра
@@ -72,28 +73,8 @@ export function readPlan(): CronPlan | null {
   return { repeatsPaused: own?.repeatsPaused === true, events, schedules }
 }
 
-const pad = (n: number) => String(n).padStart(2, "0")
-export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-export const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
-
-export function occursOn(s: CronSchedule, day: Date): boolean {
-  const key = ymd(day)
-  if (key < s.start || (s.until && key > s.until)) return false
-  const [y, m, d] = s.start.split("-").map(Number)
-  const start = new Date(y, m - 1, d)
-  const dow = day.getDay()
-  switch (s.repeat) {
-    case "once": return key === s.start
-    case "daily": return true
-    case "weekdays": return dow >= 1 && dow <= 5
-    case "weekly": return dow === start.getDay()
-    case "monthly": return day.getDate() === start.getDate()
-    case "yearly": return day.getDate() === start.getDate() && day.getMonth() === start.getMonth()
-  }
-}
-
-/** Выключено ли: своё `enabled:false` или «все повторяющиеся выключены» (разовые всё равно срабатывают). */
-export const isOff = (plan: CronPlan, s: CronSchedule) => !s.enabled || (plan.repeatsPaused && s.repeat !== "once")
+// 912-2: the day rule lives in one plain module, read by this server and by the scripts (`npm run projects`).
+export { ymd, hm, occursOn, isOff } from "./occurs.mjs"
 
 /** Расписания, которым пора в эту минуту. */
 export function dueAt(plan: CronPlan, minute: Date): CronSchedule[] {

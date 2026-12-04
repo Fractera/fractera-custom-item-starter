@@ -1,0 +1,70 @@
+// @api one level of the Mini App's Projects tree — its three numbers and rows, or a file with its steps; POST adds a folder or a chat
+import { after, NextRequest, NextResponse } from "next/server"
+import { isId, projectOf } from "@/lib/projects/threads.mjs"
+import raw from "../../_data/projects.json"
+import { adminOfMiniApp } from "../../_libs/admin-only"
+import { addNode, fileOf, groupsNumbers, levelOf, mirrorNow, nodeHead } from "../../_libs/threads"
+
+// THE TREE'S ONE DOOR (node step 912-2; Roma, Telegram 3614: «Все позиции динамические будут требовать обращения к инструментам которые
+// будут их подгружать … вместо цифр вращаются индикаторы загрузки до сих пор данные не будут получены»). Every screen of Projects draws
+// its shell at once and its island asks here:
+//   GET ?at=<section or group>                  → { numbers }                  the three numbers over everything below
+//   GET ?at=<group>/<item>[/<folder id>]        → { numbers, rows }            one level: folders by name, files with their newest words
+//   GET ?at=<group>/<item>/<file id>            → { numbers, file, steps }     a file and its steps, the newest first
+//   POST { at: "<group>/<item>[/<folder id>]", kind: "folder" | "file", title } → { ok, id, href } — «＋ Добавить» on any level
+// Locked like every door of the Mini App (the admin role and the architect); never cached — the person's own work.
+export const dynamic = "force-dynamic"
+
+const NO_STORE = { "Cache-Control": "no-store" }
+const LANG = /^[a-z]{2}$/
+const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/
+const SECTIONS = (raw as unknown as { sections: { slug: string; groups: { slug: string }[] }[] }).sections
+const answer = (body: object, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
+
+export async function GET(req: NextRequest) {
+  const who = await adminOfMiniApp(req)
+  if (who !== 200) return answer({ ok: false }, who)
+  const parts = String(req.nextUrl.searchParams.get("at") ?? "").split("/")
+  try {
+    if (parts.length === 1 && SLUG.test(parts[0])) {
+      const section = SECTIONS.find((s) => s.slug === parts[0])
+      const groups = section ? section.groups.map((g) => g.slug) : SECTIONS.some((s) => s.groups.some((g) => g.slug === parts[0])) ? [parts[0]] : null
+      return groups ? answer({ ok: true, numbers: await groupsNumbers(groups) }) : answer({ ok: false, error: "no-place" }, 404)
+    }
+    const project = projectOf(parts.slice(0, 2).join("/"))
+    if (!project || parts.length > 3) return answer({ ok: false, error: "bad-at" }, 400)
+    if (parts.length === 2) return answer({ ok: true, ...(await levelOf(project, null)) })
+    if (!isId(parts[2])) return answer({ ok: false, error: "bad-at" }, 400)
+    const head = await nodeHead(project, parts[2])
+    if (!head) return answer({ ok: false, error: "no-node" }, 404)
+    if (head.kind === "folder") return answer({ ok: true, ...(await levelOf(project, head.id)) })
+    return answer({ ok: true, ...(await fileOf(project, head.id)) })
+  } catch (err) {
+    console.error("[tg] the level", parts.join("/"), "is not read:", err)
+    return answer({ ok: false, error: "no-data" }, 503)
+  }
+}
+
+export async function POST(req: NextRequest, { params }: { params: Promise<{ lang: string }> }) {
+  const who = await adminOfMiniApp(req)
+  if (who !== 200) return answer({ ok: false }, who)
+  const { lang } = await params
+  if (!LANG.test(lang)) return answer({ ok: false, error: "bad-lang" }, 400)
+  let body: { at?: unknown; kind?: unknown; title?: unknown }
+  try { body = await req.json() } catch { return answer({ ok: false, error: "bad-body" }, 400) }
+  const parts = String(body.at ?? "").split("/")
+  const project = projectOf(parts.slice(0, 2).join("/"))
+  const parent = parts[2] ?? null
+  const kind = body.kind === "folder" || body.kind === "file" ? body.kind : null
+  const title = typeof body.title === "string" ? body.title.trim() : ""
+  if (!project || parts.length > 3 || (parent && !isId(parent)) || !kind) return answer({ ok: false, error: "bad-at" }, 400)
+  if (!title || [...title].length > 120) return answer({ ok: false, error: title ? "title-long" : "no-title" }, 400)
+  try {
+    const r = await addNode({ project, parent, kind, title })
+    after(async () => { try { await mirrorNow() } catch (err) { console.error("[tg] the graph mirror is owed:", err) } })
+    return answer({ ok: true, id: r.id, href: `/${lang}/tg/projects/${project}/${r.id}` })
+  } catch (err) {
+    const why = String((err as Error)?.message ?? err)
+    return answer({ ok: false, error: /no folder|not a folder|lives under/.test(why) ? "no-folder" : "failed" }, /no folder|not a folder|lives under/.test(why) ? 404 : 500)
+  }
+}

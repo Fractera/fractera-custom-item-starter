@@ -5,7 +5,6 @@
 // The last row of the group's card; the window sends the name and one line to the branch's door `tg/api/items`, which appends the item to
 // the group's items.json — no build: the list is drawn again at once. No delete and no rename here — the window says so.
 
-import { Plus } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { AppDialog } from "@/components/dialog/app-dialog.client"
@@ -13,7 +12,7 @@ import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { cn } from "@/lib/utils"
+import { TgAddRow } from "./tg-add-row"
 
 type Why = "no-title" | "title-long" | "line-long" | "full" | "taken" | "forbidden" | "broken-file" | "failed"
 
@@ -70,21 +69,7 @@ export function TgAddItem({ lang, group, groupTitle, divided, ui, dialogUi }: { 
 
   return (
     <>
-      <Button
-        className={cn(
-          "relative h-14 w-full justify-start gap-3 rounded-none px-4 text-[length:var(--fs-body)] font-normal text-primary hover:bg-muted/60 active:bg-muted",
-          divided && "before:pointer-events-none before:absolute before:top-0 before:right-0 before:left-16 before:h-px before:bg-border",
-        )}
-        data-block="tg-add-item"
-        data-tg-add-item=""
-        onClick={start}
-        variant="ghost"
-      >
-        <span className="flex size-9 items-center justify-center rounded-[10px] bg-primary/10" data-block="tg-add-item-tile">
-          <Plus aria-hidden className="size-[18px]" />
-        </span>
-        {ui.button}
-      </Button>
+      <TgAddRow data-tg-add-item="" divided={divided} label={ui.button} onClick={start} />
       {done ? <p className="px-4 pb-3 text-[length:var(--fs-small)] text-muted-foreground" data-block="tg-add-item-done" role="status">{ui.done.replace("{name}", done)}</p> : null}
       <AppDialog
         description={ui.text}

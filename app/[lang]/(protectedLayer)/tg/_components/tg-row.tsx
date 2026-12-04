@@ -27,14 +27,23 @@ export type TgRowViewProps = {
   divided?: boolean
   /** under the title and its line — a bar, a note */
   children?: ReactNode
+  /** 912-2: a short value on the title's own line (a chat's date) — the line under it keeps the whole width */
+  stamp?: string | null
+  /** 912-2: a finished thing — quieter */
+  dim?: boolean
 }
 
-export function TgRowView({ media, tone, title, hint, aside, href, external, soon, divided, children }: TgRowViewProps) {
+export function TgRowView({ media, tone, title, hint, aside, href, external, soon, divided, children, stamp, dim }: TgRowViewProps) {
   const body = (
     <>
       {media ? <ItemMedia className={cn("size-9 rounded-[10px]", tone ? `${TILE[tone]} text-(--tg-tile-fg)` : "bg-muted text-foreground")}>{media}</ItemMedia> : null}
       <ItemContent className="min-w-0 gap-0.5">
-        <ItemTitle className="text-[length:var(--fs-body)] leading-snug">{title}</ItemTitle>
+        {stamp ? (
+          <div className="flex min-w-0 items-baseline gap-3" data-block="tg-row-title-line">
+            <ItemTitle className="block min-w-0 flex-1 truncate text-[length:var(--fs-body)] leading-snug">{title}</ItemTitle>
+            <span className="shrink-0 text-[length:var(--fs-small)] text-muted-foreground tabular-nums">{stamp}</span>
+          </div>
+        ) : <ItemTitle className="text-[length:var(--fs-body)] leading-snug">{title}</ItemTitle>}
         {hint ? <ItemDescription className="line-clamp-1 text-[length:var(--fs-small)]">{hint}</ItemDescription> : null}
         {children}
       </ItemContent>
@@ -47,6 +56,7 @@ export function TgRowView({ media, tone, title, hint, aside, href, external, soo
   )
   const row = cn(
     "relative min-h-14 flex-nowrap gap-3 rounded-none px-4 py-2.5",
+    dim && "opacity-60",
     divided && "before:pointer-events-none before:absolute before:top-0 before:right-0 before:h-px before:bg-border",
     divided && (media ? "before:left-16" : "before:left-4"),
   )

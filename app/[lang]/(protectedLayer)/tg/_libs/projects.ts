@@ -2,6 +2,7 @@ import "server-only"
 import { isOff, occursOn, readPlan } from "@/lib/cron/due"
 import { elementRoot } from "@/lib/page-tree"
 import raw from "../_data/projects.json"
+import { isId } from "@/lib/projects/threads.mjs"
 import { countsOf, readItems, sitePages, treeDir } from "./projects-catalog.mjs"
 
 // The projects of this element's Mini App (node steps 821, 824; the owner, Telegram 416–417, 424, 434, 494): four sections, 46 groups
@@ -30,6 +31,8 @@ export type ProjectPlace =
   | { kind: "section"; section: ProjectSection }
   | { kind: "group"; section: ProjectSection; group: ProjectGroup }
   | { kind: "item"; section: ProjectSection; group: ProjectGroup; item: ProjectItem }
+  /** 912-2: a folder or a file of the tree below an item, at any depth — its id by shape only; the screen reads it (none → 404). */
+  | { kind: "node"; section: ProjectSection; group: ProjectGroup; item: ProjectItem; id: string }
 
 const SECTIONS = (raw as unknown as { sections: RawSection[] }).sections
 const pick = (w: Words | undefined, lang: string) => (w ? w[lang] || w.en : null)
@@ -82,9 +85,10 @@ export function projects(lang: string): ProjectSection[] {
   })
 }
 
-/** A catalog address under /tg: `projects/<section>`, `projects/<group>`, `projects/<group>/<item>`; anything else — null. */
+/** A catalog address under /tg: `projects/<section>`, `projects/<group>`, `projects/<group>/<item>`, and (912-2) a node of the tree
+ *  below the item at any depth — `projects/<group>/<item>/<id>` (one segment whatever the depth: a rename never breaks a link); else null. */
 export function projectPlace(slug: string, lang: string): ProjectPlace | null {
-  const [root, a, b, extra] = slug.split("/")
+  const [root, a, b, c, extra] = slug.split("/")
   if (root !== "projects" || !a || extra) return null
   for (const section of projects(lang)) {
     if (!b && section.slug === a) return { kind: "section", section }
@@ -92,7 +96,9 @@ export function projectPlace(slug: string, lang: string): ProjectPlace | null {
     if (!group) continue
     if (!b) return { kind: "group", section, group }
     const item = group.items.find((it) => it.slug === b)
-    return item ? { kind: "item", section, group, item } : null
+    if (!item) return null
+    if (!c) return { kind: "item", section, group, item }
+    return isId(c) ? { kind: "node", section, group, item, id: c } : null
   }
   return null
 }

@@ -4,6 +4,40 @@ import type { Plural } from "../../../_libs/words"
 import type { AddItemUi } from "../../../_components/tg-add-item.client"
 import type { GroupHelpUi } from "../../../_components/tg-help.client"
 
+/** 912-2 (Roma 3614, 3624): the tree below an item — every level one screen, a file with its steps. */
+export type TreeUi = {
+  numbers: { records: string; withTasks: string; today: string; loading: string }
+  sortLabel: string
+  sorts: { fresh: string; active: string; urgent: string }
+  failed: string
+  empty: string
+  emptyFile: string
+  yesterday: string
+  states: { open: string; waiting: string; done: string; cancelled: string }
+  statuses: { planned: string; active: string; done: string }
+  kinds: { said: string; found: string; decided: string; sent: string; reply: string; reminder: string; done: string; cancelled: string }
+  timeline: string
+  newestFirst: string
+  gist: string
+  next: string
+  artifacts: string
+  noArtifacts: string
+  add: {
+    button: string
+    /** `{place}` — where the new folder or chat goes */
+    title: string
+    text: string
+    folder: string
+    file: string
+    name: string
+    namePlaceholder: string
+    cancel: string
+    create: string
+    creating: string
+    errors: { "no-title": string; "title-long": string; "no-folder": string; forbidden: string; failed: string }
+  }
+}
+
 export type ProjectsUi = {
   title: string
   /** `{n}` — how many directions */
@@ -32,6 +66,8 @@ export type ProjectsUi = {
   add: AddItemUi
   /** 826: «Справка» at the bottom of a group's screen */
   help: GroupHelpUi
+  /** 912-2: the tree below an item */
+  tree: TreeUi
 }
 
 const en: ProjectsUi = {
@@ -92,6 +128,37 @@ const en: ProjectsUi = {
       "«Go to the chat» from an item — the agent knows which project you mean.",
     ],
   },
+  tree: {
+    numbers: { records: "records", withTasks: "with tasks", today: "tasks today", loading: "Loading" },
+    sortLabel: "Order",
+    sorts: { fresh: "Newest", active: "Active", urgent: "Urgent" },
+    failed: "The list did not load. Open the screen again — your data is safe.",
+    empty: "Nothing here yet. Press «Add» or tell the agent in the chat — it creates a folder or a chat here.",
+    emptyFile: "No steps yet.",
+    yesterday: "yesterday",
+    states: { open: "in work", waiting: "waiting", done: "done", cancelled: "cancelled" },
+    statuses: { planned: "planned", active: "in progress", done: "done" },
+    kinds: { said: "You said", found: "Found", decided: "Decided", sent: "Sent", reply: "Reply", reminder: "Reminder", done: "Done", cancelled: "Cancelled" },
+    timeline: "Timeline",
+    newestFirst: "newest on top",
+    gist: "Gist",
+    next: "Next",
+    artifacts: "Artifacts",
+    noArtifacts: "No artifacts yet — the dialog is below.",
+    add: {
+      button: "Add",
+      title: "New in «{place}»",
+      text: "A folder holds other folders and chats; a chat is one matter with its steps. The agent can do the same from your words.",
+      folder: "Folder",
+      file: "Chat",
+      name: "Name",
+      namePlaceholder: "For example, Reels",
+      cancel: "Cancel",
+      create: "Create",
+      creating: "Creating…",
+      errors: { "no-title": "Write a name.", "title-long": "The name is longer than 120 characters.", "no-folder": "This folder is gone — open the screen again.", forbidden: "Only the administrator and the architect can add here.", failed: "It did not work. Try again in a minute." },
+    },
+  },
 }
 
 const ru: ProjectsUi = {
@@ -151,6 +218,37 @@ const ru: ProjectsUi = {
       "Работа пункта — это страницы сайта или «Администрирования» и задачи Cron с его меткой. Агент ставит их сам.",
       "«Перейти в чат» из пункта — агент поймёт, о каком проекте речь.",
     ],
+  },
+  tree: {
+    numbers: { records: "записей", withTasks: "с задачами", today: "задач сегодня", loading: "Загружаю" },
+    sortLabel: "Порядок",
+    sorts: { fresh: "Новые", active: "Активные", urgent: "Срочные" },
+    failed: "Список не загрузился. Откройте экран снова — данные на месте.",
+    empty: "Здесь пока пусто. Нажмите «Добавить» или скажите агенту в чате — он заведёт здесь папку или чат.",
+    emptyFile: "Шагов пока нет.",
+    yesterday: "вчера",
+    states: { open: "в работе", waiting: "ждёт ответа", done: "готово", cancelled: "отменён" },
+    statuses: { planned: "запланировано", active: "в процессе", done: "завершено" },
+    kinds: { said: "Вы сказали", found: "Найдено", decided: "Решено", sent: "Отправлено", reply: "Ответ", reminder: "Напоминание", done: "Готово", cancelled: "Отменено" },
+    timeline: "Хронология",
+    newestFirst: "новые сверху",
+    gist: "Суть",
+    next: "Дальше",
+    artifacts: "Артефакты",
+    noArtifacts: "Артефактов пока нет — ниже диалог.",
+    add: {
+      button: "Добавить",
+      title: "Новое в «{place}»",
+      text: "В папке живут другие папки и чаты; чат — одно дело со своими шагами. То же самое агент сделает по вашим словам.",
+      folder: "Папка",
+      file: "Чат",
+      name: "Название",
+      namePlaceholder: "Например, Reels",
+      cancel: "Отмена",
+      create: "Создать",
+      creating: "Создаю…",
+      errors: { "no-title": "Напишите название.", "title-long": "Название длиннее 120 знаков.", "no-folder": "Этой папки уже нет — откройте экран снова.", forbidden: "Добавлять здесь могут только администратор и архитектор.", failed: "Не получилось. Попробуйте через минуту." },
+    },
   },
 }
 
