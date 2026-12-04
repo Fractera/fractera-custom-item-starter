@@ -5,6 +5,7 @@ import { copyFileSync, existsSync, mkdirSync } from "fs"
 import { join, dirname } from "path"
 import { remoteDb } from "./remote-client"
 import { dataService } from "@/lib/fractera/data-service"
+import { THREAD_TABLES } from "@/lib/projects/threads.mjs"
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS products (
@@ -362,7 +363,10 @@ const SCHEMA = `
     updated_at TEXT NOT NULL
   );
   -- 🪦 Страницы отзывов (шаг узла 518) убраны из эталонного шаблона: владелец 2026-10-19, «Публичные отзывы в шаблоне».
-`
+
+  -- 912-2: the chats of the Mini App's Projects — threads, their events and the graph mirror's state. Declared once in
+  -- lib/projects/threads.mjs (the only writer) and run by both executors: this schema and the agent's command, which may write first.
+${THREAD_TABLES}`
 
 // The architecture three streams (projects / pages / endpoints) and their tasks
 // moved fully to the filesystem (README.md per entity, step 108) — these tables
