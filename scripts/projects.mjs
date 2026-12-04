@@ -362,6 +362,9 @@ try {
     await itemMustExist(project)
     const r = await addThread(sql, { project, parent: one('in'), title: plain[1], text: one('text'), parties: many('with'), summary: one('summary'), source })
     console.log(`===PROJECTS_ADDED=== ${r.id} · ${await at(r.id)} · page ${href(project, r.id)}`)
+    // 910-6 (Roma 3744: «что нам гарантирует … завтра ей никто не напомнит»): a file with no time on the calendar is a matter nobody
+    // will remember — the first time is asked in this same answer and set on the yes (skill proactivity, §3)
+    console.log(`no time on the calendar yet: ask it in this same answer — the day and the hour in words («напомню завтра в 10:00 — спросить, как идёт, ок?») — and on their yes: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
   } else if (cmd === 'item') {
     const g = String(plain[0] ?? '')
     const section = sectionOf(g)
