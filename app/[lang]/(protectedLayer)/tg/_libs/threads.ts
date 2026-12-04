@@ -1,11 +1,12 @@
 import "server-only"
+import type { TimelineStep } from "@/_tools/thread-timeline/types/thread-timeline"
 import { readPlan } from "@/lib/cron/due"
 import { entryChecks, hm, occursOn } from "@/lib/cron/occurs.mjs"
 import { db } from "@/lib/db"
 import { learn } from "@/lib/fractera/knowledge"
 import { elementRoot } from "@/lib/page-tree"
 import { flush, skeletonGraph } from "@/lib/projects/mirror.mjs"
-import { addFolder, addThread, children, fileNumbers, filesUnder, getNode, listEvents, numbersOf, pathOf } from "@/lib/projects/threads.mjs"
+import { addFolder, addThread, briefOf, children, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf } from "@/lib/projects/threads.mjs"
 import raw from "../_data/projects.json"
 import { readItems, treeDir } from "./projects-catalog.mjs"
 
@@ -17,10 +18,8 @@ import { readItems, treeDir } from "./projects-catalog.mjs"
 
 export type Numbers = { records: number; withTasks: number; today: number }
 export type TreeRow = { id: string; kind: "folder" | "file"; title: string; when: number; state: string; line: string | null; soon: number | null }
-export type TreeStep = {
-  id: string; kind: string; status: "planned" | "active" | "done"; at: number; text: string
-  task: string | null; got: string | null; result: string | null; parent: string | null; soon: number | null
-}
+/** A step of a file — the shape the timeline tool draws (912-3). */
+export type TreeStep = TimelineStep
 export type TreeFile = { id: string; title: string; state: string; summary: string; nextStep: string | null; soon: number | null }
 export type NodeHead = { id: string; kind: "folder" | "file"; title: string; state: string; path: { id: string; title: string }[] }
 
@@ -119,7 +118,7 @@ export async function fileOf(project: string, id: string): Promise<{ numbers: Nu
     numbers: fileNumbers(node, events, checks()) as Numbers,
     file: { id: node.id, title: node.title, state: node.state, summary: node.summary, nextStep: node.next_step, soon: soonest([node.next_entry]) },
     steps: events.map((e: Row) => ({
-      id: e.id, kind: e.kind, status: e.status, at: e.at, text: e.text, task: e.task, got: e.got, result: e.result, parent: e.parent,
+      id: e.id, kind: e.kind, status: e.status, at: e.at, happened: e.happened_at ?? null, text: e.text, task: e.task, got: e.got, result: e.result, parent: e.parent,
       soon: e.status === "planned" ? soonest([e.entry]) : null,
     })),
   }
@@ -150,6 +149,19 @@ function placeOf(project: string): string {
     return `${all(group.title)} › ${item ? all(item.title) : i}`
   }
   return project.replace("/", " › ")
+}
+
+/** 912-3: a chat's brief for its agent at the press of «Перейти в чат» (the chat, or one of its steps) — with the chat's title and the
+ *  step's words for the bot's line; null — no such chat (the press still goes to the chat, with the section alone). */
+export async function briefFor(thread: unknown, event: unknown): Promise<{ title: string; place: string; step: string | null; brief: string } | null> {
+  if (!isId(thread)) return null
+  const node = await getNode(sql, thread as string)
+  if (!node || node.kind !== "file") return null
+  const events = await listEvents(sql, node.id)
+  const focus = isId(event) && events.some((e: Row) => e.id === event) ? (event as string) : null
+  const above = (await pathOf(sql, node.id)).slice(0, -1).map((p: { title: string }) => p.title)
+  const place = [placeOf(node.project), ...above].join(" › ")
+  return { title: node.title, place, step: focus ? events.find((e: Row) => e.id === focus)?.text ?? null : null, brief: briefOf({ node, events, place, focus }) }
 }
 
 /** What the graph owes, written now — after a write of the Mini App's door (the agent's command flushes its own writes). */

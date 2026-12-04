@@ -4,20 +4,16 @@ import type { Plural } from "../../../_libs/words"
 import type { AddItemUi } from "../../../_components/tg-add-item.client"
 import type { GroupHelpUi } from "../../../_components/tg-help.client"
 
-/** 912-2 (Roma 3614, 3624): the tree below an item — every level one screen, a file with its steps. */
+/** 912-2 (Roma 3614, 3624): the tree below an item — every level one screen, a file with its steps (their words — the tool
+ *  `thread-timeline`, 912-3). */
 export type TreeUi = {
   numbers: { records: string; withTasks: string; today: string; loading: string }
   sortLabel: string
   sorts: { fresh: string; active: string; urgent: string }
   failed: string
   empty: string
-  emptyFile: string
   yesterday: string
   states: { open: string; waiting: string; done: string; cancelled: string }
-  statuses: { planned: string; active: string; done: string }
-  kinds: { said: string; found: string; decided: string; sent: string; reply: string; reminder: string; done: string; cancelled: string }
-  timeline: string
-  newestFirst: string
   gist: string
   next: string
   artifacts: string
@@ -134,13 +130,8 @@ const en: ProjectsUi = {
     sorts: { fresh: "Newest", active: "Active", urgent: "Urgent" },
     failed: "The list did not load. Open the screen again — your data is safe.",
     empty: "Nothing here yet. Press «Add» or tell the agent in the chat — it creates a folder or a chat here.",
-    emptyFile: "No steps yet.",
     yesterday: "yesterday",
     states: { open: "in work", waiting: "waiting", done: "done", cancelled: "cancelled" },
-    statuses: { planned: "planned", active: "in progress", done: "done" },
-    kinds: { said: "You said", found: "Found", decided: "Decided", sent: "Sent", reply: "Reply", reminder: "Reminder", done: "Done", cancelled: "Cancelled" },
-    timeline: "Timeline",
-    newestFirst: "newest on top",
     gist: "Gist",
     next: "Next",
     artifacts: "Artifacts",
@@ -225,13 +216,8 @@ const ru: ProjectsUi = {
     sorts: { fresh: "Новые", active: "Активные", urgent: "Срочные" },
     failed: "Список не загрузился. Откройте экран снова — данные на месте.",
     empty: "Здесь пока пусто. Нажмите «Добавить» или скажите агенту в чате — он заведёт здесь папку или чат.",
-    emptyFile: "Шагов пока нет.",
     yesterday: "вчера",
     states: { open: "в работе", waiting: "ждёт ответа", done: "готово", cancelled: "отменён" },
-    statuses: { planned: "запланировано", active: "в процессе", done: "завершено" },
-    kinds: { said: "Вы сказали", found: "Найдено", decided: "Решено", sent: "Отправлено", reply: "Ответ", reminder: "Напоминание", done: "Готово", cancelled: "Отменено" },
-    timeline: "Хронология",
-    newestFirst: "новые сверху",
     gist: "Суть",
     next: "Дальше",
     artifacts: "Артефакты",

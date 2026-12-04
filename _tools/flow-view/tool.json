@@ -1,0 +1,44 @@
+{
+  "id": "flow-view",
+  "entry": "client/flow-view.client.tsx",
+  "version": "1.0.0",
+  "parts": [],
+  "scope": "any",
+  "needs": [
+    "browser"
+  ],
+  "npmDeps": [
+    "@xyflow/react"
+  ],
+  "usedBy": [],
+  "en": {
+    "title": "Flow view",
+    "what": "Draws a tree of items as a diagram: a box per item with its icon, two lines of its title and a short line, the lines from every item to the ones below it; moved and zoomed by the fingers or the mouse. Not used by anything yet but the thread timeline, which holds it as a part.",
+    "how": "FlowView takes items { id, parent, title, meta, tone } and a label for screen readers; iconOf may give each item an icon (a status mark), drawn in its tone (accent — the one that moves now, muted — not yet). layoutTree (types/flow-view.ts, pure) places them as a tidy top-down tree: a parent centred over its children, siblings in the order given, roots side by side, a loop in the data cut where it closes. React Flow (@xyflow/react, base.css only) draws it with the project's tokens — the line colour is a CSS variable, the boxes are the card surface. It is heavy: load it lazily (next/dynamic, ssr false), only when there is a tree to draw.",
+    "value": "A task that splits into steps, and those into steps again, reads badly as an indented list on a phone — the eye loses which step belongs to which. As a diagram the shape of the work is seen at once. One view for every element that has a tree to show, instead of a canvas assembled again inside each."
+  },
+  "ru": {
+    "title": "Схема",
+    "what": "Рисует дерево пунктов схемой: у каждого пункта коробка с иконкой, двумя строками названия и короткой строкой, линии от пункта к тем, что ниже; двигается и масштабируется пальцами или мышью. Пока используется только хронологией чата, где она — часть рецепта.",
+    "how": "FlowView получает пункты { id, parent, title, meta, tone } и подпись для экранного диктора; iconOf может дать пункту иконку (знак статуса), она рисуется его тоном (accent — то, что движется сейчас, muted — ещё не начато). layoutTree (types/flow-view.ts, чистая функция) раскладывает их аккуратным деревом сверху вниз: родитель по центру над детьми, соседи в данном порядке, корни рядом, петля в данных разрезается там, где замыкается. Рисует React Flow (@xyflow/react, только base.css) токенами проекта: цвет линий — CSS-переменная, коробки — поверхность карточки. Он тяжёлый: грузите его лениво (next/dynamic, ssr false) и только когда есть дерево.",
+    "value": "Задачу, которая делится на шаги, а те снова на шаги, на телефоне плохо читать списком с отступами — глаз теряет, какой шаг чей. Схемой форма работы видна сразу. Одна схема для всех элементов, которым есть что показать деревом, вместо холста, собранного заново внутри каждого."
+  },
+  "words": {
+    "en": [
+      "react flow diagram of a tree",
+      "show a task split into subtasks as a diagram",
+      "branching steps drawn as boxes and lines"
+    ],
+    "ru": [
+      "схема дерева задач",
+      "показать ветку подзадач схемой",
+      "диаграмма шагов с линиями"
+    ]
+  },
+  "source": {
+    "from": "core",
+    "tool": "tool-flow-view",
+    "version": "1.0.0",
+    "bodyHash": "b3b396683c4a0db7"
+  }
+}

@@ -7,6 +7,7 @@
 
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { threadTimelineUi } from "@/_tools/thread-timeline/types/thread-timeline.i18n"
 import { appDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Eyebrow, Small } from "@/components/ui/typography"
 import type { VirtualScreen } from "@/lib/branch-page"
@@ -124,7 +125,7 @@ async function NodeScreen({ section, group, item, id, ui, lang }: { section: Pro
       <TgHead back={back} line={isFile && head ? `${line} · ${ui.tree.states[head.state as keyof typeof ui.tree.states] ?? head.state}` : line} title={head?.title ?? item.title} wrap={isFile} />
       <div className="flex flex-col gap-5 px-3" data-block="tg-node-body">
         {isFile && head ? (
-          <TgFile at={at} href={`${item.href}/${id}`} lang={lang} path={[ui.title, section.title, group.title, item.title, ...head.path.map((p) => p.title)]} toChat={ui.toChat} ui={ui.tree} />
+          <TgFile at={at} href={`${item.href}/${id}`} lang={lang} path={[ui.title, section.title, group.title, item.title, ...head.path.map((p) => p.title)]} timeline={threadTimelineUi(lang)} toChat={ui.toChat} ui={ui.tree} />
         ) : (
           <TgLevel at={at} base={item.href} dialogUi={appDialogUi(lang)} lang={lang} place={head?.title ?? item.title} ui={ui.tree} />
         )}

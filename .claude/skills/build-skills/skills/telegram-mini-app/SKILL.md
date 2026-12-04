@@ -124,6 +124,11 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   screen: three numbers on top (records · with tasks · tasks today, by the calendar), the sorts «Новые · Активные · Срочные», ten rows
   a page (3635), «＋ Добавить» for the person. Only a file has «Перейти в чат» and «Артефакты». Address `/tg/projects/<group>/<item>/<id>`
   at any depth; a new node shows at once, no build. The screens ask one door: `tg/api/level`.
+- **A file's steps are drawn by the core's tool `thread-timeline`** (912-3, taken with `flow-view` as its part — `_tools/`, never
+  edited here): the status mark on a rail, the words and time (a planned step — its calendar minute or «пока без даты»), one short
+  line (on the clock — «напоминание из Cron придёт в Telegram»; in progress — `got`; done — `result`), a fold with task · got ·
+  result; a step's branch below it, a branch deeper than one level as a diagram on «Схема». So write steps the way they read: `text` —
+  what happened or will, in the person's words; `got` / `result` — their first sentence is the short line; a sub-step — `--parent`.
 - **One command, the only writer** — never SQL by hand: `npm run projects -- find "<their words>"` (which file they mean: the graph's
   meaning and the words together, no model; up to three cards with their path) · `show <group>/<item> [--in <folder id>]` (a level and
   its numbers) · `brief <id>` · `pull <id>` · `folder <group>/<item> "<name>" [--in <folder id>]` · `add <group>/<item> "<title>" --text
@@ -145,7 +150,12 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 ## 3b-2. Focus — the section your person came from, parking, memory (node step 825)
 
 - **`⟦came from the section: …⟧`** before a message (the hook `came-from`, fresh 30 minutes after «Перейти в чат»): the words are about
-  that project. Read its group's `README.md`, then its pages (`project` in meta.json) and your memory of it:
+  that project. Pressed inside a chat of the tree (912-3), the line carries the chat's brief as it stood at the press — and the step
+  they pressed, first: go on from it with no question; `npm run projects -- brief <id>` is the fresh state. **A step is a fork point**
+  (the owner, Telegram 3570 → 3651: «из этой страницы пользователь переходит в чат и говорит … напиши им и узнай … основная ветка уходит
+  в дополнительные направления»): pressed on a step, their words continue THAT step — what the talk creates is its branch (`event
+  <thread> <kind> "…" --parent <step>`: «письмо компании А», «Telegram компании Б»), each waiting sub-task `--status planned` with its
+  own calendar entry, its answer back into the same branch. So a matter grows depth, and «Схема» draws it. Read its group's `README.md`, then its pages (`project` in meta.json) and your memory of it:
   `npm run memory -- recall "<their words>" --project <group>/<item>` — your own space of the node's memory plus the tagged pages.
 - **«Продолжим то, что начали в прошлый раз»** → recall with the project first, never ask the person to repeat. «Посмотри, что мы делали
   несколько недель назад» → the same recall plus `git log --since` on the tagged pages; then build the new work from both.
@@ -164,8 +174,9 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 - **The agent card** (home) and **the subscription and the bot** («Элемент») — the island `tg/_components/tg-agent.client.tsx` asks
   the branch's door `GET /<lang>/tg/api/agent` (the admin category); the door asks the core `GET /api/node/my-agent` with this element's
   own key — the core answers only about this element, never the node's composition or the architect's e-mail.
-- **«Перейти в чат»** posts the section the person leaves from to `POST /<lang>/tg/api/context` (`SERVICE_DATA_DIR/tg-context.json`),
-  then closes the Mini App; the core's hook `came-from` adds «⟦node · came-from …⟧» before the person's next words for 30 minutes.
+- **«Перейти в чат»** posts the section the person leaves from to `POST /<lang>/tg/api/context` (`SERVICE_DATA_DIR/tg-context.json`;
+  a chat of the tree adds `thread`, a step `event` — the door writes the chat's brief, `briefOf`, ≤ 600, and the bot writes «📍 Вы в
+  чате «…»»), then closes the Mini App; the core's hook `came-from` adds «⟦node · came-from …⟧» before the person's next words for 30 minutes.
   Read that line: the person's words are about that section unless they name another.
 
 ## 4. Telegram's side

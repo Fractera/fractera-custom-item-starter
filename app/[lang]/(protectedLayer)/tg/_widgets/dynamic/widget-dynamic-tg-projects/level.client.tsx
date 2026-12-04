@@ -19,7 +19,7 @@ import type { Numbers, Sort, TreeRow } from "../../../_libs/threads"
 import { TgAddNode } from "./add-node.client"
 import { TgNumbers } from "./numbers.client"
 import type { TreeUi } from "./ui.i18n"
-import { whenOf } from "./when"
+import { whenOf } from "@/_tools/thread-timeline/types/when"
 
 type Page = { ok?: boolean; numbers?: Numbers; rows?: TreeRow[]; next?: number | null }
 
