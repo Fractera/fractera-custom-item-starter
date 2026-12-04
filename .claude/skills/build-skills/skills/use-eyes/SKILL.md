@@ -17,7 +17,7 @@ and a shift too big. One screenshot would have shown both.
 ## The command
 
 ```
-npm run eyes -- <address> [--click "<text or css>"]… [--measure "<css>"]… [--top] [--width 390] [--dark] [--full]
+npm run eyes -- <address> [--click "<text or css>"]… [--measure "<css>"]… [--top] [--width 390] [--dark] [--full] [--telegram]
 ```
 
 - **The address** — your page on this computer: `http://localhost:<your port>/<lang>/<path>` (your port — `npm run passport -- me`).
@@ -28,6 +28,9 @@ npm run eyes -- <address> [--click "<text or css>"]… [--measure "<css>"]… [-
 - `--click` opens what a person opens (a menu, a drawer, a tab) before the screenshot; several clicks run in order.
 - `--width 390` — a phone; `--dark` — the dark theme; `--top` — scroll to the start (a page that scrolls itself on load hides what is
   above); `--full` — the whole page.
+- `--telegram` — the page believes it runs inside Telegram's WebView: what only Telegram shows is drawn (your Mini App's «Перейти в
+  чат»). Shoot the Mini App with it — a shot without it shows the person a screen without the button they asked for (node step 912-3;
+  the owner of the node, Telegram 3650: «на твоих рисунках исчезла кнопка в чат»).
 
 ## What it is and is not
 
