@@ -2,6 +2,8 @@ import { coreUrl } from "../a2a/log"
 import { type CronSchedule } from "./due"
 import { sendToOwner } from "./telegram"
 import { elementId } from "./wake"
+import { nudgeOwnBot, type Bound } from "./events/thread-bound"
+import { noticeText } from "../projects/clock.mjs"
 
 // УВЕДОМЛЕНИЕ В ГЛАВНЫЙ ЧАТ (шаг узла 636-8). Владелец узла 2026-11-03: «события крон должны приходить не затрагивая искусственный
 // интеллект независимо от происходящих процессов оно просто должно всплыть по расписанию и всё»; выбор — «Дверь ядра «уведомление»
@@ -12,9 +14,12 @@ import { elementId } from "./wake"
 // отправлять уведомления через своего Telegram бота если существует если не существует то через тебя. И да если существует очевидно
 // придёт два уведомления одновременно? Пусть будет пока так»): у элемента со своим ботом те же слова уходят и в его бот.
 
-export async function noticeMainChat(s: CronSchedule): Promise<{ ok: boolean; detail: string }> {
-  const text = s.message?.trim()
-  if (!text) return { ok: false, detail: "no message text" }
+// 912-5: an entry that names a file (`bound`) — the own bot sends the words with a button into the file, the main chat gets the words
+// with the file's title and full link (the core's door takes text only).
+export async function noticeMainChat(s: CronSchedule, bound?: Bound): Promise<{ ok: boolean; detail: string }> {
+  const words = s.message?.trim()
+  if (!words) return { ok: false, detail: "no message text" }
+  const text = bound ? noticeText(s, { title: bound.title, link: bound.link }).slice(0, 1500) : words
   const me = elementId()
   const core = coreUrl()
   const key = process.env.SETTINGS_SECRET?.trim()
@@ -23,7 +28,8 @@ export async function noticeMainChat(s: CronSchedule): Promise<{ ok: boolean; de
   if (!key) return { ok: false, detail: "no node key (SETTINGS_SECRET)" }
   // Свой бот — свой канал (закон «Only agents talk to agents» его не запрещает); нет бота — `sendToOwner` молча отвечает «не подключён».
   // ⏰ — тот же знак, что в главном чате: напоминание по расписанию, без модели; сообщение не удаляется (шаг узла 639).
-  const own = await sendToOwner(`⏰ ${text}`).catch(() => ({ ok: false, detail: "own bot failed" }))
+  const plain = () => sendToOwner(`⏰ ${text}`)
+  const own = await (bound ? nudgeOwnBot(`⏰ ${words}`, bound).then((r) => (r.ok ? r : plain())) : plain()).catch(() => ({ ok: false, detail: "own bot failed" }))
   const ownWord = own.ok ? " · own bot too" : ""
   try {
     const r = await fetch(`${core}/api/node/notice`, {

@@ -133,16 +133,23 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   meaning and the words together, no model; up to three cards with their path) · `show <group>/<item> [--in <folder id>]` (a level and
   its numbers) · `brief <id>` · `pull <id>` · `folder <group>/<item> "<name>" [--in <folder id>]` · `add <group>/<item> "<title>" --text
   "<what they said>" [--in <folder id>] [--with "<name>"]` · `item <group> "<title>"` (a new item first, when none fits) · `event <id>
-  <kind> "<words>" [--status planned|active|done] [--task …] [--got …] [--result …] [--entry <calendar id>] [--parent <event id>]` ·
-  `step <event id> <status> [--got …] [--result …]` · `state` · `next <id> "<step>" [--entry <calendar id>]` · `summary`.
+  <kind> "<words>" [--status planned|active|done] [--task …] [--got …] [--result …] [--parent <event id>] [--at …]` ·
+  `step <event id> <status> [--got …] [--result …]` · `state` · `next <id> "<step>" [--at …] | --clear` · `summary` · `due`.
 - **When:** a matter that lives in time (a purchase, a deal, a series of posts, a search) → the line `⟦threads · …⟧` first (3b-3), no
   line → `find`: one clearly → go on from its `brief`; two close → one question with both titles, never a guess; none → `add` at the
   place that fits (a folder of the person's own words — an account, «Reels»; `find` prints «places that fit») and tell the person the
   address. During the work — an `event` per
   meaningful step, never per click: a step you will do later is `--status planned` with its calendar entry; one under way — `active`;
   when it is done — `step <id> done --result "…"`. At the end of a turn that moved the file — `summary` and, if it changed, `state`.
-- **Time is the calendar's** (Roma 3602: «крон первичным а про активность вторично»): a file holds `next_entry`, a planned step `entry` —
-  ids of calendar entries (`npm run calendar -- add … --id <id>`), never a date of their own; the three numbers and «Срочные» read them.
+- **Time is the calendar's — and its minute moves the file** (Roma 3602: «крон первичным а про активность вторично»; 3570; 912-5). A
+  time goes with the step itself: `next <id> "<step>" --at "YYYY-MM-DD HH:MM"` (the file's next step; a new one replaces the unfired
+  one) or `event <id> <kind> "<words>" --status planned --at …` (a sub-task of a branch on its own clock); `--say "<words>"` — what the
+  person reads, in their language; `--work` — you wake for it instead, with the file's brief. The entry names the file and the step, they
+  hold only its id — never `npm run calendar -- add` for a file (the calendar refuses to change a bound entry). At its minute: your bot
+  sends the words with a button into the file, the main chat the words with its full link; the timeline gets «Напоминание» beside the
+  step, the step goes «в процессе». A file done or cancelled, a step done — its entries go off and never fire. «Что просрочено», «что
+  было вчера / что сегодня / завтра» → `due overdue|yesterday|today|tomorrow` (no model) → the answer with a button per file (`reply
+  --open`, 3b-3). The first time of a file is said in your answer before it is set («напомню в четверг в 10, ок?») — skill `proactivity`.
 - **The graph mirror is functions' work in the same run:** this element's own space `projects` gets every folder and file (the card)
   and each step once; the graph silent → the write stays (`===PROJECTS_MIRROR_OWED===`) and the next run catches up; a write of the
   Mini App's door is mirrored after its answer. The tree is the person's data — the database, never git. Proofs: `npm run test:projects`;

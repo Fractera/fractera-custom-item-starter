@@ -11,7 +11,15 @@
 //                          [--task "<…>"] [--got "<…>"] [--result "<…>"] [--entry <calendar id>] [--parent <event id>] [--with …]
 //   npm run projects -- step <event id> <planned|active|done> [--got "<…>"] [--result "<…>"]      a step moves (Roma 3624)
 //   npm run projects -- state <id> <open|waiting|done|cancelled> ["<why>"]
-//   npm run projects -- next <id> "<the next step>" [--entry <calendar entry id>]
+//   npm run projects -- next <id> "<the next step>" --at "YYYY-MM-DD HH:MM" [--work] [--say "<words>"] [--repeat <r>] [--until <date>]
+//                          912-5: the file's next step on the clock — `nudge` (default: the words and the file's link reach the person,
+//                          no model) or `--work` (you wake for it with the file's brief); the unfired previous one is replaced
+//   npm run projects -- next <id> "<the next step>" [--entry <calendar entry id>]      an entry written earlier joins the file
+//   npm run projects -- next <id> --clear                                               no next step; its unfired entry removed
+//   npm run projects -- event <id> <kind> "<words>" --status planned --at "YYYY-MM-DD HH:MM" [--work] [--say "<words>"] [--parent <id>]
+//                          912-5: a step on its own clock — at its minute the reminder, the step «в процессе»
+//   npm run projects -- due overdue|yesterday|today|tomorrow|YYYY-MM-DD [--in <group>/<item>]
+//                          912-5 (Roma 3630): the person's tasks by the calendar, no model — answer them with `reply --open`
 //   npm run projects -- summary <id> "<two sentences>"
 //   npm run projects -- mirror                                                  write what the graph and the cards' vectors owe now
 //   npm run projects -- reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item> [--open …]
@@ -25,6 +33,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
+import { catalogOf, elementDirOf, entryOf, parseAt, passed, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
+import { agenda, bindExisting, planNext, planStep, switchOff } from '../lib/projects/clock.mjs'
 import { addEvent, addFolder, addThread, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { elementEnv, graphFor, sqlFor, vectorsFor } from '../lib/projects/store.mjs'
@@ -36,7 +46,8 @@ const env = elementEnv(ROOT)
 const [cmd, ...rest] = process.argv.slice(2)
 const many = (name) => rest.flatMap((a, i) => (a === `--${name}` && rest[i + 1] !== undefined ? [rest[i + 1]] : []))
 const one = (name) => many(name)[0] ?? null
-const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open'])
+const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until'])
+const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
 const LANG = one('lang') ?? (String(env.NEXT_PUBLIC_SUPPORTED_LANGUAGES ?? 'en').split(',')[0].trim() || 'en')
@@ -58,10 +69,22 @@ function placeOf(project) {
   }
   return project.replace('/', ' › ')
 }
-const checks = () => {
-  let plan = null
-  try { plan = JSON.parse(readFileSync(join(ROOT, 'data', 'cron.json'), 'utf8')) } catch { /* no calendar yet — nothing is on */ }
-  return entryChecks(plan && Array.isArray(plan.schedules) ? plan : null)
+// 912-5: the calendar through its one pen (`lib/cron/pen.mjs`) — the same file the server's clock reads every minute
+const CAL = elementDirOf(ROOT)
+const checks = () => entryChecks(readSchedule(CAL))
+const modeOf = () => (has('work') ? 'work' : 'nudge')
+const whenOf = (s) => `${s.start} ${s.time}${s.repeat !== 'once' ? ` · ${s.repeat}${s.until ? ` until ${s.until}` : ''}` : ''}`
+const MODE_WORDS = { nudge: 'the person gets the words and the file\'s link (node-notice, no model)', work: 'you wake for it with the file\'s brief (agent-task)' }
+const atOf = () => {
+  const raw = one('at')
+  if (raw === null) return null
+  return parseAt(raw) ?? fail('--at "YYYY-MM-DD HH:MM" — the minute on this computer\'s clock (count «tomorrow», «in two days» from `date`)', 2)
+}
+/** The plan saved again without the entry the tables refused (the calendar first, the tables second). */
+const rollback = (plan, entry, back = null) => {
+  plan.schedules = plan.schedules.filter((s) => s !== entry)
+  if (back) plan.schedules.push(back)
+  saveSchedule(CAL, plan)
 }
 const href = (project, id) => `/${LANG}/tg/projects/${project}${id ? `/${id}` : ''}`
 const dateOf = (unix) => (unix ? new Date(unix * 1000).toISOString().slice(0, 16).replace('T', ' ') : '—')
@@ -157,6 +180,24 @@ if (cmd === 'reply') {
   process.exit(0)
 }
 
+// 912-5 (Roma 3630: «какие задания у меня были просроченные вчера также чат покажут кнопки верно?»): by functions over the tables and the
+// calendar; the agent answers with a button per file (`reply --open`).
+if (cmd === 'due') {
+  const which = plain[0] ?? 'overdue'
+  const scope = one('in')
+  if (scope && !projectOf(scope)) fail('--in is <group>/<item>', 2)
+  let list
+  try { list = await agenda(sql, readSchedule(CAL), { which, project: scope }) } catch (e) { fail(e.message, 2) }
+  console.log(`===PROJECTS_DUE=== ${which}${scope ? ` in ${scope}` : ''} · ${list.length} task(s)`)
+  for (const [n, x] of list.entries()) {
+    const mark = x.overdue ? ' · OVERDUE' : x.done ? ' · done' : ''
+    console.log(`${n + 1}. ${x.date} ${x.time} · «${clip(x.words, 140)}» · ${x.step ? `step ${x.step.status}` : 'the file\'s next step'}${mark} · ${x.mode} · file «${clip(x.file.title, 80)}» (${await at(x.file.id)}) · id ${x.file.id}`)
+  }
+  if (list.length) console.log(`answer: npm run projects -- reply "<each task with its date, in their words>" --chat <chat_id> --open <file id> … — a button per file, at most ${BUTTONS_MAX}, the oldest first; more — name them all in words`)
+  else console.log(which === 'overdue' ? 'nothing overdue' : 'nothing on the clock that day')
+  process.exit(0)
+}
+
 if (cmd === 'brief' || cmd === 'pull') {
   const t = await getNode(sql, plain[0])
   if (!t || t.kind !== 'file') fail(`no file «${plain[0] ?? ''}»`, 2)
@@ -212,27 +253,80 @@ try {
   } else if (cmd === 'event') {
     const [id, kind, ...words] = plain
     if (!isId(id)) fail('event <id> <kind> "<words>"', 2)
-    const r = await addEvent(sql, { thread: id, kind, text: words.join(' '), status: one('status') ?? undefined, task: one('task'), got: one('got'), result: one('result'),
-      entry: one('entry'), parent: one('parent'), parties: many('with'), happenedAt: happened(one('happened')), source })
-    console.log(`===PROJECTS_EVENT=== ${r.id} · file ${r.thread}`)
+    const fields = { thread: id, kind, text: words.join(' '), task: one('task'), got: one('got'), result: one('result'), parent: one('parent'),
+      parties: many('with'), happenedAt: happened(one('happened')), source }
+    const when = atOf()
+    if (when) {
+      // 912-5: a step on its own clock — the calendar first (its entry names the step's id, born here), the step second
+      if ((one('status') ?? 'planned') !== 'planned') fail('--at belongs to a planned step (--status planned)', 2)
+      if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
+      const plan = readSchedule(CAL)
+      const r = await planStep(sql, plan, id, { text: fields.text, at: when, mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until') }, { events: catalogOf(CAL) })
+      saveSchedule(CAL, plan)
+      try { await addEvent(sql, { ...fields, id: r.stepId, status: 'planned', entry: r.entry.id }) } catch (e) { rollback(plan, r.entry); throw e }
+      console.log(`===PROJECTS_EVENT=== ${r.stepId} · file ${id} · planned on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id} — say the minute to the person in words`)
+    } else {
+      const entryId = one('entry')
+      const plan = entryId ? readSchedule(CAL) : null
+      if (entryId && !entryOf(plan, entryId)) fail(`no calendar entry «${entryId}» — npm run calendar -- list`, 2)
+      const r = await addEvent(sql, { ...fields, status: one('status') ?? undefined, entry: entryId })
+      if (entryId) { bindExisting(plan, entryId, { thread: id, step: r.id, project: (await getNode(sql, id)).project }); saveSchedule(CAL, plan) }
+      console.log(`===PROJECTS_EVENT=== ${r.id} · file ${r.thread}${entryId ? ` · calendar entry ${entryId} now names this step` : ''}`)
+    }
   } else if (cmd === 'step') {
     const [id, status] = plain
     const r = await setStep(sql, id, status, { got: one('got'), result: one('result') })
-    console.log(`===PROJECTS_STEP=== ${r.id} → ${r.status} · file ${r.thread}`)
+    // 912-5: a step done never nudges later — its entries that can still fire go off
+    const plan = status === 'done' ? readSchedule(CAL) : null
+    const off = plan ? switchOff(plan, { thread: r.thread, step: r.id }) : []
+    if (off.length) saveSchedule(CAL, plan)
+    console.log(`===PROJECTS_STEP=== ${r.id} → ${r.status} · file ${r.thread}${off.length ? ` · calendar entry ${off.join(', ')} off` : ''}`)
   } else if (cmd === 'state') {
     const [id, state, ...why] = plain
     const r = await setState(sql, id, state, why.join(' '))
-    console.log(`===PROJECTS_STATE=== ${r.id} → ${r.state}`)
+    // 912-5: a file done or cancelled — every entry of it that can still fire goes off (nothing turns them on by itself)
+    const plan = state === 'done' || state === 'cancelled' ? readSchedule(CAL) : null
+    const off = plan ? switchOff(plan, { thread: r.id }) : []
+    if (off.length) saveSchedule(CAL, plan)
+    console.log(`===PROJECTS_STATE=== ${r.id} → ${r.state}${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''}`)
   } else if (cmd === 'next') {
     const [id, ...words] = plain
-    const r = await setNext(sql, id, { step: words.join(' '), entry: one('entry') ?? undefined })
-    console.log(`===PROJECTS_NEXT=== ${r.id} · next: ${r.next_step ?? '—'}${r.next_entry ? ` · calendar entry ${r.next_entry}` : ''}`)
+    const step = words.join(' ')
+    const when = atOf()
+    if (has('clear')) {
+      const file = await getNode(sql, id)
+      if (!file || file.kind !== 'file') fail(`no file «${id ?? ''}»`, 2)
+      const plan = readSchedule(CAL)
+      const old = entryOf(plan, file.next_entry)
+      const drop = old && old.thread === file.id && !old.step && !passed(old) ? old : null
+      if (drop) { plan.schedules = plan.schedules.filter((s) => s !== drop); saveSchedule(CAL, plan) }
+      await setNext(sql, id, { step: null, entry: null })
+      console.log(`===PROJECTS_NEXT=== ${id} · no next step${drop ? ` · calendar entry ${drop.id} removed` : ''}`)
+    } else if (when) {
+      if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
+      const plan = readSchedule(CAL)
+      const r = await planNext(sql, plan, id, { step, at: when, mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until') }, { events: catalogOf(CAL) })
+      saveSchedule(CAL, plan)
+      try { await setNext(sql, id, { step, entry: r.entry.id }) } catch (e) { rollback(plan, r.entry, r.dropped); throw e }
+      console.log(`===PROJECTS_NEXT=== ${id} · next: ${clip(step, 120)} · on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.dropped ? ` (replaced ${r.dropped.id})` : ''} — say the minute to the person in words`)
+    } else {
+      const entryId = one('entry')
+      if (entryId) {
+        const file = await getNode(sql, id)
+        if (!file || file.kind !== 'file') fail(`no file «${id ?? ''}»`, 2)
+        const plan = readSchedule(CAL)
+        bindExisting(plan, entryId, { thread: file.id, project: file.project })
+        saveSchedule(CAL, plan)
+      }
+      const r = await setNext(sql, id, { step, entry: entryId ?? undefined })
+      console.log(`===PROJECTS_NEXT=== ${r.id} · next: ${r.next_step ?? '—'}${r.next_entry ? ` · calendar entry ${r.next_entry}` : ' · not on the clock (--at "YYYY-MM-DD HH:MM")'}`)
+    }
   } else if (cmd === 'summary') {
     const [id, ...words] = plain
     const r = await setSummary(sql, id, words.join(' '))
     console.log(`===PROJECTS_SUMMARY=== ${r.id}`)
   } else if (cmd !== 'mirror') {
-    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | next | summary | mirror | reply', 2)
+    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | next | summary | mirror | reply | due', 2)
   }
 } catch (e) {
   fail(e.message, 2)

@@ -6,6 +6,7 @@ import { sendToOwner } from "./telegram"
 import { wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
 import { ownSiteUrl } from "../own-site"
+import { runBound, type Bound } from "./events/thread-bound"
 
 // ИСПОЛНИТЕЛЬ РАСПИСАНИЯ ЭЛЕМЕНТА (шаг 465). Владелец 2026-10-12 подтвердил: «сервер элемента РАЗ В МИНУТУ сверяется с часами и
 // запускает событие, чьё время пришло … Новых процессов не будет … Если компьютер выключен, запуск пропускается и потом не
@@ -20,9 +21,11 @@ import { ownSiteUrl } from "../own-site"
 // встроенное `agent-task` будит СВОЕГО агента текстом записи (`wake.ts`); до другого агента и до чужого бота часы не дотягиваются.
 // 636-8 (владелец 2026-11-03: «события крон должны приходить не затрагивая искусственный интеллект»): встроенное `node-notice` шлёт слова
 // записи в главный чат договорённой дверью ядра (`notice.ts`) — без модели, в свою минуту.
+// 912-5 (Roma 3570, 3602): запись, что называет файл Проектов (`thread`), идёт через `events/thread-bound.ts` — ворота (файл закрыт,
+// шаг сделан → не срабатывает), обработчик с файлом (кнопка и ссылка в напоминании, бриф в будильнике), потом лента файла.
 
 type Result = { ok: boolean; detail?: string }
-const EVENTS: Record<string, (s: CronSchedule) => Promise<Result>> = {
+const EVENTS: Record<string, (s: CronSchedule, bound?: Bound) => Promise<Result>> = {
   // `{address}` в тексте — главный адрес элемента (465-5: «…от вашего календаря расположенного в проекте бла-бла-бла»).
   [TELEGRAM_MESSAGE]: async (s) => (s.message?.trim()
     ? sendToOwner(s.message.trim().replaceAll("{address}", ownSiteUrl() ?? `http://localhost:${process.env.PORT ?? ""}`))
@@ -86,7 +89,7 @@ async function checkMinute(minute: Date) {
     const handler = EVENTS[s.event]
     let r: Result
     try {
-      r = handler ? await handler(s) : { ok: false, detail: `no handler for event ${s.event}` }
+      r = !handler ? { ok: false, detail: `no handler for event ${s.event}` } : s.thread ? await runBound(s, handler) : await handler(s)
     } catch (e) {
       r = { ok: false, detail: (e as Error).message }
     }

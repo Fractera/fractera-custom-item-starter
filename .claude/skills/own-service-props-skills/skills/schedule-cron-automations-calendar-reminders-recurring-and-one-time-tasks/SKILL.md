@@ -112,10 +112,20 @@ No restatement, no plan, no «yes?», no commit, no push, no rebuild, no «check
 when the request is truly ambiguous — which date («on the 10th» of which month?), which time («in the morning» → offer 9:00).
 In Telegram — plain text. Mention the computer-off risk once, only for something that must not be missed (a birthday, a payment).
 
+## An entry that belongs to a file of the Mini App's Projects (node step 912-5)
+
+A matter that lives in time — a purchase, a deal, a series of posts — is a FILE of your Mini App's Projects, and its times are set
+through the file: `npm run projects -- next <file> "<step>" --at "YYYY-MM-DD HH:MM"` or `event <file> <kind> "<words>" --status planned
+--at …` (skill `telegram-mini-app`, 3b-1). The entry they write names its `thread` (and `step`); `list` shows «file …». Such an entry
+changes only through its file — `next` (a new time, `--clear`), `step … done`, `state … done|cancelled` (they switch its entries off);
+`npm run calendar -- pause|resume|cancel` refuses it and says so. Its minute does what a plain entry does, plus the file: the person's
+words with a button into the file, «Напоминание» on its timeline, the step «в процессе»; a closed file's entry never fires.
+
 ## When your alarm wakes you (`agent-task`)
 
 Your input opens with «Your alarm fired — the calendar entry «…»» and the entry's words (node step 636).
-1. Do the work the entry names (a check, a copy, a report) as it says, and nothing more.
+1. Do the work the entry names (a check, a copy, a report) as it says, and nothing more. An alarm of a file carries its brief: go on
+   from it and write what came of it into that file (`npm run projects -- step <id> done --result "…"`) — the alarm says the command.
 2. The work ends with words the person must hear now → `npm run tell-core -- --alarm "<the words, in the person's language, as they
    are>"`; the core's main agent passes them on. A plain reminder never comes here — it is `node-notice`.
 3. Never another agent's bot or door, never a neighbour woken by you for it: only agents talk to agents (`CLAUDE.md`, section 7).

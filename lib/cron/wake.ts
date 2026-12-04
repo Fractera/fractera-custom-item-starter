@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { coreUrl } from "../a2a/log"
 import { ownId } from "../own-id"
 import { elementDir, type CronSchedule } from "./due"
+import type { Bound } from "./events/thread-bound"
 
 // БУДИЛЬНИК: ЧАСЫ БУДЯТ СВОЕГО АГЕНТА (шаг узла 636). Владелец узла 2026-11-03: «Нашей архитектуре никто не может взаимодействовать
 // с какими-либо агентами кроме самих агентов … Если тебе что-то нужно сделать внутри элемента то это взаимодействие где это что-то
@@ -22,17 +23,26 @@ export function elementId(): string | null {
 }
 
 /** Текст пробуждения: что сработало и что с этим делать. Английский — слой для агента; слова человека — как он их сказал. */
-export function alarmText(s: CronSchedule): string {
+export function alarmText(s: CronSchedule, bound?: Bound): string {
   const word = "Working process:"
   const said = s.saidAt ? `, set ${s.saidAt}` : ""
   return `${word} Your alarm fired — the calendar entry «${s.name ?? s.id}» (id ${s.id}${said}; ${s.start} ${s.time}, repeat ${s.repeat}). ` +
     `Its words: «${(s.message ?? "").trim()}». Do what the entry asks. Words for the person go to the core's main agent: ` +
     `npm run tell-core -- --alarm "<the words>" (skill schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks). ` +
+    (bound ? fileWords(s, bound) : "") +
     "Nothing else: no plan, no build. Then finish as usual."
 }
 
+/** 912-5: the alarm of a file's step carries the file as it stands at the minute — go on from it, write what happened into it. */
+function fileWords(s: CronSchedule, bound: Bound): string {
+  const where = s.step ? `the step ${s.step} of the file «${bound.title}»` : `the next step of the file «${bound.title}»`
+  const close = s.step ? `npm run projects -- step ${s.step} done --result "<what came of it>"` : `npm run projects -- event ${s.thread} found "<what came of it>"`
+  return `This entry is ${where} (Mini App ${bound.href}); its brief at this minute: ${bound.brief ?? "npm run projects -- brief " + s.thread}. ` +
+    `When it is done: ${close}; a new time — npm run projects -- next|event … --at. `
+}
+
 /** Разбудить своего агента. Ответ — для журнала запусков (`data/cron-runs.jsonl`): календарь ядра покажет его. */
-export async function wakeOwnAgent(s: CronSchedule): Promise<{ ok: boolean; detail: string }> {
+export async function wakeOwnAgent(s: CronSchedule, bound?: Bound): Promise<{ ok: boolean; detail: string }> {
   if (!s.message?.trim()) return { ok: false, detail: "no message text" }
   const me = elementId()
   const core = coreUrl()
@@ -44,7 +54,7 @@ export async function wakeOwnAgent(s: CronSchedule): Promise<{ ok: boolean; deta
     const r = await fetch(`${core}/api/agents/wake`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-node-key": key },
-      body: JSON.stringify({ service: me, from: me, reason: "alarm", about: `alarm: ${s.name ?? s.id}`.slice(0, 300), text: alarmText(s) }),
+      body: JSON.stringify({ service: me, from: me, reason: "alarm", about: `alarm: ${s.name ?? s.id}`.slice(0, 300), text: alarmText(s, bound) }),
       signal: AbortSignal.timeout(30_000),
     })
     const b = (await r.json().catch(() => ({}))) as { ok?: boolean; pending?: boolean; already?: boolean; queued?: string; reason?: string; freeMb?: number; perSessionMb?: number }

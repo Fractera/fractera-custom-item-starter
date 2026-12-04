@@ -22,6 +22,10 @@ export type CronSchedule = {
   time: string; repeat: CronRepeat; start: string; until?: string; enabled: boolean
   /** 821: the project of the Mini App's catalog this entry works for — `<group>` or `<group>/<item>` (tg/_data/projects.json). */
   project?: string
+  /** 912-5: the file of the Mini App's Projects this entry belongs to (it holds the entry's id) — its minute moves that file. */
+  thread?: string
+  /** 912-5: the planned step of that file this entry is the clock of. */
+  step?: string
 }
 export type CronPlan = { repeatsPaused: boolean; events: CronEvent[]; schedules: CronSchedule[] }
 
