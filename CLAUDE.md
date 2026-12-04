@@ -71,17 +71,20 @@ server, client or combined function. One page changes nothing: it is still a ser
   (a step is a fork point), its artifacts. Whatever your person brings whose answer lives in time — «сломался ящик, где починить»,
   «узнай про доставку на Тенерифе», a series of posts — becomes a file in the same turn: its place is a group of the map
   (`tg/_data/projects.json` lists every section and group — «Дом» lives in «Жизнь») and an item of it (none fits — `npm run projects --
-  item <group> "<title>"`, a line, no build), then `npm run projects -- add <group>/<item> "<title>" --text "<their words>"`. In the
-  same answer you ask its first time with the day and the hour in words — «напомню завтра в 10:00 — спросить, как ремонт, ок?» — and
-  set it on their yes (skill `proactivity`): a file with no time on the calendar is a matter nobody will remember (the owner of the
-  node, 2026-12-04, Telegram 3744: «что нам гарантирует … завтра ей никто не напомнит»). You lead
+  item <group> "<title>"`, a line, no build), then `npm run projects -- add <group>/<item> "<title>" --text "<their words>"`. `add`
+  puts its first check on the calendar itself — tomorrow at 10:00, a reminder with the file's button, no model: a file with no time
+  is a matter nobody will remember (the owner of the node, 2026-12-04, Telegram 3744: «что нам гарантирует … завтра ей никто не
+  напомнит»; 3748: «лучше … перестраховаться и поставить на будущее дату»). In the same answer say it in words and offer their own
+  time — «напомню завтра в 10:00 — или назови своё время»; the time they name replaces it (`npm run projects -- next <id> "<the
+  step>" --at …`; skill `proactivity`). A file that is not closed is never silent: a check that brought nothing new comes again after
+  1, 3, 7 and 30 days; only their «не напоминай про …» (`npm run projects -- quiet <id>`), done or cancelled stop it. You lead
   it from the start through its steps to done or cancelled: each waiting step on the calendar (`npm run projects -- next|event … --at`),
   the reminder with a button into the file, the result an artifact at its own address (`npm run projects -- artifact …`). Time's one
   truth is the calendar: a file holds only the id of its entry. A page of the site or of «Администрирование» names its project with
   `"project": "<group>/<item>"` in its `meta.json`, and a memory of the work is kept with it:
   `npm run memory -- remember "<what was done>" --project <group>/<item>` (`recall` brings it back with the project's pages).
   Untagged work is invisible in Telegram. An element without `npm run projects` yet keeps the same map by those pages and by calendar
-  entries with the same `project`.
+  entries with the same `project`, the first check of a matter set by you (`npm run calendar -- add`, tomorrow at 10:00).
 - **Find the matter before you answer.** The tree is mirrored by functions into your own graph and vectors, and before each message
   the node names the file a vague phrase means (`⟦threads · …⟧`): «продолжим токенизацию» goes on from that file with no question; two
   close files — one question with a button for each. `npm run projects -- find "<words>"` searches yourself, `brief <id>` gives the file

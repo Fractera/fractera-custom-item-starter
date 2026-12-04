@@ -145,11 +145,17 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   time goes with the step itself: `next <id> "<step>" --at "YYYY-MM-DD HH:MM"` (the file's next step; a new one replaces the unfired
   one) or `event <id> <kind> "<words>" --status planned --at …` (a sub-task of a branch on its own clock); `--say "<words>"` — what the
   person reads, in their language; `--work` — you wake for it instead, with the file's brief. The entry names the file and the step, they
-  hold only its id — never `npm run calendar -- add` for a file (the calendar refuses to change a bound entry). At its minute: your bot
-  sends the words with a button into the file, the main chat the words with its full link; the timeline gets «Напоминание» beside the
-  step, the step goes «в процессе». A file done or cancelled, a step done — its entries go off and never fire. «Что просрочено», «что
-  было вчера / что сегодня / завтра» → `due overdue|yesterday|today|tomorrow` (no model) → the answer with a button per file (`reply
-  --open`, 3b-3). The first time of a file is said in your answer before it is set («напомню в четверг в 10, ок?») — skill `proactivity`.
+  hold only its id — never `npm run calendar -- add` for a file (the calendar refuses to change a bound entry). At its minute — the
+  reminders of one minute as ONE message (914): your bot with a button per file, the main chat with each file's full link; the
+  timeline gets «Напоминание» beside the step, the step goes «в процессе». A file done or cancelled, a step done — its entries go off
+  and never fire. «Что просрочено», «что было вчера / что сегодня / завтра» → `due overdue|yesterday|today|tomorrow` (no model) → the
+  answer with a button per file (`reply --open`, 3b-3).
+- **A file that is not closed always holds a time — code keeps it** (914; Roma 3744, 3748): `add` puts its first check on the
+  calendar (tomorrow at 10:00, `check` in the entry), the time the person names replaces it (`next … --at`), the element's minute
+  re-arms a check that brought nothing new after 1, 3, 7, 30 days (then every 30) and gives a file whose entry was lost — removed, the
+  computer asleep — its check (hourly, and right after a file's minute). Silent only: done, cancelled, or quiet — «не напоминай про …»
+  → `quiet <id>` (waiting with no next entry; `next … --at` or `state <id> open` brings the checks back). Say the time in your
+  answer — skill `proactivity`.
 - **The graph mirror is functions' work in the same run:** this element's own space `projects` gets every folder and file (the card)
   and each step once; the graph silent → the write stays (`===PROJECTS_MIRROR_OWED===`) and the next run catches up; a write of the
   Mini App's door is mirrored after its answer. The tree is the person's data — the database, never git. Proofs: `npm run test:projects`;

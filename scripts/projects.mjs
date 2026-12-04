@@ -10,12 +10,16 @@
 //   npm run projects -- event <id> <said|found|decided|sent|reply|reminder|done|cancelled> "<words>" [--status planned|active|done]
 //                          [--task "<…>"] [--got "<…>"] [--result "<…>"] [--entry <calendar id>] [--parent <event id>] [--with …]
 //   npm run projects -- step <event id> <planned|active|done> [--got "<…>"] [--result "<…>"]      a step moves (Roma 3624)
-//   npm run projects -- state <id> <open|waiting|done|cancelled> ["<why>"]
+//   npm run projects -- state <id> <open|waiting|done|cancelled> ["<why>"]   914: opened again — its check comes back (tomorrow 10:00)
+//   npm run projects -- quiet <id> ["<their words>"]
+//                          914: «не напоминай про …» — the file waits with no next entry, every entry of it off; nothing re-arms it until
+//                          a time is set again (`next … --at`) or it is opened (`state <id> open`)
 //   npm run projects -- next <id> "<the next step>" --at "YYYY-MM-DD HH:MM" [--work] [--say "<words>"] [--repeat <r>] [--until <date>]
 //                          912-5: the file's next step on the clock — `nudge` (default: the words and the file's link reach the person,
 //                          no model) or `--work` (you wake for it with the file's brief); the unfired previous one is replaced
 //   npm run projects -- next <id> "<the next step>" [--entry <calendar entry id>]      an entry written earlier joins the file
-//   npm run projects -- next <id> --clear                                               no next step; its unfired entry removed
+//   npm run projects -- next <id> --clear                                               no next step: its unfired entry gives way to
+//                          the file's check (tomorrow 10:00) — a file that is not closed always holds a time (914); a quiet one stays quiet
 //   npm run projects -- event <id> <kind> "<words>" --status planned --at "YYYY-MM-DD HH:MM" [--work] [--say "<words>"] [--parent <id>]
 //                          912-5: a step on its own clock — at its minute the reminder, the step «в процессе»
 //   npm run projects -- due overdue|yesterday|today|tomorrow|YYYY-MM-DD [--in <group>/<item>]
@@ -33,7 +37,9 @@
 //   npm run projects -- artifact-drop <artifact id>                            removed with its pictures
 // Folders and files live in this element's database (`lib/projects/threads.mjs`, the only writer); every write is mirrored into this
 // element's own graph space by functions (`lib/projects/mirror.mjs`) in the same run — the graph asleep, the write stays and the mirror
-// is owed until the next run. 912-4: the same run puts every changed file's card into this element's vector collection `threads` — the
+// is owed until the next run. 914 (Roma 3744, 3748): a file that is not closed always holds a time — `add` sets its first check (tomorrow
+// 10:00, a nudge, no model), the time the person agreed replaces it, the element's minute re-arms it (1 → 3 → 7 → 30 days); only the
+// person's «не напоминай про …» (`quiet`) or closing silences it. 912-4: the same run puts every changed file's card into this element's vector collection `threads` — the
 // core's hook searches it before each message of the person and names the file a vague phrase means (`⟦threads · …⟧`). The three numbers count by the calendar's own rule (`lib/cron/occurs.mjs` over data/cron.json).
 // Lines start with ===PROJECTS_…=== for the agent; no key and no value is ever printed.
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -41,8 +47,8 @@ import { homedir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
-import { catalogOf, elementDirOf, entryOf, parseAt, passed, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
-import { agenda, bindExisting, planNext, planStep, switchOff } from '../lib/projects/clock.mjs'
+import { catalogOf, elementDirOf, entryOf, parseAt, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
+import { CHECK_TIME, agenda, armChecks, bindExisting, defaultAt, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
 import { addEvent, addFolder, addThread, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
@@ -96,6 +102,16 @@ const rollback = (plan, entry, back = null) => {
   if (back) plan.schedules.push(back)
   saveSchedule(CAL, plan)
 }
+/** 914: the file's check on the clock now — tomorrow at 10:00, the file's unfired next entry gives way; the calendar first, the file
+ *  second, the calendar rolled back when the file refuses. Returns the entry. */
+async function armNow(file, step = file.next_step) {
+  const plan = readSchedule(CAL)
+  const [a] = armChecks(plan, [{ file, at: defaultAt(), check: 0 }], { events: catalogOf(CAL) })
+  saveSchedule(CAL, plan)
+  try { await setNext(sql, file.id, { step, entry: a.entry.id }) } catch (e) { rollback(plan, a.entry, a.dropped); throw e }
+  return a.entry
+}
+const CHECK_SAY = `say it in this same answer, the day and the hour in words — «напомню завтра в ${CHECK_TIME} — или назови своё время» — and the time they name replaces it`
 const href = (project, id) => `/${LANG}/tg/projects/${project}${id ? `/${id}` : ''}`
 const dateOf = (unix) => (unix ? new Date(unix * 1000).toISOString().slice(0, 16).replace('T', ' ') : '—')
 const clip = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t }
@@ -362,9 +378,14 @@ try {
     await itemMustExist(project)
     const r = await addThread(sql, { project, parent: one('in'), title: plain[1], text: one('text'), parties: many('with'), summary: one('summary'), source })
     console.log(`===PROJECTS_ADDED=== ${r.id} · ${await at(r.id)} · page ${href(project, r.id)}`)
-    // 910-6 (Roma 3744: «что нам гарантирует … завтра ей никто не напомнит»): a file with no time on the calendar is a matter nobody
-    // will remember — the first time is asked in this same answer and set on the yes (skill proactivity, §3)
-    console.log(`no time on the calendar yet: ask it in this same answer — the day and the hour in words («напомню завтра в 10:00 — спросить, как идёт, ок?») — and on their yes: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
+    // 914 (Roma 3744: «что нам гарантирует … завтра ей никто не напомнит»; 3748): the code sets the first check, never the model — a
+    // file with no time on the calendar is a matter nobody will remember (skill proactivity, §3)
+    try {
+      const check = await armNow(await getNode(sql, r.id))
+      console.log(`its first check is on the clock: ${whenOf(check)} (tomorrow), a nudge with its button — calendar entry ${check.id}; ${CHECK_SAY}: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
+    } catch (e) {
+      console.log(`===PROJECTS_CHECK_OWED=== the first check was not set (${clip(e.message, 160)}) — the element's minute sets it within the hour; or set a time yourself: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
+    }
   } else if (cmd === 'item') {
     const g = String(plain[0] ?? '')
     const section = sectionOf(g)
@@ -411,7 +432,32 @@ try {
     const plan = state === 'done' || state === 'cancelled' ? readSchedule(CAL) : null
     const off = plan ? switchOff(plan, { thread: r.id }) : []
     if (off.length) saveSchedule(CAL, plan)
-    console.log(`===PROJECTS_STATE=== ${r.id} → ${r.state}${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''}`)
+    // 914: opened (again) — a file that is not closed always holds a time: its check comes back when its own will not fire
+    let back = ''
+    if (state === 'open') {
+      const file = await getNode(sql, r.id)
+      const own = entryOf(readSchedule(CAL), file.next_entry)
+      if (!own || own.enabled === false || timeLost(readSchedule(CAL), file)) back = ` · its check is on the clock again: ${whenOf(await armNow(file))} — ${CHECK_SAY}`
+    }
+    console.log(`===PROJECTS_STATE=== ${r.id} → ${r.state}${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''}${back}`)
+  } else if (cmd === 'quiet') {
+    // 914 (Roma's approval, card 12ecf0d0): «не напоминай про …» — the file waits, quiet: every entry of it off, no next entry; nothing
+    // re-arms it until a time is set again or it is opened
+    const [id, ...why] = plain
+    const file = isId(id) ? await getNode(sql, id) : null
+    if (!file || file.kind !== 'file') fail(`quiet <file id> ["<their words>"] — no file «${clip(id ?? '', 40)}»`, 2)
+    if (file.state === 'done' || file.state === 'cancelled') fail(`the file «${clip(file.title, 80)}» is ${file.state} — a closed file is silent already`, 2)
+    const plan = readSchedule(CAL)
+    const off = switchOff(plan, { thread: file.id })
+    if (off.length) saveSchedule(CAL, plan)
+    try {
+      await setState(sql, file.id, 'waiting', why.join(' ') || 'quiet: no reminders until a time is set again')
+      await setNext(sql, file.id, { step: null, entry: null })
+    } catch (e) {
+      if (off.length) { for (const s of plan.schedules) if (off.includes(s.id)) s.enabled = true; saveSchedule(CAL, plan) }
+      throw e
+    }
+    console.log(`===PROJECTS_QUIET=== ${file.id} «${clip(file.title, 80)}» → waiting, quiet${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''} — no check comes until a time is set again (next ${file.id} "<the step>" --at …) or it is opened (state ${file.id} open); tell the person in one line`)
   } else if (cmd === 'next') {
     const [id, ...words] = plain
     const step = words.join(' ')
@@ -419,12 +465,15 @@ try {
     if (has('clear')) {
       const file = await getNode(sql, id)
       if (!file || file.kind !== 'file') fail(`no file «${id ?? ''}»`, 2)
-      const plan = readSchedule(CAL)
-      const old = entryOf(plan, file.next_entry)
-      const drop = old && old.thread === file.id && !old.step && !passed(old) ? old : null
-      if (drop) { plan.schedules = plan.schedules.filter((s) => s !== drop); saveSchedule(CAL, plan) }
-      await setNext(sql, id, { step: null, entry: null })
-      console.log(`===PROJECTS_NEXT=== ${id} · no next step${drop ? ` · calendar entry ${drop.id} removed` : ''}`)
+      if (file.state === 'done' || file.state === 'cancelled' || isQuiet(file)) {
+        await setNext(sql, id, { step: null })
+        console.log(`===PROJECTS_NEXT=== ${id} · no next step · the file is ${isQuiet(file) ? 'quiet' : file.state}: no check`)
+      } else {
+        // 914: a file that is not closed always holds a time — its unfired next entry gives way to the check
+        const before = file.next_entry
+        const check = await armNow(file, null)
+        console.log(`===PROJECTS_NEXT=== ${id} · no next step · its check on the clock ${whenOf(check)} (calendar entry ${check.id}${before && before !== check.id ? `, replaced ${before}` : ''}) — a file that is not closed always holds a time; silence only by the person's word: quiet ${id}`)
+      }
     } else if (when) {
       if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
       const plan = readSchedule(CAL)
@@ -449,7 +498,7 @@ try {
     const r = await setSummary(sql, id, words.join(' '))
     console.log(`===PROJECTS_SUMMARY=== ${r.id}`)
   } else if (cmd !== 'mirror') {
-    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | next | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
+    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | quiet | next | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
   }
 } catch (e) {
   fail(e.message, 2)

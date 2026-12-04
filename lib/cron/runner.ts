@@ -6,7 +6,7 @@ import { sendToOwner } from "./telegram"
 import { wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
 import { ownSiteUrl } from "../own-site"
-import { runBound, type Bound } from "./events/thread-bound"
+import { keepEveryTime, nudgeTogether, runBound, type Bound } from "./events/thread-bound"
 
 // ИСПОЛНИТЕЛЬ РАСПИСАНИЯ ЭЛЕМЕНТА (шаг 465). Владелец 2026-10-12 подтвердил: «сервер элемента РАЗ В МИНУТУ сверяется с часами и
 // запускает событие, чьё время пришло … Новых процессов не будет … Если компьютер выключен, запуск пропускается и потом не
@@ -23,6 +23,9 @@ import { runBound, type Bound } from "./events/thread-bound"
 // записи в главный чат договорённой дверью ядра (`notice.ts`) — без модели, в свою минуту.
 // 912-5 (Roma 3570, 3602): запись, что называет файл Проектов (`thread`), идёт через `events/thread-bound.ts` — ворота (файл закрыт,
 // шаг сделан → не срабатывает), обработчик с файлом (кнопка и ссылка в напоминании, бриф в будильнике), потом лента файла.
+// 914 (Roma 3744, 3748: «лучше … перестраховаться и поставить на будущее дату»): напоминания по файлам одной минуты уходят ВМЕСТЕ — одно
+// сообщение (`nudgeTogether`); затем страховочная линия (`keepEveryTime`) даёт каждому незакрытому и не «тихому» файлу без времени его
+// следующую проверку — сразу после минуты, где сработала запись файла, в начале каждого часа и в первую минуту после старта сервера.
 
 type Result = { ok: boolean; detail?: string }
 const EVENTS: Record<string, (s: CronSchedule, bound?: Bound) => Promise<Result>> = {
@@ -83,9 +86,16 @@ async function checkMinute(minute: Date) {
   const plan = readPlan()
   if (!plan) return
   const ran = ranSlots()
-  for (const s of dueAt(plan, minute)) {
-    const slot = `${ymd(minute)}T${hm(minute)}`
-    if (ran.has(`${s.id}@${slot}`)) continue // перезапуск сервера в ту же минуту — второго запуска нет
+  const slot = `${ymd(minute)}T${hm(minute)}`
+  const record = (s: CronSchedule, r: Result) => {
+    log({ slot, at: new Date().toISOString(), schedule: s.id, event: s.event, ok: r.ok, detail: r.detail })
+    console.log(`[cron] ${slot} ${s.id} → ${r.ok ? "ok" : "ошибка"}${r.detail ? ` (${r.detail})` : ""}`)
+  }
+  // перезапуск сервера в ту же минуту — второго запуска нет
+  const due = dueAt(plan, minute).filter((s) => !ran.has(`${s.id}@${slot}`))
+  const together = due.filter((s) => s.thread && s.event === NODE_NOTICE)
+  for (const s of due) {
+    if (together.includes(s)) continue
     const handler = EVENTS[s.event]
     let r: Result
     try {
@@ -93,8 +103,28 @@ async function checkMinute(minute: Date) {
     } catch (e) {
       r = { ok: false, detail: (e as Error).message }
     }
-    log({ slot, at: new Date().toISOString(), schedule: s.id, event: s.event, ok: r.ok, detail: r.detail })
-    console.log(`[cron] ${slot} ${s.id} → ${r.ok ? "ok" : "ошибка"}${r.detail ? ` (${r.detail})` : ""}`)
+    record(s, r)
+  }
+  if (together.length) {
+    let results = new Map<string, Result>()
+    try { results = await nudgeTogether(together) } catch (e) { for (const s of together) results.set(s.id, { ok: false, detail: (e as Error).message }) }
+    for (const s of together) record(s, results.get(s.id) ?? { ok: false, detail: "no result" })
+  }
+  if (due.some((s) => s.thread) || minute.getMinutes() === 0 || !keptOnce) await keepTime(slot, minute)
+}
+
+// 914: the safety line's own line in the run log — `keep-time`, only when it armed something: each file and its next check.
+let keptOnce = false
+async function keepTime(slot: string, minute: Date) {
+  keptOnce = true
+  try {
+    const armed = await keepEveryTime(minute)
+    if (!armed.length) return
+    const detail = armed.map((a) => `«${String(a.file.title).slice(0, 60)}» → ${a.entry.start} ${a.entry.time}${a.entry.check > 0 ? ` (check ${a.entry.check})` : ""}${a.why ? ` · ${a.why}` : ""}`).join(" · ")
+    log({ slot, at: new Date().toISOString(), schedule: "keep-time", event: "keep-time", ok: true, detail: `${armed.length} file(s) got their next check: ${detail}` })
+    console.log(`[cron] ${slot} keep-time → ${armed.length} file(s) got their next check`)
+  } catch (e) {
+    console.warn(`[cron] keep-time: ${(e as Error).message}`)
   }
 }
 
