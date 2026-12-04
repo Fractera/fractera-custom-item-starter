@@ -165,7 +165,10 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   <thread> <kind> "…" --parent <step>`: «письмо компании А», «Telegram компании Б»), each waiting sub-task `--status planned` with its
   own calendar entry, its answer back into the same branch — the person forwards or retells it to your bot: `event <thread> reply
   "<who>: <their words>" --parent <step> --with "<who>"` (912-6: your bot never reads the person's own chats with others; Roma 3717
-  turned Telegram Business down). So a matter grows depth, and «Схема» draws it. Read its group's `README.md`, then its pages (`project` in meta.json) and your memory of it:
+  turned Telegram Business down). A channel that would bring answers or act by itself — a business chat, WhatsApp, a shop's order,
+  a payment, a mailbox — is a native element's capability, born only when the person needs it: `npm run need`, never built into you
+  (Roma 3720: «каждый кусок этой схемы будет доступен только в том случае если он будет решен при помощи своего нативного элемента»);
+  till then the default tools carry it. So a matter grows depth, and «Схема» draws it. Read its group's `README.md`, then its pages (`project` in meta.json) and your memory of it:
   `npm run memory -- recall "<their words>" --project <group>/<item>` — your own space of the node's memory plus the tagged pages.
 - **«Продолжим то, что начали в прошлый раз»** → recall with the project first, never ask the person to repeat. «Посмотри, что мы делали
   несколько недель назад» → the same recall plus `git log --since` on the tagged pages; then build the new work from both.
