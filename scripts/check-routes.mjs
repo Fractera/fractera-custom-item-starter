@@ -99,6 +99,7 @@ const ALLOWED = new Map([
   ['app/[lang]/(protectedLayer)/tg/api/search/route.ts', 'дверь поиска Mini App: вопрос человека своему агенту элемента, свой бот пишет «🔎 Ищу: …» (узел, шаг 841; владелец, Telegram 963)'],
   ['app/[lang]/(protectedLayer)/tg/api/quiz/route.ts', 'дверь «Квиз» Mini App: глубина и автоматизация продуктового квиза — два поля quiz.json, дерево не трогает (ядро, шаг 852-7; Рома, Telegram 1299)'],
   ['app/[lang]/(protectedLayer)/tg/api/items/route.ts', 'дверь «＋ Добавить» Mini App: человек дописывает пункт в items.json направления, без сборки (узел, шаг 826)'],
+  ['app/[lang]/(protectedLayer)/tg/api/level/route.ts', 'дверь дерева Проектов Mini App: уровень любой глубины (три цифры, страница по 10), файл с шагами, «＋ Добавить» папку или чат (ядро, шаг 912-2; Рома, Telegram 3614, 3630, 3635)'],
   ['app/api/settings/changed/route.ts', 'сигнал CONFIG и «Дизайна»'],
   ['app/api/settings/design/route.ts', 'дверь дизайна элемента'],
   // 712-1 (владелец 2026-11-09: «ядро всего лишь навсего представляет доступ к … настройкам которые сейчас существуют в элементе. То есть

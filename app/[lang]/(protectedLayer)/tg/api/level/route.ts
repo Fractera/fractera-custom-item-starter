@@ -3,13 +3,14 @@ import { after, NextRequest, NextResponse } from "next/server"
 import { isId, projectOf } from "@/lib/projects/threads.mjs"
 import raw from "../../_data/projects.json"
 import { adminOfMiniApp } from "../../_libs/admin-only"
-import { addNode, fileOf, groupsNumbers, levelOf, mirrorNow, nodeHead } from "../../_libs/threads"
+import { addNode, fileOf, groupsNumbers, levelOf, mirrorNow, nodeHead, SORTS, type Sort } from "../../_libs/threads"
 
 // THE TREE'S ONE DOOR (node step 912-2; Roma, Telegram 3614: «Все позиции динамические будут требовать обращения к инструментам которые
 // будут их подгружать … вместо цифр вращаются индикаторы загрузки до сих пор данные не будут получены»). Every screen of Projects draws
 // its shell at once and its island asks here:
 //   GET ?at=<section or group>                  → { numbers }                  the three numbers over everything below
-//   GET ?at=<group>/<item>[/<folder id>]        → { numbers, rows }            one level: folders by name, files with their newest words
+//   GET ?at=<group>/<item>[/<folder id>]&sort=fresh|active|urgent&offset=N → { numbers (the first page), rows, total, next } — ten rows
+//                                                a page, sorted here (Roma 3635: «ленивая загрузка например по 10 записей»)
 //   GET ?at=<group>/<item>/<file id>            → { numbers, file, steps }     a file and its steps, the newest first
 //   POST { at: "<group>/<item>[/<folder id>]", kind: "folder" | "file", title } → { ok, id, href } — «＋ Добавить» on any level
 // Locked like every door of the Mini App (the admin role and the architect); never cached — the person's own work.
@@ -25,6 +26,8 @@ export async function GET(req: NextRequest) {
   const who = await adminOfMiniApp(req)
   if (who !== 200) return answer({ ok: false }, who)
   const parts = String(req.nextUrl.searchParams.get("at") ?? "").split("/")
+  const asked = req.nextUrl.searchParams.get("sort") as Sort | null
+  const page = { sort: asked && SORTS.includes(asked) ? asked : "fresh" as Sort, offset: Math.max(0, Math.min(100_000, Number(req.nextUrl.searchParams.get("offset")) || 0)) }
   try {
     if (parts.length === 1 && SLUG.test(parts[0])) {
       const section = SECTIONS.find((s) => s.slug === parts[0])
@@ -33,11 +36,11 @@ export async function GET(req: NextRequest) {
     }
     const project = projectOf(parts.slice(0, 2).join("/"))
     if (!project || parts.length > 3) return answer({ ok: false, error: "bad-at" }, 400)
-    if (parts.length === 2) return answer({ ok: true, ...(await levelOf(project, null)) })
+    if (parts.length === 2) return answer({ ok: true, ...(await levelOf(project, null, page)) })
     if (!isId(parts[2])) return answer({ ok: false, error: "bad-at" }, 400)
     const head = await nodeHead(project, parts[2])
     if (!head) return answer({ ok: false, error: "no-node" }, 404)
-    if (head.kind === "folder") return answer({ ok: true, ...(await levelOf(project, head.id)) })
+    if (head.kind === "folder") return answer({ ok: true, ...(await levelOf(project, head.id, page)) })
     return answer({ ok: true, ...(await fileOf(project, head.id)) })
   } catch (err) {
     console.error("[tg] the level", parts.join("/"), "is not read:", err)

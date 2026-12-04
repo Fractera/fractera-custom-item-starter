@@ -71,8 +71,8 @@ export function TgFile({ lang, at, path, href, ui, toChat }: { lang: string; at:
                 <span className="font-medium text-[length:var(--fs-small)]">{ui.kinds[s.kind as keyof TreeUi["kinds"]] ?? s.kind}</span>
                 <span className="shrink-0 text-[length:var(--fs-small)] text-muted-foreground tabular-nums">{s.status === "planned" && s.soon ? soonOf(s.soon, lang) : whenOf(s.at, lang, ui.yesterday)}</span>
               </div>
-              <Badge className={s.status === "active" ? "bg-primary/15 text-primary" : undefined} variant="secondary">{ui.statuses[s.status]}</Badge>
-              <p className="text-[length:var(--fs-body)] leading-normal">{s.text}</p>
+              <Badge data-block="anpwc" className={s.status === "active" ? "bg-primary/15 text-primary" : undefined} variant="secondary">{ui.statuses[s.status]}</Badge>
+              <p data-block="f8uw4" className="text-[length:var(--fs-body)] leading-normal">{s.text}</p>
             </div>
           ))}
         </ItemGroup>

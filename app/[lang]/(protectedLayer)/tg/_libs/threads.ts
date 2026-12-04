@@ -65,25 +65,49 @@ export async function nodeHead(project: string, id: string): Promise<NodeHead | 
   return { id: node.id, kind: node.kind, title: node.title, state: node.state, path }
 }
 
-/** One level — the item itself (`folder` none) or a folder: its three numbers and its rows, every file with its newest words. */
-export async function levelOf(project: string, folder: string | null): Promise<{ numbers: Numbers; rows: TreeRow[] }> {
+export type Sort = "fresh" | "active" | "urgent"
+export const SORTS: Sort[] = ["fresh", "active", "urgent"]
+/** A page of a level (Roma 3635: «ленивая загрузка например по 10 записей»). */
+export const PAGE = 10
+const RANK: Record<string, number> = { open: 0, waiting: 0, done: 2, cancelled: 2 }
+const rank = (r: TreeRow) => (r.kind === "folder" ? 1 : RANK[r.state] ?? 0)
+
+/** The provisional rules (Roma 3614: «Принцип сортировки обсудим позже»): newest by the last event; active — chats in work first, then
+ *  folders, the finished last; urgent — the nearest Cron task first. Sorted here, on the server, so every page continues the same order. */
+export function sortRows(rows: TreeRow[], sort: Sort): TreeRow[] {
+  // an id starts with its birth time in base 36: at the same second the larger id is the newer one
+  const fresh = (a: TreeRow, b: TreeRow) => b.when - a.when || (a.id < b.id ? 1 : -1)
+  if (sort === "active") return [...rows].sort((a, b) => rank(a) - rank(b) || fresh(a, b))
+  if (sort === "urgent") return [...rows].sort((a, b) => (a.soon ?? Infinity) - (b.soon ?? Infinity) || fresh(a, b))
+  return [...rows].sort(fresh)
+}
+
+/** One level — the item itself (`folder` none) or a folder: a page of its rows in the chosen order (each file with its newest words),
+ *  the offset of the next page, and — with the first page — its three numbers over everything below. */
+export async function levelOf(project: string, folder: string | null, { sort = "fresh", offset = 0 }: { sort?: Sort; offset?: number } = {}):
+  Promise<{ numbers?: Numbers; rows: TreeRow[]; total: number; next: number | null }> {
   const nodes = await children(sql, { project, parent: folder })
-  const numbers = (await numbersOf(sql, await filesUnder(sql, folder ? { folder } : { project }), checks())) as Numbers
   const files = nodes.filter((n: Row) => n.kind === "file").map((n: Row) => n.id as string)
-  const marks = files.map(() => "?").join(", ")
-  const lines = new Map<string, string>()
   const entries = new Map<string, (string | null)[]>(nodes.map((n: Row) => [n.id as string, [n.next_entry ?? null]]))
   if (files.length) {
-    for (const e of await sql(`SELECT thread, text FROM tg_thread_events WHERE thread IN (${marks}) ORDER BY at DESC, rowid DESC`, files)) {
-      if (!lines.has(e.thread)) lines.set(e.thread, clip(e.text, 140))
-    }
+    const marks = files.map(() => "?").join(", ")
     for (const e of await sql(`SELECT thread, entry FROM tg_thread_events WHERE status = 'planned' AND entry IS NOT NULL AND thread IN (${marks})`, files)) entries.get(e.thread)?.push(e.entry)
   }
-  const rows = nodes.map((n: Row) => ({
-    id: n.id, kind: n.kind, title: n.title, when: n.last_event, state: n.state,
-    line: lines.get(n.id) ?? null, soon: n.kind === "file" ? soonest(entries.get(n.id) ?? []) : null,
-  })) as TreeRow[]
-  return { numbers, rows }
+  const all = sortRows(nodes.map((n: Row) => ({
+    id: n.id, kind: n.kind, title: n.title, when: n.last_event, state: n.state, line: null,
+    soon: n.kind === "file" ? soonest(entries.get(n.id) ?? []) : null,
+  })) as TreeRow[], sort)
+  const page = all.slice(offset, offset + PAGE)
+  const ids = page.filter((r) => r.kind === "file").map((r) => r.id)
+  if (ids.length) {
+    const lines = new Map<string, string>()
+    for (const e of await sql(`SELECT thread, text FROM tg_thread_events WHERE thread IN (${ids.map(() => "?").join(", ")}) ORDER BY at DESC, rowid DESC`, ids)) {
+      if (!lines.has(e.thread)) lines.set(e.thread, clip(e.text, 140))
+    }
+    for (const r of page) r.line = lines.get(r.id) ?? null
+  }
+  const numbers = offset === 0 ? ((await numbersOf(sql, await filesUnder(sql, folder ? { folder } : { project }), checks())) as Numbers) : undefined
+  return { ...(numbers ? { numbers } : {}), rows: page, total: all.length, next: offset + PAGE < all.length ? offset + PAGE : null }
 }
 
 /** A file with its numbers (its records, steps with a task on, today's) and its steps, the newest first. */

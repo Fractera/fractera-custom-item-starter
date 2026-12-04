@@ -114,27 +114,33 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 - Proofs: `npm run test:tg-projects` (the tree whole, items read at run time, counts from the site, «Администрирование» and the
   calendar — with negatives) and eyes of the screen.
 
-## 3b-1. Chats — the threads under an item (node step 912-2; the owner of the node, Telegram 3577: «ниже этого уровня только список чатов
-точно та же как и у Claude.ai»)
+## 3b-1. The tree below an item — folders and chats at any depth (node step 912-2; the owner of the node, Telegram 3614: «на любой
+вкладке могла быть разные глубина … все кнопки одинаковы просто названия если эта папка, а если это файл … дата»)
 
-- **Below an item** (Instagram) lives a flat list of CHATS, filtered by tabs made of their tags («Reels», «Лента»). A chat is a THREAD of
-  this element's database — never a separate Claude session: its card (title, place, tags, state `open | waiting | done | cancelled`,
-  the next step, two sentences of summary) and its events (`said | found | decided | sent | reply | reminder | done | cancelled`, each
-  written once; a branch is an event with a parent). Address `/tg/projects/<group>/<item>/<id>`; a new chat shows within 30 s, no build.
-- **One command, the only writer** — never SQL by hand: `npm run projects -- find "<their words>"` (which thread they mean: the graph's
-  meaning and the words together, no model; up to three cards) · `show <group>/<item> [--tag <tag>]` · `brief <id>` (enough to go on) ·
-  `pull <id>` (every event in full) · `add <group>/<item> "<title>" --text "<what they said>" [--tag …] [--with "<name>"]` · `item
-  <group> "<title>"` (a new item first, when none fits) · `event <id> <kind> "<words>" [--parent <event id>] [--with …]` · `state <id>
-  <state> "<why>"` · `next <id> "<the next step>" [--entry <calendar id>]` · `summary <id> "<two sentences>"`.
+- **Below an item** (Instagram) lives a tree of any depth: FOLDERS (an account, «Reels») and FILES — a file is a chat, a THREAD of
+  this element's database, never a separate Claude session: its card (title, state `open | waiting | done | cancelled`, the next
+  step, two sentences of summary) and its steps, newest on top — each with a kind (`said | found | decided | sent | reply | reminder |
+  done | cancelled`), a status (`planned | active | done`, Roma 3624) and folding open into `task · got · result`. Every level is ONE
+  screen: three numbers on top (records · with tasks · tasks today, by the calendar), the sorts «Новые · Активные · Срочные», ten rows
+  a page (3635), «＋ Добавить» for the person. Only a file has «Перейти в чат» and «Артефакты». Address `/tg/projects/<group>/<item>/<id>`
+  at any depth; a new node shows at once, no build. The screens ask one door: `tg/api/level`.
+- **One command, the only writer** — never SQL by hand: `npm run projects -- find "<their words>"` (which file they mean: the graph's
+  meaning and the words together, no model; up to three cards with their path) · `show <group>/<item> [--in <folder id>]` (a level and
+  its numbers) · `brief <id>` · `pull <id>` · `folder <group>/<item> "<name>" [--in <folder id>]` · `add <group>/<item> "<title>" --text
+  "<what they said>" [--in <folder id>] [--with "<name>"]` · `item <group> "<title>"` (a new item first, when none fits) · `event <id>
+  <kind> "<words>" [--status planned|active|done] [--task …] [--got …] [--result …] [--entry <calendar id>] [--parent <event id>]` ·
+  `step <event id> <status> [--got …] [--result …]` · `state` · `next <id> "<step>" [--entry <calendar id>]` · `summary`.
 - **When:** a matter that lives in time (a purchase, a deal, a series of posts, a search) → `find` first: one clearly → go on from its
-  `brief`; two close → one question with both titles, never a guess; none → `add` under the place that fits (its README; `find` prints
-  «places that fit») and tell the person the address. During the work — an `event` per meaningful step (a decision, an option found, a
-  letter sent, a reply), never per click; at the end of a turn that moved it — `summary` and, if it changed, `state`.
-- **Time is the calendar's** (Roma 3602: «крон первичным а про активность вторично»): a thread holds `next_entry`, the id of ITS
-  calendar entry (`npm run calendar -- add … --id <id>`), never a date of its own; `next <id> "<words>" --entry <id>` links the two.
-- **The graph mirror is functions' work in the same run:** this element's own space `projects` gets the card and each event once; the
-  graph silent → the write stays (`===PROJECTS_MIRROR_OWED===`) and the next run catches up. Threads are the person's data — the
-  database, never git. Proofs: `npm run test:projects`; a live `find` with a paraphrase and with a phrase from nowhere (nothing).
+  `brief`; two close → one question with both titles, never a guess; none → `add` at the place that fits (a folder of the person's
+  own words — an account, «Reels»; `find` prints «places that fit») and tell the person the address. During the work — an `event` per
+  meaningful step, never per click: a step you will do later is `--status planned` with its calendar entry; one under way — `active`;
+  when it is done — `step <id> done --result "…"`. At the end of a turn that moved the file — `summary` and, if it changed, `state`.
+- **Time is the calendar's** (Roma 3602: «крон первичным а про активность вторично»): a file holds `next_entry`, a planned step `entry` —
+  ids of calendar entries (`npm run calendar -- add … --id <id>`), never a date of their own; the three numbers and «Срочные» read them.
+- **The graph mirror is functions' work in the same run:** this element's own space `projects` gets every folder and file (the card)
+  and each step once; the graph silent → the write stays (`===PROJECTS_MIRROR_OWED===`) and the next run catches up; a write of the
+  Mini App's door is mirrored after its answer. The tree is the person's data — the database, never git. Proofs: `npm run test:projects`;
+  a live `find` with a paraphrase and with a phrase from nowhere (nothing).
 
 ## 3b-2. Focus — the section your person came from, parking, memory (node step 825)
 
