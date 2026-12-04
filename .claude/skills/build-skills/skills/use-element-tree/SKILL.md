@@ -98,12 +98,11 @@ description: >
     │       ├── _pages/ admin/ · users/ · site-settings/ (+ features · header · footer · cookie-banner) · design/ (+ colors · type · shape)
     │       ├── _components/ design-editors/ · site-settings-editors/ · section-tabs.tsx  ← 579: own design and site settings (skills use-design, use-site-settings)
     │       ├── api/settings/ app · design · platform /route.ts  ← the doors of those pages: write only while the link to Design / CONFIG is off
-    │   ├── messenger-h2h/          ← 459: H2H Messenger — only the architect; UI only from ai-elements (skill use-messenger)
-    │   │   ├── layout.tsx · page.tsx (list of conversations) · _data/ {meta,en,ru}.json · README.md
-    │   │   ├── _components/README.md · _libs/README.md · _widgets/README.md
-    │   │   ├── _widgets/dynamic/widget-dynamic-messenger-h2h/  ← the window
-    │   │   └── [...slug]/page.tsx · README.md   ← /<lang>/messenger-h2h/<conversation>, dynamic
-    │   └── messenger-h2a/          ← 459: H2A Messenger — the same shape
+    │   └── messenger-h2a/          ← 459: H2A Messenger — only the architect; UI only from ai-elements (skill use-messenger)
+    │       ├── layout.tsx · page.tsx (list of conversations) · _data/ {meta,en,ru}.json · README.md
+    │       ├── _components/README.md · _libs/README.md · _widgets/README.md
+    │       ├── _widgets/dynamic/widget-dynamic-messenger-h2a/  ← the window
+    │       └── [...slug]/page.tsx · README.md   ← /<lang>/messenger-h2a/<conversation>, dynamic
     │
     └── (guestLayer)/
         └── guest/

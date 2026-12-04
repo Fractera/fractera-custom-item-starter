@@ -15,10 +15,9 @@ skill itself: a `<!-- PROOF … -->` mark under its header). Vendored skills are
 | `build-widget` | ours, `build-skills` | a widget inside its route: static or dynamic, the branch list, its door in the branch, its skeleton | ✅ 2026-10-07 |
 | `use-tools` | ours, `build-skills` | tools: find, use only inside widgets, add with a card; the generated list | ✅ 2026-10-07 |
 | `describe-element` | ours, `build-skills` | the A2A card of this element: research, write, check, publish | ✅ 2026-10-07 |
-| `passport-description` | ours, `build-skills` | the passport texts in OWN-SERVICE-PROPS/ — name, descriptions, accepts, returns, Nostr tags — written for search by meaning | ✅ 2026-10-07 |
+| `passport-description` | ours, `build-skills` | the passport texts in OWN-SERVICE-PROPS/ — name, descriptions, accepts, returns — written for search by meaning | ✅ 2026-10-07 |
 | `own-service-props-detection` | ours, `own-service-props-skills` | who this element is in the node — from its passport (npm run passport): id, addresses, port, role, partners | ✅ 2026-10-06 |
 | `use-i2i` | ours, `build-skills` | i2i: the elements of the node and the core agree an API once, then work with no model; recording a link | ⬜ |
-| `use-f2f` | ours, `build-skills` | f2f: whole elements between Fractera projects, installed once, no API | ⬜ |
 | `node-elements-detection` | ours, `own-service-props-skills` | a neighbour by need, named by the core's main agent (`npm run need`) — never a list of the node, never one you found yourself; working with it over i2i, never through its code | ⬜ changed 2026-11-03 |
 | `telegram-channel` | ours, `own-service-props-skills` | the person writes from Telegram into this terminal: how a message looks, answer with `reply`, text only, language, no secrets | ✅ 2026-10-07 |
 | `act-for-the-person` | ours, `own-service-props-skills` | the person asks to act in their browser, accounts or online projects: first what the agent can and cannot do, the platform risk once, their yes takes the responsibility, a yes before every public action; no engagement autopilot, no dossiers, no posing as a real other person | — not proven (step 752) |

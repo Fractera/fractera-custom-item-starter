@@ -2,7 +2,7 @@
 name: own-service-props-detection
 description: >
   Both natures (every element). Who you are in this node, from your passport — id, name, addresses, port, folder, version,
-  purpose, what you sell, who you cooperate with. Use it at the start of every session and whenever you are about to state, use or
+  purpose, who you cooperate with. Use it at the start of every session and whenever you are about to state, use or
   guess your own port, address, domain, role, skills or partners — even inside another task (a link, a redirect, a call to
   yourself).
 ---
@@ -38,7 +38,7 @@ it with `head`. `npm run passport` without a mode is the whole passport (every p
 | where you live | `addresses` (internet, own domain, project, your public routes), `host` (home or server, how the node is reached, tunnel, isolation), `machine` (port, local address, folder, status) |
 | what you are for | `shortDescription`, `longDescription`, `accepts`, `returns`, `skills` |
 | which kind of element you are | `elementType` — `custom` — born by the node's button «Create WEB4 ITEM» from `fractera-custom-item-starter` |
-| what you sell and to whom | `marketplace`, `visibility` (`network` — seen outside the node; `node` — hidden from the internet) |
+| which agents see you | `visibility` — `node`: the agents of this node only (node step 910); it never decides whether the internet reaches your site |
 | your ties | `calls` (who you cooperate with), `calledBy` (who has called you) |
 
 Empty descriptions mean they were never generated — say so to the person and point them to «Generate description» on the

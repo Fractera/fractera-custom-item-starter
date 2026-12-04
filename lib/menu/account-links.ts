@@ -51,9 +51,8 @@ function adminLinks(lang: string): DrawerLink[] {
 }
 
 // 459 (владелец 2026-10-12): «H2H Messenger – H2A Messenger … установи их выше чем кнопки группа страниц … доступны только при
-// входе архитектора». Названия одинаковы на всех языках; ведут на защищённые ветки messenger-h2h и messenger-h2a.
+// входе архитектора». Название одинаково на всех языках; ведёт на защищённую ветку messenger-h2a (H2H убран, шаг узла 910-3).
 const MESSENGERS = [
-  { href: "/messenger-h2h", label: "H2H Messenger" },
   { href: "/messenger-h2a", label: "H2A Messenger" },
 ]
 
@@ -144,7 +143,7 @@ export function accountLinks(lang: string): DrawerLink[] {
   ]
 }
 
-// 🪦 СКРЫТО, НЕ УДАЛЕНО (645-3): мессенджеры H2H и H2A (459) — до Lagrix. Страницы администрирования вернулись в ящик по слову
+// 🪦 СКРЫТО, НЕ УДАЛЕНО (645-3): мессенджер H2A (459). Страницы администрирования вернулись в ящик по слову
 // владельца (805); вернуть мессенджеры — `...hiddenAccountLinks(lang)` в список выше, по его слову.
 export function hiddenAccountLinks(lang: string): DrawerLink[] {
   return MESSENGERS.map((m) => ({ href: `/${lang}${m.href}`, label: m.label, roles: ARCHITECT_LAYER_ROLES }))

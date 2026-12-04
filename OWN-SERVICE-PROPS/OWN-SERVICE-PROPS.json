@@ -9,7 +9,7 @@
   "isFracteraArchitecture": true,
   "framework": "next",
   "elementType": "custom",
-  "visibility": "network",
+  "visibility": "node",
   "calls": [
     "auth",
     "data",
@@ -19,8 +19,8 @@
   ],
   "messengers": {
     "h2a": true,
-    "h2h": true,
-    "a2a": true
+    "h2h": false,
+    "a2a": false
   },
   "automation": {
     "cron": true

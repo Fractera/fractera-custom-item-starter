@@ -1,8 +1,8 @@
 ---
 name: describe-element
 description: >
-  Builder skill. Describe this element with an A2A card (A2A v1.0 + the Fractera extension) so neighbours and outside agents find
-  and call it. Load it in the first session, on «Describe this WEB4 element…», and after any change to what the element can do — a
+  Builder skill. Describe this element with an A2A card (A2A v1.0 + the Fractera extension) so its brothers in this node — and the
+  core, by its card — find and call it. Load it in the first session, on «Describe this WEB4 element…», and after any change to what the element can do — a
   new door, skill, need or process.
 ---
 
@@ -35,8 +35,8 @@ record is refreshed with `npm run describe:publish`. The standard is `lib/a2a/ST
   meant to do and does not do yet is said as planned, in one sentence of `longDescription`, never as a fact.
 - **A skill** per capability: `id` (kebab-case), `name`, `description`, `tags`, `examples` (how people ask in words),
   `inputModes` / `outputModes` (media types: «I accept / I return»).
-- The extension `https://fractera.ai/a2a/ext/node/v1` → `params`: `visibility` (`network` — a public site; `node` — a service
-  element), `doors` (per door: `skill`, `protocol`, `method`, `path`, `key`, a sample `input`/`output` JSON, `errors`,
+- The extension `https://fractera.ai/a2a/ext/node/v1` → `params`: `visibility` (`node` — seen by the agents of this node only:
+  a custom element, node step 910), `doors` (per door: `skill`, `protocol`, `method`, `path`, `key`, a sample `input`/`output` JSON, `errors`,
   `callers`), `consumes` (`skill`, `from`, `why`), `process`, `catalog` (`null` if none), `private` (doors not offered to
   neighbours), `a2aEndpoint`, `a2aSkills`.
 - Do **not** write `supportedInterfaces` into the passport — the card adds it when served.
@@ -46,7 +46,7 @@ record is refreshed with `npm run describe:publish`. The standard is `lib/a2a/ST
 - **A skill that is not served over A2A** (an HTTP door: `/api/me`, the help desk, a settings signal) stays in `skills` — the
   node's neighbour search (`find`) and the core's `provides` read this list, and a removed skill makes the element invisible by
   those words — but it carries the tag `http-door` and its description ends with
-  «Not over A2A: an HTTP door — <METHOD path> (extension https://fractera.ai/a2a/ext/node/v1, «doors»)». An outside agent then
+  «Not over A2A: an HTTP door — <METHOD path> (extension https://fractera.ai/a2a/ext/node/v1, «doors»)». A neighbour then
   knows to call it by HTTP, not with an A2A message. A skill in `a2aSkills` never carries `http-door`.
   `npm run check:a2a-card` (in `prebuild`) refuses both mistakes.
 
@@ -73,4 +73,4 @@ texts and wait for their «yes» → commit the passport (and the card) → `npm
 
 - Announce a door or a skill that the code does not have; keep a door in the code that is neither announced nor named in `private`.
 - Put secrets, machine addresses or other people's data into the card.
-- Give `visibility: network` to a service element.
+- Give `visibility: network`: a custom element is seen by the agents of this node only (node step 910).

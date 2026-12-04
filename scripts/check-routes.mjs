@@ -63,10 +63,6 @@ const ALLOWED = new Map([
   ['app/[lang]/(protectedLayer)/prototypes/layout.tsx', 'замок ветки prototypes: только архитектор (711-4)'],
   ['app/[lang]/(protectedLayer)/prototypes/page.tsx', 'КОРЕНЬ ветки prototypes: список прототипов дизайна (711-4)'],
   ['app/[lang]/(protectedLayer)/prototypes/[slug]/page.tsx', 'РЕБЁНОК ветки prototypes: прототип со своей копией токенов (711-4)'],
-  // ветка «messenger-h2h» (шаг узла 459, владелец 2026-10-12: «H2H Messenger – H2A Messenger … только при входе архитектора»)
-  ['app/[lang]/(protectedLayer)/messenger-h2h/layout.tsx', 'замок ветки messenger-h2h: только архитектор'],
-  ['app/[lang]/(protectedLayer)/messenger-h2h/page.tsx', 'КОРЕНЬ ветки messenger-h2h: список бесед'],
-  ['app/[lang]/(protectedLayer)/messenger-h2h/[...slug]/page.tsx', 'РЕБЁНОК ветки messenger-h2h: одна беседа, динамический маршрут'],
   // ветка «messenger-h2a» (шаг узла 459, владелец 2026-10-12: «H2H Messenger – H2A Messenger … только при входе архитектора»)
   ['app/[lang]/(protectedLayer)/messenger-h2a/layout.tsx', 'замок ветки messenger-h2a: только архитектор'],
   ['app/[lang]/(protectedLayer)/messenger-h2a/page.tsx', 'КОРЕНЬ ветки messenger-h2a: список бесед'],

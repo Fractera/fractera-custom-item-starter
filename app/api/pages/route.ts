@@ -17,7 +17,6 @@ const BRANCH_ROLES: Record<string, readonly string[]> = {
   ...PROTECTED_GROUP_ROLES,
   tg: PROTECTED_GROUP_ROLES.admin,
   "messenger-h2a": ARCHITECT_LAYER_ROLES,
-  "messenger-h2h": ARCHITECT_LAYER_ROLES,
   prototypes: ["architect"],
 }
 

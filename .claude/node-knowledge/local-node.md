@@ -34,8 +34,6 @@ nothing published. `npm run serve:unpublish` takes the node off the internet (it
 - Development and automation for oneself: an agent that builds, checks and reports by Telegram.
 - Storing and processing personal information that should never be public: notes, documents, records, reports.
 - Home automation: tasks on a schedule, answers and summaries sent to the person's Telegram.
-- A **buyer node**: an agent that only buys other agents' services over a2a (through Lagrix) and offers nothing — it needs no
-  public page.
 
 ## What it cannot do
 

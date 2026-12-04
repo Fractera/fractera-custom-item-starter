@@ -19,8 +19,7 @@ Node step 778. The owner of the node, 2026-11-17:
 ## 0. The purpose — one person's remote (node step 848; the owner of the node, 2026-11-23)
 
 - **What it is for, and only this:** navigation to the project's pages · a jump from a section to the chat on its topic · short
-  statistics and results · the tasks on a schedule · search (this element, the node's elements, Fractera's f2f marketplace, later
-  Lagrix). It grows by sections, categories and items, by analytics, and by build-control forms (a key, the model, switches).
+  statistics and results · the tasks on a schedule · search (this element and the node's elements). It grows by sections, categories and items, by analytics, and by build-control forms (a key, the model, switches).
 - **Never** a copy of a page, its mobile version or an app's function: the person acts on the real page of the project, by their role
   — a `nav` item leads there. A card that shows a number is fine; a screen that lets the person do the page's work is not.
 - **One Mini App — one person.** Two people of one app (Marina and her assistant) are two remotes by their roles; anything that runs

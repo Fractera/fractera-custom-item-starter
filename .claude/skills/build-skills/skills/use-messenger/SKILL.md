@@ -2,7 +2,7 @@
 name: use-messenger
 description: >
   Builder skill, the gatekeeper of the vendored `ai-elements`. Load it when a task touches a messenger or a chat window — the
-  branches `messenger-h2h` and `messenger-h2a`, the buttons «H2H Messenger» and «H2A Messenger», `components/messenger/`, a
+  branch `messenger-h2a`, the button «H2A Messenger», `components/messenger/`, a
   message list, a prompt input («мессенджер», «чат», «переписка») — and before adding any chat UI anywhere.
 ---
 
@@ -27,14 +27,14 @@ description: >
 | Piece | Path |
 |---|---|
 | shared window | `components/messenger/messenger-shell.client.tsx` + words `messenger.i18n.ts` |
-| H2H branch | `app/[lang]/(protectedLayer)/messenger-h2h/` — list `/<lang>/messenger-h2h`, conversation `/<lang>/messenger-h2h/<id>` |
-| H2A branch | `app/[lang]/(protectedLayer)/messenger-h2a/` — the same shape |
-| entry | `lib/menu/account-links.ts` — the two buttons above «The architect group of pages», role `architect` only |
+| H2A branch | `app/[lang]/(protectedLayer)/messenger-h2a/` — list `/<lang>/messenger-h2a`, conversation `/<lang>/messenger-h2a/<id>` |
+| entry | `lib/menu/account-links.ts` — the button «H2A Messenger», hidden since 645-3 (`hiddenAccountLinks`), role `architect` only |
 
 Every folder carries a README; read the branch README first.
 
 ## What is not built (say it, never pretend)
-Sending, storing and loading messages; finding the other side through Lagrix; payment; the agent reading a conversation. No timers,
+Sending, storing and loading messages; the agent reading a conversation. H2H — people of other nodes — is not a custom element's
+(node step 910). No timers,
 no polling, no background sync — anything that acts by itself is the owner's decision, asked before code. Storage, when built:
 `<node>/data/services/<id>/messenger-<kind>/`, never inside the build.
 

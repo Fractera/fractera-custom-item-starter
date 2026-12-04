@@ -44,9 +44,6 @@ try {
   const protocols = [
     m.h2a !== false && 'H2A — your person and you (Telegram, this terminal)',
     'i2i — the elements of this node and the core: an API agreed once, then no model',
-    !native && m.a2a && 'a2a — jobs for agents of other nodes through Lagrix (working process)',
-    !native && 'f2f — whole elements from other Fractera projects through Lagrix: npm run f2f -- find <words>',
-    !native && m.h2h && 'H2H — people through their agents',
   ].filter(Boolean)
   const lang = env.NEXT_PUBLIC_LANG || 'en'
   // 548-14 (owner 2026-10-20: the cost of an agent must not grow with the node): where this element lives, in a part of fixed
@@ -80,8 +77,8 @@ try {
         addresses: { ...p.addresses, routes: `${p.addresses?.routes?.length ?? 0} public pages — npm run passport for the list` },
         host: p.host, machine: p.machine, version: p.version, commit: { hash: p.commit?.hash, count: p.commit?.count },
         github: p.github, calls: p.calls, calledBy: p.calledBy,
-        // Node step 552-6 (owner 2026-10-20: «remember about saving info to own service props»): the element's Telegram bots — h2a, h2h,
-        // orders, work — handle and name only, written by the core when the architect connects one; no token ever.
+        // Node step 552-6 (owner 2026-10-20: «remember about saving info to own service props»): the element's Telegram bot — h2a (the core's slots
+        // h2h, orders, work are not a custom element's, 910-3) — handle and name only, written by the core when the architect connects one; no token ever.
         telegramBots: own.telegramBots ?? {},
         node,
       }

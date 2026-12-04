@@ -24,7 +24,7 @@ agreement, never on the daily work. i2i is the build process.
 ## The owner's example, from start to end
 
 A node has six native and four custom elements. One makes music, but its tracks carry a metallic screech. Another is quality
-control and cannot pass such a track. Through f2f a new element arrives: «I remove metallic screech from music».
+control and cannot pass such a track. A new element arrives — the core created it, or the person got it from the Fractera marketplace: «I remove metallic screech from music».
 
 1. **The newcomer becomes known.** The core's main agent gives it its purpose if it has none (`shortDescription`), takes its
    description into the core's registry and tells the person what arrived. Nobody broadcasts it to the other agents.
@@ -66,8 +66,8 @@ in `links` is a defect — say so and offer to record it (`describe-element`).
 ## Nobody in the node can do it
 
 Do not grow someone else's job inside yourself. The order «Before you build a new capability» goes on (`.claude/modes/build.md`, «Steps»,
-1b): a custom element searches the network for a whole element (f2f), then builds it here when it is your role; a job that is
-not your role goes to the core's main agent, which creates a new element for it.
+1b): build it here when it is your role; a job that is not your role goes to the core's main agent (`npm run need`), which finds a
+ready element for it (its brothers, the Fractera marketplace) or creates a new one.
 
 ## Never
 

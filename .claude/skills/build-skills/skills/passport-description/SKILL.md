@@ -1,9 +1,9 @@
 ---
 name: passport-description
 description: >
-  Builder skill. Write this element's passport texts — name, short and long description, accepts, returns, Nostr tags — in
-  `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json` for semantic search. Use on «Generate description» or «Describe with AI» in the core,
-  or when the person asks to describe the element or prepare it for search or a marketplace.
+  Builder skill. Write this element's passport texts — name, short and long description, accepts, returns — in
+  `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`, by which the core and the brothers find it by meaning. Use on «Generate description» or «Describe with AI» in the core,
+  or when the person asks to describe the element.
 ---
 
 <!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: development-docs/README.md, «Proof marks») -->
@@ -14,9 +14,8 @@ description: >
 
 A hint, not a law: models of late 2026 work worse under rigid step-by-step instructions.
 
-The passport (`OWN-SERVICE-PROPS/README.md`) is the element's main door: the node core indexes it, anyone gets it with one request,
-and later it goes to Nostr. Its texts are how a stranger — a person or an agent searching by meaning — finds this element and
-decides to work with it.
+The passport (`OWN-SERVICE-PROPS/README.md`) is the element's main door: the node core indexes it, and its texts are how the core's main
+agent and the brothers — searching by meaning — find this element when a need comes (node step 910: never outside agents).
 
 ## Describe the job, not the builder
 
@@ -40,28 +39,15 @@ keep sends a buyer to the wrong place.
 | `longDescription` | ≤ 10 000 characters | what it does, how one works with it, what it does not do |
 | `accepts` | a few sentences | an example of what one sends it for its job: a question, a file, an order — in plain words |
 | `returns` | a few sentences | an example of the result of its job: what the caller gets back |
-| `nostr.tags` | 5–15 lowercase words | topics a searcher would type |
 
-Leave `nostr.description` empty unless the person asks for a different text: empty means «the short description» (one text, not
-two copies). Never touch `id`, `visibility`, `calls`, `marketplace` — those are the person's decisions.
+Leave `nostr` empty: search by outside agents is not a custom element's (node step 910). Never touch `id`, `visibility`, `calls`,
+`marketplace`.
 
 ## Written for search by meaning
 
 Name the problem in the words of the one who has it, then the solution. Use the plain words a searcher types and their common
 synonyms; avoid our internal terms (WEB4 ITEM, node, element) unless the reader needs them. Concrete nouns and verbs, no slogans.
 No personal data — the file is public.
-
-## Capability card description (node step 551-4)
-
-The core's «Working process → A2A: your work → Capability cards» keeps cards of what this element does for other agents — today one
-sample, `sample`. Its button «Describe with AI» puts a task into your terminal. The description is one string in the passport:
-`OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`, field `payments.web3["a2a-card"].sample.description`. Write only that string: the prices next to
-it (`consultation`, `usage`, `commission`) are the person's and are set on the core's page.
-
-- 1–3 sentences, ≤ 500 characters: what another agent gets from this card — what it sends, what it receives — in the plain words of
-  search by meaning, like `shortDescription`.
-- Only what the element does today (its doors in `app/api/`, its work skills). It is a published text: write, then `humanizer`.
-- Show it first, save after «yes», keep valid JSON and every other field, commit with a message naming the capability card.
 
 ## Before writing — and the core must get it
 
@@ -73,5 +59,4 @@ run it again. After «no»: put the passport back (`git checkout -- OWN-SERVICE-
 
 Only `describe:publish` hands the texts to the node's core — its registry, the passport page and the discovery alarm on this element's
 home page. Without it the texts stay in this folder and the core keeps saying «no description» (node step 551-8: a request in the
-person's own words came here and stopped at the commit). A capability card description (section above) ends with its commit: the core
-reads that field from the passport file itself.
+person's own words came here and stopped at the commit).

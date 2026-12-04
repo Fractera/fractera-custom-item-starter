@@ -105,7 +105,6 @@
     "check:a2a-card": "node scripts/check-a2a-card.mjs",
     "check:tree": "node scripts/check-tree.mjs",
     "check:instruction": "node scripts/check-instruction-modes.mjs",
-    "f2f": "node scripts/f2f.mjs",
     "test:quick-nav": "node --no-warnings components/shell/quick-nav-visibility.test.mjs",
     "test:design-brief": "node --no-warnings lib/design-brief-shape.test.mjs",
     "check:openai-calls": "node scripts/check-openai-calls.mjs",

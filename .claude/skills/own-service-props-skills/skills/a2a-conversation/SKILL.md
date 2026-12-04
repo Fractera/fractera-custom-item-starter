@@ -2,14 +2,14 @@
 name: a2a-conversation
 description: >
   Both natures (every element). The commands of the A2A wire, `npm run a2a` — read a neighbour's card and passport, send a task or
-  call a code skill, follow it, answer tasks sent to you; i2i inside the node, a2a with other nodes. Load it when you need one of
+  call a code skill, follow it, answer tasks sent to you — the i2i wire inside the node. Load it when you need one of
   these commands, when «A2A task <id> from <who>…» is pasted into your terminal, and when the person comments on a talk with
   another agent.
 ---
 
-> **Three protocols (owner 2026-10-11).** Talking to an element of THIS node is **i2i**: meet it as A2A describes below, and aim
-> at a connector — an agreed API call — so that the next time no model is needed (build). Working for an outside agent through
-> Lagrix is **a2a** (working). Exchanging whole elements with other Fractera projects is **f2f** (build) — not this skill.
+> **One wire, inside the node (node step 910).** Talking to an element of THIS node is **i2i**: meet it as A2A describes below, and
+> aim at a connector — an agreed API call — so that the next time no model is needed (build). Work for agents of other nodes and
+> whole elements from other projects are not a custom element's.
 
 <!-- PROOF · PROVEN 2026-10-06: answered A2A tasks with npm run a2a -- reply (three live runs) · report: development-docs/proofs/2026-10-06-wake-and-a2a-skills.md -->
 
@@ -43,8 +43,8 @@ Roles: the **person** sets the goal and talks only to their own agent — you; *
    message — not after.
 
 Not in the registry → no A2A card yet → it cannot be talked to today: tell the person instead of going around it. Nothing in the
-node fits → say so plainly and go on with the order «Before you build a new capability» (`.claude/modes/build.md`, «Steps», 1b: f2f for a
-custom element, then the build here).
+node fits → say so plainly and go on with the order «Before you build a new capability» (`.claude/modes/build.md`, «Steps», 1b: the build here
+when it is your role, else `npm run need`).
 
 ## Talk to it
 
@@ -71,8 +71,7 @@ Why each part matters:
 
 ## A task came to you
 
-A line «A2A task <id> from <who> (conversation <contextId>)…» pasted into your terminal is a neighbour asking you (i2i) or an agent of
-another node (a2a). A request you would have to build for is an i2i agreement — skill `use-i2i`; anything else is normal work —
+A line «A2A task <id> from <who> (conversation <contextId>)…» pasted into your terminal is a neighbour asking you (i2i). A request you would have to build for is an i2i agreement — skill `use-i2i`; anything else is normal work —
 your nature for it follows CLAUDE.md. Then answer:
 
 ```
