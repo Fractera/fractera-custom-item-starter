@@ -18,6 +18,18 @@ export type TreeUi = {
   next: string
   artifacts: string
   noArtifacts: string
+  /** 912-7: an artifact's page — the file's result drawn by its tool */
+  artifact: {
+    loading: string
+    failed: string
+    gone: string
+    /** `{tool}` — the artifact tool its row names, absent from this element */
+    unknown: string
+    /** `{when}` — when it was written last */
+    updated: string
+    /** the list of a file's artifacts, for a screen reader */
+    list: string
+  }
   add: {
     button: string
     /** `{place}` — where the new folder or chat goes */
@@ -136,6 +148,14 @@ const en: ProjectsUi = {
     next: "Next",
     artifacts: "Artifacts",
     noArtifacts: "No artifacts yet — the dialog is below.",
+    artifact: {
+      loading: "Loading the artifact",
+      failed: "The artifact did not load. Open it again — your data is safe.",
+      gone: "This artifact is gone. Its file is still here.",
+      unknown: "This artifact is drawn by the tool «{tool}», which this element does not have. Ask the agent in the chat: it says whether a build is needed.",
+      updated: "updated {when}",
+      list: "The file's artifacts",
+    },
     add: {
       button: "Add",
       title: "New in «{place}»",
@@ -222,6 +242,14 @@ const ru: ProjectsUi = {
     next: "Дальше",
     artifacts: "Артефакты",
     noArtifacts: "Артефактов пока нет — ниже диалог.",
+    artifact: {
+      loading: "Загружаю артефакт",
+      failed: "Артефакт не загрузился. Откройте его снова — данные на месте.",
+      gone: "Этого артефакта больше нет. Его файл на месте.",
+      unknown: "Этот артефакт рисует инструмент «{tool}», которого в этом элементе нет. Спросите агента в чате: он скажет, нужна ли сборка.",
+      updated: "обновлён {when}",
+      list: "Артефакты файла",
+    },
     add: {
       button: "Добавить",
       title: "Новое в «{place}»",

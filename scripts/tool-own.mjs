@@ -42,6 +42,13 @@ const rel = (f) => relative(ROOT, f).split(sep).join("/")
 const changed = new Set()
 const origin = { from: part.source.from, id: part.source.tool, version: part.source.version }
 
+// 912-7 (Roma, Telegram 3614: «нужно сделать так чтобы конфликта не было»): the kit's artifact kinds (`artifact-<kind>`, from the core)
+// keep their names — owned in place, a template release that changes the kit's kind would collide with the edit; own it under a name of
+// yours, and new artifacts take your kind while the old ones keep the kit's.
+const kitKind = (n) => /^(tool-)?artifact-/.test(n)
+if (part.dir && kitKind(part.dir.replace(/^_tools\//, "")) && !as) fail(`«${id}» is a kind of the kit — own it under a name of yours: npm run tool:own -- ${id} --as tool-<name> (the kit's kind stays for its artifacts)`)
+if (as && kitKind(as)) fail(`--as «${as}»: the names artifact-… belong to the kit's artifact kinds — choose another name`)
+
 if (part.dir) {
   // A tool of `_tools/<dir>/`: its card is tool.json, its id is the folder's name.
   let dir = part.dir

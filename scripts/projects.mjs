@@ -22,31 +22,41 @@
 //                          912-5 (Roma 3630): the person's tasks by the calendar, no model — answer them with `reply --open`
 //   npm run projects -- summary <id> "<two sentences>"
 //   npm run projects -- mirror                                                  write what the graph and the cards' vectors owe now
-//   npm run projects -- reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item> [--open …]
+//   npm run projects -- reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id> [--open …]
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
+//   npm run projects -- artifact <file id> "<title>" (--body-file <path> | --body "<…>") [--tool <artifact kind>] [--id <artifact id>]
+//                          912-7: the file's RESULT at its own address, drawn by an artifact tool of this element (default the kit's
+//                          artifact-markdown); a picture written ![words](<a file path>) is put into your storage and becomes
+//                          media:<id>; --id writes a new body of that artifact. Data: no build. A kind you do not have is a TOOL — a build
+//   npm run projects -- artifacts <file id>                                    the file's artifacts and their pages
+//   npm run projects -- artifact-show <artifact id>                            its body as it is kept (to write it again with --id)
+//   npm run projects -- artifact-drop <artifact id>                            removed with its pictures
 // Folders and files live in this element's database (`lib/projects/threads.mjs`, the only writer); every write is mirrored into this
 // element's own graph space by functions (`lib/projects/mirror.mjs`) in the same run — the graph asleep, the write stays and the mirror
 // is owed until the next run. 912-4: the same run puts every changed file's card into this element's vector collection `threads` — the
 // core's hook searches it before each message of the person and names the file a vague phrase means (`⟦threads · …⟧`). The three numbers count by the calendar's own rule (`lib/cron/occurs.mjs` over data/cron.json).
 // Lines start with ===PROJECTS_…=== for the agent; no key and no value is ever printed.
-import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
 import { catalogOf, elementDirOf, entryOf, parseAt, passed, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
 import { agenda, bindExisting, planNext, planStep, switchOff } from '../lib/projects/clock.mjs'
 import { addEvent, addFolder, addThread, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
-import { elementEnv, graphFor, sqlFor, vectorsFor } from '../lib/projects/store.mjs'
+import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
 import { BUTTONS_MAX, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
+import { artifactKinds } from './artifact-kinds.mjs'
+import { dropArtifact, getArtifact, listArtifacts, mediaIdOf, mediaOf, PICTURE_MAX, PICTURE_TYPES, pictureKind, picturesOf, rewritePictures, writeArtifact } from '../lib/projects/artifacts.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const env = elementEnv(ROOT)
 const [cmd, ...rest] = process.argv.slice(2)
 const many = (name) => rest.flatMap((a, i) => (a === `--${name}` && rest[i + 1] !== undefined ? [rest[i + 1]] : []))
 const one = (name) => many(name)[0] ?? null
-const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until'])
+const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--body', '--body-file'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
@@ -171,7 +181,11 @@ if (cmd === 'reply') {
     const project = projectOf(o)
     if (project) { buttons.push({ label: `＋ ${placeOf(project)}`, href: href(project) }); continue }
     const node = isId(o) ? await getNode(sql, o) : null
-    if (!node) fail(`no file, folder or item «${clip(o, 60)}»`, 2)
+    // 912-7: an artifact opens its own page — the file's result straight from the chat
+    const art = !node && isId(o) ? await getArtifact(sql, o) : null
+    const owner = art ? await getNode(sql, art.thread) : null
+    if (art && owner) { buttons.push({ label: `📄 ${art.title}`, href: `${href(owner.project, owner.id)}/${art.id}` }); continue }
+    if (!node) fail(`no file, folder, item or artifact «${clip(o, 60)}»`, 2)
     buttons.push({ label: `${node.kind === 'folder' ? '📁' : '💬'} ${node.title}`, href: href(node.project, node.id) })
   }
   const r = await sendWithButtons(env, { chat, text, buttons })
@@ -211,6 +225,112 @@ if (cmd === 'brief' || cmd === 'pull') {
     console.log(`· ${dateOf(e.at)} ${e.kind} · ${e.status}${e.parent ? ` · branch of ${e.parent}` : ''}${e.parties.length ? ` · with ${e.parties.join(', ')}` : ''} · ${e.id}\n  ${text.replace(/\n/g, '\n  ')}${fields.length ? `\n  ${fields.map((f) => (cmd === 'brief' ? clip(f, 200) : f)).join('\n  ')}` : ''}`)
   }
   if (cmd === 'brief' && events.length > 8) console.log(`… ${events.length - 8} earlier event(s): npm run projects -- pull ${t.id}`)
+  process.exit(0)
+}
+
+// 912-7 (Roma, Telegram 3614: «Нажатие на артефакт покажет результат»; 3569: «артефакты имеющие каждый свой адрес в сети»): a file's
+// result at its own address. Data — a new artifact of a kind this element has needs no build; a kind it lacks is a TOOL and a build.
+const fileOrFail = async (id, usage) => {
+  const f = isId(id) ? await getNode(sql, id) : null
+  if (!f || f.kind !== 'file') fail(`${usage} — no file «${clip(id ?? '', 40)}»`, 2)
+  return f
+}
+const pageOf = (file, artId) => `${href(file.project, file.id)}/${artId}`
+
+if (cmd === 'artifacts') {
+  const file = await fileOrFail(plain[0], 'artifacts <file id>')
+  const list = await listArtifacts(sql, file.id)
+  const kinds = new Set(artifactKinds(ROOT).map((k) => k.id))
+  console.log(`===PROJECTS_ARTIFACTS=== «${clip(file.title, 80)}» · ${list.length} artifact(s)`)
+  for (const a of list) console.log(`- ${a.title} · ${a.tool} v${a.version}${kinds.has(a.tool) ? '' : ' · its tool is not in this element (the screen says so)'} · ${dateOf(a.updated_at)} · id ${a.id} · page ${pageOf(file, a.id)}`)
+  if (!list.length) console.log(`none yet: npm run projects -- artifact ${file.id} "<title>" --body-file <path>`)
+  process.exit(0)
+}
+
+if (cmd === 'artifact-show') {
+  const a = await getArtifact(sql, plain[0])
+  if (!a) fail(`artifact-show <artifact id> — no artifact «${clip(plain[0] ?? '', 40)}»`, 2)
+  const file = await getNode(sql, a.thread)
+  console.log(`===PROJECTS_ARTIFACT_SHOW=== «${a.title}» · ${a.tool} v${a.version} · ${dateOf(a.updated_at)} · file ${a.thread} · page ${file ? pageOf(file, a.id) : '—'}`)
+  console.log(a.body)
+  process.exit(0)
+}
+
+if (cmd === 'artifact-drop') {
+  let r
+  try { r = await dropArtifact(sql, plain[0]) } catch (e) { fail(e.message, 2) }
+  const storage = r.media.length ? storageFor(env) : null
+  let gone = 0
+  for (const m of r.media) if (await storage?.drop(m).catch(() => false)) gone++
+  console.log(`===PROJECTS_ARTIFACT_DROP=== ${r.id} «${clip(r.title, 80)}» removed · ${gone}/${r.media.length} picture(s) removed from the storage`)
+  process.exit(0)
+}
+
+if (cmd === 'artifact') {
+  const usage = 'artifact <file id> "<title>" (--body-file <path> | --body "<…>") [--tool <artifact kind>] [--id <artifact id>]'
+  const file = await fileOrFail(plain[0], usage)
+  const title = plain.slice(1).join(' ').trim()
+  const kinds = artifactKinds(ROOT)
+  const toolId = one('tool') ?? 'artifact-markdown'
+  const kind = kinds.find((k) => k.id === toolId)
+  if (!kind) fail(`no artifact kind «${toolId}» in this element (its kinds: ${kinds.map((k) => k.id).join(', ') || 'none'}). A new kind is a TOOL, not data: parts_find first (the core's code-view highlights code, for one) — npm run tool:take -- <id> for a part, npm run tool:new -- <name> "<the task>" --artifact [--part <id>], build its view; it needs a BUILD — say so to the person and ask the build's yes (10–20 minutes) before it`, 2)
+  const bodyFile = one('body-file')
+  let body = one('body')
+  if (bodyFile) { try { body = readFileSync(bodyFile, 'utf8') } catch (e) { fail(`--body-file: ${e.message}`, 2) } }
+  if (!String(body ?? '').trim()) fail(`${usage} — the body is empty`, 2)
+  if (!title) fail(`${usage} — the title is empty`, 2)
+  const id = one('id')
+  const prior = id ? await getArtifact(sql, id) : null
+  if (id && (!prior || prior.thread !== file.id)) fail(`no artifact «${clip(id, 40)}» of this file — npm run projects -- artifacts ${file.id}`, 2)
+  const held = prior ? await mediaOf(sql, prior.id) : []
+  // the pictures: media:<id> of this artifact stay, a file path goes into the storage, another site's picture is refused
+  const base = bodyFile ? dirname(resolve(bodyFile)) : process.cwd()
+  const keep = new Set()
+  const toPut = new Map()
+  for (const p of picturesOf(body)) {
+    const k = pictureKind(p.src)
+    if (k === 'media') {
+      const m = mediaIdOf(p.src)
+      if (!held.includes(m)) fail(`media:${m} is not a picture of ${prior ? 'this artifact' : 'a new artifact'} — write its file path instead`, 2)
+      keep.add(m)
+      continue
+    }
+    if (k === 'remote') fail(`«${clip(p.src, 80)}» is another site's picture — an artifact's pictures live in your storage: save it as a file first (where that site's rules allow), then write its path`, 2)
+    const path = p.src.startsWith('~/') ? join(homedir(), p.src.slice(2)) : isAbsolute(p.src) ? p.src : resolve(base, p.src)
+    if (!existsSync(path) || !statSync(path).isFile()) {
+      if (p.src.startsWith('/')) continue // this site's own path, drawn as it is
+      fail(`no picture file «${clip(p.src, 80)}» (a relative path is read from ${base})`, 2)
+    }
+    const type = PICTURE_TYPES[extname(path).slice(1).toLowerCase()]
+    if (!type) fail(`«${basename(path)}»: a picture is ${Object.keys(PICTURE_TYPES).join(', ')} (never SVG)`, 2)
+    if (statSync(path).size > PICTURE_MAX) fail(`«${basename(path)}» is larger than ${PICTURE_MAX / 1024 / 1024} MB`, 2)
+    toPut.set(p.src, { path, type })
+  }
+  const storage = toPut.size || held.length ? storageFor(env) : null
+  if (toPut.size && !storage) fail('no storage on this computer (REMOTE_DATA_URL and ELEMENT_KEY) — write the artifact without pictures', 2)
+  const put = []
+  const map = new Map()
+  try {
+    for (const [src, t] of toPut) {
+      const m = await storage.put(readFileSync(t.path), `artifact-${basename(t.path)}`, t.type)
+      put.push(m)
+      map.set(src, `media:${m}`)
+    }
+  } catch (e) {
+    for (const m of put) await storage.drop(m).catch(() => false)
+    fail(`a picture was not stored (${clip(e.message, 200)}) — nothing was written`)
+  }
+  let r
+  try {
+    r = await writeArtifact(sql, { id: prior?.id, thread: file.id, tool: kind.id, version: kind.version, title, body: map.size ? rewritePictures(body, map) : body, media: [...keep, ...put] })
+  } catch (e) {
+    for (const m of put) await storage?.drop(m).catch(() => false)
+    fail(e.message, 2)
+  }
+  let gone = 0
+  for (const m of r.dropped) if (await storage?.drop(m).catch(() => false)) gone++
+  console.log(`===PROJECTS_ARTIFACT=== ${r.id} · ${prior ? 'rewritten' : 'new'} · «${clip(title, 80)}» · ${kind.id} v${kind.version} · file «${clip(file.title, 60)}» · ${put.length} picture(s) stored${r.dropped.length ? ` · ${gone}/${r.dropped.length} old picture(s) removed` : ''} · page ${pageOf(file, r.id)}`)
+  console.log(`give it to the person with its button: npm run projects -- reply "<one line about it>" --chat <chat id> --open ${r.id}`)
   process.exit(0)
 }
 
@@ -326,7 +446,7 @@ try {
     const r = await setSummary(sql, id, words.join(' '))
     console.log(`===PROJECTS_SUMMARY=== ${r.id}`)
   } else if (cmd !== 'mirror') {
-    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | next | summary | mirror | reply | due', 2)
+    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | next | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
   }
 } catch (e) {
   fail(e.message, 2)

@@ -23,6 +23,10 @@ description: >
    (`origin` keeps where it came from, v1.0.0), then edit it — every later change of its body raises its version.
 4. **Create** — nothing fits: `npm run tool:new -- <name> "<the task in one sentence>"` bears `_tools/tool-<name>/` with a complete
    card and an empty entry; it refuses when a close tool exists (read it; `--new-anyway` after). Your neighbours find it at once.
+5. **An artifact kind** (node step 912-7) — a tool that draws a file's result in the Mini App: `--artifact` (its card says so, its entry
+   takes `lib/artifacts/types.ts`'s props; the screen's registry is generated from the cards) and `--part <id>` for a tool it holds (a
+   highlighter taken with tool:take). The names `artifact-…` are the kit's — refused. A new kind is code: a build, said to the person
+   with its yes first; artifacts of it are data (skill `telegram-mini-app`, 3b-4).
 
 ## First look — the tool may already exist, here or in the node
 

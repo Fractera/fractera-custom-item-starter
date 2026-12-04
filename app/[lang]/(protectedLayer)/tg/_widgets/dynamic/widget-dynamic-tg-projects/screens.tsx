@@ -16,7 +16,8 @@ import { TgHelp } from "../../../_components/tg-help.client"
 import { TgHead } from "../../../_components/tg-head.client"
 import { TgGroup, TgRows } from "../../../_components/tg-list"
 import { type ProjectGroup, type ProjectItem, type ProjectSection, projectPlace } from "../../../_libs/projects"
-import { nodeHead } from "../../../_libs/threads"
+import { artifactFor, nodeHead } from "../../../_libs/threads"
+import { TgArtifact } from "./artifact.client"
 import { TgFile } from "./file.client"
 import { TgLevel } from "./level.client"
 import { TgPlaceNumbers } from "./numbers.client"
@@ -32,6 +33,7 @@ export function projectScreen(slug: string, lang: string): VirtualScreen | null 
   if (place.kind === "section") return { title: place.section.title, draw: () => <SectionScreen lang={lang} section={place.section} ui={ui} /> }
   if (place.kind === "group") return { title: place.group.title, draw: () => <GroupScreen group={place.group} lang={lang} section={place.section} ui={ui} /> }
   if (place.kind === "item") return { title: place.item.title, draw: () => <ItemScreen group={place.group} item={place.item} lang={lang} section={place.section} ui={ui} /> }
+  if (place.kind === "artifact") return { title: place.item.title, draw: () => <ArtifactScreen artifact={place.artifact} group={place.group} id={place.id} item={place.item} lang={lang} section={place.section} ui={ui} /> }
   return { title: place.item.title, draw: () => <NodeScreen group={place.group} id={place.id} item={place.item} lang={lang} section={place.section} ui={ui} /> }
 }
 
@@ -129,6 +131,26 @@ async function NodeScreen({ section, group, item, id, ui, lang }: { section: Pro
         ) : (
           <TgLevel at={at} base={item.href} dialogUi={appDialogUi(lang)} lang={lang} place={head?.title ?? item.title} ui={ui.tree} />
         )}
+      </div>
+    </div>
+  )
+}
+
+/** 912-7: an artifact of a file — the file's result at its own address (Roma, Telegram 3569, 3614). Its head is read here (the file it
+ *  belongs to for the way back, its own title); its body and the tool that draws it — by its island from the tree's door. */
+async function ArtifactScreen({ section, group, item, id, artifact, ui, lang }: { section: ProjectSection; group: ProjectGroup; item: ProjectItem; id: string; artifact: string; ui: ProjectsUi; lang: string }) {
+  const project = `${group.slug}/${item.slug}`
+  let head: Awaited<ReturnType<typeof nodeHead>> | undefined
+  let art: Awaited<ReturnType<typeof artifactFor>> | undefined
+  try { [head, art] = await Promise.all([nodeHead(project, id), artifactFor(project, id, artifact)]) } catch (err) { console.error("[tg] the artifact", artifact, "is not read:", err) }
+  if (head === null || head?.kind === "folder" || art === null) notFound()
+  const fileHref = `${item.href}/${id}`
+  const line = [item.title, ...(head ? head.path.map((p) => p.title) : [])].join(" › ")
+  return (
+    <div className="flex flex-col gap-5 pb-10" data-block="tg-artifact-screen" data-app-column="">
+      <TgHead back={{ href: fileHref, label: head?.title ?? item.title }} line={line} title={art?.title ?? ui.tree.artifacts} wrap />
+      <div className="flex flex-col gap-5 px-3" data-block="tg-artifact-body-wrap">
+        <TgArtifact at={`${project}/${id}/${artifact}`} href={`${fileHref}/${artifact}`} lang={lang} path={[ui.title, section.title, group.title, item.title, ...(head ? head.path.map((p) => p.title) : [])]} thread={id} toChat={ui.toChat} ui={ui.tree} />
       </div>
     </div>
   )

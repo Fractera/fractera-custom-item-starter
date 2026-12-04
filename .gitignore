@@ -110,3 +110,6 @@ public/fonts/
 
 # 861-3: the quiz PDF an element reads itself (npm run quiz:pdf) — a copy, never versioned
 development-docs/product/quiz.pdf
+
+# 912-7: the registry of artifact kinds, generated from the cards of _tools/ (scripts/artifact-kinds.mjs)
+lib/artifacts/kinds.generated.ts

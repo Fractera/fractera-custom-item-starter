@@ -33,6 +33,8 @@ export type ProjectPlace =
   | { kind: "item"; section: ProjectSection; group: ProjectGroup; item: ProjectItem }
   /** 912-2: a folder or a file of the tree below an item, at any depth — its id by shape only; the screen reads it (none → 404). */
   | { kind: "node"; section: ProjectSection; group: ProjectGroup; item: ProjectItem; id: string }
+  /** 912-7: an artifact of a file — the file's result at its own address (Roma, Telegram 3569); both ids by shape only. */
+  | { kind: "artifact"; section: ProjectSection; group: ProjectGroup; item: ProjectItem; id: string; artifact: string }
 
 const SECTIONS = (raw as unknown as { sections: RawSection[] }).sections
 const pick = (w: Words | undefined, lang: string) => (w ? w[lang] || w.en : null)
@@ -88,7 +90,7 @@ export function projects(lang: string): ProjectSection[] {
 /** A catalog address under /tg: `projects/<section>`, `projects/<group>`, `projects/<group>/<item>`, and (912-2) a node of the tree
  *  below the item at any depth — `projects/<group>/<item>/<id>` (one segment whatever the depth: a rename never breaks a link); else null. */
 export function projectPlace(slug: string, lang: string): ProjectPlace | null {
-  const [root, a, b, c, extra] = slug.split("/")
+  const [root, a, b, c, d, extra] = slug.split("/")
   if (root !== "projects" || !a || extra) return null
   for (const section of projects(lang)) {
     if (!b && section.slug === a) return { kind: "section", section }
@@ -98,6 +100,7 @@ export function projectPlace(slug: string, lang: string): ProjectPlace | null {
     const item = group.items.find((it) => it.slug === b)
     if (!item) return null
     if (!c) return { kind: "item", section, group, item }
+    if (d) return isId(c) && isId(d) ? { kind: "artifact", section, group, item, id: c, artifact: d } : null
     return isId(c) ? { kind: "node", section, group, item, id: c } : null
   }
   return null

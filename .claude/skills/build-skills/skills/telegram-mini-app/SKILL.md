@@ -122,7 +122,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   step, two sentences of summary) and its steps, newest on top — each with a kind (`said | found | decided | sent | reply | reminder |
   done | cancelled`), a status (`planned | active | done`, Roma 3624) and folding open into `task · got · result`. Every level is ONE
   screen: three numbers on top (records · with tasks · tasks today, by the calendar), the sorts «Новые · Активные · Срочные», ten rows
-  a page (3635), «＋ Добавить» for the person. Only a file has «Перейти в чат» and «Артефакты». Address `/tg/projects/<group>/<item>/<id>`
+  a page (3635), «＋ Добавить» for the person. Only a file has «Перейти в чат» and «Артефакты» (3b-4). Address `/tg/projects/<group>/<item>/<id>`
   at any depth; a new node shows at once, no build. The screens ask one door: `tg/api/level`.
 - **A file's steps are drawn by the core's tool `thread-timeline`** (912-3, taken with `flow-view` as its part — `_tools/`, never
   edited here): the status mark on a rail, the words and time (a planned step — its calendar minute or «пока без даты»), one short
@@ -193,6 +193,36 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 - **Cards are found because the mirror writes them:** every run of `projects` and every write of the Mini App's door puts each changed
   file's card into your vector collection `threads` — the title with its place, the first words, the newest step, the gist, the next
   step. Titles and summaries in the person's words: «Задача 1» is found by nobody.
+
+## 3b-4. Artifacts — a file's result at its own address (node step 912-7; the owner of the node, Telegram 3614: «Нажатие на артефакт
+покажет результат … во всех остальных случаях будет показан просто диалог»; 3569: «артефакты имеющие каждый свой адрес в сети»)
+
+- **An artifact is the RESULT of a file**, kept and drawn: a comparison of three workshops with their photos, a letter's draft, a plan
+  — what a chat would answer once and lose in the feed. It is DATA: a row of `tg_artifacts` (its file, the tool that draws it, a
+  title, a body) at `/tg/projects/<group>/<item>/<file>/<artifact>`. «Артефакты» on the file: none → the dialog stays (and says so); one
+  → its page; several → their list. Make one when the person will come back to the result; a passing answer stays an answer.
+- **The kit's kind is Markdown with pictures** — the core's tool `artifact-markdown`: headings, lists, task boxes, tables, quotes,
+  links, plain code listings, pictures. `npm run projects -- artifact <file id> "<title>" --body "<the Markdown>"` (default kind; a long
+  body or one with pictures — `--body-file <a .md file>`, its relative paths read from its folder); a picture written `![words](<a file path>)` (a photo the person sent: `download_attachment`, then its path) goes into your storage and
+  becomes `media:<id>`; another site's picture is refused — save it as a file first, where that site's rules allow. A new body of the
+  same artifact: `artifact-show <id>` → edit → `artifact … --id <id>` (its address stays; pictures it no longer holds are deleted).
+  `artifacts <file id>` lists them, `artifact-drop <id>` removes one. Then the person gets it: `reply "<one line>" --chat <chat_id>
+  --open <artifact id>` — the button opens the artifact itself. No build: data shows at once.
+- **A kind you do not have is a TOOL, never a new body** (the owner of the node, Telegram 3661: «где нужен артефакт который будет
+  показывать например подсветку кода например Java скрипт с комментариями … надо объяснить пользователю что этот шаг потребует
+  сборке»). The command refuses an unknown `--tool` and says the road: 1) `parts_find` — a highlighter, a chart, a map may be ready
+  (the core's `code-view`, Shiki, highlights code: `npm run tool:take -- code-view`, never a second highlighter); 2) `npm run tool:new --
+  <name> "<what it draws>" --artifact --part <the taken tool> --new-anyway` — your own kind `tool-<name>`: its card says `artifact`, its
+  entry takes the props every artifact tool takes (`lib/artifacts/types.ts`), the body is in its own format (code, JSON, CSV); 3) its view
+  built — and BEFORE the build, say to the person in one line that this new kind is a build («Ухожу на сборку, 10–20 минут — можно?»)
+  and wait for their explicit yes; 4) after the build `artifact … --tool tool-<name>`. An artifact of a kind you already have never needs
+  a build — say that too, when they ask for another one.
+- **No conflict with the kit, ever:** the names `artifact-…` belong to the kit's kinds (from the core) — `tool:new` refuses them; to
+  change the kit's Markdown look, `npm run tool:own -- tool-artifact-markdown --as tool-<name>` (a kind of yours; the kit's stays for its
+  artifacts). The registry the screen draws by is generated from the cards (`lib/artifacts/kinds.generated.ts`, never committed), so a
+  template release and your own kinds never touch the same file. Pictures of an artifact are the person's data: only the Mini App's
+  locked door shows them (`tg/api/artifact`), the open media route refuses them. Proofs: `npm run test:artifacts`; the page seen with
+  `npm run eyes -- <its address> --telegram`.
 
 ## 3c. The core's facts and the chat (node step 821)
 

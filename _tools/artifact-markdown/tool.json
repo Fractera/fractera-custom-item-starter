@@ -1,0 +1,46 @@
+{
+  "id": "artifact-markdown",
+  "entry": "client/artifact-markdown.client.tsx",
+  "version": "1.0.1",
+  "parts": [],
+  "scope": "any",
+  "artifact": true,
+  "needs": [
+    "browser"
+  ],
+  "npmDeps": [
+    "react-markdown",
+    "remark-gfm"
+  ],
+  "usedBy": [],
+  "en": {
+    "title": "Markdown artifact",
+    "what": "Draws the result of a case as a document: headings, paragraphs, lists with task boxes, quotes, tables, plain code listings, links and pictures of the element's own storage. The kit's first artifact kind — the page a file of the Mini App's Projects opens under «Артефакты».",
+    "how": "Its default export takes the props every artifact tool takes: { artifact: { id, tool, version, title, body, updatedAt }, lang, mediaUrl?, className? }. The body is Markdown (GitHub flavour, remark-gfm); a picture is written as ![words](media:<the storage's id>) and drawn from mediaUrl(id) — the element's own locked door, so the tool never knows the storage. Raw HTML is dropped, an address other than http(s), mail, phone, this site's own path or media: becomes empty, a picture of another site is never loaded — its words stay. Text goes through the project's primitives (H2–H4, P, Table, Checkbox, Separator), so the owner's palette and type scale reach it. Not used by anything yet but the custom template's Projects.",
+    "value": "A chat answers once and the answer sinks in the feed; an artifact is the result that stays at its own address — a comparison of three workshops with their photos, a letter's draft, a plan — and the agent rewrites it as the case moves, with no build. One renderer for every element, light on purpose: no highlighter and no raw HTML ride in the phone's bundle."
+  },
+  "ru": {
+    "title": "Артефакт Markdown",
+    "what": "Рисует итог дела документом: заголовки, абзацы, списки с галочками задач, цитаты, таблицы, простые блоки кода, ссылки и картинки из собственного хранилища элемента. Первый вид артефакта в комплекте — страница, которую файл Проектов мини-приложения открывает под «Артефакты».",
+    "how": "Его экспорт по умолчанию принимает те же свойства, что любой инструмент-артефакт: { artifact: { id, tool, version, title, body, updatedAt }, lang, mediaUrl?, className? }. Тело — Markdown (вкус GitHub, remark-gfm); картинка пишется ![слова](media:<id хранилища>) и рисуется из mediaUrl(id) — своей закрытой двери элемента, так что инструмент не знает хранилища. Сырой HTML отбрасывается, адрес, кроме http(s), почты, телефона, своего пути сайта и media:, становится пустым, картинка чужого сайта не грузится — остаются её слова. Текст идёт через примитивы проекта (H2–H4, P, Table, Checkbox, Separator), поэтому палитра и шкала шрифта владельца доходят до него. Пока им пользуются только Проекты кастомного шаблона.",
+    "value": "Чат отвечает один раз, и ответ тонет в ленте; артефакт — итог, который остаётся по своему адресу: сравнение трёх мастерских с их фото, черновик письма, план — и агент переписывает его по ходу дела, без сборки. Один отрисовщик для всех элементов, нарочно лёгкий: в сборку телефона не едут ни подсветка кода, ни сырой HTML."
+  },
+  "words": {
+    "en": [
+      "markdown artifact with pictures",
+      "result of a case as a document",
+      "render markdown with images"
+    ],
+    "ru": [
+      "артефакт markdown с картинками",
+      "итог дела документом",
+      "показать markdown с изображениями"
+    ]
+  },
+  "source": {
+    "from": "core",
+    "tool": "tool-artifact-markdown",
+    "version": "1.0.1",
+    "bodyHash": "2abf80ef47f400ed"
+  }
+}

@@ -6,27 +6,72 @@
 // than one level as a diagram, 3570). «Перейти в чат» lives at the bottom of EVERY opened step (Roma 3650: «я открываю каждую вкладку
 // хронологии увидеть внизу кнопку в чат … ты молодец что оставил только кнопку артефакта но кнопка в чат все же должна существовать у
 // каждого шага»): it carries the chat and the step — the door writes their brief for the agent, the bot writes where the person was
-// (912-3). Artifacts come in 912-7 — until then «Артефакты» says there are none. The data comes from the tree's door after the screen.
+// (912-3). 912-7 (Roma 3614: «Нажатие на артефакт покажет результат тех случаях которых он существует во всех остальных случаях будет
+// показан просто диалог»): «Артефакты» with none keeps the dialog and says so; with one it opens that artifact's page; with several it
+// unfolds their list, each opening its own page. The data comes from the tree's door after the screen.
 
-import { FileText } from "lucide-react"
+import Link from "next/link"
+import { ChevronDown, ChevronRight, FileText } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { ThreadTimeline } from "@/_tools/thread-timeline/client/thread-timeline.client"
 import type { ThreadTimelineUi, TimelineStep } from "@/_tools/thread-timeline/types/thread-timeline"
+import { whenOf } from "@/_tools/thread-timeline/types/when"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { TgRowView } from "../../../_components/tg-row"
 import { TgToChat, useInsideTelegram } from "../../../_components/tg-to-chat.client"
-import type { Numbers, TreeFile, TreeStep } from "../../../_libs/threads"
+import type { Numbers, TreeArtifact, TreeFile, TreeStep } from "../../../_libs/threads"
 import { TgNumbers } from "./numbers.client"
 import type { TreeUi } from "./ui.i18n"
 
-type Data = { numbers: Numbers; file: TreeFile; steps: TreeStep[] }
+type Data = { numbers: Numbers; file: TreeFile; artifacts: TreeArtifact[]; steps: TreeStep[] }
+const BIG = "h-12 w-full justify-start rounded-xl px-4 text-[length:var(--fs-body)]"
+
+/** «Артефакты» (912-7): none — the press keeps the dialog and says so; one — its page; several — their list. */
+function Artifacts({ list, href, lang, ui }: { list: TreeArtifact[] | null; href: string; lang: string; ui: TreeUi }) {
+  const [asked, setAsked] = useState(false)
+  const count = list?.length ? <Badge data-block="ounyf" className="ml-auto tabular-nums" variant="outline">{list.length}</Badge> : null
+  const head = <><FileText aria-hidden className="size-5" />{ui.artifacts}{count}</>
+  if (list && list.length === 1) {
+    return (
+      <Link className={buttonVariants({ variant: "secondary", className: BIG })} data-tg-artifacts="1" href={`${href}/${list[0].id}`}>
+        {head}<ChevronRight aria-hidden className="size-4 text-muted-foreground" />
+      </Link>
+    )
+  }
+  if (list && list.length > 1) {
+    return (
+      <Collapsible className="flex flex-col gap-2" data-block="tg-file-artifacts">
+        <CollapsibleTrigger asChild>
+          <Button className={`${BIG} group`} data-tg-artifacts={String(list.length)} variant="secondary">
+            {head}<ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent data-block="bdlp7">
+          <nav aria-label={ui.artifact.list} className="overflow-hidden rounded-xl bg-[var(--tg-card)]" data-block="tg-file-artifacts-list">
+            {list.map((a, i) => (
+              <TgRowView divided={i > 0} href={`${href}/${a.id}`} key={a.id} media={<FileText aria-hidden className="size-[18px]" />} stamp={whenOf(a.updatedAt, lang, ui.yesterday)} title={a.title} />
+            ))}
+          </nav>
+        </CollapsibleContent>
+      </Collapsible>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-3" data-block="tg-file-artifacts-none">
+      <Button className={BIG} data-tg-artifacts="0" disabled={!list} onClick={() => setAsked(true)} variant="secondary">{head}</Button>
+      {asked ? <Alert data-block="tg-file-no-artifacts" role="status"><AlertDescription>{ui.noArtifacts}</AlertDescription></Alert> : null}
+    </div>
+  )
+}
 
 export function TgFile({ lang, at, path, href, ui, timeline, toChat }: {
   lang: string; at: string; path: string[]; href: string; ui: TreeUi; timeline: ThreadTimelineUi; toChat: string
 }) {
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
-  const [asked, setAsked] = useState(false)
   const inside = useInsideTelegram()
   const thread = at.split("/").at(-1) ?? ""
 
@@ -37,7 +82,7 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat }: {
       .then((r) => r.json())
       .then((j: { ok?: boolean } & Partial<Data>) => {
         if (!live) return
-        if (j.ok && j.numbers && j.file && j.steps) setData({ numbers: j.numbers, file: j.file, steps: j.steps })
+        if (j.ok && j.numbers && j.file && j.steps) setData({ numbers: j.numbers, file: j.file, artifacts: j.artifacts ?? [], steps: j.steps })
         else setFailed(true)
       })
       .catch(() => { if (live) setFailed(true) })
@@ -53,10 +98,7 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat }: {
   return (
     <div className="flex flex-col gap-5" data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"}>
       <TgNumbers numbers={data?.numbers ?? null} ui={ui.numbers} />
-      <Button className="h-12 w-full rounded-xl text-[length:var(--fs-body)]" data-tg-artifacts="" onClick={() => setAsked(true)} variant="secondary">
-        <FileText aria-hidden className="size-5" />{ui.artifacts}
-      </Button>
-      {asked ? <Alert data-block="tg-file-no-artifacts" role="status"><AlertDescription>{ui.noArtifacts}</AlertDescription></Alert> : null}
+      <Artifacts href={href} lang={lang} list={data ? data.artifacts : null} ui={ui} />
       {failed ? <Alert data-block="tg-file-failed"><AlertDescription>{ui.failed}</AlertDescription></Alert> : null}
       {failed ? null : <ThreadTimeline action={inside ? toStep : undefined} className="bg-[var(--tg-card)]" lang={lang} steps={data?.steps ?? null} ui={timeline} />}
     </div>

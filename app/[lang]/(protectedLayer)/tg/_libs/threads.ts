@@ -9,6 +9,8 @@ import { forget, remember } from "@/lib/fractera/vectors"
 import { elementRoot } from "@/lib/page-tree"
 import { flush, skeletonGraph } from "@/lib/projects/mirror.mjs"
 import { addFolder, addThread, briefOf, children, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf } from "@/lib/projects/threads.mjs"
+import { artifactOfMedia, getArtifact, listArtifacts } from "@/lib/projects/artifacts.mjs"
+import type { ArtifactView } from "@/lib/artifacts/types"
 import raw from "../_data/projects.json"
 import { readItems, treeDir } from "./projects-catalog.mjs"
 
@@ -24,6 +26,8 @@ export type TreeRow = { id: string; kind: "folder" | "file"; title: string; when
 export type TreeStep = TimelineStep
 export type TreeFile = { id: string; title: string; state: string; summary: string; nextStep: string | null; soon: number | null }
 export type NodeHead = { id: string; kind: "folder" | "file"; title: string; state: string; path: { id: string; title: string }[] }
+/** 912-7: an artifact of a file as «Артефакты» lists it — without its body. */
+export type TreeArtifact = { id: string; tool: string; title: string; updatedAt: number }
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 type Words = Record<string, string | undefined>
@@ -111,13 +115,14 @@ export async function levelOf(project: string, folder: string | null, { sort = "
   return { ...(numbers ? { numbers } : {}), rows: page, total: all.length, next: offset + PAGE < all.length ? offset + PAGE : null }
 }
 
-/** A file with its numbers (its records, steps with a task on, today's) and its steps, the newest first. */
-export async function fileOf(project: string, id: string): Promise<{ numbers: Numbers; file: TreeFile; steps: TreeStep[] } | null> {
+/** A file with its numbers (its records, steps with a task on, today's), its artifacts (912-7) and its steps, the newest first. */
+export async function fileOf(project: string, id: string): Promise<{ numbers: Numbers; file: TreeFile; artifacts: TreeArtifact[]; steps: TreeStep[] } | null> {
   const node = await getNode(sql, id)
   if (!node || node.project !== project || node.kind !== "file") return null
   const events = await listEvents(sql, id)
   return {
     numbers: fileNumbers(node, events, checks()) as Numbers,
+    artifacts: (await listArtifacts(sql, id)).map((a: Row) => ({ id: a.id, tool: a.tool, title: a.title, updatedAt: a.updated_at })),
     file: { id: node.id, title: node.title, state: node.state, summary: node.summary, nextStep: node.next_step, soon: soonest([node.next_entry]) },
     steps: events.map((e: Row) => ({
       id: e.id, kind: e.kind, status: e.status, at: e.at, happened: e.happened_at ?? null, text: e.text, task: e.task, got: e.got, result: e.result, parent: e.parent,
@@ -125,6 +130,18 @@ export async function fileOf(project: string, id: string): Promise<{ numbers: Nu
     })),
   }
 }
+
+/** 912-7: an artifact of a file under this item, with its body — what its page draws; null — no such artifact of that file. */
+export async function artifactFor(project: string, file: string, id: string): Promise<ArtifactView | null> {
+  const node = await getNode(sql, file)
+  const art = node && node.project === project && node.kind === "file" ? await getArtifact(sql, id) : null
+  if (!art || art.thread !== node.id) return null
+  return { id: art.id, tool: art.tool, version: art.version, title: art.title, body: art.body, updatedAt: art.updated_at }
+}
+
+/** 912-7: the artifact a picture of the storage belongs to — only such a picture is shown by the Mini App's door (and refused by the
+ *  element's open media route). */
+export const artifactMedia = (media: string): Promise<string | null> => artifactOfMedia(sql, media)
 
 /** The three numbers over every file of these groups — a section's or a group's screen. */
 export async function groupsNumbers(groups: string[]): Promise<Numbers> {

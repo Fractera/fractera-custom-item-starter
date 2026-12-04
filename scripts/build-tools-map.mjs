@@ -16,6 +16,7 @@
 // настоящие правки.
 
 import { readFileSync, existsSync, readdirSync, writeFileSync, unlinkSync } from "node:fs"
+import { execFileSync } from "node:child_process"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -112,6 +113,9 @@ export function readCard(id) {
       version: raw.version,
       parts: raw.parts.map((x) => ({ id: x.id, version: x.version })),
       scope: raw.scope,
+      // 912-7: an ARTIFACT tool draws a file's result from its row (the props every artifact tool takes); the element's registry of
+      // artifact kinds is generated from the cards that say so (custom template: scripts/artifact-kinds.mjs).
+      ...(raw.artifact === true ? { artifact: true } : {}),
       // 733-5: a copy taken from the core or a neighbour keeps where it came from — its body is not edited (733-9).
       ...(raw.source && typeof raw.source === "object" ? { source: raw.source } : {}),
       needs,
@@ -159,4 +163,6 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
     writeFileSync(TARGET, render(), "utf8")
     console.log(`✓ _tools/TOOLS.json — инструментов: ${tools.length}`)
   }
+  // 912-7: the registry of artifact kinds is generated from the same cards (git-ignored) — a new kind needs only its card.
+  execFileSync(process.execPath, [join(ROOT, "scripts", "artifact-kinds.mjs")], { stdio: "inherit" })
 }

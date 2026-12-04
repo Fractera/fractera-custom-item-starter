@@ -3,7 +3,7 @@ import { after, NextRequest, NextResponse } from "next/server"
 import { isId, projectOf } from "@/lib/projects/threads.mjs"
 import raw from "../../_data/projects.json"
 import { adminOfMiniApp } from "../../_libs/admin-only"
-import { addNode, fileOf, groupsNumbers, levelOf, mirrorNow, nodeHead, SORTS, type Sort } from "../../_libs/threads"
+import { addNode, artifactFor, fileOf, groupsNumbers, levelOf, mirrorNow, nodeHead, SORTS, type Sort } from "../../_libs/threads"
 
 // THE TREE'S ONE DOOR (node step 912-2; Roma, Telegram 3614: «Все позиции динамические будут требовать обращения к инструментам которые
 // будут их подгружать … вместо цифр вращаются индикаторы загрузки до сих пор данные не будут получены»). Every screen of Projects draws
@@ -11,7 +11,8 @@ import { addNode, fileOf, groupsNumbers, levelOf, mirrorNow, nodeHead, SORTS, ty
 //   GET ?at=<section or group>                  → { numbers }                  the three numbers over everything below
 //   GET ?at=<group>/<item>[/<folder id>]&sort=fresh|active|urgent&offset=N → { numbers (the first page), rows, total, next } — ten rows
 //                                                a page, sorted here (Roma 3635: «ленивая загрузка например по 10 записей»)
-//   GET ?at=<group>/<item>/<file id>            → { numbers, file, steps }     a file and its steps, the newest first
+//   GET ?at=<group>/<item>/<file id>            → { numbers, file, artifacts, steps }  a file, its artifacts (912-7), its steps
+//   GET ?at=<group>/<item>/<file id>/<artifact> → { artifact }                 912-7: an artifact with its body, for its page
 //   POST { at: "<group>/<item>[/<folder id>]", kind: "folder" | "file", title } → { ok, id, href } — «＋ Добавить» on any level
 // Locked like every door of the Mini App (the admin role and the architect); never cached — the person's own work.
 export const dynamic = "force-dynamic"
@@ -35,9 +36,13 @@ export async function GET(req: NextRequest) {
       return groups ? answer({ ok: true, numbers: await groupsNumbers(groups) }) : answer({ ok: false, error: "no-place" }, 404)
     }
     const project = projectOf(parts.slice(0, 2).join("/"))
-    if (!project || parts.length > 3) return answer({ ok: false, error: "bad-at" }, 400)
+    if (!project || parts.length > 4) return answer({ ok: false, error: "bad-at" }, 400)
     if (parts.length === 2) return answer({ ok: true, ...(await levelOf(project, null, page)) })
     if (!isId(parts[2])) return answer({ ok: false, error: "bad-at" }, 400)
+    if (parts.length === 4) {
+      const artifact = isId(parts[3]) ? await artifactFor(project, parts[2], parts[3]) : null
+      return artifact ? answer({ ok: true, artifact }) : answer({ ok: false, error: "no-artifact" }, 404)
+    }
     const head = await nodeHead(project, parts[2])
     if (!head) return answer({ ok: false, error: "no-node" }, 404)
     if (head.kind === "folder") return answer({ ok: true, ...(await levelOf(project, head.id, page)) })
