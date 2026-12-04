@@ -25,11 +25,12 @@ const KIND = { 'Builder skill': 'build', 'Work skill': 'working', 'Both natures'
 const GROUPS = ['build-skills', 'own-service-props-skills']
 
 const problems = []
-// 717-4: Claude Code gives the skill list 1 % of the window at 4 characters a token — 40,000 characters at 1M, 8,000 at 200k (2.1.322,
-// read from its binary); over it the descriptions collapse to bare names and a skill stops waking. Measured at 069311a: the main pass
-// 39,963, the design pass 42,111. The ceiling here keeps 40 % of the 1M budget free; one description at most DESC_MAX characters.
+// 717-4, corrected by core step 910-4: Claude Code gives the skill list window (200 000) × 4 × `skillListingBudgetFraction` characters,
+// and without that setting a server flag gives 30 000 (read in Claude Code 2.1.336, core step 910-1); over it a skill loses its whole
+// description and stops waking. The node writes every element a fraction that fits its listing, never under 30 000 (the core's
+// element-isolate). PASS_MAX is OUR cost ceiling under that floor, the plugins' skills riding on top; one description at most DESC_MAX.
 const DESC_MAX = 440
-const PASS_MAX = 24000
+const PASS_MAX = 26000
 const DESCS = []
 const descOf = (fm) => {
   const lines = fm.split('\n'); const i = lines.findIndex((l) => /^description:/.test(l)); if (i < 0) return ''
@@ -155,7 +156,7 @@ const buildGroups = table.split('\n').filter((l) => /^\| [a-z-]+ \| [^|]*\b(buil
 const listSize = {}
 for (const p of ['main', 'design', 'texts', 'study']) {
   listSize[p] = DESCS.filter((s) => (s.group === 'vendored' ? s.passes?.includes(p) : buildGroups.includes(s.group))).reduce((a, s) => a + s.len, 0)
-  if (listSize[p] > PASS_MAX) problems.push(`проход ${p}: список навыков ${listSize[p]} знаков, предел ${PASS_MAX} (40 000 при окне 1M, 8 000 при 200k) — сократите описания`)
+  if (listSize[p] > PASS_MAX) problems.push(`проход ${p}: список навыков ${listSize[p]} знаков, предел ${PASS_MAX} (наш потолок цены, под полом бюджета узла 30 000) — сократите описания`)
 }
 
 if (problems.length) {
