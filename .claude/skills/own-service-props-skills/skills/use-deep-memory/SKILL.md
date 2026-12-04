@@ -60,7 +60,7 @@ than 1 GB is free; it never works while `embeddings` is down; it cannot forget y
 | The job | The store |
 |---|---|
 | keep what a person said or sent and find it by meaning, with its date and how sure | the deep memory — remember / recall |
-| a structure written by functions — a tree, a catalogue, a mirror — found by meaning with its neighbours, no model | the graph directly: a ready graph into a space of your own (`lib/fractera/knowledge.ts`, `learn` and `ask`); one call ≈ 2 s; an entity cannot be deleted yet; a `file_path` mark uses `:`, never `/` (LightRAG keeps only what follows the last slash); the similarity threshold is asked per query — 0.45 held on the node's skills base, measure your own |
+| a structure written by functions — a tree, a catalogue, a mirror — found by meaning with its neighbours, no model | the graph directly: a ready graph into a space of your own (`lib/fractera/knowledge.ts`, `learn` and `ask`); one call ≈ 2.4–3.5 s (a process per call — never before every message); a repeated insert REPLACES an entity's description and ADDS a chunk whose text differs (the same text is the same chunk); an entity cannot be deleted yet; a `file_path` mark uses `:`, never `/` (LightRAG keeps only what follows the last slash), and comes back in `file_path` (`origin` names whose space answered); the similarity threshold is asked per query — 0.45 held on the node's skills base and on the chats, measure your own; the meaning misses a bare abbreviation and a declined word — a words layer by functions beside it |
 | one passage found by meaning | the vectors (`lib/fractera/vectors.ts`) |
 | an exact list, a filter, a count, a state, a date | your tables in the data element |
 | what was said in a conversation, before every message, free | the base memory — the diary and its recall hook; nothing to call |
@@ -68,6 +68,8 @@ than 1 GB is free; it never works while `embeddings` is down; it cannot forget y
 
 Stores combine — a tree in your tables, its mirror in the graph, your person's words in the deep memory — but each job lives in ONE
 store.
+- Your Mini App's chats already are such a structure: threads in your tables, their mirror in your graph space `projects`, found by
+  the meaning and the words together (`lib/projects/`, `npm run projects`, skill `telegram-mini-app`) — take it, never a second one.
 
 ## Never
 - Keep or recall when your person switched memory off («не запоминай») — until «запоминай снова».

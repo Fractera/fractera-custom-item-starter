@@ -1,8 +1,8 @@
 ---
 name: telegram-mini-app
 description: >
-  Builder skill. This element's Telegram Mini App — the branch `/<lang>/tg` for its administrator: home, Projects (4 sections, 46
-  directions), Cron, Element, Settings. Load it when the person asks for «мини-приложение», «экран в боте», «дашборд на телефоне»,
+  Builder skill. This element's Telegram Mini App — the branch `/<lang>/tg` for its administrator: home, Projects (sections,
+  directions, the chats under an item), Cron, Element, Settings. Load it when the person asks for «мини-приложение», «экран в боте», «дашборд на телефоне»,
   names a project or a direction («мой Instagram», «финансы»), asks where a project's work goes, and before you add anything under
   `app/[lang]/(protectedLayer)/tg/`.
 ---
@@ -113,6 +113,28 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   catalog's screen.
 - Proofs: `npm run test:tg-projects` (the tree whole, items read at run time, counts from the site, «Администрирование» and the
   calendar — with negatives) and eyes of the screen.
+
+## 3b-1. Chats — the threads under an item (node step 912-2; the owner of the node, Telegram 3577: «ниже этого уровня только список чатов
+точно та же как и у Claude.ai»)
+
+- **Below an item** (Instagram) lives a flat list of CHATS, filtered by tabs made of their tags («Reels», «Лента»). A chat is a THREAD of
+  this element's database — never a separate Claude session: its card (title, place, tags, state `open | waiting | done | cancelled`,
+  the next step, two sentences of summary) and its events (`said | found | decided | sent | reply | reminder | done | cancelled`, each
+  written once; a branch is an event with a parent). Address `/tg/projects/<group>/<item>/<id>`; a new chat shows within 30 s, no build.
+- **One command, the only writer** — never SQL by hand: `npm run projects -- find "<their words>"` (which thread they mean: the graph's
+  meaning and the words together, no model; up to three cards) · `show <group>/<item> [--tag <tag>]` · `brief <id>` (enough to go on) ·
+  `pull <id>` (every event in full) · `add <group>/<item> "<title>" --text "<what they said>" [--tag …] [--with "<name>"]` · `item
+  <group> "<title>"` (a new item first, when none fits) · `event <id> <kind> "<words>" [--parent <event id>] [--with …]` · `state <id>
+  <state> "<why>"` · `next <id> "<the next step>" [--entry <calendar id>]` · `summary <id> "<two sentences>"`.
+- **When:** a matter that lives in time (a purchase, a deal, a series of posts, a search) → `find` first: one clearly → go on from its
+  `brief`; two close → one question with both titles, never a guess; none → `add` under the place that fits (its README; `find` prints
+  «places that fit») and tell the person the address. During the work — an `event` per meaningful step (a decision, an option found, a
+  letter sent, a reply), never per click; at the end of a turn that moved it — `summary` and, if it changed, `state`.
+- **Time is the calendar's** (Roma 3602: «крон первичным а про активность вторично»): a thread holds `next_entry`, the id of ITS
+  calendar entry (`npm run calendar -- add … --id <id>`), never a date of its own; `next <id> "<words>" --entry <id>` links the two.
+- **The graph mirror is functions' work in the same run:** this element's own space `projects` gets the card and each event once; the
+  graph silent → the write stays (`===PROJECTS_MIRROR_OWED===`) and the next run catches up. Threads are the person's data — the
+  database, never git. Proofs: `npm run test:projects`; a live `find` with a paraphrase and with a phrase from nowhere (nothing).
 
 ## 3b-2. Focus — the section your person came from, parking, memory (node step 825)
 
