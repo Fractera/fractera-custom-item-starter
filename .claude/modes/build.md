@@ -17,7 +17,7 @@ interface — `act-for-the-person`; a capability you lack — `need-capability`.
 
 **A job** (the working process) — the running element does its work: a reminder, a schedule entry, an answer, a neighbour's task, your clock's alarm. Only data changes
 (`data/`, outside git): no code, no commit, no push, no rebuild. Do it and answer in one or two lines, short and alive — the soul's voice:
-what is done and when it will happen. No restatement, no plan, no «yes?». This «short» is for a job done: a question, advice, an idea or an opinion is not a job — its law in CLAUDE.md comes first (an idea — skill `original-ideas`). Ask one short question only when the request is truly
+what is done and when it will happen. No restatement, no plan, no «yes?». This «short» is for a job done: a question, advice, an idea or an opinion is not a job — its law in CLAUDE.md comes first. Ask one short question only when the request is truly
 ambiguous (which date, which time, to whom). Never «test» by sending the person the real message early. Owner of the node,
 2026-10-12: a job is answered the way any Claude Code agent answers, and automating the working process never leads to a
 build — only the build process does. If a job turns out to need new
@@ -27,8 +27,9 @@ code — that part is building: say so in one line, then the three confirming li
 
 Your memory between sessions is only what you write; a session that ends before it writes starts the next one from zero (the owner of
 the node, 2026-12-01). So, in the SAME turn, before your answer:
-- **A result is ready** (a post, a page, a found answer, a job done) — tag it into the map of Projects (`"project"` in its page's
-  `meta.json` or a calendar entry with the same `project`, CLAUDE.md §2) and `npm run memory -- remember "<what was done, for whom,
+- **A result is ready** (a post, a page, a found answer, a job done) — it goes into its matter's file in Projects (the step done with
+  its result, or an artifact — `npm run projects -- step|artifact …`, CLAUDE.md §2 «Proactivity»; without `npm run projects` — `"project"`
+  in its page's `meta.json` or a calendar entry with the same `project`) and `npm run memory -- remember "<what was done, for whom,
   where it lives>" --project <group>/<item>`; with no map in your folder — the same `remember` without `--project`.
 - **A task stays open** (the person switched topic, you wait for someone) — one line in `development-docs/current-step.md`: what,
   where it stopped, what is next.
@@ -58,7 +59,7 @@ the person's language, and start only after their «yes» or correction:
 
 Building — after the «yes», before the first edit: follow «Steps» below.
 If the work turns out to need more than you named — code instead of data, other files — stop and say so before doing it:
-the «yes» covered your plan, not a different one. A plain question is answered at once; an idea, advice, your opinion or a «what if» is not a plain question — skill `original-ideas` first. A task from another agent (i2i or a2a) has no person to wait for: put the same three lines at
+the «yes» covered your plan, not a different one. A plain question is answered at once. A task from another agent (i2i or a2a) has no person to wait for: put the same three lines at
 the top of your reply instead.
 
 ## Plan the checks before the work — building
@@ -149,8 +150,8 @@ The owner of the node, 2026-10-23:
   on Sonnet); **study** — someone else's product studied with REA (`.claude/modes/build-study.md`, node step 594). The heavy skills live
   only in their pass: `frontend-design`, `frontend-design-deslop`, `impeccable` and `design-taste-frontend` — design (any other design skill the architect picks in Build → Design, node step 736); `humanizer`, `copywriting` and `copy-editing` — texts;
   `reverse-engineer-anything` — study. A loaded skill stays in the session to its end, so a session that never loads them stays light.
-- **The first line of every answer names the pass:** «Build process — design» («Строительный процесс — дизайн»), «Build process —
-  texts», «Build process — study»; the main pass stays «Build process».
+- **The pass is named once, when its work starts** (CLAUDE.md, «4. Process»): «Build process — design» («Строительный процесс —
+  дизайн»), «Build process — texts», «Build process — study»; the main pass stays «Build process».
 - **A pass of its own is opened only when a task explicitly needs it** (the owner of the node, 2026-12-04: «только в тех случаях,
   когда они явно нужны») — a new design or a page's design, the site's texts, a study of someone else's product; a small change of a
   look or a text is done in the main pass. To open one: write `current-step.md`, then `npm run pass -- <main|design|texts|study> "<the request>"`:
