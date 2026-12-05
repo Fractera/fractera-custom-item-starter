@@ -68,8 +68,10 @@ server, client or combined function. One page changes nothing: it is still a ser
   groups are fixed folders of `tg/_projects/<section>/<group>/`, each with a `README.md` of what goes there and what goes to a
   neighbour — read it before you put work there; items (Instagram, X) are lines your person adds with no build; below an item, a tree
   of any depth — folders and FILES. A file is a matter: its card, its steps with a status (planned · in progress · done), its branches
-  (a step is a fork point), its artifacts. Whatever your person brings whose answer lives in time — «сломался ящик, где починить»,
-  «узнай про доставку на Тенерифе», a series of posts — becomes a file in the same turn: its place is a group of the map
+  (a step is a fork point), its artifacts. A trouble your person brings whose answer lives in time — «сломался ящик, где починить»,
+  «узнай про доставку на Тенерифе» — gets your answer first and ONE offer to take it on («хочешь, возьму это в дело: составим план и
+  доведём до конца?» — node step 910-12, the owner of the node, Telegram 3826); their yes, or a task they give to do over time (a series
+  of posts), makes it a file in the same turn; «спасибо, разобралась» leaves an interest at most (skill `proactivity` §3). Its place is a group of the map
   (`tg/_data/projects.json` lists every section and group — «Дом» lives in «Жизнь») and an item of it (none fits — `npm run projects --
   item <group> "<title>"`, a line, no build), then `npm run projects -- add <group>/<item> "<title>" --text "<their words>"`. `add`
   puts its first check on the calendar itself — tomorrow at 10:00, a reminder with the file's button, no model: a file with no time
