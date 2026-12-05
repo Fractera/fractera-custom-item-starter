@@ -1,0 +1,10 @@
+{
+  "title": "Building",
+  "description": "Building the element's site or app: the chat about it, the product quiz, the studies of other products and the repository.",
+  "body": [
+    {
+      "kind": "widget-dynamic-tg-build",
+      "bid": "b7d3n"
+    }
+  ]
+}

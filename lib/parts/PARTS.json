@@ -996,10 +996,10 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-model-pick.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-to-chat.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/dials.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/open-browser.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-quiz/dials.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-quiz/open-browser.client.tsx",
         "app/[lang]/_components/cookie-banner/cookie-banner.client.tsx",
         "app/[lang]/error.tsx",
         "components/agent-kit/agent-links.tsx",
@@ -1061,8 +1061,8 @@
       },
       "usedBy": [
         "app/[lang]/(protectedLayer)/tg/_components/tg-model-pick.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/dials.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-quiz/dials.client.tsx",
         "components/ai-elements/message.tsx",
         "components/form/voice-control.client.tsx"
       ]
@@ -1594,7 +1594,7 @@
       },
       "usedBy": [
         "app/[lang]/(protectedLayer)/tg/_components/tg-home-agent.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-quiz/parts.tsx"
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/parts.tsx"
       ]
     },
     {
@@ -1877,6 +1877,7 @@
       },
       "usedBy": [
         "app/[lang]/(protectedLayer)/tg/_components/tg-shell.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/tabs.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/sort-tabs.client.tsx"
       ]
@@ -1984,14 +1985,15 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-list.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-search.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/dials.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/growth.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/open-browser.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/parts.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/product-screen.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/quiz-tab.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/screens.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/screens.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-quiz/dials.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-quiz/growth.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-quiz/open-browser.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-quiz/parts.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-quiz/product-screen.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-quiz/screens.tsx",
         "app/[lang]/(publicLayer)/_widgets/static/widget-static-policy-analytics/index.tsx",
         "app/[lang]/(publicLayer)/_widgets/static/widget-static-reference-title/index.tsx",
         "app/[lang]/error.tsx",

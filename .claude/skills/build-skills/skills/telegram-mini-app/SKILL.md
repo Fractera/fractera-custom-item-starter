@@ -1,10 +1,10 @@
 ---
 name: telegram-mini-app
 description: >
-  Builder skill. This element's Telegram Mini App — the branch `/<lang>/tg` for its administrator: home, Projects (sections,
-  directions, the chats under an item), Cron, Element, Settings. Load it when the person asks for «мини-приложение», «экран в боте», «дашборд на телефоне»,
-  names a project or a direction («мой Instagram», «финансы»), asks where a project's work goes, and before you add anything under
-  `app/[lang]/(protectedLayer)/tg/`.
+  Builder skill. This element's Telegram Mini App, the branch `/<lang>/tg` for its admin: home, «Ваш сайт • Приложение» with
+  «Строительство» (quiz, studies, GitHub), Projects (data only), Cron, Element, Settings. Load it when the person asks for «мини-приложение»,
+  «экран в боте», «дашборд на телефоне», names a project («мой Instagram»), asks where its work goes, and before adding
+  anything under `app/[lang]/(protectedLayer)/tg/`.
 ---
 
 # telegram-mini-app
@@ -71,14 +71,20 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 - The drawer of the Mini App (☰, beside the large title of every screen — `tg/_components/tg-head.client.tsx`) and the core's «Working
   process» of this element draw ONE menu: `tg/_data/menu.json`. The core reads it through the door `GET /api/tg-menu`; Telegram through
   `tg/_libs/tg-menu.ts`. Never a second menu, never a screen built for the core apart.
-- One mode (the owner, Telegram 412, 2026-11-21): «Главная» · «Проекты» (opens into its four sections, `add` «Все направления») ·
-  «Cron» (one calendar for every project) · «Элемент» (site, people, agent, building) · «Настройки» (instruction, owner, project, skills,
-  subscriptions, MCP). `common` stays empty in the shape the core reads. The A2A screens return when the network lives.
+- One mode, three groups (the owner, Telegram 412, 2026-11-21; node step 910-7 — the owner, Telegram 3488, «Ваш сайт • Приложение …
+  выше чем группы которая начинается с вкладки проекта»): «Главная» · **«Ваш сайт • Приложение»** — a group that folds under its own
+  row (`id: site`, `collapsible`, its `icon` and `title`): «Открыть сайт» (`nav`, `href: "/"`) and «Строительство» (screen `build`) ·
+  then «Проекты» (opens into its four sections, `add` «Все направления») · «Cron» (one calendar for every project) · «Элемент» (site,
+  people, agent) · «Настройки» (instruction, owner, project, skills, subscriptions, MCP) · «Как начать». `common` stays empty in the
+  shape the core reads. The A2A screens return when the network lives.
 - **Every item says what it is for** — `kind`: `nav` (a link to a real page of this element: `href` like `/admin/orders`, optional
-  `roles`), `chat` (sections leading to the chat on their topic — «Проекты»), `stats`, `schedule`, `search`, `control`, `help`. The
-  drawer opens a `nav` item's page as it is; everything else is a screen of `/tg`. `npm run check:tg-menu` names an item without a kind,
-  a link to no page, an `href` on a non-`nav` item and a screen folder outside the menu — a warning on this tag, a failure from the
-  next one; its samples — `npm run test:check-tg-menu`.
+  `roles`), `chat` (sections leading to the chat on their topic — «Проекты»), `stats`, `schedule`, `search`, `control`, `help`, `build`
+  (the building of the site or app — only inside «Ваш сайт • Приложение»). The drawer opens a `nav` item's page as it is; everything
+  else is a screen of `/tg`. `npm run check:tg-menu` names an item without a kind, a link to no page, an `href` on a non-`nav` item, a
+  screen folder outside the menu, a `build` item outside the group `site` and a child of «Проекты» that is not `projects/<section>` —
+  a warning on this tag, a failure from the next one; its samples — `npm run test:check-tg-menu`.
+- **«Проекты» work only with data** (the owner, Telegram 3488: «не имеют ничего общего со строителями процессами»): the person's matters,
+  grouped and sorted, with the chat on each. Building — the quiz, studies, the repository, the deploy — lives only in «Строительство».
 - **The pages a `nav` item may lead to** are the list of the door `GET /api/pages` (`npm run test:pages`; the core's `npm run pages`
   reads the same door): every address with its access — guest, or the roles of its lock (`lib/page-lock.mjs`).
 - **The name at the top** is the element's (`tg/_libs/element-name.ts`): the site name the person gave → the name the core gave the
@@ -244,6 +250,22 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   a chat of the tree adds `thread`, a step `event` — the door writes the chat's brief, `briefOf`, ≤ 600, and the bot writes «📍 Вы в
   чате «…»»), then closes the Mini App; the core's hook `came-from` adds «⟦node · came-from …⟧» before the person's next words for 30 minutes.
   Read that line: the person's words are about that section unless they name another.
+
+## 3d. «Строительство» — the building of the site or app (node step 910-7; the owner, Telegram 3488, card 5ca52c05)
+
+- **One screen, `/tg/build`** (widget `tg/_widgets/dynamic/widget-dynamic-tg-build/`): the head says the step being built now
+  (`development-docs/current-step.md`); «Перейти в чат» first — it carries the OPEN TAB's tag: «Строительство › Квиз» with the first
+  open question of the quiz, or «Строительство › Реверс-инжиниринг» (with «Какой сайт… разобрать?» while there is no study); then the
+  tabs «Квиз» | «Реверс-инжиниринг»; then «Репозиторий» — GitHub and the deploy.
+- **«Квиз»** is the product quiz (skill `product-quiz`; it designs the site or app and nothing else): the analytics, depth and F, open
+  questions, the tree, revisions. Its own screens keep their addresses — a branch `/tg/quiz/1/2`, a product version `/tg/quiz/p2`, a
+  revision `/tg/quiz/v3`; their way back leads to `/tg/build`, and the old `/tg/quiz` redirects there.
+- **«Реверс-инжиниринг»** lists this element's `study/` (the study pass, skill `product-clone`): the site, the day, how much of REA's
+  ledger is checked — never a record, a captured page or a script of someone else's product. A new study starts in the chat.
+- **GitHub** reads the repository the core linked, from this element's own data (`$SERVICE_DATA_DIR/github/state.json` — the key next to
+  it never); inside Telegram it opens in the person's browser (`web_app_open_link`). Not connected — the row says to ask in the chat;
+  you answer by skill `github-element`.
+- A tab of building is added here, never beside «Проекты» (`check:tg-menu`).
 
 ## 4. Telegram's side
 

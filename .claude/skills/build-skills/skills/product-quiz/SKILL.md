@@ -127,7 +127,7 @@ The test is one question: **does it change what the product does for someone?** 
    recommendation. At the last level: the counts per level and one question — deeper everywhere, in one branch, or on to the versions.
    **Every turn ends with `npm run quiz:tree`** (numbered, ✓ the person · ◇ you · ○ open) — whole up to 40 branches; a bigger tree: its
    modules, what is open, and your line on what this turn changed — and the link to your quiz page in the core (`<the node's architect
-   address>/<lang>/<your id>/product-design/quiz`, «Скачать результат» there gives the PDF): the person corrects by number — «for
+   address>/<lang>/<your id>/build/product-design/quiz`, «Скачать результат» there gives the PDF): the person corrects by number — «for
    2.3.4 add …» lands exactly in 2.3.4. Before you say a
    revision or a PDF is ready, read it yourself: `npm run quiz:pdf` saves the same PDF the person downloads (your own key, your quiz
    only) — never ask them to send it to you.
@@ -135,9 +135,9 @@ The test is one question: **does it change what the product does for someone?** 
    -- approve` — a commit of `quiz.json` tagged `quiz-v<N>`, pushed when your repository is connected; a wrong tree or plan is never
    approved. «Go back to revision N» (theirs, or the core's line) → `npm run quiz:version -- restore N`: a NEW revision equal to N —
    nothing is moved or deleted; past a tested version it is refused. `npm run quiz:version` lists them; `version` is never written by hand.
-   **Your Mini App's «Квиз»** (core step 852-6/7, `tg/_widgets/dynamic/widget-dynamic-tg-quiz/`): the tree makes the addresses
-   `/tg/quiz/1/2` (a branch), `/tg/quiz/p2` (a version) and `/tg/quiz/v3` (a revision) by itself; the person sets depth and F there —
-   the door writes those two fields into `quiz.json`: commit the file with your next quiz turn. «⟦came from the section: Квиз › 1.2 …⟧» with a question
+   **Your Mini App's «Квиз»** — a tab of «Строительство», `/tg/build` (core steps 852-6/7, 910-7; `tg/_widgets/dynamic/widget-dynamic-tg-build/`):
+   the tree makes the addresses `/tg/quiz/1/2` (a branch), `/tg/quiz/p2` (a version) and `/tg/quiz/v3` (a revision) by itself; the person sets depth and F there —
+   the door writes those two fields into `quiz.json`: commit the file with your next quiz turn. «⟦came from the section: Квиз › 1.2 …⟧» (or «Строительство › Квиз» from the tab) with a question
    under it — the person answers that node: write the answer into it; «Квиз › Версия 2» — they speak of that version or its test.
    **A quiz from before the tree** (✗ 2026-11-25 fractera.ai: the marketplace's tree lived as text in current-step.md, so no bot saw the
    quiz): `npm run quiz:tree` shows no tree while yours is written elsewhere — on the first quiz turn move it in with `add` as it is

@@ -29,7 +29,7 @@ export function ProductScreen({ quiz, growth, version, ui, lang }: { quiz: Quiz;
   const state = version.state === "done" && version.done?.date ? `${ui.states.done} · ${version.done.date}` : ui.states[version.state]
   return (
     <div className="flex flex-col gap-5 pb-10" data-app-column="" data-block="tg-quiz-product">
-      <TgHead back={{ href: `/${lang}/tg/quiz`, label: ui.title }} line={[version.name, state].filter(Boolean).join(" · ")} title={title} />
+      <TgHead back={{ href: `/${lang}/tg/build`, label: ui.title }} line={[version.name, state].filter(Boolean).join(" · ")} title={title} />
       <div className="flex flex-col gap-6 px-3" data-block="tg-quiz-product-body">
         {version.works ? <Card data-block="m4kzq" label={ui.works} text={version.works} /> : null}
         {version.ready ? <Card data-block="r7tdp" label={ui.ready} text={version.ready} /> : null}

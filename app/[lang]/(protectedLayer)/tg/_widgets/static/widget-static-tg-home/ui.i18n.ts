@@ -17,7 +17,7 @@ const en: HomeUi = {
   agent: "Agent",
   sections: "Sections", projects: "Projects", projectsHint: "{directions} · {n} started", directions: { one: "{n} direction", other: "{n} directions" },
   cron: "Cron", cronTasks: { one: "{n} task", other: "{n} tasks" }, cronNext: "next today at {time}",
-  element: "Element", elementHint: "site, people, agent, building", settings: "Settings", settingsHint: "{n} of 6 filled",
+  element: "Element", elementHint: "site, people, agent", settings: "Settings", settingsHint: "{n} of 6 filled",
 }
 
 const ru: HomeUi = {
@@ -30,7 +30,7 @@ const ru: HomeUi = {
   sections: "Разделы", projects: "Проекты", projectsHint: "{directions} · начато {n}",
   directions: { one: "{n} направление", few: "{n} направления", many: "{n} направлений", other: "{n} направления" },
   cron: "Cron", cronTasks: { one: "{n} задача", few: "{n} задачи", many: "{n} задач", other: "{n} задачи" }, cronNext: "ближайшая сегодня в {time}",
-  element: "Элемент", elementHint: "сайт, люди, агент, строительство", settings: "Настройки", settingsHint: "заполнено {n} из 6",
+  element: "Элемент", elementHint: "сайт, люди, агент", settings: "Настройки", settingsHint: "заполнено {n} из 6",
 }
 
 const ALL: Record<string, HomeUi> = { en, ru }

@@ -21,7 +21,7 @@ export default async function Layout(
     <AccessGate roles={PROTECTED_GROUP_ROLES.admin} lang={lang} ui={accessGateUi(lang)} dialogUi={appDialogUi(lang)}>
       <div data-block="tg-app" data-tg-app="" className="min-h-dvh bg-[var(--tg-page)] text-foreground">
         <TgBridge home={`/${lang}/tg`} />
-        <TgShell common={common} lang={lang} modes={modes} site={`/${lang}`} siteName={elementName(lang)} ui={ui}>{children}</TgShell>
+        <TgShell common={common} lang={lang} modes={modes} siteName={elementName(lang)} ui={ui}>{children}</TgShell>
       </div>
     </AccessGate>
   )

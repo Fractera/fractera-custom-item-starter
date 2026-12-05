@@ -8,7 +8,7 @@ import { DEPTH, FREEDOM, flatten } from "@/scripts/quiz-tree.mjs"
 
 // THE ELEMENT'S PRODUCT QUIZ AS ITS OWN ROUTE (core step 852-6/7; Roma, Telegram 1299: «квизы у нас должны жить отдельно маршрутом …
 // дерево которое динамически создаёт маршруты … версии хранятся в репозитории GitHub»). The tree of `development-docs/product/quiz.json`
-// makes the addresses itself — `/tg/quiz` the quiz, `/tg/quiz/1/2` its node 1.2, `/tg/quiz/v3` its approved version 3 (the git tag
+// makes the addresses itself — the quiz is the tab «Квиз» of `/tg/build` (910-7; `/tg/quiz` leads there), `/tg/quiz/1/2` its node 1.2, `/tg/quiz/v3` its approved version 3 (the git tag
 // `quiz-v3`, made by `npm run quiz:version`) — its revision 3. Core step 871: the PRODUCT grows by versions, `/tg/quiz/p2` is its
 // version 2; the trees of the versions are computed by `scripts/quiz-plan.mjs`. Read at render (the page keeps 30 s), no timer.
 

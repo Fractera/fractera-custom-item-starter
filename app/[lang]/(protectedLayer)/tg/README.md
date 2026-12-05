@@ -37,7 +37,7 @@ A branch of the element's frame (node step 778). The owner, 2026-11-17: «В ф�
 | `_data/` | the words of the root: `meta.json`, `en.json` (required), `ru.json`; **`menu.json` — the ONE menu of the Mini App and of the core's «Working process»** (below); **`projects.json` — the catalog of Projects: 4 sections, 46 directions** (821) |
 | `_components/` | the branch's own components: `tg-bridge.client.tsx` (Telegram's header, theme and Back button), `tg-shell.client.tsx` (the left drawer), `tg-head.client.tsx` (☰ beside a screen's large title), `tg-list.tsx` (the grouped lists), `tg-to-chat.client.tsx` («Перейти в чат») |
 | `_libs/` | the branch's own logic without markup: `tg-menu.ts` (the menu in one language), `projects.ts` + `projects-catalog.mjs` (the catalog and its numbers; test `npm run test:tg-projects`), `element-facts.ts` (what the element knows about itself), `words.ts` (plurals) |
-| `_widgets/` | the branch's widgets: `static/widget-static-tg-{home,cron,element,settings}`, `dynamic/widget-dynamic-tg-projects` (with the catalog's screens), `dynamic/widget-dynamic-tg-quiz` (852: the product quiz — analytics, depth and F, open questions, revisions; 871: the versions of the product — which is being built and what it must prove, `/tg/quiz/p2`; the tree's own screens `/tg/quiz/1/2`, `/tg/quiz/v3`) |
+| `_widgets/` | the branch's widgets: `static/widget-static-tg-{home,cron,element,settings}`, `dynamic/widget-dynamic-tg-projects` (with the catalog's screens), `dynamic/widget-dynamic-tg-build` (910-7: «Строительство» — «Перейти в чат» with the open tab's tag, the tabs «Квиз» and «Реверс-инжиниринг» (the studies of `study/`), GitHub and the deploy; the quiz — 852: analytics, depth and F, open questions, revisions; 871: the versions of the product, `/tg/quiz/p2`; the tree's own screens `/tg/quiz/1/2`, `/tg/quiz/v3`; `/tg/quiz` leads to `/tg/build`) |
 | `_pages/<slug>/` | the Mini App's screens — data only, one folder per screen |
 
 ## One menu — two windows (node steps 789, 790)
@@ -46,8 +46,9 @@ The owner of the node, 2026-11-18: «очень важно понимать чт
 процессах на левом меню». The Mini App IS this element's working process, seen from the phone; the core's «Working process» shows the
 same thing on the computer.
 
-- **The source is one file:** `_data/menu.json` — one mode (the owner, Telegram 412, 2026-11-21): «Главная» · «Проекты» (opens into
-  its four sections; `add` «Все направления») · «Cron» (one calendar for every project) · «Элемент» (site, people, agent, building) ·
+- **The source is one file:** `_data/menu.json` — one mode (the owner, Telegram 412, 2026-11-21): «Главная» · «Ваш сайт • Приложение»
+  (910-7, Roma 3488: a folding group, `id: site` — «Открыть сайт» and «Строительство», the ONLY place of building) · «Проекты» (data only; opens into
+  its four sections; `add` «Все направления») · «Cron» (one calendar for every project) · «Элемент» (site, people, agent) ·
   «Настройки» (instruction, owner, project, skills, subscriptions, MCP). The A2A screens return when the network lives.
 - **Telegram** draws it in the drawer of `/tg` (`_components/tg-shell.client.tsx`, through `_libs/tg-menu.ts`).
 - **The core** draws the same tree in the left menu of this element under «Working process», asking the door `GET /api/tg-menu`

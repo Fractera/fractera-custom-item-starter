@@ -1,6 +1,6 @@
 {
   "title": "Element",
-  "description": "Everything the element lives on as a server: its site, people, agent and building.",
+  "description": "Everything the element lives on as a server: its site, people and agent.",
   "body": [
     {
       "kind": "widget-static-tg-element",

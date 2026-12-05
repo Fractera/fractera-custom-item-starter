@@ -5,7 +5,10 @@
 //   - a `nav` item leads by `href` to a real page of this element (the list of the door GET /api/pages — the same walk, `pages.mjs`),
 //     and only a `nav` item has an `href`; its `roles`, when given, are role names;
 //   - every screen folder `tg/_pages/<slug>/` stands in the menu (an item or a child) — a screen outside the menu is the first sign of a
-//     page built inside the Mini App.
+//     page built inside the Mini App;
+//   - 910-7 (the owner of the node, 2026-12-04, Telegram 3488: «Проекты внутри Telegram мини приложения работает только с данными не
+//     имеют ничего общего со строителями процессами»): building lives ONLY in the folding group «Ваш сайт • Приложение» (`id: site`) —
+//     a `build` item anywhere else is refused, and so is a child of «Проекты» that is not a `projects/…` section.
 // This tag warns (`===TG_MENU_WARN===`, exit 0): live elements built screens before the law. `--strict` fails the build — the next tag
 // of the template turns it on in `prebuild`.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -16,7 +19,7 @@ import { handle } from '../app/api/pages/pages.mjs'
 const at = process.argv.indexOf('--root')
 const ROOT = at > 0 ? process.argv[at + 1] : join(dirname(fileURLToPath(import.meta.url)), '..')
 const TG = join(ROOT, 'app', '[lang]', '(protectedLayer)', 'tg')
-const KINDS = ['nav', 'chat', 'stats', 'schedule', 'search', 'control', 'help']
+const KINDS = ['nav', 'chat', 'stats', 'schedule', 'search', 'control', 'help', 'build']
 const strict = process.argv.includes('--strict')
 
 const menuFile = join(TG, '_data', 'menu.json')
@@ -41,6 +44,16 @@ for (const it of items) {
   }
   if (it?.roles !== undefined && !(Array.isArray(it.roles) && it.roles.every((r) => typeof r === 'string' && ROLE.test(r)))) problems.push(`${name}: roles must be a list of role names`)
 }
+
+// 910-7: building only in the group «Ваш сайт • Приложение»; «Проекты» hold only their sections of data.
+for (const m of menu.modes ?? []) for (const g of m.groups ?? []) for (const it of g.items ?? []) {
+  const name = `«${it?.title?.en ?? it?.slug}»`
+  if (it?.kind === 'build' && g.id !== 'site') problems.push(`${name}: building lives only in the group «Ваш сайт • Приложение» (id: site), never beside «Проекты»`)
+  if (it?.slug === 'projects') for (const c of it.children ?? []) {
+    if (typeof c?.slug !== 'string' || !c.slug.startsWith('projects/')) problems.push(`«Проекты» → «${c?.title?.en ?? c?.slug}»: Projects work only with data — a child is a projects/<section>, building goes to «Строительство»`)
+  }
+}
+for (const it of menu.common ?? []) if (it?.kind === 'build') problems.push(`«${it?.title?.en ?? it?.slug}»: building lives only in the group «Ваш сайт • Приложение» (id: site)`)
 
 // Every screen folder stands in the menu.
 const inMenu = new Set(items.flatMap((it) => [it?.slug, ...(it?.children ?? []).map((c) => c?.slug)]).filter((s) => typeof s === 'string'))

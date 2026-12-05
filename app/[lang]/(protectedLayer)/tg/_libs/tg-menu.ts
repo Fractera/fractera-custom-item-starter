@@ -6,14 +6,16 @@ import menu from "../_data/menu.json"
 type Words = { en: string; [lang: string]: string }
 type RawChild = { slug: string; title: Words; note?: Words }
 type RawItem = { slug: string; kind?: string; href?: string; icon?: string; title: Words; hint?: Words; children?: RawChild[]; add?: Words }
-type RawMenu = { ui: Record<string, Words>; modes: Array<{ id: string; title: Words; groups: Array<{ title?: Words; items: RawItem[] }> }>; common?: RawItem[] }
+type RawGroup = { id?: string; title?: Words; icon?: string; collapsible?: boolean; items: RawItem[] }
+type RawMenu = { ui: Record<string, Words>; modes: Array<{ id: string; title: Words; groups: RawGroup[] }>; common?: RawItem[] }
 
 export type TgChild = { slug: string; title: string; note: string | null }
 /** 848: `kind` — what the item is for (`check:tg-menu`); `href` — a `nav` item's real page of this element, opened as it is. */
 export type TgItem = { slug: string; kind: string | null; href: string | null; icon: string; title: string; hint: string | null; children: TgChild[] | null; add: string | null }
-export type TgGroup = { title: string | null; items: TgItem[] }
+/** 910-7: a group may fold under its own row (`collapsible`, its `icon` and `title`) — «Ваш сайт • Приложение», `id: site`. */
+export type TgGroup = { id: string | null; title: string | null; icon: string | null; collapsible: boolean; items: TgItem[] }
 export type TgMode = { id: string; title: string; groups: TgGroup[] }
-export type TgUi = { open: string; close: string; role: string; site: string; modes: string }
+export type TgUi = { open: string; close: string; role: string; modes: string }
 
 const pick = (w: Words | undefined, lang: string): string | null => (w ? w[lang] || w.en : null)
 
@@ -36,7 +38,10 @@ export function tgMenu(lang: string): { modes: TgMode[]; common: TgItem[]; ui: T
     id: m.id,
     title: pick(m.title, lang) ?? m.id,
     groups: m.groups.map((g) => ({
+      id: typeof g.id === "string" ? g.id : null,
       title: pick(g.title, lang),
+      icon: typeof g.icon === "string" ? g.icon : null,
+      collapsible: g.collapsible === true,
       items: g.items.map(item),
     })),
   }))
