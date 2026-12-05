@@ -27,7 +27,7 @@ function Wordmark({ text, accent }: { text: string; accent: string }) {
 export function HelloAgentic({ lang }: { lang: string }) {
   const w = helloWords(lang)
   return (
-    <section data-block="hla01" className={`${s.stage} flex min-h-[calc(100svh-4rem)] w-full flex-col items-center justify-center px-6 py-16`}>
+    <section data-block="hla01" className={`dark ${s.stage} flex min-h-[calc(100svh-4rem)] w-full flex-col items-center justify-center px-6 py-16`}>
       <div data-block="hla02" aria-hidden className={s.glow} />
       <svg data-block="hla03" aria-hidden viewBox="0 0 1000 1000" className={s.orbits}>
         {RINGS.map((ring) => (
