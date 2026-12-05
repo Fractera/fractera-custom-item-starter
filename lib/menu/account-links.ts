@@ -69,10 +69,11 @@ const architectHref = (lang: string, path = "") => `${architectUrl()}/${lang}${A
 // Telegram»; «Группа страниц архитектора» — пятой («Оставить пятым»). Четыре страницы живут в ядре: `/<lang>/architect/...` этого
 // сайта уводит туда (280). Тот же набор — в ящике ядра (`lib/menu/account-links.ts` ядра, 645-2).
 // Подписи — слова владельца; страница ядра «Telegram-бот» в ящике зовётся «Активация Telegram».
+// 915-7 (Roma, Telegram 3933): «в выпадающем списке правого ящика убираем вкладку терминал» — the terminal page still lives, the drawer
+// no longer lists it (the person drives the agent from Telegram).
 const OWNER_PAGES: { path: string; label: Record<string, string> }[] = [
   { path: "passport/how-it-works", label: { en: "How it works", ru: "Как это работает" } },
   { path: "build/subscription", label: { en: "Claude Code subscription", ru: "Подписка Claude Code" } },
-  { path: "build/terminal", label: { en: "Terminal", ru: "Терминал" } },
   { path: "build/telegram", label: { en: "Telegram activation", ru: "Активация Telegram" } },
 ]
 
@@ -84,7 +85,6 @@ const OWNER_PAGES: { path: string; label: Record<string, string> }[] = [
 // page comes back when it has a home here (it is the core's environment panel today).
 const AGENT_PAGES: { page: string; label: Record<string, string> }[] = [
   { page: "subscription", label: { en: "Claude Code subscription", ru: "Подписка Claude Code" } },
-  { page: "terminal", label: { en: "Terminal", ru: "Терминал" } },
   { page: "telegram", label: { en: "Telegram bot", ru: "Telegram-бот" } },
 ]
 const MAIN_AGENT: Record<string, string> = { en: "Main agent", ru: "Главный агент" }

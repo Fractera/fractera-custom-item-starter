@@ -1,6 +1,6 @@
 {
   "title": "hello, agentic world",
-  "description": "From now on you simply talk to your agent, like the head of the biggest company on earth: dozens of directors, a thousand people under each.",
+  "description": "Pick up your phone, open Telegram and talk to your agent as if every technology in the world answered to you.",
   "keywords": "",
   "body": [
     {
@@ -11,9 +11,9 @@
   "hello": {
     "wordmark": "hello, agentic world",
     "accent": "agentic",
-    "lead": "From now on you simply talk to your agent, like the head of the biggest company on earth: dozens of directors, a thousand people under each.",
+    "lead": "Pick up your phone, open Telegram and talk to your agent as if every technology in the world answered to you.",
     "points": [
-      "Command from your phone, in text or by voice, in Telegram.",
+      "Write in text, or simply say it by voice.",
       "The agent builds it, then keeps working with you every day.",
       "From chores at home to running a corporation.",
       "The only limit is your imagination."
