@@ -84,7 +84,7 @@
 .genie {
   display: none;
   position: absolute;
-  left: max(1.5rem, calc(50% - 41rem));
+  left: max(1rem, calc(50% - 42rem));
   bottom: 3.5rem;
   width: 19rem;
   aspect-ratio: 320 / 560;
@@ -92,7 +92,7 @@
   pointer-events: none;
 }
 
-@media (min-width: 80rem) {
+@media (min-width: 87.5rem) {
   .genie { display: block; }
 }
 
@@ -165,4 +165,57 @@
 @media (prefers-reduced-motion: reduce) {
   .genieBody { transition: none; }
   .genieFloat { animation: none; }
+}
+
+/* The genie of bits (Roma 3892): a faint shadow for the shape, two fields of 0 and 1 flickering in turn, the tail fading into smoke. */
+.genieShadow {
+  opacity: 0.1;
+}
+
+.bits {
+  mask-image: linear-gradient(to top, transparent 4%, currentColor 42%);
+}
+
+.bitsText {
+  font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  fill: currentColor;
+}
+
+.bitsA {
+  animation: flickerA 1.8s steps(2, jump-none) infinite;
+}
+
+.bitsB {
+  opacity: 0.25;
+  animation: flickerB 1.8s steps(2, jump-none) infinite;
+}
+
+@keyframes flickerA {
+  50% { opacity: 0.25; }
+}
+
+@keyframes flickerB {
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bitsA, .bitsB { animation: none; }
+}
+
+/* It materialises from the spout upward: the tail first, then the torso, then the head (Roma 3897). */
+.genieBody {
+  clip-path: inset(100% 0 0 0);
+  transition: opacity 300ms ease-out, scale 900ms cubic-bezier(0.23, 1, 0.32, 1), translate 900ms cubic-bezier(0.23, 1, 0.32, 1), clip-path 1100ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.stage:has([data-block="hla11"]:hover) .genieBody,
+.stage:has([data-block="hla11"]:focus-visible) .genieBody {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (hover: none) {
+  .genieBody { clip-path: inset(0 0 0 0); }
 }
