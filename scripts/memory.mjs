@@ -37,7 +37,10 @@ if (!me) { console.error('===MEMORY_FAIL=== no ELEMENT_KEY: the node installer w
 const body = memoryBody(args, me)
 let res = null
 try {
-  const r = await neighbourFetch('memory', `/v1/${args.verb}`, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(600_000) }, { env })
+  // ✗ 2026-12-05 (aifa.dev's main agent: `401 no-access` from the first session of a new element): the memory opens an element's space
+  // only by its OWN key in `X-Element-Key`; `neighbourFetch` carries only `X-Node-Key` (the core gives `null` for a native neighbour —
+  // «present your own key»), so the key it computed above never travelled. It travels now, beside the node key.
+  const r = await neighbourFetch('memory', `/v1/${args.verb}`, { method: 'POST', headers: storeHeaders(env), body: JSON.stringify(body), signal: AbortSignal.timeout(600_000) }, { env })
   res = { status: r.status, json: await r.json().catch(() => null) }
 } catch (e) {
   res = { status: 0, json: { error: String(e?.message ?? e) } }
