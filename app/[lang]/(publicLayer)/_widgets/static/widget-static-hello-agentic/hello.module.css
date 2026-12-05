@@ -86,8 +86,8 @@
   position: absolute;
   left: max(1.5rem, calc(50% - 41rem));
   bottom: 3.5rem;
-  width: 17rem;
-  aspect-ratio: 300 / 560;
+  width: 19rem;
+  aspect-ratio: 320 / 560;
   z-index: -1;
   pointer-events: none;
 }
@@ -103,7 +103,6 @@
 
 .smoke {
   color: var(--primary);
-  mask-image: linear-gradient(to top, currentColor 40%, transparent 96%);
   animation: smoke 1600ms cubic-bezier(0.23, 1, 0.32, 1) 700ms both;
 }
 
@@ -127,4 +126,43 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lamp, .smoke, .flow { animation: none; }
+}
+
+/* The genie waits in the lamp and rises when the person reaches for the action (Roma 3887, 3889), then floats. */
+.genieBody {
+  color: var(--primary);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  scale: 0.4;
+  translate: 0 4rem;
+  transition: opacity 300ms ease-out, scale 700ms cubic-bezier(0.23, 1, 0.32, 1), translate 700ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.stage:has([data-block="hla11"]:hover) .genieBody,
+.stage:has([data-block="hla11"]:focus-visible) .genieBody {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+}
+
+@media (hover: none) {
+  .genieBody { opacity: 1; scale: 1; translate: 0 0; }
+}
+
+.genieFloat {
+  animation: float 2.4s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate;
+}
+
+.sparks {
+  color: var(--primary);
+}
+
+@keyframes float {
+  to { transform: translateY(-0.5rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genieBody { transition: none; }
+  .genieFloat { animation: none; }
 }
