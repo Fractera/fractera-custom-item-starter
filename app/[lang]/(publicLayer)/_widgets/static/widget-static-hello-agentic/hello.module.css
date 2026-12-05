@@ -79,3 +79,52 @@
 .accent {
   color: var(--primary);
 }
+
+/* The lamp and its smoke (Roma 3875): wide screens only, at the bottom left of the stage. */
+.genie {
+  display: none;
+  position: absolute;
+  left: max(1.5rem, calc(50% - 41rem));
+  bottom: 3.5rem;
+  width: 17rem;
+  aspect-ratio: 300 / 560;
+  z-index: -1;
+  pointer-events: none;
+}
+
+@media (min-width: 80rem) {
+  .genie { display: block; }
+}
+
+.lamp {
+  color: var(--foreground);
+  animation: rise 900ms cubic-bezier(0.23, 1, 0.32, 1) 200ms both;
+}
+
+.smoke {
+  color: var(--primary);
+  mask-image: linear-gradient(to top, currentColor 40%, transparent 96%);
+  animation: smoke 1600ms cubic-bezier(0.23, 1, 0.32, 1) 700ms both;
+}
+
+.flow {
+  animation: flow 5s linear infinite;
+}
+
+.flowSlow {
+  animation-duration: 7s;
+  opacity: 0.6;
+}
+
+@keyframes flow {
+  to { stroke-dashoffset: -170; }
+}
+
+@keyframes smoke {
+  from { opacity: 0; translate: 0 2rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp, .smoke, .flow { animation: none; }
+}

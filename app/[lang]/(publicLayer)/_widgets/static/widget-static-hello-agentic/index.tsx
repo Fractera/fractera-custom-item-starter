@@ -1,10 +1,9 @@
 // @local — the home's first screen of a new element (915-7), one route's widget; its parts are shadcn primitives
 import "@fontsource-variable/nunito/wght.css"
-import Link from "next/link"
-import { ArrowRight, Check } from "lucide-react"
-import { buttonVariants } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { Check } from "lucide-react"
 import { H1, Lead, P } from "@/components/ui/typography"
+import { Genie } from "./genie"
+import { HelloCta } from "./hello-cta.client"
 import { helloWords } from "./words"
 import s from "./hello.module.css"
 
@@ -35,6 +34,7 @@ export function HelloAgentic({ lang }: { lang: string }) {
           <circle key={ring.r} cx="500" cy="500" r={ring.r} fill="none" stroke="currentColor" strokeWidth={ring.width} strokeLinecap="round" strokeDasharray={ring.dash} className={`${s.ring} ${ring.cls}`} />
         ))}
       </svg>
+      <Genie />
 
       <div data-block="hla13" data-app-column className="flex w-full flex-col items-center">
         <H1 data-block="hla04" scale="hero" className={`${s.wordmark} ${s.rise} max-w-5xl text-center lowercase`}><Wordmark text={w.wordmark} accent={w.accent} /></H1>
@@ -53,11 +53,7 @@ export function HelloAgentic({ lang }: { lang: string }) {
         </ul>
 
         <div data-block="hla10" className={`${s.rise} ${s.d3} mt-14 flex flex-col items-center gap-3`}>
-          <Link data-block="hla11" href={`/${lang}/admin/agent/subscription`} className={cn(buttonVariants({ size: "lg" }), "h-auto min-h-14 max-w-full whitespace-normal px-8 py-3 text-center text-base")}>
-            {w.cta}
-            <ArrowRight data-icon="inline-end" />
-          </Link>
-          <P data-block="hla12" className="m-0 text-center text-sm opacity-60">{w.ctaHint}</P>
+          <HelloCta lang={lang} words={w.cta} />
         </div>
       </div>
     </section>

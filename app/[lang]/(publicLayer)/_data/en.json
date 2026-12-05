@@ -3,19 +3,28 @@
   "description": "From now on you simply talk to your agent, like the head of the biggest company on earth: dozens of directors, a thousand people under each.",
   "keywords": "",
   "body": [
-    { "kind": "widget-static-hello-agentic", "bid": "hla00" }
+    {
+      "kind": "widget-static-hello-agentic",
+      "bid": "hla00"
+    }
   ],
   "hello": {
     "wordmark": "hello, agentic world",
     "accent": "agentic",
     "lead": "From now on you simply talk to your agent, like the head of the biggest company on earth: dozens of directors, a thousand people under each.",
     "points": [
-      "Say what you need, in words or by voice, even from Telegram.",
+      "Command from your phone, in text or by voice, in Telegram.",
       "The agent builds it, then keeps working with you every day.",
       "From chores at home to running a corporation.",
       "The only limit is your imagination."
     ],
-    "cta": "Sign in to Claude Code to begin",
-    "ctaHint": "Your Claude subscription powers this element's agent."
+    "cta": {
+      "subscribe": "Sign in to Claude Code to begin",
+      "subscribeHint": "Your Claude subscription powers this element’s agent.",
+      "bot": "Connect your Telegram bot",
+      "botHint": "One minute, and your agent is in your phone.",
+      "telegram": "Go to Telegram",
+      "telegramHint": "Your agent is waiting in the bot. Write, or just say it."
+    }
   }
 }
