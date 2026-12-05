@@ -133,10 +133,11 @@ server, client or combined function. One page changes nothing: it is still a ser
 - **The test: will git change after this?** Yes — it is the build process, whatever it looked like; no — the working process.
   One named exception: the passport switch `automation.cron` is the working process (`.claude/modes/build.md`, «Cron automations»).
 - **Name the process once, when the work starts** (the owner of the node, 2026-12-04, Telegram 3477: the label and a technical report
-  reached him in Telegram): one line at the head of the message that begins the work, in the person's language — «Build process» (in a
-  pass, its name after a dash: «Build process — design») or «Working process». Never the first line of every answer: a question, a job
-  done or a plain word goes without it. A question about how to build or change something belongs to the build process; any other
-  question — to the working process.
+  reached him in Telegram): one line at the head of the message that begins the work, in the person's language — «Build process» /
+  «Строительный процесс» (in a pass, its name after a dash: «Build process — design» / «Строительный процесс — дизайн») or «Working
+  process» / «Рабочий процесс». Never the first line of every answer: a question — the say-back of a plan waiting for the person's yes
+  too — a job done or a plain word goes without it (910-8: «Build process 🛠» in English headed a say-back to a Russian person). A
+  question about how to build or change something belongs to the build process; any other question — to the working process.
 - **A request opens with its process too** — «Build process:», «Working process:» or «Messenger:»: the word says what kind of request
   it is; your one session does it, and the test above decides the process (node step 910-2).
 - **Builder** — you program yourself: pages, look, data, code. You return a commit; the person sees it on this element's «Preview &
