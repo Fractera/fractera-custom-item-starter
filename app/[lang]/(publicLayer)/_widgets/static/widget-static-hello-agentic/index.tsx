@@ -34,9 +34,8 @@ export function HelloAgentic({ lang }: { lang: string }) {
           <circle key={ring.r} cx="500" cy="500" r={ring.r} fill="none" stroke="currentColor" strokeWidth={ring.width} strokeLinecap="round" strokeDasharray={ring.dash} className={`${s.ring} ${ring.cls}`} />
         ))}
       </svg>
-      <Genie />
 
-      <div data-block="hla13" data-app-column className="flex w-full flex-col items-center">
+      <div data-block="hla13" data-app-column className="relative flex w-full flex-col items-center">
         <H1 data-block="hla04" scale="hero" className={`${s.wordmark} ${s.rise} max-w-5xl text-center lowercase`}><Wordmark text={w.wordmark} accent={w.accent} /></H1>
 
         <Lead data-block="hla05" className={`${s.rise} ${s.d1} mt-8 max-w-2xl text-center text-pretty`}>{w.lead}</Lead>
@@ -55,6 +54,7 @@ export function HelloAgentic({ lang }: { lang: string }) {
         <div data-block="hla10" className={`${s.rise} ${s.d3} mt-14 flex flex-col items-center gap-3`}>
           <HelloCta lang={lang} words={w.cta} />
         </div>
+        <Genie />
       </div>
     </section>
   )

@@ -84,20 +84,21 @@
   color: var(--primary);
 }
 
-/* The genie (Roma, Telegram 3907, 3919, 3921): the author's own picture, mirrored, still, at the bottom left of the stage, wide screens
-   only (from 1400 px, where the column leaves room). */
+/* The genie (Roma, Telegram 3907, 3919, 3921): the author's own picture, mirrored, still, at the bottom left of the stage, its bottom on the line of the hint under
+   the button, its right edge clear of the text, the rest free to leave the screen on the left (3926); from 1280 px (narrower, only a hand peeks from the edge), none on tablets and
+   phones. */
 .genie {
   display: none;
   position: absolute;
-  left: max(0rem, calc(50% - 46rem));
   bottom: 0;
-  width: 22rem;
+  right: calc(50% + 25rem);
+  width: clamp(22rem, 26vw, 34rem);
   aspect-ratio: 1;
   z-index: -1;
   pointer-events: none;
 }
 
-@media (min-width: 87.5rem) {
+@media (min-width: 80rem) {
   .genie { display: block; }
 }
 
