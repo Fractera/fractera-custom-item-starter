@@ -176,7 +176,6 @@ export default async function LangLayout({
               <QuickNav
                 lang={lang}
                 words={quickNavWords(lang)}
-                designHref={coreTab(lang, "design") ?? `/${lang}/admin/design`}
                 settingsHref={coreTab(lang, "site-settings")}
                 subscriptionHref={coreTab(lang, "subscription")}
               />

@@ -17,10 +17,9 @@ import type { QuickNavWords } from './quick-nav.i18n'
 // Скрыть — до конца захода (sessionStorage): полоса нужна каждый раз, когда владелец приходит работать.
 const HIDDEN_KEY = 'fractera:quick-nav-hidden'
 
-export function QuickNav({ lang, words, designHref, settingsHref, subscriptionHref }: {
+export function QuickNav({ lang, words, settingsHref, subscriptionHref }: {
   lang: string
   words: QuickNavWords
-  designHref: string
   settingsHref: string | null
   subscriptionHref: string | null
 }) {
@@ -49,7 +48,6 @@ export function QuickNav({ lang, words, designHref, settingsHref, subscriptionHr
       <div data-block="quick-nav-row" className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 px-6 py-2 md:px-8">
         <Compass aria-hidden className="size-4 shrink-0 text-tone-access" />
         <span className="text-sm text-foreground">{words.lead}</span>
-        <a href={designHref} className={link} data-quick-nav-link="design">{words.design}</a>
         {settingsHref ? <a href={settingsHref} className={link} data-quick-nav-link="settings">{words.settings}</a> : null}
         {subscriptionHref ? <a href={subscriptionHref} className={link} data-quick-nav-link="subscription">{words.subscription}</a> : null}
         <span className="ms-auto flex items-center gap-3">
