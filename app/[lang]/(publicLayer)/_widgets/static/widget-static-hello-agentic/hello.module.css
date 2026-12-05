@@ -1,0 +1,81 @@
+/* The first screen of a new element (core step 915-7, Roma 3862). Colours are tokens only: the element's design repaints it. */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* The person in the centre: a soft light behind the wordmark, the primary token at low strength. */
+.glow {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(68rem, 150vw);
+  aspect-ratio: 1;
+  translate: -50% -58%;
+  z-index: -2;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--primary) 16%, transparent), transparent 72%);
+  pointer-events: none;
+}
+
+/* Dozens of directors, a thousand people each: three rings of dots turning around the wordmark. */
+.orbits {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(64rem, 140vw);
+  aspect-ratio: 1;
+  translate: -50% -58%;
+  z-index: -1;
+  color: var(--primary);
+  pointer-events: none;
+  /* the rings live around the words, never across them: the centre fades out */
+  mask-image: radial-gradient(closest-side, transparent 52%, currentColor 78%);
+}
+
+.ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: turn var(--spin, 120s) linear infinite;
+}
+
+.ringSlow { --spin: 180s; opacity: 0.16; }
+.ringMid { --spin: 120s; animation-direction: reverse; opacity: 0.26; }
+.ringFast { --spin: 80s; opacity: 0.34; }
+
+@keyframes turn {
+  to { rotate: 360deg; }
+}
+
+.wordmark {
+  font-family: "Nunito Variable", "Nunito", ui-rounded, system-ui, sans-serif;
+  font-weight: 850;
+  font-size: clamp(3.5rem, 9.5vw, 8.75rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* One entrance, on load only, transform and opacity (top-design: custom ease-out, nothing waits for a scroll). */
+.rise {
+  animation: rise 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 1.25rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring { animation: none; }
+  .rise { animation: none; }
+}
+
+.d1 { --delay: 120ms; }
+.d2 { --delay: 240ms; }
+.d3 { --delay: 360ms; }
+
+/* The one accent: the word the whole node is about. */
+.accent {
+  color: var(--primary);
+}

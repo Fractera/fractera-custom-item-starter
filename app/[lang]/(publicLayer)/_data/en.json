@@ -1,6 +1,21 @@
 {
-  "title": "A site being designed",
-  "description": "This page waits for its design: the owner writes a brief, and the element's agent designs it.",
+  "title": "hello, agentic world",
+  "description": "From now on you simply talk to your agent, like the head of the biggest company on earth: dozens of directors, a thousand people under each.",
   "keywords": "",
-  "body": []
+  "body": [
+    { "kind": "widget-static-hello-agentic", "bid": "hla00" }
+  ],
+  "hello": {
+    "wordmark": "hello, agentic world",
+    "accent": "agentic",
+    "lead": "From now on you simply talk to your agent, like the head of the biggest company on earth: dozens of directors, a thousand people under each.",
+    "points": [
+      "Say what you need, in words or by voice, even from Telegram.",
+      "The agent builds it, then keeps working with you every day.",
+      "From chores at home to running a corporation.",
+      "The only limit is your imagination."
+    ],
+    "cta": "Sign in to Claude Code to begin",
+    "ctaHint": "Your Claude subscription powers this element's agent."
+  }
 }
