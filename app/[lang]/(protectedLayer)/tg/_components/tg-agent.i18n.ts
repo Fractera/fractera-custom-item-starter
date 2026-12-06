@@ -11,6 +11,8 @@ export type TgAgentUi = {
   modelPick: string; effortPick: string; effortFixed: string; switchTo: string; switching: string; willSwitch: string; asleepNoSwitch: string; switchFailed: string
   /** 898-6 (core step 898; Roma 3034): the account the agent runs on does not work — the crimson card instead of the fuel */
   inactive: string; none: string; inactiveWhy: string; noneWhy: string; signIn: string; nodeOnly: string
+  /** 918-0 (Roma, Telegram 4098, 4100): another account of the person's own, signed in while the current one still works */
+  accountPick: string; switchAccount: string; switchAccountWhy: string
 }
 
 const en: TgAgentUi = {
@@ -30,6 +32,8 @@ const en: TgAgentUi = {
   inactiveWhy: "Claude does not accept this agent's sign-in: it expired, was revoked, or a payment did not go through. The agent cannot answer until it signs in again.",
   noneWhy: "The agent is not signed in to a Claude account and cannot work.", signIn: "Sign in to Claude",
   nodeOnly: "The agent runs on the node's subscription — the node's architect signs it in from the main bot's Panel.",
+  accountPick: "Claude account", switchAccount: "Change the Claude account",
+  switchAccountWhy: "Sign in with another account of your own. The current one keeps working until the new one is in.",
 }
 
 const ru: TgAgentUi = {
@@ -49,6 +53,8 @@ const ru: TgAgentUi = {
   inactiveWhy: "Claude не принимает вход этого агента: срок входа истёк, вход отозван или не прошла оплата. Агент не ответит, пока не войдёт заново.",
   noneWhy: "Агент не вошёл в аккаунт Claude и не может работать.", signIn: "Войти в Claude",
   nodeOnly: "Агент работает на подписке узла — войти в неё может архитектор узла из Пульта главного бота.",
+  accountPick: "Аккаунт Claude", switchAccount: "Сменить аккаунт Claude",
+  switchAccountWhy: "Войдите другим своим аккаунтом. Текущий работает, пока новый не вошёл.",
 }
 
 const ALL: Record<string, TgAgentUi> = { en, ru }

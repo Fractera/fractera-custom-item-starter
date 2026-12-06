@@ -64,6 +64,19 @@ function ClaudeOut({ c, signIn, ui }: { c: Claude; signIn: string | null; ui: Tg
   )
 }
 
+/** 918-0 (Roma, Telegram 4098, 4100: «если вдруг я хочу сменить аккаунт … нужна кнопка сменить подписку»): the core's same form as «Войти в
+ *  Claude», opened while the account works — Claude Code signs a new account in over the old one, and the old one keeps working until the
+ *  new key is accepted (measured 2026-12-06, Claude Code 2.1.337). Only where the core gives the link: its own account, never the node's. */
+function AccountSwitch({ signIn, ui }: { signIn: string; ui: TgAgentUi }) {
+  return (
+    <div className="flex flex-col gap-1.5 border-border border-t px-4 pt-3 pb-4" data-block="tg-account-switch">
+      <span className="text-[length:var(--fs-small)] text-muted-foreground">{ui.accountPick}</span>
+      <Button data-block="tg-account-switch-go" onClick={() => window.location.assign(`${signIn}${window.location.hash}`)} size="sm" type="button" variant="outline">{ui.switchAccount}</Button>
+      <span className="text-[length:var(--fs-small)] text-pretty text-muted-foreground">{ui.switchAccountWhy}</span>
+    </div>
+  )
+}
+
 export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: TgAgentUi; waitUi: TgWaitUi; dialogUi: AppDialogUi }) {
   const [got, setGot] = useState<Answer | "loading" | "error">("loading")
   const [at, setAt] = useState<Date | null>(null)
@@ -112,7 +125,10 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
           <Badge data-block="kghpv" data-agent-mode={a.mode} variant={a.mode === "coding" ? "default" : "secondary"}>{ui.badge[a.mode]}</Badge>
           <ChevronRight aria-hidden className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-90")} />
         </CollapsibleTrigger>
-        <CollapsibleContent data-block="t8zgb">{open ? <TgModelPick agent={a} lang={lang} onDone={load} ui={ui} /> : null}</CollapsibleContent>
+        <CollapsibleContent data-block="t8zgb">
+          {open ? <TgModelPick agent={a} lang={lang} onDone={load} ui={ui} /> : null}
+          {open && a.signIn && !out ? <AccountSwitch signIn={a.signIn} ui={ui} /> : null}
+        </CollapsibleContent>
       </Collapsible>
       <Group title={ui.fuel}>
         {out ? <ClaudeOut c={out} signIn={a.signIn ?? null} ui={ui} /> : null}
