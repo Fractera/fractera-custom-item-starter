@@ -6,7 +6,7 @@
 // screen's `TgPlaceData`: the rows drawn on the server are put in the chosen order by the shared rule (`_libs/sort-order.ts`).
 
 import { ChevronDown, Flame, History, MapPin, TrendingUp, type LucideIcon } from "lucide-react"
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useRef, useState } from "react"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
@@ -17,8 +17,11 @@ import type { TreeUi } from "./ui.i18n"
 
 const ICON: Record<SortKey, LucideIcon> = { actual: Flame, last: History, popular: TrendingUp, near: MapPin }
 
-/** `onActivePress` — a press on the tab already chosen (Roma 4034: a second press on «Рядом» opens its small window). */
+/** `onActivePress` — a press on the tab already chosen (Roma 4034: a second press on «Рядом» opens its small window). 918-5: whether
+ *  the tab was chosen is read when the press BEGINS (pointer or Enter/Space) — Radix chooses a tab on mousedown, so the same press's click
+ *  reached the re-rendered trigger as «already chosen» and the window opened on the first press (seen live on dqtfc, 2026-12-06). */
 export function TgSortTabs({ value, onChange, ui, onActivePress }: { value: SortKey; onChange: (s: SortKey) => void; ui: TreeUi; onActivePress?: (s: SortKey) => void }) {
+  const pressedOn = useRef<SortKey | null>(null)
   return (
     <Tabs data-block="tg-sorts" onValueChange={(v) => { if (isSort(v)) onChange(v) }} value={value}>
       <TabsList aria-label={ui.sortLabel} className="flex h-11 w-full gap-1">
@@ -26,7 +29,7 @@ export function TgSortTabs({ value, onChange, ui, onActivePress }: { value: Sort
           const Icon = ICON[k]
           const on = k === value
           return (
-            <TabsTrigger aria-label={ui.sorts[k]} className={cn("h-full gap-1.5 transition-[flex-grow] duration-200 motion-reduce:transition-none", on ? "flex-[2.6]" : "flex-1")} key={k} onClick={on ? () => onActivePress?.(k) : undefined} value={k}>
+            <TabsTrigger aria-label={ui.sorts[k]} className={cn("h-full gap-1.5 transition-[flex-grow] duration-200 motion-reduce:transition-none", on ? "flex-[2.6]" : "flex-1")} key={k} onClick={() => { if (pressedOn.current === k) onActivePress?.(k); pressedOn.current = null }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") pressedOn.current = on ? k : null }} onPointerDown={() => { pressedOn.current = on ? k : null }} value={k}>
               <Icon aria-hidden className="size-[18px]" />
               {on ? <span className="truncate">{ui.sorts[k]}</span> : null}
               {on && k === "near" ? <ChevronDown aria-hidden className="size-3.5 opacity-60" /> : null}
