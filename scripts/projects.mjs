@@ -55,7 +55,7 @@ import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
 import { catalogOf, elementDirOf, entryOf, parseAt, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
 import { CHECK_TIME, agenda, armChecks, bindExisting, defaultAt, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
-import { addEvent, addEventMedia, addFolder, addThread, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
+import { addEvent, addEventMedia, addFolder, addThread, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
@@ -279,11 +279,14 @@ if (cmd === 'brief' || cmd === 'pull') {
   // 917: where each step happened — its own place or the track's point nearest in time
   const { placesOfEvents } = await import('../lib/projects/places.mjs')
   const places = await placesOfEvents(sql, shown)
+  // 918: a step's photo or video is named in its line (dqtfc's live check, 2026-12-06: «brief shows the place, but no video mark»)
+  const media = await mediaOfEvents(sql, shown.map((e) => e.id))
+  const shot = (e) => (media.get(e.id) ?? []).map((m) => ` · ${String(m.type).startsWith('video') ? 'video' : 'photo'} media:${m.id}`).join('')
   const where = (e) => { const p = places.get(e.id); return p ? ` · 📍 ${p.name ?? `${p.lat?.toFixed(5)},${p.lon?.toFixed(5)}`}${p.name && p.lat !== null ? ` (${p.lat.toFixed(5)},${p.lon.toFixed(5)})` : ''}` : '' }
   for (const e of shown) {
     const text = cmd === 'brief' ? clip(e.text, 240) : e.text
     const fields = [e.task && `task: ${e.task}`, e.got && `got: ${e.got}`, e.result && `result: ${e.result}`, e.entry && `calendar entry ${e.entry}`].filter(Boolean)
-    console.log(`· ${dateOf(e.at)} ${e.kind} · ${e.status}${e.parent ? ` · branch of ${e.parent}` : ''}${e.parties.length ? ` · with ${e.parties.join(', ')}` : ''}${where(e)} · ${e.id}\n  ${text.replace(/\n/g, '\n  ')}${fields.length ? `\n  ${fields.map((f) => (cmd === 'brief' ? clip(f, 200) : f)).join('\n  ')}` : ''}`)
+    console.log(`· ${dateOf(e.at)} ${e.kind} · ${e.status}${e.parent ? ` · branch of ${e.parent}` : ''}${e.parties.length ? ` · with ${e.parties.join(', ')}` : ''}${where(e)}${shot(e)} · ${e.id}\n  ${text.replace(/\n/g, '\n  ')}${fields.length ? `\n  ${fields.map((f) => (cmd === 'brief' ? clip(f, 200) : f)).join('\n  ')}` : ''}`)
   }
   if (cmd === 'brief' && events.length > 8) console.log(`… ${events.length - 8} earlier event(s): npm run projects -- pull ${t.id}`)
   process.exit(0)
