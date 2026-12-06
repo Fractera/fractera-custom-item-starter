@@ -85,8 +85,9 @@ export function openOutside(url: string) {
 /** The Google Maps address of a point (developers.google.com/maps/documentation/urls — universal, no key: the app when installed). */
 export const googleMapsUrl = (lat: number, lon: number) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lon}`)}`
 
-/** Keep a point in this element's track (the place door). */
-export async function keepPoint(lang: string, p: Point, extra: { kind?: "point" | "mark"; event?: string } = {}): Promise<boolean> {
+/** Keep a point in this element's track (the place door) — every point checks the reminders by place there too (918); `check` — a point
+ *  for those circles only, never kept. */
+export async function keepPoint(lang: string, p: Point, extra: { kind?: "point" | "mark" | "check"; event?: string } = {}): Promise<boolean> {
   try {
     const r = await fetch(`/${lang}/tg/api/place`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: extra.kind ?? "point", event: extra.event, lat: p.lat, lon: p.lon, accuracy: p.accuracy }) })
     return r.ok
