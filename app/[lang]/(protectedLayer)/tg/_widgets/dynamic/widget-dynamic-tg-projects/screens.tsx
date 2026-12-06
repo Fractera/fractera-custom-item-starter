@@ -3,7 +3,7 @@
 // direction's screen ends its card with «＋ Добавить» and the page with «Справка» (the owner, Telegram 503, 505, 506). 912-2 (Roma, Telegram
 // 3614): below an item a tree of any depth — the item and every folder are ONE level screen, a file has «Перейти в чат» and
 // «Артефакты»; the three numbers (records · with tasks · today) on top of every screen, loaded by its island («вместо цифр вращаются
-// индикаторы загрузки»).
+// индикаторы загрузки»). 917 (Roma 4032): the four orders on every screen, «Актуальные» first.
 
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -14,7 +14,7 @@ import type { VirtualScreen } from "@/lib/branch-page"
 import { TgAddItem } from "../../../_components/tg-add-item.client"
 import { TgHelp } from "../../../_components/tg-help.client"
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgGroup, TgRows } from "../../../_components/tg-list"
+import { TgGroup, TgRow } from "../../../_components/tg-list"
 import { type ProjectGroup, type ProjectItem, type ProjectSection, projectPlace } from "../../../_libs/projects"
 import { artifactFor, nodeHead } from "../../../_libs/threads"
 import { TgArtifact } from "./artifact.client"
@@ -22,6 +22,7 @@ import { TgFile } from "./file.client"
 import { TgLevel } from "./level.client"
 import { TgPlaceData, TgRowMarks } from "./marks.client"
 import { TgPlaceNumbers } from "./numbers.client"
+import { TgOrderedRows, TgPlaceSortTabs } from "./sorts.client"
 import { fill, plural } from "../../../_libs/words"
 import { groupRow } from "./rows"
 import { type ProjectsUi, projectsUi } from "./ui.i18n"
@@ -46,7 +47,10 @@ function SectionScreen({ section, ui, lang }: { section: ProjectSection; ui: Pro
       <div className="flex flex-col gap-5 px-3" data-block="tg-section-list">
         <TgPlaceData at={section.slug} lang={lang}>
           <TgPlaceNumbers ui={ui.tree.numbers} />
-          <TgGroup><TgRows rows={section.groups.map((g) => groupRow(g, ui, lang))} /></TgGroup>
+          <TgPlaceSortTabs dialogUi={appDialogUi(lang)} ui={ui.tree} />
+          <TgGroup>
+            <TgOrderedRows media rows={section.groups.map((g) => ({ key: g.slug, pages: g.pages, node: <TgRow {...groupRow(g, ui, lang)} divided={false} /> }))} />
+          </TgGroup>
         </TgPlaceData>
       </div>
     </div>
@@ -60,8 +64,9 @@ function GroupScreen({ section, group, ui, lang }: { section: ProjectSection; gr
       <div className="flex flex-col gap-5 px-3" data-block="tg-group-body">
         <TgPlaceData at={group.slug} lang={lang}>
           <TgPlaceNumbers ui={ui.tree.numbers} />
+          <TgPlaceSortTabs dialogUi={appDialogUi(lang)} ui={ui.tree} />
           <TgGroup>
-            <TgRows rows={group.items.map((it) => ({ title: it.title, hint: it.line, href: it.href, marks: <TgRowMarks k={it.slug} ui={ui.tree.marks} /> }))} />
+            <TgOrderedRows rows={group.items.map((it) => ({ key: it.slug, pages: it.pages, node: <TgRow divided={false} hint={it.line} href={it.href} marks={<TgRowMarks k={it.slug} ui={ui.tree} />} title={it.title} /> }))} />
             <TgAddItem dialogUi={appDialogUi(lang)} divided={group.items.length > 0} group={group.slug} groupTitle={group.title} lang={lang} ui={ui.add} />
           </TgGroup>
         </TgPlaceData>

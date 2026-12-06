@@ -3,21 +3,26 @@ import { after, NextRequest, NextResponse } from "next/server"
 import { isId, projectOf } from "@/lib/projects/threads.mjs"
 import raw from "../../_data/projects.json"
 import { adminOfMiniApp } from "../../_libs/admin-only"
-import { addNode, artifactFor, fileOf, groupsNumbers, levelOf, mirrorNow, nodeHead, placesMarks, SORTS, type Sort } from "../../_libs/threads"
+import { pointOf } from "@/lib/projects/places.mjs"
+import { addNode, artifactFor, fileOf, groupsNumbers, levelOf, mirrorNow, type Near, nodeHead, placesStats, SORTS, type Sort } from "../../_libs/threads"
 import { readItems, treeDir } from "../../_libs/projects-catalog.mjs"
+import { DEFAULT_SORT } from "../../_libs/sort-order"
 import { elementRoot } from "@/lib/page-tree"
 
 // THE TREE'S ONE DOOR (node step 912-2; Roma, Telegram 3614: «Все позиции динамические будут требовать обращения к инструментам которые
 // будут их подгружать … вместо цифр вращаются индикаторы загрузки до сих пор данные не будут получены»). Every screen of Projects draws
 // its shell at once and its island asks here:
-//   GET ?at=<section or group>                  → { numbers, marks }           the three numbers over everything below; 916: the status
-//                                                marks of its rows (a section — each group, a group — each item, by its slug)
-//   GET ?at=projects                            → { marks }                    916: the home screen — the marks of every group
-//   GET ?at=<group>/<item>[/<folder id>]&sort=fresh|active|urgent&offset=N → { numbers (the first page), rows, total, next } — ten rows
+//   GET ?at=<section or group>                  → { numbers, stats }           the three numbers over everything below; 916/917: what
+//                                                lies below each of its rows (a section — each group, a group — each item, by its
+//                                                slug): the status marks, how many, the newest event, the nearest contact
+//   GET ?at=projects                            → { numbers, stats }           917: the home screen — over every group
+//   GET ?at=<group>/<item>[/<folder id>]&sort=actual|last|popular|near&offset=N → { numbers (the first page), rows, total, next } — ten rows
 //                                                a page, sorted here (Roma 3635: «ленивая загрузка например по 10 записей»)
 //   GET ?at=<group>/<item>/<file id>            → { numbers, file, artifacts, steps }  a file, its artifacts (912-7), its steps
 //   GET ?at=<group>/<item>/<file id>/<artifact> → { artifact }                 912-7: an artifact with its body, for its page
 //   POST { at: "<group>/<item>[/<folder id>]", kind: "folder" | "file", title } → { ok, id, href } — «＋ Добавить» on any level
+// 917: `&near=<lat>,<lon>&from=first|last` — the person's point at the press of «Рядом»: every row gets its distance from the place of its
+// matters' first or last event (Roma, Telegram 4034); the point is used for this answer only and not kept here (the place door keeps it).
 // Locked like every door of the Mini App (the admin role and the architect); never cached — the person's own work.
 export const dynamic = "force-dynamic"
 
@@ -32,9 +37,15 @@ export async function GET(req: NextRequest) {
   if (who !== 200) return answer({ ok: false }, who)
   const parts = String(req.nextUrl.searchParams.get("at") ?? "").split("/")
   const asked = req.nextUrl.searchParams.get("sort") as Sort | null
-  const page = { sort: asked && SORTS.includes(asked) ? asked : "fresh" as Sort, offset: Math.max(0, Math.min(100_000, Number(req.nextUrl.searchParams.get("offset")) || 0)) }
+  const [nlat, nlon] = String(req.nextUrl.searchParams.get("near") ?? "").split(",")
+  const pt = pointOf(nlat, nlon)
+  const near: Near | null = pt ? { ...pt, from: req.nextUrl.searchParams.get("from") === "first" ? "first" : "last" } : null
+  const page = { sort: asked && SORTS.includes(asked) ? asked : DEFAULT_SORT, offset: Math.max(0, Math.min(100_000, Number(req.nextUrl.searchParams.get("offset")) || 0)), near }
   try {
-    if (parts.length === 1 && parts[0] === "projects") return answer({ ok: true, marks: await placesMarks(SECTIONS.flatMap((s) => s.groups.map((g) => g.slug))) })
+    if (parts.length === 1 && parts[0] === "projects") {
+      const all = SECTIONS.flatMap((s) => s.groups.map((g) => g.slug))
+      return answer({ ok: true, numbers: await groupsNumbers(all), stats: await placesStats(all, near) })
+    }
     if (parts.length === 1 && SLUG.test(parts[0])) {
       const section = SECTIONS.find((s) => s.slug === parts[0])
       const holder = section ? null : SECTIONS.find((s) => s.groups.some((g) => g.slug === parts[0]))
@@ -42,8 +53,8 @@ export async function GET(req: NextRequest) {
       if (!groups) return answer({ ok: false, error: "no-place" }, 404)
       // a section's rows are its groups; a group's rows are its items, keyed by the item's own slug
       const rows = section ? groups : (readItems(treeDir(elementRoot()), holder!.slug, parts[0]) as { slug: string }[]).map((it) => `${parts[0]}/${it.slug}`)
-      const marks = Object.fromEntries(Object.entries(await placesMarks(rows)).map(([k, v]) => [k.split("/").pop() as string, v]))
-      return answer({ ok: true, numbers: await groupsNumbers(groups), marks })
+      const stats = Object.fromEntries(Object.entries(await placesStats(rows, near)).map(([k, v]) => [k.split("/").pop() as string, v]))
+      return answer({ ok: true, numbers: await groupsNumbers(groups), stats })
     }
     const project = projectOf(parts.slice(0, 2).join("/"))
     if (!project || parts.length > 4) return answer({ ok: false, error: "bad-at" }, 400)

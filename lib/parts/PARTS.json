@@ -3,7 +3,7 @@
   "counts": {
     "tool": 7,
     "composite": 13,
-    "primitive": 38,
+    "primitive": 39,
     "section": 3
   },
   "parts": [
@@ -232,7 +232,7 @@
         "en": "Chat timeline",
         "ru": "Хронология чата"
       },
-      "version": "1.1.0",
+      "version": "1.2.0",
       "parts": [
         {
           "id": "tool-flow-view",
@@ -243,14 +243,14 @@
       "source": {
         "from": "core",
         "tool": "tool-thread-timeline",
-        "version": "1.1.0",
-        "bodyHash": "c929b98238f0ff0d"
+        "version": "1.2.0",
+        "bodyHash": "ebaa0eeb0610f8af"
       },
       "what": {
         "en": "The steps of a chat (a thread) as a vertical timeline, newest on top: each with its status mark on a rail (planned — a clock, in progress — an arc in the accent, done — a check), its words and time, the status and one short line, and a button folding open the task, what came back and the result. A step's branch is listed below it; a branch deeper than one level is drawn as a diagram on «Diagram». Not used by anything yet: the custom template's Telegram Mini App takes it for its chats.",
         "ru": "Шаги чата (треда) вертикальной лентой, новые сверху: у каждого знак статуса на линии (запланировано — часы, в процессе — дуга акцентным цветом, завершено — галочка), слова и время, статус и одна короткая строка и кнопка, раскрывающая задачу, полученное и итог. Ветка шага идёт под ним; ветка глубже одного уровня рисуется схемой по кнопке «Схема». Пока не используется: его берёт мини-приложение Telegram кастомного шаблона для своих чатов."
       },
-      "how": "ThreadTimeline takes steps (null while loading), the language, the words (threadTimelineUi(lang), resolved on the server and handed in as a prop) and an optional action — what an opened step offers at its end, e.g. a way to the chat about it; className gives the list the place's own card colour. The rules are pure (types/thread-timeline.ts): branchesOf (roots and branches, newest first; an unknown parent makes a root), depthBelow, subtreeOf, shortLine (a planned step on the clock — «a reminder from Cron comes in Telegram»; in progress — what came back; done — its result; else its kind). Times are the person's own clock (types/when.ts: whenOf, stampOf, soonOf). The diagram is the tool flow-view, loaded lazily on the press. 916: `next` ({ at, text, late? }) draws an open matter's next contact on top in its own look (the day and the hour large, the alarm colour when late), `nextAction` what it offers; `mediaSrc(id)` — where a step's photos and videos (`step.media`) are read from, drawn in the step.",
+      "how": "ThreadTimeline takes steps (null while loading), the language, the words (threadTimelineUi(lang), resolved on the server and handed in as a prop) and an optional action — what an opened step offers at its end, e.g. a way to the chat about it; className gives the list the place's own card colour. The rules are pure (types/thread-timeline.ts): branchesOf (roots and branches, newest first; an unknown parent makes a root), depthBelow, subtreeOf, shortLine (a planned step on the clock — «a reminder from Cron comes in Telegram»; in progress — what came back; done — its result; else its kind). Times are the person's own clock (types/when.ts: whenOf, stampOf, soonOf). The diagram is the tool flow-view, loaded lazily on the press. 916: `next` ({ at, text, late? }) draws an open matter's next contact on top in its own look (the day and the hour large, the alarm colour when late), `nextAction` what it offers; `mediaSrc(id)` — where a step's photos and videos (`step.media`) are read from, drawn in the step. 917: `step.place` ({ name, lat, lon }) is drawn under the step's status with a pin; `placeAction(step)` — what it offers (a map button of the caller's).",
       "words": {
         "en": [
           "thread-timeline",
@@ -272,7 +272,8 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/screens.tsx"
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/screens.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/step-place.client.tsx"
       ],
       "body": [
         "_tools/thread-timeline/client/status-mark.tsx",
@@ -293,7 +294,7 @@
         "components/ui/typography",
         "lib/utils"
       ],
-      "bodyHash": "c929b98238f0ff0d"
+      "bodyHash": "ebaa0eeb0610f8af"
     },
     {
       "id": "tool-voice-input",
@@ -563,6 +564,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-help.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx",
         "components/agent-kit/client/claude-subscription.client.tsx",
         "components/agent-kit/client/telegram-remove.client.tsx",
         "components/auth/access-gate.client.tsx",
@@ -1003,6 +1005,9 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/open-browser.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/index.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/step-place.client.tsx",
         "app/[lang]/(publicLayer)/_widgets/static/widget-static-hello-agentic/hello-cta.client.tsx",
         "app/[lang]/_components/cookie-banner/cookie-banner.client.tsx",
         "app/[lang]/error.tsx",
@@ -1258,6 +1263,7 @@
       },
       "usedBy": [
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-site-settings/socials-field.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/step-place.client.tsx",
         "components/ai-elements/prompt-input.tsx"
       ]
     },
@@ -1306,7 +1312,8 @@
         ]
       },
       "usedBy": [
-        "app/[lang]/(protectedLayer)/admin/_components/design-editors/design-brief.client.tsx"
+        "app/[lang]/(protectedLayer)/admin/_components/design-editors/design-brief.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx"
       ]
     },
     {
@@ -1602,6 +1609,32 @@
       ]
     },
     {
+      "id": "ui-radio-group",
+      "kind": "primitive",
+      "path": "components/ui/radio-group.tsx",
+      "export": "RadioGroup",
+      "what": {
+        "en": "One choice of several, as round radio buttons. (shadcn/ui)",
+        "ru": "Один выбор из нескольких — круглые переключатели."
+      },
+      "how": "import { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\" — one owner per kind; each item with a Field and its FieldLabel.",
+      "words": {
+        "en": [
+          "radio",
+          "one of several",
+          "choice"
+        ],
+        "ru": [
+          "радиокнопки",
+          "один из нескольких",
+          "выбор"
+        ]
+      },
+      "usedBy": [
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx"
+      ]
+    },
+    {
       "id": "ui-scroll-area",
       "kind": "primitive",
       "path": "components/ui/scroll-area.tsx",
@@ -1823,7 +1856,8 @@
         "app/[lang]/(protectedLayer)/admin/_components/site-settings-editors/feature-switches.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_components/site-settings-editors/features-editor.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-site-settings/field-row.client.tsx",
-        "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx"
+        "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx"
       ]
     },
     {
@@ -1882,8 +1916,7 @@
       "usedBy": [
         "app/[lang]/(protectedLayer)/tg/_components/tg-shell.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/tabs.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/sort-tabs.client.tsx"
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/sorts.client.tsx"
       ]
     },
     {
@@ -1997,6 +2030,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/quiz-tab.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/screens.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/screens.tsx",
         "app/[lang]/(publicLayer)/_widgets/static/widget-static-hello-agentic/hello-cta.client.tsx",
         "app/[lang]/(publicLayer)/_widgets/static/widget-static-hello-agentic/index.tsx",

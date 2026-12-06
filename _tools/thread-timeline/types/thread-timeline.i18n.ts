@@ -39,6 +39,8 @@ export type ThreadTimelineUi = {
   yesterday: string
   /** 916 (Roma, Telegram 3994): the card on top of an open matter — its next contact from the calendar */
   next: { label: string; late: string; again: string; yesterday: string; today: string; tomorrow: string; noWords: string }
+  /** 917: a step's place with no name — a point only */
+  placeUnnamed: string
 }
 
 const UI: Record<"en" | "ru", ThreadTimelineUi> = {
@@ -61,6 +63,7 @@ const UI: Record<"en" | "ru", ThreadTimelineUi> = {
     steps: { one: "{n} step", few: "{n} steps", many: "{n} steps", other: "{n} steps" },
     schemeLabel: "The diagram of «{title}»",
     next: { label: "Next contact", late: "Overdue", again: "I will ask again {when}", yesterday: "yesterday", today: "today", tomorrow: "tomorrow", noWords: "I will ask how it is going" },
+    placeUnnamed: "the place is marked",
     yesterday: "yesterday",
   },
   ru: {
@@ -82,6 +85,7 @@ const UI: Record<"en" | "ru", ThreadTimelineUi> = {
     steps: { one: "{n} шаг", few: "{n} шага", many: "{n} шагов", other: "{n} шага" },
     schemeLabel: "Схема ветки «{title}»",
     next: { label: "Следующий контакт", late: "Просрочено", again: "Спрошу снова: {when}", yesterday: "вчера", today: "сегодня", tomorrow: "завтра", noWords: "Спрошу, как продвигается" },
+    placeUnnamed: "место отмечено",
     yesterday: "вчера",
   },
 }

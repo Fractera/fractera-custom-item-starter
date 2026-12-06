@@ -7,10 +7,14 @@
 //   npm run projects -- folder <group>/<item> "<name>" [--in <folder id>]      a new folder (an account, «Reels») at any depth
 //   npm run projects -- add <group>/<item> "<title>" --text "<what was said>" [--in <folder id>] [--with "<name>"]… [--summary "<…>"]
 //                          [--media <a photo or video file>]…   916: the person's photo or video goes into your storage and plays in the step
+//                          [--place "<where it happened, in their words>"]   917: the step's place (a point comes from the Mini App's track)
 //   npm run projects -- item <group> "<title>" [--line "<what lives here>"]    a new item of a group, as the person's «＋ Добавить»
 //   npm run projects -- event <id> <said|found|decided|sent|reply|reminder|done|cancelled> "<words>" [--status planned|active|done]
 //                          [--task "<…>"] [--got "<…>"] [--result "<…>"] [--entry <calendar id>] [--parent <event id>] [--with …]
-//                          [--media <a photo or video file>]…
+//                          [--media <a photo or video file>]… [--place "<where it happened>"]
+//   npm run projects -- places                                                   917: «где я был» — the mode, the track's size, the last point
+//   npm run projects -- places mode press|open                                   press — a point at «Рядом» / «Отметить место»; open — at every
+//                                                                                opening of the Mini App too (the person's word only)
 //   npm run projects -- step <event id> <planned|active|done> [--got "<…>"] [--result "<…>"]      a step moves (Roma 3624)
 //   npm run projects -- state <id> <open|waiting|done|cancelled> ["<why>"]   914: opened again — its check comes back (tomorrow 10:00)
 //   npm run projects -- quiet <id> ["<their words>"]
@@ -65,6 +69,15 @@ const [cmd, ...rest] = process.argv.slice(2)
 const many = (name) => rest.flatMap((a, i) => (a === `--${name}` && rest[i + 1] !== undefined ? [rest[i + 1]] : []))
 const one = (name) => many(name)[0] ?? null
 
+/** 917: the step's place said in words — kept on the step; its point comes from the track by time. */
+async function sayPlace(event) {
+  const name = one('place')
+  if (!name) return
+  const { markEventPlace } = await import('../lib/projects/places.mjs')
+  await markEventPlace(sql, { event, name, source: 'said' })
+  console.log(`===PROJECTS_PLACE=== «${clip(name, 80)}» on step ${event} — its point comes from the Mini App's track when the person was there`)
+}
+
 /** 916: the `--media` files, checked before anything is written — a photo or a video, readable, within its size. */
 function mediaFiles() {
   return many('media').map((path) => {
@@ -89,7 +102,7 @@ async function attachMedia(event, files) {
     console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
   }
 }
-const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--body', '--body-file'])
+const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--body', '--body-file', '--place', '--media'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
@@ -262,10 +275,14 @@ if (cmd === 'brief' || cmd === 'pull') {
   console.log(`===PROJECTS_${cmd.toUpperCase()}=== ${numbers(fileNumbers(t, events, checks()))}`)
   console.log((await cardLines(t, events[0])).join('\n'))
   const shown = cmd === 'brief' ? events.slice(0, 8) : [...events].reverse()
+  // 917: where each step happened — its own place or the track's point nearest in time
+  const { placesOfEvents } = await import('../lib/projects/places.mjs')
+  const places = await placesOfEvents(sql, shown)
+  const where = (e) => { const p = places.get(e.id); return p ? ` · 📍 ${p.name ?? `${p.lat?.toFixed(5)},${p.lon?.toFixed(5)}`}${p.name && p.lat !== null ? ` (${p.lat.toFixed(5)},${p.lon.toFixed(5)})` : ''}` : '' }
   for (const e of shown) {
     const text = cmd === 'brief' ? clip(e.text, 240) : e.text
     const fields = [e.task && `task: ${e.task}`, e.got && `got: ${e.got}`, e.result && `result: ${e.result}`, e.entry && `calendar entry ${e.entry}`].filter(Boolean)
-    console.log(`· ${dateOf(e.at)} ${e.kind} · ${e.status}${e.parent ? ` · branch of ${e.parent}` : ''}${e.parties.length ? ` · with ${e.parties.join(', ')}` : ''} · ${e.id}\n  ${text.replace(/\n/g, '\n  ')}${fields.length ? `\n  ${fields.map((f) => (cmd === 'brief' ? clip(f, 200) : f)).join('\n  ')}` : ''}`)
+    console.log(`· ${dateOf(e.at)} ${e.kind} · ${e.status}${e.parent ? ` · branch of ${e.parent}` : ''}${e.parties.length ? ` · with ${e.parties.join(', ')}` : ''}${where(e)} · ${e.id}\n  ${text.replace(/\n/g, '\n  ')}${fields.length ? `\n  ${fields.map((f) => (cmd === 'brief' ? clip(f, 200) : f)).join('\n  ')}` : ''}`)
   }
   if (cmd === 'brief' && events.length > 8) console.log(`… ${events.length - 8} earlier event(s): npm run projects -- pull ${t.id}`)
   process.exit(0)
@@ -407,6 +424,7 @@ try {
     const r = await addThread(sql, { project, parent: one('in'), title: plain[1], text: one('text'), parties: many('with'), summary: one('summary'), source })
     console.log(`===PROJECTS_ADDED=== ${r.id} · ${await at(r.id)} · page ${href(project, r.id)}`)
     await attachMedia(r.event, media)
+    await sayPlace(r.event)
     // 914 (Roma 3744: «что нам гарантирует … завтра ей никто не напомнит»; 3748): the code sets the first check, never the model — a
     // file with no time on the calendar is a matter nobody will remember (skill proactivity, §3)
     try {
@@ -447,7 +465,16 @@ try {
       if (entryId) { bindExisting(plan, entryId, { thread: id, step: r.id, project: (await getNode(sql, id)).project }); saveSchedule(CAL, plan) }
       console.log(`===PROJECTS_EVENT=== ${r.id} · file ${r.thread}${entryId ? ` · calendar entry ${entryId} now names this step` : ''}`)
       await attachMedia(r.id, media)
+      await sayPlace(r.id)
     }
+  } else if (cmd === 'places') {
+    const { placeMode, PLACE_MODES, setSetting } = await import('../lib/projects/places.mjs')
+    if (plain[0] === 'mode') {
+      if (!PLACE_MODES.includes(plain[1])) fail(`places mode ${PLACE_MODES.join('|')}`, 2)
+      await setSetting(sql, 'places-mode', plain[1])
+    }
+    const n = (await sql('SELECT COUNT(*) AS n, MAX(at) AS last FROM tg_places', []))[0]
+    console.log(`===PROJECTS_PLACES=== mode ${await placeMode(sql)} · ${n?.n ?? 0} point(s) of the track · the last ${n?.last ? dateOf(n.last) : '—'}`)
   } else if (cmd === 'step') {
     const [id, status] = plain
     const r = await setStep(sql, id, status, { got: one('got'), result: one('result') })

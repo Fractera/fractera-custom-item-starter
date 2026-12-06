@@ -857,6 +857,29 @@
           "переключатель режимов"
         ]
       }
+    },
+    {
+      "id": "ui-radio-group",
+      "kind": "primitive",
+      "path": "components/ui/radio-group.tsx",
+      "export": "RadioGroup",
+      "what": {
+        "en": "One choice of several, as round radio buttons. (shadcn/ui)",
+        "ru": "Один выбор из нескольких — круглые переключатели."
+      },
+      "how": "import { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\" — one owner per kind; each item with a Field and its FieldLabel.",
+      "words": {
+        "en": [
+          "radio",
+          "one of several",
+          "choice"
+        ],
+        "ru": [
+          "радиокнопки",
+          "один из нескольких",
+          "выбор"
+        ]
+      }
     }
   ]
 }

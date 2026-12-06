@@ -11,8 +11,10 @@ import { flush, skeletonGraph } from "@/lib/projects/mirror.mjs"
 import { addFolder, addThread, briefOf, children, eventMediaType, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf } from "@/lib/projects/threads.mjs"
 import { artifactOfMedia, getArtifact, listArtifacts } from "@/lib/projects/artifacts.mjs"
 import { fileMarks, sumMarks } from "@/lib/projects/marks.mjs"
+import { distanceM, placeOfMatter, placesOfEvents } from "@/lib/projects/places.mjs"
 import type { ArtifactView } from "@/lib/artifacts/types"
 import raw from "../_data/projects.json"
+import { DEFAULT_SORT, orderKeys, type RowStats, SORT_KEYS, type SortKey } from "./sort-order"
 import { readItems, treeDir } from "./projects-catalog.mjs"
 
 // The tree of the Mini App's Projects below an item, for the screens (node step 912-2; Roma, Telegram 3614: «на любой вкладке могла
@@ -24,11 +26,15 @@ import { readItems, treeDir } from "./projects-catalog.mjs"
 export type Numbers = { records: number; withTasks: number; today: number }
 /** 916 (Roma, Telegram 3997, 4007): the status marks of a row — every file below it, overdue · active · done. */
 export type Marks = { overdue: number; active: number; done: number }
-export type TreeRow = { id: string; kind: "folder" | "file"; title: string; when: number; state: string; line: string | null; soon: number | null; marks?: Marks }
+export type TreeRow = { id: string; kind: "folder" | "file"; title: string; when: number; state: string; line: string | null; soon: number | null; marks?: Marks; records?: number; distance?: number | null }
 /** A step of a file — the shape the timeline tool draws (912-3). */
 export type TreeStep = TimelineStep
 /** 916: `late` — the minute of its next step when that minute passed undone (the file is overdue); `soon` — the next minute ahead. */
 export type TreeFile = { id: string; title: string; state: string; summary: string; nextStep: string | null; soon: number | null; late: number | null }
+/** 917: where an event happened — its own place (said or marked) or the track's point nearest in time. */
+export type TreePlace = { name: string | null; lat: number | null; lon: number | null; source: string }
+/** 917: «Рядом» — the person's point at the press and which event of a matter counts: its first or its last (Roma, Telegram 4034). */
+export type Near = { lat: number; lon: number; from: "first" | "last" }
 export type NodeHead = { id: string; kind: "folder" | "file"; title: string; state: string; path: { id: string; title: string }[] }
 /** 912-7: an artifact of a file as «Артефакты» lists it — without its body. */
 export type TreeArtifact = { id: string; tool: string; title: string; updatedAt: number }
@@ -101,9 +107,9 @@ async function marksOfFiles(files: Row[]): Promise<Map<string, "overdue" | "acti
   return fileMarks(files as { id: string; state: string; next_entry?: string | null }[], planned as { thread: string; id: string; entry: string | null; status: string }[], readPlan(), new Date(), kinds) as Map<string, "overdue" | "active" | "done" | null>
 }
 
-/** 916: the marks of the rows of a section's, a group's or the home screen — each key a group (`<group>`, every item of it) or an item
- *  (`<group>/<item>`), summed over every file below it. */
-export async function placesMarks(keys: string[]): Promise<Record<string, Marks>> {
+/** 917 (916's marks grown): what lies below each row of a section's, a group's or the home screen — each key a group (`<group>`, every
+ *  item of it) or an item (`<group>/<item>`): the marks of its matters, how many, the newest event and the nearest next contact. */
+export async function placesStats(keys: string[], near: Near | null = null): Promise<Record<string, RowStats>> {
   const tree = treeDir(elementRoot())
   const projectsOf = (key: string): string[] => {
     if (key.includes("/")) return [key]
@@ -113,10 +119,41 @@ export async function placesMarks(keys: string[]): Promise<Record<string, Marks>
   const wanted = new Map(keys.map((k) => [k, projectsOf(k)]))
   const files = await filesUnder(sql, { projects: [...new Set([...wanted.values()].flat())] })
   const marks = await marksOfFiles(files)
-  const out: Record<string, Marks> = {}
-  for (const [key, list] of wanted) out[key] = sumMarks(marks, files.filter((f: Row) => list.includes(f.project)).map((f: Row) => f.id)) as Marks
+  const dist = near ? await distancesOf(files, near) : null
+  const out: Record<string, RowStats> = {}
+  for (const [key, list] of wanted) {
+    const mine = files.filter((f: Row) => list.includes(f.project))
+    out[key] = { ...statsOf(mine, marks), ...(dist ? { distance: nearestOf(mine.map((f: Row) => f.id), dist) } : {}) }
+  }
   return out
 }
+
+/** 917: the stats of some files — their marks, count, newest event and nearest next contact (open ones only). */
+function statsOf(files: Row[], marks: Map<string, "overdue" | "active" | "done" | null>): RowStats {
+  const m = sumMarks(marks, files.map((f) => f.id)) as Marks
+  const open = files.filter((f) => f.state !== "done" && f.state !== "cancelled")
+  return {
+    ...m,
+    records: files.length,
+    last: files.length ? Math.max(...files.map((f) => Number(f.last_event) || 0)) : null,
+    soon: soonest(open.map((f) => f.next_entry ?? null)),
+  }
+}
+
+/** 917: each file's distance in metres from the person's point — from the place of its first or last event; none — no entry. */
+async function distancesOf(files: Row[], near: Near): Promise<Map<string, number>> {
+  const out = new Map<string, number>()
+  if (!files.length) return out
+  const ids = files.map((f) => f.id as string)
+  const events = await sql(`SELECT id, thread, at, happened_at FROM tg_thread_events WHERE thread IN (${ids.map(() => "?").join(", ")})`, ids)
+  const places = (await placesOfEvents(sql, events as { id: string; at: number; happened_at?: number | null }[])) as Map<string, TreePlace>
+  for (const id of ids) {
+    const p = placeOfMatter(events.filter((e: Row) => e.thread === id), places, near.from) as TreePlace | null
+    if (p && p.lat !== null && p.lon !== null) out.set(id, distanceM({ lat: near.lat, lon: near.lon }, { lat: p.lat, lon: p.lon }))
+  }
+  return out
+}
+const nearestOf = (ids: string[], d: Map<string, number>) => { const xs = ids.map((i) => d.get(i)).filter((x): x is number => x !== undefined); return xs.length ? Math.min(...xs) : null }
 
 /** A node's title, kind, state and the folders above it — the head a screen draws; null — no such node under that item. */
 export async function nodeHead(project: string, id: string): Promise<NodeHead | null> {
@@ -126,26 +163,23 @@ export async function nodeHead(project: string, id: string): Promise<NodeHead | 
   return { id: node.id, kind: node.kind, title: node.title, state: node.state, path }
 }
 
-export type Sort = "fresh" | "active" | "urgent"
-export const SORTS: Sort[] = ["fresh", "active", "urgent"]
+export type Sort = SortKey
+export const SORTS: Sort[] = SORT_KEYS
 /** A page of a level (Roma 3635: «ленивая загрузка например по 10 записей»). */
 export const PAGE = 10
-const RANK: Record<string, number> = { open: 0, waiting: 0, done: 2, cancelled: 2 }
-const rank = (r: TreeRow) => (r.kind === "folder" ? 1 : RANK[r.state] ?? 0)
 
-/** The provisional rules (Roma 3614: «Принцип сортировки обсудим позже»): newest by the last event; active — chats in work first, then
- *  folders, the finished last; urgent — the nearest Cron task first. Sorted here, on the server, so every page continues the same order. */
-export function sortRows(rows: TreeRow[], sort: Sort): TreeRow[] {
-  // an id starts with its birth time in base 36: at the same second the larger id is the newer one
-  const fresh = (a: TreeRow, b: TreeRow) => b.when - a.when || (a.id < b.id ? 1 : -1)
-  if (sort === "active") return [...rows].sort((a, b) => rank(a) - rank(b) || fresh(a, b))
-  if (sort === "urgent") return [...rows].sort((a, b) => (a.soon ?? Infinity) - (b.soon ?? Infinity) || fresh(a, b))
-  return [...rows].sort(fresh)
+/** 917 (Roma, Telegram 4032): a level's rows in one of the four orders of Projects — the rule `_libs/sort-order.ts`, the same as the
+ *  screens' islands use; sorted here, on the server, so every page continues the same order. The newest first breaks every tie (an id
+ *  starts with its birth time in base 36: at the same second the larger id is the newer one). */
+export function sortRows(rows: TreeRow[], sort: Sort, stats: Record<string, RowStats>): TreeRow[] {
+  const fresh = [...rows].sort((a, b) => b.when - a.when || (a.id < b.id ? 1 : -1))
+  const byId = new Map(fresh.map((r) => [r.id, r]))
+  return orderKeys(fresh.map((r) => r.id), stats, sort).map((id) => byId.get(id)!)
 }
 
 /** One level — the item itself (`folder` none) or a folder: a page of its rows in the chosen order (each file with its newest words),
  *  the offset of the next page, and — with the first page — its three numbers over everything below. */
-export async function levelOf(project: string, folder: string | null, { sort = "fresh", offset = 0 }: { sort?: Sort; offset?: number } = {}):
+export async function levelOf(project: string, folder: string | null, { sort = DEFAULT_SORT, offset = 0, near = null }: { sort?: Sort; offset?: number; near?: Near | null } = {}):
   Promise<{ numbers?: Numbers; rows: TreeRow[]; total: number; next: number | null }> {
   const nodes = await children(sql, { project, parent: folder })
   const files = nodes.filter((n: Row) => n.kind === "file").map((n: Row) => n.id as string)
@@ -154,10 +188,27 @@ export async function levelOf(project: string, folder: string | null, { sort = "
     const marks = files.map(() => "?").join(", ")
     for (const e of await sql(`SELECT thread, entry FROM tg_thread_events WHERE status = 'planned' AND entry IS NOT NULL AND thread IN (${marks})`, files)) entries.get(e.thread)?.push(e.entry)
   }
-  const all = sortRows(nodes.map((n: Row) => ({
+  const rows = nodes.map((n: Row) => ({
     id: n.id, kind: n.kind, title: n.title, when: n.last_event, state: n.state, line: null,
     soon: n.kind === "file" ? soonest(entries.get(n.id) ?? []) : null,
-  })) as TreeRow[], sort)
+  })) as TreeRow[]
+  // 916/917: a folder carries the stats of every file below it, a file its own — every row, so the order sees them all
+  const stats: Record<string, RowStats> = {}
+  for (const r of rows) {
+    const below = r.kind === "folder" ? await filesUnder(sql, { folder: r.id }) : nodes.filter((n: Row) => n.id === r.id)
+    const dist = near && sort === "near" ? nearestOf(below.map((f: Row) => f.id), await distancesOf(below, near)) : undefined
+    stats[r.id] = { ...statsOf(below, await marksOfFiles(below)), ...(r.kind === "file" ? { soon: r.soon } : {}), ...(dist !== undefined ? { distance: dist } : {}) }
+    r.distance = dist ?? null
+    r.marks = { overdue: stats[r.id].overdue, active: stats[r.id].active, done: stats[r.id].done }
+    r.records = stats[r.id].records
+  }
+  // a file's popularity is how much was said in it — its events; a folder's, how many matters it holds
+  if (files.length) {
+    for (const c of await sql(`SELECT thread, COUNT(*) AS n FROM tg_thread_events WHERE thread IN (${files.map(() => "?").join(", ")}) GROUP BY thread`, files)) {
+      if (stats[c.thread]) stats[c.thread].records = Number(c.n)
+    }
+  }
+  const all = sortRows(rows, sort, stats)
   const page = all.slice(offset, offset + PAGE)
   const ids = page.filter((r) => r.kind === "file").map((r) => r.id)
   if (ids.length) {
@@ -166,11 +217,6 @@ export async function levelOf(project: string, folder: string | null, { sort = "
       if (!lines.has(e.thread)) lines.set(e.thread, clip(e.text, 140))
     }
     for (const r of page) r.line = lines.get(r.id) ?? null
-  }
-  // 916: a folder carries the marks of every file below it, a file its own
-  for (const r of page) {
-    const below = r.kind === "folder" ? await filesUnder(sql, { folder: r.id }) : nodes.filter((n: Row) => n.id === r.id)
-    r.marks = sumMarks(await marksOfFiles(below), below.map((f: Row) => f.id)) as Marks
   }
   const numbers = offset === 0 ? ((await numbersOf(sql, await filesUnder(sql, folder ? { folder } : { project }), checks())) as Numbers) : undefined
   return { ...(numbers ? { numbers } : {}), rows: page, total: all.length, next: offset + PAGE < all.length ? offset + PAGE : null }
@@ -182,6 +228,7 @@ export async function fileOf(project: string, id: string): Promise<{ numbers: Nu
   if (!node || node.project !== project || node.kind !== "file") return null
   const events = await listEvents(sql, id)
   const media = (await mediaOfEvents(sql, events.map((e: Row) => e.id))) as Map<string, { id: string; type: string }[]>
+  const places = (await placesOfEvents(sql, events as { id: string; at: number; happened_at?: number | null }[])) as Map<string, TreePlace>
   return {
     numbers: fileNumbers(node, events, checks()) as Numbers,
     artifacts: (await listArtifacts(sql, id)).map((a: Row) => ({ id: a.id, tool: a.tool, title: a.title, updatedAt: a.updated_at })),
@@ -190,6 +237,7 @@ export async function fileOf(project: string, id: string): Promise<{ numbers: Nu
       id: e.id, kind: e.kind, status: e.status, at: e.at, happened: e.happened_at ?? null, text: e.text, task: e.task, got: e.got, result: e.result, parent: e.parent,
       soon: e.status === "planned" ? soonest([e.entry]) : null,
       media: media.get(e.id) ?? [],
+      place: places.get(e.id) ?? null,
     })),
   }
 }

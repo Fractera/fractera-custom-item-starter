@@ -65,6 +65,8 @@ function listenOnce() {
   const on = (type: string, data: unknown) => {
     if (type === "back_button_pressed") w.__tgBack?.()
     if (type === "theme_changed") applyTheme((data as { theme_params?: unknown } | null)?.theme_params)
+    // 917: every event of Telegram for the Mini App's islands (the location's answers above all — `tg-location.client.ts`)
+    window.dispatchEvent(new CustomEvent("tg-event", { detail: { type, data } }))
   }
   // 840-4 (the owner, Telegram 942: «кнопка назад она не кликабельно»): Telegram's clients deliver an event through any of three names —
   // `Telegram.WebView.receiveEvent`, `TelegramGameProxy.receiveEvent`, `TelegramGameProxy_receiveEvent` (the official telegram-web-app.js
@@ -113,6 +115,22 @@ export function TgBridge({ home }: { home: string }) {
   }, [])
   // 821: Telegram's own Back button — on every screen but the Mini App's home.
   useEffect(() => { tgPost("web_app_setup_back_button", { is_visible: path !== home }) }, [path, home])
+  // 917 (Roma's choice of «где я был», 4043): in the mode «open» every opening keeps where the person is — silently, only when they already
+  // allowed this bot their location; the default «press» asks nothing here
+  useEffect(() => {
+    const lang = home.split("/")[1] ?? "en"
+    let live = true
+    fetch(`/${lang}/tg/api/place`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then(async (j: { ok?: boolean; mode?: string }) => {
+        if (!live || !j.ok || j.mode !== "open") return
+        const { currentPoint, keepPoint } = await import("./tg-location.client")
+        const p = await currentPoint({ silent: true })
+        if (live && typeof p !== "string") await keepPoint(lang, p)
+      })
+      .catch(() => null)
+    return () => { live = false }
+  }, [home])
   // 893-9: the signed launch is kept for this tab — the core's key form checks it with this element's bot (`tg-wait.client.tsx`)
   useEffect(() => { try { const d = new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData"); if (d) sessionStorage.setItem("tg-init", d) } catch { /* no storage */ } }, [])
   return null

@@ -147,7 +147,7 @@
       "id": "thread-timeline",
       "entry": "client/thread-timeline.client.tsx",
       "dir": "_tools/thread-timeline",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "parts": [
         {
           "id": "tool-flow-view",
@@ -158,8 +158,8 @@
       "source": {
         "from": "core",
         "tool": "tool-thread-timeline",
-        "version": "1.1.0",
-        "bodyHash": "c929b98238f0ff0d"
+        "version": "1.2.0",
+        "bodyHash": "ebaa0eeb0610f8af"
       },
       "needs": [
         "browser"
@@ -169,13 +169,13 @@
       "en": {
         "title": "Chat timeline",
         "what": "The steps of a chat (a thread) as a vertical timeline, newest on top: each with its status mark on a rail (planned — a clock, in progress — an arc in the accent, done — a check), its words and time, the status and one short line, and a button folding open the task, what came back and the result. A step's branch is listed below it; a branch deeper than one level is drawn as a diagram on «Diagram». Not used by anything yet: the custom template's Telegram Mini App takes it for its chats.",
-        "how": "ThreadTimeline takes steps (null while loading), the language, the words (threadTimelineUi(lang), resolved on the server and handed in as a prop) and an optional action — what an opened step offers at its end, e.g. a way to the chat about it; className gives the list the place's own card colour. The rules are pure (types/thread-timeline.ts): branchesOf (roots and branches, newest first; an unknown parent makes a root), depthBelow, subtreeOf, shortLine (a planned step on the clock — «a reminder from Cron comes in Telegram»; in progress — what came back; done — its result; else its kind). Times are the person's own clock (types/when.ts: whenOf, stampOf, soonOf). The diagram is the tool flow-view, loaded lazily on the press. 916: `next` ({ at, text, late? }) draws an open matter's next contact on top in its own look (the day and the hour large, the alarm colour when late), `nextAction` what it offers; `mediaSrc(id)` — where a step's photos and videos (`step.media`) are read from, drawn in the step.",
+        "how": "ThreadTimeline takes steps (null while loading), the language, the words (threadTimelineUi(lang), resolved on the server and handed in as a prop) and an optional action — what an opened step offers at its end, e.g. a way to the chat about it; className gives the list the place's own card colour. The rules are pure (types/thread-timeline.ts): branchesOf (roots and branches, newest first; an unknown parent makes a root), depthBelow, subtreeOf, shortLine (a planned step on the clock — «a reminder from Cron comes in Telegram»; in progress — what came back; done — its result; else its kind). Times are the person's own clock (types/when.ts: whenOf, stampOf, soonOf). The diagram is the tool flow-view, loaded lazily on the press. 916: `next` ({ at, text, late? }) draws an open matter's next contact on top in its own look (the day and the hour large, the alarm colour when late), `nextAction` what it offers; `mediaSrc(id)` — where a step's photos and videos (`step.media`) are read from, drawn in the step. 917: `step.place` ({ name, lat, lon }) is drawn under the step's status with a pin; `placeAction(step)` — what it offers (a map button of the caller's).",
         "value": "A matter that lives in time — a purchase, a deal, a series of posts — is read at a glance: what is planned (the clock will bring it — proactivity), what moves, what is done, and each step opens to its task and result. One timeline for every element's chats instead of a list drawn again in each."
       },
       "ru": {
         "title": "Хронология чата",
         "what": "Шаги чата (треда) вертикальной лентой, новые сверху: у каждого знак статуса на линии (запланировано — часы, в процессе — дуга акцентным цветом, завершено — галочка), слова и время, статус и одна короткая строка и кнопка, раскрывающая задачу, полученное и итог. Ветка шага идёт под ним; ветка глубже одного уровня рисуется схемой по кнопке «Схема». Пока не используется: его берёт мини-приложение Telegram кастомного шаблона для своих чатов.",
-        "how": "ThreadTimeline получает шаги (null — пока грузятся), язык, слова (threadTimelineUi(lang) — выбираются на сервере и приходят пропсом) и необязательное action — что раскрытый шаг предлагает в конце, например переход в чат о нём; className даёт списку цвет карточки места. Правила — чистые функции (types/thread-timeline.ts): branchesOf (корни и ветки, новые первыми; неизвестный родитель делает шаг корнем), depthBelow, subtreeOf, shortLine (запланированный по часам — «напоминание из Cron придёт в Telegram»; в процессе — что получено; завершённый — итог; иначе вид шага). Время — по часам самого человека (types/when.ts: whenOf, stampOf, soonOf). Схема — инструмент flow-view, грузится лениво по нажатию. 916: `next` ({ at, text, late? }) рисует наверху следующий контакт открытого дела своим видом (день и час крупно, тревожный цвет при просрочке), `nextAction` — что он предлагает; `mediaSrc(id)` — откуда читаются фото и видео шага (`step.media`), они показываются в шаге.",
+        "how": "ThreadTimeline получает шаги (null — пока грузятся), язык, слова (threadTimelineUi(lang) — выбираются на сервере и приходят пропсом) и необязательное action — что раскрытый шаг предлагает в конце, например переход в чат о нём; className даёт списку цвет карточки места. Правила — чистые функции (types/thread-timeline.ts): branchesOf (корни и ветки, новые первыми; неизвестный родитель делает шаг корнем), depthBelow, subtreeOf, shortLine (запланированный по часам — «напоминание из Cron придёт в Telegram»; в процессе — что получено; завершённый — итог; иначе вид шага). Время — по часам самого человека (types/when.ts: whenOf, stampOf, soonOf). Схема — инструмент flow-view, грузится лениво по нажатию. 916: `next` ({ at, text, late? }) рисует наверху следующий контакт открытого дела своим видом (день и час крупно, тревожный цвет при просрочке), `nextAction` — что он предлагает; `mediaSrc(id)` — откуда читаются фото и видео шага (`step.media`), они показываются в шаге. 917: `step.place` ({ name, lat, lon }) рисуется под статусом шага с булавкой; `placeAction(step)` — что оно предлагает (кнопка карты от вызывающего).",
         "value": "Дело, которое живёт во времени, — покупка, сделка, серия постов — читается одним взглядом: что запланировано (часы принесут это сами — проактивность), что движется, что готово, и каждый шаг раскрывается до задачи и итога. Одна хронология для чатов всех элементов вместо списка, нарисованного заново в каждом."
       },
       "words": {

@@ -24,6 +24,8 @@ export type TimelineStep = {
   soon: number | null
   /** 916: the step's photos and videos — their ids; where they are read from is the caller's (`mediaSrc`) */
   media?: { id: string; type: string }[]
+  /** 917: where the step happened — a name the person said and/or a point; what a press on it offers is the caller's (`placeAction`) */
+  place?: { name: string | null; lat: number | null; lon: number | null } | null
 }
 
 export type { Plural, StepKinds, ThreadTimelineUi } from "./thread-timeline.i18n"

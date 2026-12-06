@@ -14,8 +14,10 @@ import { soonOf, stampOf, whenOf } from "../types/when"
 import { TimelineNext, type TimelineNextStep } from "./timeline-next"
 import { TimelineStepRow, type StepView } from "./timeline-step.client"
 
-export function ThreadTimeline({ steps, lang, ui, action, className, next, nextAction, mediaSrc }: {
+export function ThreadTimeline({ steps, lang, ui, action, className, next, nextAction, mediaSrc, placeAction }: {
   steps: TimelineStep[] | null
+  /** 917: what a step's place offers (a map button) */
+  placeAction?: (step: TimelineStep) => ReactNode
   /** 916: where a step's photo or video is read from (the caller's locked door) */
   mediaSrc?: (id: string) => string
   /** 916: the next contact of an open matter; none — a closed or quiet one */
@@ -42,8 +44,8 @@ export function ThreadTimeline({ steps, lang, ui, action, className, next, nextA
       }
       return stampOf(s.happened ?? s.at, lang, ui.yesterday)
     }
-    return { ui, lang, kids: tree.kids, timeOf, metaOf: (s) => [ui.statuses[s.status], timeOf(s)].filter(Boolean).join(" · "), action, mediaSrc, openId, onOpen: setOpenId }
-  }, [tree, lang, ui, action, mediaSrc, openId])
+    return { ui, lang, kids: tree.kids, timeOf, metaOf: (s) => [ui.statuses[s.status], timeOf(s)].filter(Boolean).join(" · "), action, mediaSrc, placeAction, openId, onOpen: setOpenId }
+  }, [tree, lang, ui, action, mediaSrc, placeAction, openId])
 
   return (
     <section className="flex flex-col gap-1.5" data-block="thread-timeline">

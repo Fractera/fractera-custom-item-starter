@@ -4,7 +4,7 @@
 // «кнопка которая открывает их вниз»). A step of the chat lists its branch below itself; a fork deeper than one level is one big gray
 // card whose press opens its diagram over the whole screen (3570, 3656). One step is open at a time (3655).
 
-import { ChevronDown } from "lucide-react"
+import { ChevronDown, MapPin } from "lucide-react"
 import type { ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,6 +26,8 @@ export type StepView = {
   action?: (s: TimelineStep) => ReactNode
   /** 916: where a step's photo or video is read from — the caller's door; none — the media are not drawn */
   mediaSrc?: (id: string) => string
+  /** 917: what a step's place offers — a map button of the caller's; none — the place is only named */
+  placeAction?: (s: TimelineStep) => ReactNode
   /** the one opened step of the timeline (Roma, Telegram 3655: «если одна вкладка шага открыта то другая вкладка шага закрывается») */
   openId: string | null
   onOpen: (id: string | null) => void
@@ -73,6 +75,13 @@ export function TimelineStepRow({ step, view, last, level }: { step: TimelineSte
             </CollapsibleTrigger>
           ) : null}
         </div>
+        {step.place && (step.place.name || step.place.lat !== null) ? (
+          <div className="flex min-w-0 items-center gap-1.5 text-[length:var(--fs-small)] text-muted-foreground" data-block="thread-timeline-place">
+            <MapPin aria-hidden className="size-3.5 shrink-0" />
+            <span className="min-w-0 truncate">{step.place.name || ui.placeUnnamed}</span>
+            {view.placeAction ? view.placeAction(step) : null}
+          </div>
+        ) : null}
         {view.mediaSrc && step.media?.length ? (
           <div className="mt-1.5 flex flex-col gap-2" data-block="thread-timeline-media">
             {step.media.map((m) => m.type.startsWith("video/") ? (

@@ -1,0 +1,68 @@
+// @api where the person is and where a step happened — the Mini App sends a point, marks a step, sets «где я был», sends a place to the chat
+import { NextRequest, NextResponse } from "next/server"
+import { ticketOfCookie, readTicket } from "@/lib/auth/telegram-ticket.mjs"
+import { db } from "@/lib/db"
+import { addPoint, markEventPlace, placeMode, placesOfEvents, PLACE_MODES, pointOf, setSetting } from "@/lib/projects/places.mjs"
+import { sendPlace } from "@/lib/projects/telegram.mjs"
+import { isId } from "@/lib/projects/threads.mjs"
+import { adminOfMiniApp } from "../../_libs/admin-only"
+
+// THE PLACES' ONE DOOR (node step 917; Roma, Telegram 4026, 4030, 4034). The Mini App is the only source of a point: Telegram's
+// LocationManager answers it, and the agent's Telegram plugin drops location messages (measured 2026-12-06).
+//   GET                                       → { mode }                 «где я был»: `press` (default) or `open`
+//   POST { kind: "point", lat, lon, accuracy } → { ok }                  a point of the track (at «Рядом», at an opening in `open` mode)
+//   POST { kind: "mark", event, lat, lon, accuracy } → { ok }            «Отметить место» of a step: its own place, and a track point
+//   POST { kind: "mode", mode }                → { ok, mode }
+//   POST { kind: "send", event }               → { ok }                  the step's place into the person's chat through this element's own
+//                                                bot (Telegram's own map, which offers the phone's other maps) — only to the Telegram id of
+//                                                the ticket the Mini App was opened with, and only one this bot admitted
+// Locked like every door of the Mini App; never cached — the person's own whereabouts.
+export const dynamic = "force-dynamic"
+
+const NO_STORE = { "Cache-Control": "no-store" }
+const answer = (body: object, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
+type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+const sql = async (text: string, params: unknown[] = []): Promise<Row[]> =>
+  /^\s*(select|with|pragma)\b/i.test(text) ? ((await db.prepare(text).all(...params)) as Row[]) : (await db.prepare(text).run(...params), [])
+
+export async function GET(req: NextRequest) {
+  const who = await adminOfMiniApp(req)
+  if (who !== 200) return answer({ ok: false }, who)
+  try { return answer({ ok: true, mode: await placeMode(sql) }) } catch { return answer({ ok: false, error: "no-data" }, 503) }
+}
+
+export async function POST(req: NextRequest) {
+  const who = await adminOfMiniApp(req)
+  if (who !== 200) return answer({ ok: false }, who)
+  let b: { kind?: unknown; lat?: unknown; lon?: unknown; accuracy?: unknown; event?: unknown; mode?: unknown }
+  try { b = await req.json() } catch { return answer({ ok: false, error: "bad-body" }, 400) }
+  try {
+    if (b.kind === "mode") {
+      if (typeof b.mode !== "string" || !PLACE_MODES.includes(b.mode)) return answer({ ok: false, error: "bad-mode" }, 400)
+      await setSetting(sql, "places-mode", b.mode)
+      return answer({ ok: true, mode: b.mode })
+    }
+    if (b.kind === "send") {
+      if (!isId(b.event)) return answer({ ok: false, error: "bad-event" }, 400)
+      const chat = readTicket(ticketOfCookie(req.headers.get("cookie")), process.env.SETTINGS_SECRET ?? "")
+      if (!chat) return answer({ ok: false, error: "not-in-telegram" }, 409)
+      const ev = (await sql("SELECT id, at, happened_at FROM tg_thread_events WHERE id = ?", [b.event]))[0]
+      const place = ev ? (await placesOfEvents(sql, [ev as { id: string; at: number }])).get(ev.id) : null
+      if (!place || place.lat === null) return answer({ ok: false, error: "no-point" }, 404)
+      const r = await sendPlace(process.env, { chat, name: place.name, lat: place.lat, lon: place.lon })
+      return answer({ ok: r.ok, detail: r.ok ? undefined : r.detail }, r.ok ? 200 : 502)
+    }
+    if (b.kind !== "point" && b.kind !== "mark") return answer({ ok: false, error: "bad-kind" }, 400)
+    if (!pointOf(b.lat, b.lon)) return answer({ ok: false, error: "bad-point" }, 400)
+    const accuracy = typeof b.accuracy === "number" ? b.accuracy : null
+    await addPoint(sql, { lat: Number(b.lat), lon: Number(b.lon), accuracy, source: b.kind === "mark" ? "mark" : "mini-app" })
+    if (b.kind === "mark") {
+      if (!isId(b.event)) return answer({ ok: false, error: "bad-event" }, 400)
+      await markEventPlace(sql, { event: b.event as string, lat: Number(b.lat), lon: Number(b.lon), source: "mark" })
+    }
+    return answer({ ok: true })
+  } catch (err) {
+    console.error("[tg] a place is not kept:", err)
+    return answer({ ok: false, error: "failed" }, 500)
+  }
+}

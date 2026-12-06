@@ -10,8 +10,30 @@ export type TreeUi = {
   numbers: { records: string; withTasks: string; today: string; loading: string }
   /** 916: the status marks of a row, for a screen reader — `{n}` the count */
   marks: { overdue: string; active: string; done: string; none: string }
+  /** 917: «Рядом» — the person's point, the choice of the first or last event, «где я был» */
+  near: {
+    asking: string
+    /** `{m}` — the accuracy in metres */
+    here: string
+    denied: string
+    settings: string
+    unavailable: string
+    title: string
+    text: string
+    first: string
+    firstHint: string
+    last: string
+    lastHint: string
+    track: string
+    trackHint: string
+    km: string
+    m: string
+  }
+  /** 917: a step's place on the map (Roma, Telegram 4030) and «Отметить место» */
+  map: { open: string; google: string; toChat: string; sent: string; failed: string; mark: string; marked: string; markFailed: string }
   sortLabel: string
-  sorts: { fresh: string; active: string; urgent: string }
+  /** 917: the four orders of every screen (Roma, Telegram 4032) */
+  sorts: { actual: string; last: string; popular: string; near: string }
   failed: string
   empty: string
   yesterday: string
@@ -52,9 +74,8 @@ export type ProjectsUi = {
   title: string
   /** `{n}` — how many directions */
   line: Plural
-  all: string
-  popular: string
-  actual: string
+  /** 917: the Projects home lists only what holds something; the catalog by its sections below it */
+  allDirections: string
   sortLabel: string
   /** `{n}` of `{of}` */
   started: string
@@ -63,8 +84,7 @@ export type ProjectsUi = {
   pages: Plural
   tasks: Plural
   today: Plural
-  emptyPopular: string
-  emptyActual: string
+  homeEmpty: string
   statPages: string
   statActive: string
   statToday: string
@@ -83,9 +103,7 @@ export type ProjectsUi = {
 const en: ProjectsUi = {
   title: "Projects",
   line: { one: "{n} direction — pick any", other: "{n} directions — pick any" },
-  all: "All",
-  popular: "Popular",
-  actual: "Current",
+  allDirections: "All directions",
   sortLabel: "Order",
   started: "{n} of {of} started",
   more: { one: "{n} more direction", other: "{n} more directions" },
@@ -93,8 +111,7 @@ const en: ProjectsUi = {
   pages: { one: "{n} page", other: "{n} pages" },
   tasks: { one: "{n} task in Cron", other: "{n} tasks in Cron" },
   today: { one: "{n} task today", other: "{n} tasks today" },
-  emptyPopular: "No direction has pages on the site yet. Start with any — the agent puts the work in its place.",
-  emptyActual: "No Cron task is tied to a direction yet. Ask the agent to schedule one — it will appear here.",
+  homeEmpty: "No matters yet. Tell the agent about a task or a trouble — it takes it on and it appears here. Or open a direction below.",
   statPages: "pages on the site",
   statActive: "active in Cron",
   statToday: "tasks today",
@@ -141,8 +158,26 @@ const en: ProjectsUi = {
   tree: {
     numbers: { records: "records", withTasks: "with tasks", today: "tasks today", loading: "Loading" },
     marks: { overdue: "{n} overdue", active: "{n} in progress", done: "{n} done", none: "nothing yet" },
+    near: {
+      asking: "Finding where you are…",
+      here: "You are here · accurate to {m} m · just now",
+      denied: "No access to your location for this bot.",
+      settings: "Open the settings",
+      unavailable: "Location is not available on this device.",
+      title: "Count the distance",
+      text: "Every event of a matter has its own place. Which one counts?",
+      first: "From the first event",
+      firstHint: "where the matter started",
+      last: "From the last event",
+      lastHint: "where you dealt with it last",
+      track: "Keep where I was at every opening",
+      trackHint: "The Mini App notes your point each time you open it — only on this element, never shared.",
+      km: "{n} km",
+      m: "{n} m",
+    },
+    map: { open: "On the map", google: "Google Maps", toChat: "Send the place to the chat", sent: "The place is in the chat — Telegram opens it in your maps.", failed: "The place was not sent. Try once more.", mark: "Mark the place here", marked: "The place of this step is marked.", markFailed: "No point: allow this bot your location." },
     sortLabel: "Order",
-    sorts: { fresh: "Newest", active: "Active", urgent: "Urgent" },
+    sorts: { actual: "Current", last: "Latest", popular: "Popular", near: "Nearby" },
     failed: "The list did not load. Open the screen again — your data is safe.",
     empty: "Nothing here yet. Press «Add» or tell the agent in the chat — it creates a folder or a chat here.",
     yesterday: "yesterday",
@@ -178,9 +213,7 @@ const en: ProjectsUi = {
 const ru: ProjectsUi = {
   title: "Проекты",
   line: { one: "{n} направление — выберите любое", few: "{n} направления — выберите любое", many: "{n} направлений — выберите любое", other: "{n} направления — выберите любое" },
-  all: "Все",
-  popular: "Популярные",
-  actual: "Актуальные",
+  allDirections: "Все направления",
   sortLabel: "Порядок",
   started: "начато {n} из {of}",
   more: { one: "ещё {n} направление", few: "ещё {n} направления", many: "ещё {n} направлений", other: "ещё {n} направления" },
@@ -188,8 +221,7 @@ const ru: ProjectsUi = {
   pages: { one: "{n} страница", few: "{n} страницы", many: "{n} страниц", other: "{n} страницы" },
   tasks: { one: "{n} задача в Cron", few: "{n} задачи в Cron", many: "{n} задач в Cron", other: "{n} задачи в Cron" },
   today: { one: "{n} задача сегодня", few: "{n} задачи сегодня", many: "{n} задач сегодня", other: "{n} задачи сегодня" },
-  emptyPopular: "Пока ни в одном направлении нет страниц сайта. Начните с любого — агент разложит работу по местам.",
-  emptyActual: "Пока ни одна задача Cron не привязана к направлению. Попросите агента запланировать — она появится здесь.",
+  homeEmpty: "Дел пока нет. Расскажите агенту о задаче или проблеме — он возьмёт её в работу, и она появится здесь. Или откройте направление ниже.",
   statPages: "страниц на сайте",
   statActive: "активных в Cron",
   statToday: "задач сегодня",
@@ -236,8 +268,26 @@ const ru: ProjectsUi = {
   tree: {
     numbers: { records: "записей", withTasks: "с задачами", today: "задач сегодня", loading: "Загружаю" },
     marks: { overdue: "просрочено: {n}", active: "в работе: {n}", done: "завершено: {n}", none: "пока пусто" },
+    near: {
+      asking: "Узнаю, где ты…",
+      here: "Ты здесь · точность {m} м · только что",
+      denied: "У этого бота нет доступа к геопозиции.",
+      settings: "Открыть настройки",
+      unavailable: "Геопозиция недоступна на этом устройстве.",
+      title: "Считать расстояние",
+      text: "Место у каждого события дела своё. От какого считать?",
+      first: "От первого события",
+      firstHint: "где дело началось",
+      last: "От последнего события",
+      lastHint: "где ты занимался им в последний раз",
+      track: "Записывать, где я был, при каждом открытии",
+      trackHint: "Мини-приложение отмечает твою точку при каждом открытии — только в этом элементе, никому не передаётся.",
+      km: "{n} км",
+      m: "{n} м",
+    },
+    map: { open: "На карте", google: "Google Карты", toChat: "Прислать место в чат", sent: "Место в чате — Telegram откроет его в твоих картах.", failed: "Место не отправилось. Попробуй ещё раз.", mark: "Отметить место здесь", marked: "Место этого шага отмечено.", markFailed: "Нет точки: разреши этому боту геопозицию." },
     sortLabel: "Порядок",
-    sorts: { fresh: "Новые", active: "Активные", urgent: "Срочные" },
+    sorts: { actual: "Актуальные", last: "Последние", popular: "Популярные", near: "Рядом" },
     failed: "Список не загрузился. Откройте экран снова — данные на месте.",
     empty: "Здесь пока пусто. Нажмите «Добавить» или скажите агенту в чате — он заведёт здесь папку или чат.",
     yesterday: "вчера",

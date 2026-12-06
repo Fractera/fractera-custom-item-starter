@@ -25,6 +25,7 @@ import { TgRowView } from "../../../_components/tg-row"
 import { TgToChat, useInsideTelegram } from "../../../_components/tg-to-chat.client"
 import type { Numbers, TreeArtifact, TreeFile, TreeStep } from "../../../_libs/threads"
 import { TgNumbers } from "./numbers.client"
+import { TgMarkPlace, TgStepMap } from "./step-place.client"
 import type { TreeUi } from "./ui.i18n"
 
 type Data = { numbers: Numbers; file: TreeFile; artifacts: TreeArtifact[]; steps: TreeStep[] }
@@ -94,10 +95,16 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat }: {
   // 916: a step's photo or video through the Mini App's locked door (the same one as an artifact's pictures)
   const mediaSrc = useCallback((id: string) => `/${lang}/tg/api/artifact?media=${encodeURIComponent(id)}`, [lang])
 
-  // 912-3: at the bottom of every opened step — the way to the chat about it (drawn only inside Telegram, where the chat is)
+  // 912-3: at the bottom of every opened step — the way to the chat about it (drawn only inside Telegram, where the chat is); 917: and
+  // «Отметить место здесь» — the person's point becomes the step's place (Telegram's LocationManager, a browser's own outside it)
   const toStep = useCallback((s: TimelineStep) => (
-    <TgToChat compact hint="" label={toChat} lang={lang} section={{ path, href, thread, event: s.id }} />
-  ), [toChat, lang, path, href, thread])
+    <div className="flex flex-col gap-2" data-block="tg-file-step-actions">
+      <TgMarkPlace lang={lang} onDone={() => { load() }} step={s} ui={ui.map} />
+      {inside ? <TgToChat compact hint="" label={toChat} lang={lang} section={{ path, href, thread, event: s.id }} /> : null}
+    </div>
+  ), [toChat, lang, path, href, thread, inside, ui.map, load])
+  // 917 (Roma 4030): a step's place on the map — Google Maps, or Telegram's own place in the chat
+  const placeAction = useCallback((s: TimelineStep) => <TgStepMap inside={inside} lang={lang} step={s} ui={ui.map} />, [inside, lang, ui.map])
 
   return (
     <div className="flex flex-col gap-5" data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"}>
@@ -106,10 +113,11 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat }: {
       {failed ? <Alert data-block="tg-file-failed"><AlertDescription>{ui.failed}</AlertDescription></Alert> : null}
       {failed ? null : (
         <ThreadTimeline
-          action={inside ? toStep : undefined}
+          action={toStep}
           className="bg-[var(--tg-card)]"
           lang={lang}
           mediaSrc={mediaSrc}
+          placeAction={placeAction}
           next={data?.file.late ? { at: data.file.late, text: data.file.nextStep, late: true, again: data.file.soon } : data?.file.soon ? { at: data.file.soon, text: data.file.nextStep } : null}
           nextAction={inside ? <TgToChat compact hint="" label={toChat} lang={lang} section={{ path, href, thread }} /> : undefined}
           steps={data?.steps ?? null}

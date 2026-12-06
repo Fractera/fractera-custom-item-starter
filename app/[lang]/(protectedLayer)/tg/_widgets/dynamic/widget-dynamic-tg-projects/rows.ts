@@ -10,5 +10,5 @@ import type { ProjectsUi } from "./ui.i18n"
 
 export function groupRow(g: ProjectGroup, ui: ProjectsUi, lang: string, numbers = false): TgRowProps {
   const facts = [g.pages ? plural(ui.pages, g.pages, lang) : null, g.active ? plural(ui.tasks, g.active, lang) : null].filter(Boolean).join(" · ")
-  return { icon: g.icon, title: g.title, hint: numbers ? facts : g.line, href: g.href, marks: createElement(TgRowMarks, { k: g.slug, ui: ui.tree.marks }) }
+  return { icon: g.icon, title: g.title, hint: numbers ? facts : g.line, href: g.href, marks: createElement(TgRowMarks, { k: g.slug, ui: ui.tree }) }
 }
