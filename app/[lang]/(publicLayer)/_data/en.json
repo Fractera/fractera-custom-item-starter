@@ -25,6 +25,59 @@
       "botHint": "One minute, and your agent is in your phone.",
       "telegram": "Go to Telegram",
       "telegramHint": "Your agent is waiting in the bot. Write, or just say it."
+    },
+    "typewriter": {
+      "intro": [
+        [
+          "Pick up your phone,",
+          1000
+        ],
+        [
+          " open Telegram",
+          1000
+        ],
+        [
+          " and talk to your agent",
+          1000
+        ],
+        [
+          " as if",
+          1000
+        ],
+        [
+          " every technology in the world answered to you.",
+          1000
+        ]
+      ],
+      "phrases": [
+        "Open source.",
+        "Full privacy: every piece of data stays on your server or your computer.",
+        "Proactive reminders: start a matter and never forget its next step again.",
+        "Reminders by place: come near the place where you left a note, and it reminds you.",
+        "Your agents' combined context window — up to 1,000,000,000 tokens.",
+        "Up to 82 interface languages.",
+        "Ready infrastructure from the start: sign-in, a database, file storage, vectors, a LightRAG graph and fast Redis memory.",
+        "Deep memory joins every layer of memory into one and answers with the date and the source.",
+        "Stripe payments are already in place.",
+        "The marketplace picks ready starters, so you never build them yourself.",
+        "Built your own app or service? Put it on the marketplace, and it is offered to others.",
+        "Your project evolves: finish a cycle, say «review», and the architecture optimises the road behind you.",
+        "Repeated tasks move from AI to plain scripts — fast and free.",
+        "Your ideas: what matters to you in a conversation, the agent keeps on a list of its own and reminds you with care.",
+        "Hundreds of Next.js servers sleep until a task comes: video, editing, a personal trainer, your own trader.",
+        "Speak by voice: dictate in Telegram, and the agent understands and does it.",
+        "Agents agree among themselves, then work without a model — over their own APIs.",
+        "Your own remote in Telegram: projects, the calendar and every matter's card at hand.",
+        "Every matter is a file of steps, from the first thought to «done»: nothing gets lost.",
+        "Finds by meaning in any language: write it as you remember it, and the agent opens the right matter.",
+        "Deep memory keeps photos, documents and voice notes and finds them by meaning.",
+        "Your own domain in a couple of steps; while your computer is off, the site answers from a Cloudflare copy.",
+        "Your own server, and the node works around the clock, even with the laptop closed.",
+        "Every agent has its own million-token window and, if you wish, its own Claude subscription.",
+        "Design from other authors' skills: pick a style, and the agent builds the site in it.",
+        "Keys and passwords go only through a secure form, past the chat and past the model.",
+        "You own everything: if Fractera disappeared tomorrow, nothing of yours would break."
+      ]
     }
   }
 }

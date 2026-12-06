@@ -107,3 +107,81 @@
   width: 100%;
   height: auto;
 }
+
+/* 915-8 (Roma, Telegram 4112: «под заголовок слишком мелкий … вообще не читается»): the lead speaks in the wordmark's rounded voice and
+   in the foreground colour. A phone reads it as one calm line, larger; a wide screen with motion allowed watches it typed — the static
+   line then stays only for search engines and screen readers (visually hidden, never `display: none`). */
+.lead {
+  font-family: "Nunito Variable", "Nunito", ui-rounded, system-ui, sans-serif;
+  font-weight: 650;
+  font-size: clamp(1.3rem, 5.2vw, 1.6rem);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+.typeBox {
+  display: none;
+  position: relative;
+  width: min(46rem, 100%);
+  font-family: "Nunito Variable", "Nunito", ui-rounded, system-ui, sans-serif;
+  font-weight: 650;
+  font-size: clamp(1.55rem, 2.1vw, 2rem);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: var(--foreground);
+}
+
+/* exactly two lines: the box never jumps while a phrase is typed or erased */
+.typeText,
+.typeProbe {
+  height: 2.7em;
+  overflow: hidden;
+  text-wrap: balance;
+}
+
+.typeProbe {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.09em;
+  height: 1.05em;
+  margin-left: 0.08em;
+  vertical-align: -0.14em;
+  border-radius: 1px;
+  background: var(--primary);
+  animation: blink 1.05s steps(1, end) infinite;
+}
+
+/* solid while letters come, blinking while it waits — the way a real cursor behaves */
+.cursor[data-typing="yes"] {
+  animation: none;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .typeBox {
+    display: block;
+  }
+
+  .lead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

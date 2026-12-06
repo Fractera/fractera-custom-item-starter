@@ -4,6 +4,7 @@ import { Check } from "lucide-react"
 import { H1, Lead, P } from "@/components/ui/typography"
 import { Genie } from "./genie"
 import { HelloCta } from "./hello-cta.client"
+import { HelloTypewriter } from "./hello-typewriter.client"
 import { helloWords } from "./words"
 import s from "./hello.module.css"
 
@@ -38,7 +39,9 @@ export function HelloAgentic({ lang }: { lang: string }) {
       <div data-block="hla13" data-app-column className="relative flex w-full flex-col items-center">
         <H1 data-block="hla04" scale="hero" className={`${s.wordmark} ${s.rise} max-w-5xl text-center lowercase`}><Wordmark text={w.wordmark} accent={w.accent} /></H1>
 
-        <Lead data-block="hla05" className={`${s.rise} ${s.d1} mt-8 max-w-2xl text-center text-pretty`}>{w.lead}</Lead>
+        {/* 915-8 (Roma 4112): a phone reads the lead larger in the wordmark's voice; a wide screen watches it typed (the static line stays for search and readers) */}
+        <Lead data-block="hla05" className={`${s.rise} ${s.d1} ${s.lead} mt-8 max-w-2xl text-center text-pretty`}>{w.lead}</Lead>
+        {w.typewriter.intro.length ? <div data-block="hla19" className={`${s.rise} ${s.d1} mt-8 flex w-full justify-center`}><HelloTypewriter intro={w.typewriter.intro} phrases={w.typewriter.phrases} /></div> : null}
 
         <ul data-block="hla06" className={`${s.rise} ${s.d2} mt-12 grid w-full max-w-3xl gap-x-10 gap-y-4 sm:grid-cols-2`}>
           {w.points.map((point) => (
