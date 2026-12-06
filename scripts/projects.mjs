@@ -15,6 +15,14 @@
 //   npm run projects -- places                                                   917: «где я был» — the mode, the track's size, the last point
 //   npm run projects -- places mode press|open                                   press — a point at «Рядом» / «Отметить место»; open — at every
 //                                                                                opening of the Mini App too (the person's word only)
+//   npm run projects -- near <id> "<what they read there>" --place "<the place, in their words>" [--radius 150|1000|5000|10000]
+//                          [--step <event id> | --point <lat,lon>] [--kind note|plan]
+//                          918: a reminder that waits for a PLACE, never expires by time — `note` a word of the place («never order
+//                          dinner here»), `plan` the matter's next contact there («the Louvre we missed»: its time entry leaves the
+//                          calendar); the point — given, the step's own place, or the file's last placed step; it fires once per visit
+//                          when the person opens the Mini App inside the circle (no timer, no model)
+//   npm run projects -- near-list [<id>] [--all]                                918: the armed place reminders (--all: the ones off too)
+//   npm run projects -- near-off <reminder id> ["<their words>"]                918: one place reminder off
 //   npm run projects -- step <event id> <planned|active|done> [--got "<…>"] [--result "<…>"]      a step moves (Roma 3624)
 //   npm run projects -- state <id> <open|waiting|done|cancelled> ["<why>"]   914: opened again — its check comes back (tomorrow 10:00)
 //   npm run projects -- quiet <id> ["<their words>"]
@@ -103,7 +111,7 @@ async function attachMedia(event, files) {
     console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
   }
 }
-const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--body', '--body-file', '--place', '--media'])
+const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
@@ -479,6 +487,81 @@ try {
     }
     const n = (await sql('SELECT COUNT(*) AS n, MAX(at) AS last FROM tg_places', []))[0]
     console.log(`===PROJECTS_PLACES=== mode ${await placeMode(sql)} · ${n?.n ?? 0} point(s) of the track · the last ${n?.last ? dateOf(n.last) : '—'}`)
+  } else if (cmd === 'near') {
+    // 918 (Roma, Telegram 4047, 4088): a reminder that waits for a place, not a minute — checked by the element's server at every point the
+    // Mini App sends, all circles at once; a `plan` becomes the matter's next contact by place (lib/projects/next.mjs placeNext)
+    const [id, ...words] = plain
+    const usage = 'near <file id> "<what they read there>" --place "<the place, in their words>" [--radius 150|1000|5000|10000] [--step <event id> | --point <lat,lon>] [--kind note|plan]'
+    const file = await fileOrFail(id, usage)
+    const { NEAR_KINDS, RADII, addReminder, far, pointFromText, radiusOf } = await import('../lib/projects/near.mjs')
+    const kind = one('kind') ?? 'note'
+    if (!NEAR_KINDS.includes(kind)) fail(`${usage} — --kind is ${NEAR_KINDS.join(' or ')}`, 2)
+    const radius = radiusOf(one('radius'))
+    if (!radius) fail(`${usage} — the circle is ${RADII.join(', ')} metres`, 2)
+    const name = one('place')
+    if (!name?.trim()) fail(`${usage} — --place: the place's name in the person's words`, 2)
+    if (!words.join(' ').trim()) fail(`${usage} — the words they read there`, 2)
+    if (one('step') && one('point')) fail(`${usage} — --step or --point, not both`, 2)
+    // the point: given; else the step's own place (or the track at its time); else the file's last step with a point
+    let point = null
+    let from = null
+    let event = null
+    if (one('point')) {
+      point = pointFromText(one('point'))
+      if (!point) fail(`--point «${clip(one('point'), 40)}» — latitude,longitude in degrees, e.g. 48.8606,2.3376`, 2)
+      from = 'given'
+    } else {
+      const { placeOfMatter, placesOfEvents } = await import('../lib/projects/places.mjs')
+      const events = await listEvents(sql, file.id)
+      if (one('step')) {
+        const ev = events.find((e) => e.id === one('step'))
+        if (!ev) fail(`--step ${clip(one('step'), 40)} — no such step in «${clip(file.title, 60)}»`, 2)
+        const p = (await placesOfEvents(sql, [ev])).get(ev.id)
+        if (p && p.lat !== null && p.lon !== null) { point = p; from = `step ${ev.id} «${clip(ev.text, 60)}»`; event = ev.id }
+      } else {
+        // where something HAPPENED — never another reminder's own place (its decided or fired step stands where that reminder points)
+        const places = new Map([...(await placesOfEvents(sql, events))].filter(([, v]) => v.source !== 'near'))
+        const p = placeOfMatter(events, places, 'last')
+        if (p) { point = p; from = `step ${p.event} «${clip(events.find((e) => e.id === p.event)?.text, 60)}»`; event = p.event }
+      }
+    }
+    if (!point) fail(`no point for «${clip(name, 60)}»: ${one('step') ? 'that step' : 'no step of this file'} has a place on the map — the person marks it in the Mini App («📍 Отметить место» on the step, at that place), or give --point <lat,lon> when you know the place's coordinates`, 2)
+    const input = { thread: file.id, name, lat: point.lat, lon: point.lon, radius, words: words.join(' '), event, lang: LANG }
+    let r
+    if (kind === 'plan') {
+      const { placeNext } = await import('../lib/projects/next.mjs')
+      try { r = await placeNext(sql, CAL, file.id, input) } catch (e) { if (e instanceof NextRefused) fail(e.message, 2); throw e }
+    } else {
+      r = await addReminder(sql, { ...input, kind: 'note' })
+    }
+    const more = kind === 'plan'
+      ? ` · the matter's next contact is this place now${r.dropped ? ` (its time entry ${r.dropped} left the calendar)` : ''}${r.replaced ? ` · the earlier plan ${r.replaced} gave way` : ''}`
+      : ''
+    console.log(`===PROJECTS_NEAR=== ${r.reminder.id} · «${clip(r.reminder.name, 80)}» · ${far(radius)} · ${kind} · file ${file.id} «${clip(file.title, 60)}» · the point ${point.lat.toFixed(5)},${point.lon.toFixed(5)} from ${from}${more} — it fires once per visit when the person opens the Mini App within ${far(radius)} (no timer, no model); say it in one line, in their words: «напомню, когда будешь рядом с …»`)
+  } else if (cmd === 'near-list') {
+    const { far, listReminders } = await import('../lib/projects/near.mjs')
+    const thread = plain[0] ?? null
+    if (thread) await fileOrFail(thread, 'near-list [<file id>] [--all]')
+    const list = await listReminders(sql, { thread, all: has('all') })
+    console.log(`===PROJECTS_NEAR_LIST=== ${list.length} ${has('all') ? 'place reminder(s)' : 'armed place reminder(s)'}${thread ? ` of file ${thread}` : ''}`)
+    for (const r of list) {
+      const file = await getNode(sql, r.thread)
+      console.log(`· ${r.id} · «${clip(r.name, 60)}» · ${far(r.radius_m)} · ${r.kind} · ${r.state}${r.off_why ? ` (${r.off_why})` : ''} · fired ${r.fired_n}×${r.fired_at ? `, the last ${dateOf(r.fired_at)}` : ''} · file «${clip(file?.title ?? '—', 60)}» ${r.thread}\n  ${clip(r.words, 200)}`)
+    }
+  } else if (cmd === 'near-off') {
+    const [rid, ...why] = plain
+    const { getReminder, offReminders } = await import('../lib/projects/near.mjs')
+    const r = await getReminder(sql, rid)
+    if (!r) fail(`near-off <reminder id> ["<their words>"] — no place reminder «${clip(rid ?? '', 40)}» (npm run projects -- near-list)`, 2)
+    if (r.state !== 'armed') fail(`«${clip(r.name, 60)}» is off already (${r.off_why ?? 'off'})`, 2)
+    await offReminders(sql, { id: r.id, why: 'off' })
+    // a plan was the matter's next contact: its words leave the card, and the clock's safety line gives the file its check again
+    if (r.kind === 'plan') {
+      const f = await getNode(sql, r.thread)
+      if (f && f.next_step === clip(r.words, 300) && !f.next_entry) await setNext(sql, f.id, { step: null })
+    }
+    if (why.join(' ').trim()) await addEvent(sql, { thread: r.thread, kind: 'decided', text: why.join(' '), source })
+    console.log(`===PROJECTS_NEAR_OFF=== ${r.id} «${clip(r.name, 60)}» off · file ${r.thread}${r.kind === 'plan' ? ' — the matter has no next contact by place now: its check comes back by time within the hour, or set a time (next … --at)' : ''}`)
   } else if (cmd === 'step') {
     const [id, status] = plain
     const r = await setStep(sql, id, status, { got: one('got'), result: one('result') })
@@ -494,6 +577,8 @@ try {
     const plan = state === 'done' || state === 'cancelled' ? readSchedule(CAL) : null
     const off = plan ? switchOff(plan, { thread: r.id }) : []
     if (off.length) saveSchedule(CAL, plan)
+    // 918: done or cancelled ends the next contact by place; a note of a place outlives its matter («never order here» stays)
+    const places = plan ? await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: r.id, kinds: ['plan'], why: state }) : []
     // 914: opened (again) — a file that is not closed always holds a time: its check comes back when its own will not fire
     let back = ''
     if (state === 'open') {
@@ -501,7 +586,7 @@ try {
       const own = entryOf(readSchedule(CAL), file.next_entry)
       if (!own || own.enabled === false || timeLost(readSchedule(CAL), file)) back = ` · its check is on the clock again: ${whenOf(await armNow(file))} — ${CHECK_SAY}`
     }
-    console.log(`===PROJECTS_STATE=== ${r.id} → ${r.state}${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''}${back}`)
+    console.log(`===PROJECTS_STATE=== ${r.id} → ${r.state}${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''}${places.length ? ` · place plan off: ${places.join(', ')}` : ''}${back}`)
   } else if (cmd === 'quiet') {
     // 914 (Roma's approval, card 12ecf0d0): «не напоминай про …» — the file waits, quiet: every entry of it off, no next entry; nothing
     // re-arms it until a time is set again or it is opened
@@ -513,23 +598,27 @@ try {
       if (e instanceof NextRefused) fail(e.code === 'no-file' ? `quiet <file id> ["<their words>"] — no file «${clip(id, 40)}»` : e.message, 2)
       throw e
     }
-    const { file, off } = quiet
-    console.log(`===PROJECTS_QUIET=== ${file.id} «${clip(file.title, 80)}» → waiting, quiet${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''} — no check comes until a time is set again (next ${file.id} "<the step>" --at …) or it is opened (state ${file.id} open); tell the person in one line`)
+    const { file, off, places } = quiet
+    console.log(`===PROJECTS_QUIET=== ${file.id} «${clip(file.title, 80)}» → waiting, quiet${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''}${places.length ? ` · place reminders off: ${places.join(', ')}` : ''} — no check comes until a time is set again (next ${file.id} "<the step>" --at …) or it is opened (state ${file.id} open); tell the person in one line`)
   } else if (cmd === 'next') {
     const [id, ...words] = plain
     const step = words.join(' ')
     const when = atOf()
+    // 918: a time given, or the next step cleared, ends the next contact by place — a file has one next contact
+    const endPlan = async (fileId) => (await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: fileId, kinds: ['plan'], why: 'time' }))
+      .map((x) => ` · the place plan ${x} gave way`).join('')
     if (has('clear')) {
       const file = await getNode(sql, id)
       if (!file || file.kind !== 'file') fail(`no file «${id ?? ''}»`, 2)
+      const ended = await endPlan(file.id)
       if (file.state === 'done' || file.state === 'cancelled' || isQuiet(file)) {
         await setNext(sql, id, { step: null })
-        console.log(`===PROJECTS_NEXT=== ${id} · no next step · the file is ${isQuiet(file) ? 'quiet' : file.state}: no check`)
+        console.log(`===PROJECTS_NEXT=== ${id} · no next step · the file is ${isQuiet(file) ? 'quiet' : file.state}: no check${ended}`)
       } else {
         // 914: a file that is not closed always holds a time — its unfired next entry gives way to the check
         const before = file.next_entry
         const check = await armNow(file, null)
-        console.log(`===PROJECTS_NEXT=== ${id} · no next step · its check on the clock ${whenOf(check)} (calendar entry ${check.id}${before && before !== check.id ? `, replaced ${before}` : ''}) — a file that is not closed always holds a time; silence only by the person's word: quiet ${id}`)
+        console.log(`===PROJECTS_NEXT=== ${id} · no next step · its check on the clock ${whenOf(check)} (calendar entry ${check.id}${before && before !== check.id ? `, replaced ${before}` : ''})${ended} — a file that is not closed always holds a time; silence only by the person's word: quiet ${id}`)
       }
     } else if (when) {
       if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
@@ -537,7 +626,8 @@ try {
       const r = await planNext(sql, plan, id, { step, at: when, mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until') }, { events: catalogOf(CAL) })
       saveSchedule(CAL, plan)
       try { await setNext(sql, id, { step, entry: r.entry.id }) } catch (e) { rollback(plan, r.entry, r.dropped); throw e }
-      console.log(`===PROJECTS_NEXT=== ${id} · next: ${clip(step, 120)} · on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.dropped ? ` (replaced ${r.dropped.id})` : ''} — say the minute to the person in words`)
+      const ended = await endPlan(id)
+      console.log(`===PROJECTS_NEXT=== ${id} · next: ${clip(step, 120)} · on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.dropped ? ` (replaced ${r.dropped.id})` : ''}${ended} — say the minute to the person in words`)
     } else {
       const entryId = one('entry')
       if (entryId) {
@@ -555,7 +645,7 @@ try {
     const r = await setSummary(sql, id, words.join(' '))
     console.log(`===PROJECTS_SUMMARY=== ${r.id}`)
   } else if (cmd !== 'mirror') {
-    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | quiet | next | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
+    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | quiet | next | near | near-list | near-off | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
   }
 } catch (e) {
   fail(e.message, 2)
