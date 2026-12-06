@@ -57,6 +57,7 @@ import { catalogOf, elementDirOf, entryOf, parseAt, readSchedule, saveSchedule }
 import { CHECK_TIME, agenda, armChecks, bindExisting, defaultAt, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
 import { addEvent, addEventMedia, addFolder, addThread, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
+import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
 import { BUTTONS_MAX, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
@@ -501,20 +502,15 @@ try {
   } else if (cmd === 'quiet') {
     // 914 (Roma's approval, card 12ecf0d0): «не напоминай про …» — the file waits, quiet: every entry of it off, no next entry; nothing
     // re-arms it until a time is set again or it is opened
+    // 917-8: the same function as the Mini App's «Не напоминать» (lib/projects/next.mjs) — one rule for the button and the words
     const [id, ...why] = plain
-    const file = isId(id) ? await getNode(sql, id) : null
-    if (!file || file.kind !== 'file') fail(`quiet <file id> ["<their words>"] — no file «${clip(id ?? '', 40)}»`, 2)
-    if (file.state === 'done' || file.state === 'cancelled') fail(`the file «${clip(file.title, 80)}» is ${file.state} — a closed file is silent already`, 2)
-    const plan = readSchedule(CAL)
-    const off = switchOff(plan, { thread: file.id })
-    if (off.length) saveSchedule(CAL, plan)
-    try {
-      await setState(sql, file.id, 'waiting', why.join(' ') || 'quiet: no reminders until a time is set again')
-      await setNext(sql, file.id, { step: null, entry: null })
-    } catch (e) {
-      if (off.length) { for (const s of plan.schedules) if (off.includes(s.id)) s.enabled = true; saveSchedule(CAL, plan) }
+    if (!isId(id)) fail(`quiet <file id> ["<their words>"] — no file «${clip(id ?? '', 40)}»`, 2)
+    let quiet
+    try { quiet = await quietFile(sql, CAL, id, why.join(' ')) } catch (e) {
+      if (e instanceof NextRefused) fail(e.code === 'no-file' ? `quiet <file id> ["<their words>"] — no file «${clip(id, 40)}»` : e.message, 2)
       throw e
     }
+    const { file, off } = quiet
     console.log(`===PROJECTS_QUIET=== ${file.id} «${clip(file.title, 80)}» → waiting, quiet${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''} — no check comes until a time is set again (next ${file.id} "<the step>" --at …) or it is opened (state ${file.id} open); tell the person in one line`)
   } else if (cmd === 'next') {
     const [id, ...words] = plain

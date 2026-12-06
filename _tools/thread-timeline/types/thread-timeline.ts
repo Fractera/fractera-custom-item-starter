@@ -83,6 +83,22 @@ const firstClause = (s: string, max = 64) => {
   return one.length > max ? `${one.slice(0, max - 1).trimEnd()}…` : one
 }
 
+/** 1.3.0: the story label above a step's card (the mock Roma approved, Telegram 4004): the matter's oldest step is «how it started»,
+ *  every other its kind's label; an unknown kind is shown as written. */
+export function labelOf(s: TimelineStep, ui: ThreadTimelineUi, start: boolean): string {
+  if (start) return ui.labels.start
+  return ui.labels[s.kind as keyof StepKinds] ?? s.kind
+}
+
+/** 1.3.0: the points of a step's result — one per line, or split at «;» when it is one line; one point stays a paragraph (`[]` — none). */
+export function pointsOf(text: string | null | undefined): string[] {
+  const t = String(text ?? "").trim()
+  if (!t) return []
+  const lines = t.split(/\n+/).map((l) => l.replace(/^\s*(?:[-•*·]|\d+[.)])\s+/, "").trim()).filter(Boolean)
+  if (lines.length > 1) return lines
+  return t.split(/\s*;\s+/).map((l) => l.trim()).filter(Boolean)
+}
+
 /** The short line beside the status: a planned step on the clock — the clock brings it (proactivity, Roma 3624), with no time yet —
  *  that it has none; a step in progress — what came back so far; a done one — its result; otherwise the kind of the step. */
 export function shortLine(s: TimelineStep, ui: ThreadTimelineUi): string {

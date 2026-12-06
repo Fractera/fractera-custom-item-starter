@@ -31,6 +31,23 @@ export type TreeUi = {
   }
   /** 917: a step's place on the map (Roma, Telegram 4030) and «Отметить место» */
   map: { open: string; google: string; toChat: string; sent: string; failed: string; mark: string; marked: string; markFailed: string }
+  /** 917-8: the next contact's two buttons (the card Roma approved, Telegram 4004, 4056) and the window of «Другое время»; `moved` —
+   *  `{when}` the new minute in words, the step the matter keeps; `quieted` — the step «Не напоминать» leaves */
+  contact: {
+    other: string
+    quiet: string
+    title: string
+    text: string
+    soon: { hour: string; evening: string; tomorrow: string; days3: string; week: string }
+    own: string
+    cancel: string
+    save: string
+    saving: string
+    moved: string
+    quieted: string
+    failed: string
+    past: string
+  }
   sortLabel: string
   /** 917: the four orders of every screen (Roma, Telegram 4032) */
   sorts: { actual: string; last: string; popular: string; near: string }
@@ -177,6 +194,21 @@ const en: ProjectsUi = {
     },
     map: { open: "On the map", google: "Google Maps", toChat: "Send the place to the chat", sent: "The place is in the chat — Telegram opens it in your maps.", failed: "The place was not sent. Try once more.", mark: "Mark the place here", marked: "The place of this step is marked.", markFailed: "No point: allow this bot your location." },
     sortLabel: "Order",
+    contact: {
+      other: "Another time",
+      quiet: "Don't remind",
+      title: "When shall I ask again?",
+      text: "Pick a minute: I will remind you of this matter in Telegram.",
+      soon: { hour: "In an hour", evening: "Tonight at 19:00", tomorrow: "Tomorrow at 10:00", days3: "In 3 days, at 10:00", week: "In a week, at 10:00" },
+      own: "My own time",
+      cancel: "Cancel",
+      save: "Save",
+      saving: "Saving…",
+      moved: "Another time: {when}",
+      quieted: "No more reminders until a new time",
+      failed: "It did not work. Try once more.",
+      past: "That minute has passed: pick one ahead.",
+    },
     sorts: { actual: "Current", last: "Latest", popular: "Popular", near: "Nearby" },
     failed: "The list did not load. Open the screen again — your data is safe.",
     empty: "Nothing here yet. Press «Add» or tell the agent in the chat — it creates a folder or a chat here.",
@@ -287,6 +319,21 @@ const ru: ProjectsUi = {
     },
     map: { open: "На карте", google: "Google Карты", toChat: "Прислать место в чат", sent: "Место в чате — Telegram откроет его в твоих картах.", failed: "Место не отправилось. Попробуй ещё раз.", mark: "Отметить место здесь", marked: "Место этого шага отмечено.", markFailed: "Нет точки: разреши этому боту геопозицию." },
     sortLabel: "Порядок",
+    contact: {
+      other: "Другое время",
+      quiet: "Не напоминать",
+      title: "Когда спросить снова?",
+      text: "Выбери минуту — я напомню об этом деле в Telegram.",
+      soon: { hour: "Через час", evening: "Сегодня в 19:00", tomorrow: "Завтра в 10:00", days3: "Через 3 дня, в 10:00", week: "Через неделю, в 10:00" },
+      own: "Своё время",
+      cancel: "Отмена",
+      save: "Сохранить",
+      saving: "Сохраняю…",
+      moved: "Другое время: {when}",
+      quieted: "Больше не напоминать — до нового времени",
+      failed: "Не получилось. Попробуй ещё раз.",
+      past: "Эта минута уже прошла — выбери впереди.",
+    },
     sorts: { actual: "Актуальные", last: "Последние", popular: "Популярные", near: "Рядом" },
     failed: "Список не загрузился. Откройте экран снова — данные на месте.",
     empty: "Здесь пока пусто. Нажмите «Добавить» или скажите агенту в чате — он заведёт здесь папку или чат.",

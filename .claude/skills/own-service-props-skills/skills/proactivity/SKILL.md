@@ -62,7 +62,9 @@ Never a sale, a link to buy, a push, a guilt; never two footnotes; never in a me
   (2) `event <id> decided "<what was chosen, one line>" --task "<what was asked>" --got "<the ways you gave>" --result "<the choice,
   what to buy, the steps>"` — the whole talk, readable when opened; (3) the next contact (`next … --at` when they named a time). Never
   their last words pasted as the file's text. The card of the next contact stands on top of the timeline by itself, drawn by code
-  from the calendar; the rows above the file show it in their marks (red overdue, orange in progress, green done).
+  from the calendar; the rows above the file show it in their marks (red overdue, orange in progress, green done). Its two buttons
+  are the person's own (917-8): «Другое время» moves that minute, «Не напоминать» makes the file quiet — each press stays in the
+  file as a decided step; read it in `brief` and never ask again what they chose there.
 - **Every step has a place** (node step 917; the owner of the node, Telegram 4026: «все события … связаны с географической точкой»).
   The person names where — «на встрече в кафе La Tapería», «в Леруа» — `--place "<their words>"` on that `add` or `event`; its point
   comes by itself from the Mini App's track (the step's time against where they were). You never get a point in the chat: Telegram's

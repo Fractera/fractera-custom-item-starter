@@ -1159,6 +1159,12 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --tg-tile-indigo: #6366f1;
   --tg-tile-red: #ef4444;
   --tg-tile-gray: #8e8e93;
+  /* 917-8 (the matter card Roma approved, Telegram 4004, 4056): the timeline tool names roles, the Mini App gives them its tiles — the
+     same green, orange and red as the status marks of Projects (916); planned steps wait in gray. */
+  --timeline-done: var(--tg-tile-green);
+  --timeline-active: var(--tg-tile-orange);
+  --timeline-planned: var(--tg-tile-gray);
+  --timeline-late: var(--tg-tile-red);
 }
 .dark:has([data-tg-app]) {
   --tg-page: var(--background);

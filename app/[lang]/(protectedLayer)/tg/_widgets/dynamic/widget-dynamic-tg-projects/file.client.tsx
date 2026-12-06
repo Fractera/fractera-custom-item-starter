@@ -10,6 +10,8 @@
 // показан просто диалог»): «Артефакты» with none keeps the dialog and says so; with one it opens that artifact's page; with several it
 // unfolds their list, each opening its own page. The data comes from the tree's door after the screen. 916 (Roma, Telegram 3994): an
 // open matter's next contact — its time from the calendar, its words the file's next step — stands on top of the timeline, by code.
+// 917-8 (the card Roma approved, Telegram 4004, its look asked again in 4056): that card carries the mock's two buttons — «Другое время»
+// and «Не напоминать» (next.client.tsx); the way to the chat stays at the bottom of every opened step (3650).
 
 import Link from "next/link"
 import { ChevronDown, ChevronRight, FileText } from "lucide-react"
@@ -24,6 +26,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { TgRowView } from "../../../_components/tg-row"
 import { TgToChat, useInsideTelegram } from "../../../_components/tg-to-chat.client"
 import type { Numbers, TreeArtifact, TreeFile, TreeStep } from "../../../_libs/threads"
+import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
+import { useNextContact } from "./next.client"
 import { TgNumbers } from "./numbers.client"
 import { TgMarkPlace, TgStepMap } from "./step-place.client"
 import type { TreeUi } from "./ui.i18n"
@@ -69,8 +73,8 @@ function Artifacts({ list, href, lang, ui }: { list: TreeArtifact[] | null; href
   )
 }
 
-export function TgFile({ lang, at, path, href, ui, timeline, toChat }: {
-  lang: string; at: string; path: string[]; href: string; ui: TreeUi; timeline: ThreadTimelineUi; toChat: string
+export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }: {
+  lang: string; at: string; path: string[]; href: string; ui: TreeUi; timeline: ThreadTimelineUi; toChat: string; dialogUi: AppDialogUi
 }) {
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
@@ -105,6 +109,9 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat }: {
   ), [toChat, lang, path, href, thread, inside, ui.map, load])
   // 917 (Roma 4030): a step's place on the map — Google Maps, or Telegram's own place in the chat
   const placeAction = useCallback((s: TimelineStep) => <TgStepMap inside={inside} lang={lang} step={s} ui={ui.map} />, [inside, lang, ui.map])
+  // 917-8: the next contact's «Другое время» and «Не напоминать»; a press that worked reloads the matter
+  const reload = useCallback(() => { load() }, [load])
+  const contact = useNextContact({ file: data?.file.id ?? null, lang, ui: ui.contact, dialogUi, onDone: reload })
 
   return (
     <div className="flex flex-col gap-5" data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"}>
@@ -119,11 +126,13 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat }: {
           mediaSrc={mediaSrc}
           placeAction={placeAction}
           next={data?.file.late ? { at: data.file.late, text: data.file.nextStep, late: true, again: data.file.soon } : data?.file.soon ? { at: data.file.soon, text: data.file.nextStep } : null}
-          nextAction={inside ? <TgToChat compact hint="" label={toChat} lang={lang} section={{ path, href, thread }} /> : undefined}
+          nextAction={contact.error ? <Alert data-block="tg-file-next-failed" variant="destructive"><AlertDescription>{contact.error}</AlertDescription></Alert> : undefined}
+          nextActions={contact.actions}
           steps={data?.steps ?? null}
           ui={timeline}
         />
       )}
+      {contact.dialog}
     </div>
   )
 }

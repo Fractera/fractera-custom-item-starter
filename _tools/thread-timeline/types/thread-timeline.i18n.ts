@@ -41,6 +41,8 @@ export type ThreadTimelineUi = {
   next: { label: string; late: string; again: string; yesterday: string; today: string; tomorrow: string; noWords: string }
   /** 917: a step's place with no name — a point only */
   placeUnnamed: string
+  /** 1.3.0 (the card Roma approved, Telegram 4004, 4056): the story label above a step — `start` for the matter's oldest step, else by kind */
+  labels: StepKinds & { start: string }
 }
 
 const UI: Record<"en" | "ru", ThreadTimelineUi> = {
@@ -64,6 +66,7 @@ const UI: Record<"en" | "ru", ThreadTimelineUi> = {
     schemeLabel: "The diagram of «{title}»",
     next: { label: "Next contact", late: "Overdue", again: "I will ask again {when}", yesterday: "yesterday", today: "today", tomorrow: "tomorrow", noWords: "I will ask how it is going" },
     placeUnnamed: "the place is marked",
+    labels: { start: "How it started", said: "You said", found: "What we found", decided: "What we decided", sent: "Sent", reply: "Reply", reminder: "Reminder", done: "Done", cancelled: "Cancelled" },
     yesterday: "yesterday",
   },
   ru: {
@@ -86,6 +89,7 @@ const UI: Record<"en" | "ru", ThreadTimelineUi> = {
     schemeLabel: "Схема ветки «{title}»",
     next: { label: "Следующий контакт", late: "Просрочено", again: "Спрошу снова: {when}", yesterday: "вчера", today: "сегодня", tomorrow: "завтра", noWords: "Спрошу, как продвигается" },
     placeUnnamed: "место отмечено",
+    labels: { start: "С чего началось", said: "Вы сказали", found: "Что нашли", decided: "Что решили", sent: "Отправлено", reply: "Ответ", reminder: "Напоминание", done: "Готово", cancelled: "Отменено" },
     yesterday: "вчера",
   },
 }
