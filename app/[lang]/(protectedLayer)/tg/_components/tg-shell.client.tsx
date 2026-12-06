@@ -120,7 +120,7 @@ function Category({ item, slug, href, onGo }: { item: TgItem; slug: string; href
       <CollapsibleTrigger className={cn(ROW, "w-full text-left", item.slug === slug && CURRENT)}>
         <Tile icon={item.icon} on={open} />
         <span className="min-w-0 flex-1 font-medium text-[15px] leading-tight">{item.title}</span>
-        {kids.length ? <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-muted px-1.5 font-medium text-muted-foreground text-xs tabular-nums">{kids.length}</span> : null}
+        {/* 918 (Roma, Telegram 4113): no count here — the number of sections told nothing, a live count would cost a request on every opening */}
         {open ? <ChevronDown className="size-[18px] text-muted-foreground" /> : <ChevronRight className="size-[18px] text-muted-foreground" />}
       </CollapsibleTrigger>
       <CollapsibleContent data-block="dx0li" className={BRANCH}>
