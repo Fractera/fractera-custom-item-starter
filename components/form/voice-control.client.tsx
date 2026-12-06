@@ -122,12 +122,12 @@ export function VoiceControl({
       onPointerLeave={v.stop}
       onPointerCancel={v.stop}
       className={
-        (variant === "textarea" ? "h-10 w-full justify-center gap-2 " : "h-10 px-3 ") +
+        (variant === "textarea" ? "h-10 w-full min-w-0 justify-center gap-2 overflow-hidden " : "h-10 px-3 ") +
         (v.recording ? "border-recording/50 text-recording" : "")
       }
     >
       <MicIcon off={!v.supported} />
-      {variant === "textarea" ? <>{v.busy ? L.transcribing : v.recording ? L.recording : L.mic}<span data-voice-model className="font-mono text-[10px] font-normal text-muted-foreground">{v.model}</span></> : null}
+      {variant === "textarea" ? <>{v.busy ? L.transcribing : v.recording ? L.recording : L.mic}<span data-voice-model className="min-w-0 truncate font-mono text-[10px] font-normal text-muted-foreground">{v.model}</span></> : null}
     </Button>
     </TooltipTrigger><TooltipContent className="max-w-xs">{v.supported ? L.tipOk : L.tipInsecure} · <span className="font-mono">{v.model}</span></TooltipContent></Tooltip></TooltipProvider>
   )

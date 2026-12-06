@@ -13,8 +13,9 @@ import { Button } from "@/components/ui/button"
 import { Small } from "@/components/ui/typography"
 import { cn } from "@/lib/utils"
 import type { TgWaitUi } from "./tg-wait.i18n"
+import { TgWaitAnswer, type WaitFile } from "./tg-wait-answer.client"
 
-export type WaitAsk = { id: string; text: string; at: string; why: string | null; hint: string | null; href: string | null; copy: string | null; secret: { kind: string; name?: string; where?: string | null } | null; claimedAt: string | null; again: string | null }
+export type WaitAsk = { id: string; text: string; at: string; why: string | null; hint: string | null; href: string | null; copy: string | null; secret: { kind: string; name?: string; where?: string | null } | null; claimedAt: string | null; again: string | null ; answer?: boolean; reply?: string | null; files?: WaitFile[] }
 export type WaitNotice = { id: string; at: string; who: string | null; kind: string; text: string }
 type Win = { kind: "ask" | "notice"; id: string } | null
 
@@ -30,20 +31,25 @@ export function TgWait({ lang, ui, dialogUi, asks, notices, reload, title }: { l
   const [win, setWin] = useState<Win>(null)
   const [msg, setMsg] = useState("")
   const [busy, setBusy] = useState(false)
+  // 918-8 (Roma 4102): the standard form of the open card — its comment and files, fresh for each card
+  const [text, setText] = useState("")
+  const [files, setFiles] = useState<WaitFile[]>([])
   useEffect(() => {
     const m = /^(ask|notice):([a-f0-9]{8})$/.exec(new URLSearchParams(window.location.search).get("open") ?? "")
     if (m) setWin({ kind: m[1] as "ask" | "notice", id: m[2] })
   }, [])
   const hm = (iso: string) => { try { return new Date(iso).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) } catch { return iso } }
-  const act = async (body: Record<string, string>) => {
+  const act = async (body: Record<string, unknown>) => {
     setBusy(true); setMsg("")
     try {
       const r = await fetch(`/${lang}/tg/api/agent`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, lang }) })
-      return (await r.json().catch(() => null)) as { ok?: boolean; reason?: string; claimed?: boolean; url?: string } | null
+      return (await r.json().catch(() => null)) as { ok?: boolean; reason?: string; claimed?: boolean; url?: string; file?: WaitFile } | null
     } finally { setBusy(false) }
   }
   const ask = win?.kind === "ask" ? asks.find((a) => a.id === win.id) ?? null : null
   const note = win?.kind === "notice" ? notices.find((n) => n.id === win.id) ?? null : null
+  const openId = ask?.id ?? null
+  useEffect(() => { setText(ask?.reply ?? ""); setFiles(ask?.files ?? []) }, [openId]) // eslint-disable-line react-hooks/exhaustive-deps
   const close = (done = false) => { setWin(null); setMsg(done ? ui.closed : ""); reload() }
   const tile = (a: WaitAsk, many: boolean) => {
     const k = kindOf(a)
@@ -106,7 +112,12 @@ export function TgWait({ lang, ui, dialogUi, asks, notices, reload, title }: { l
                   {ask.copy ? <Button onClick={() => { void navigator.clipboard.writeText(ask.copy ?? "").then(() => setMsg(ui.copied)) }} size="sm" type="button" variant="outline">{ui.copy}</Button> : null}
                   {ask.href ? <Button onClick={() => window.open(ask.href ?? "", "_blank")} type="button" variant="outline">{ui.actPage}</Button> : null}
                   {ask.again ? <Small data-block="tgw16" className="text-destructive">{ui.againWas}: {ask.again}</Small> : null}
-                  <Button disabled={busy || !!ask.claimedAt} onClick={async () => { const d = await act({ act: "done", id: ask.id }); if (d?.ok && !d.claimed) close(true); else if (d?.ok) reload(); else setMsg(fill(ui.failed, { reason: d?.reason ?? "?" })) }} type="button">{ask.claimedAt ? ui.checking : ui.actClaim}</Button>
+                  {ask.claimedAt ? null : <TgWaitAnswer act={act} answer={ask.answer === true} busy={busy} files={files} id={ask.id} lang={lang} onFiles={setFiles} onText={setText} text={text} ui={ui} />}
+                  <Button disabled={busy || !!ask.claimedAt} onClick={async () => {
+                    if (ask.answer && !text.trim() && !files.length) { setMsg(ui.answerEmpty); return }
+                    const d = await act({ act: "done", id: ask.id, reply: text })
+                    if (d?.ok && !d.claimed) close(true); else if (d?.ok) reload(); else setMsg(fill(ui.failed, { reason: d?.reason ?? "?" }))
+                  }} type="button">{ask.claimedAt ? ui.checking : ask.answer ? ui.actAnswer : ui.actClaim}</Button>
                   <Small data-block="tgw17">{ui.claimNote}</Small>
                 </>
               )}

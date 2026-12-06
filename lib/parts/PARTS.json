@@ -172,18 +172,18 @@
         "en": "Paste into the terminal",
         "ru": "Вставка в терминал"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "parts": [
         {
           "id": "voice-control",
-          "version": "1.1.1"
+          "version": "1.1.2"
         }
       ],
       "scope": "panel",
       "source": {
         "from": "core",
         "tool": "tool-terminal-paste",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "bodyHash": "2dd1ccbcb0edc713"
       },
       "what": {
@@ -367,7 +367,7 @@
         "en": "Voice input control",
         "ru": "Голосовой ввод"
       },
-      "version": "1.1.1",
+      "version": "1.1.2",
       "parts": [
         {
           "id": "tool-voice-input",
@@ -403,14 +403,16 @@
         "openai-key"
       ],
       "internal": true,
+      "bodyHash": "c2d567f00771ed97",
       "source": {
         "from": "core",
         "tool": "voice-control",
-        "version": "1.1.1",
-        "bodyHash": "55ab7393fd06cf88"
+        "version": "1.1.2",
+        "bodyHash": "c2d567f00771ed97"
       },
       "usedBy": [
-        "_tools/terminal-paste/client/terminal-paste-dialog.client.tsx"
+        "_tools/terminal-paste/client/terminal-paste-dialog.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx"
       ],
       "body": [
         "components/form/mic-icon.tsx",
@@ -423,8 +425,7 @@
         "components/ui/textarea",
         "components/ui/tooltip",
         "components/ui/typography"
-      ],
-      "bodyHash": "55ab7393fd06cf88"
+      ]
     },
     {
       "id": "access-gate",
@@ -938,6 +939,7 @@
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-home-agent.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-row.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/marks.client.tsx",
@@ -1004,6 +1006,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-intro.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-model-pick.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-to-chat.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/dials.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/open-browser.client.tsx",
@@ -1384,6 +1387,7 @@
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/server-table-tools.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-add-item.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx",
         "components/agent-kit/client/claude-subscription.client.tsx",
@@ -2029,6 +2033,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-home-agent.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-list.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-search.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/dials.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/growth.tsx",

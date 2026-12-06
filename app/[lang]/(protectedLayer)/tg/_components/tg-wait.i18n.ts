@@ -4,6 +4,9 @@ export type TgWaitUi = {
   notices: string; kinds: Record<"key" | "link" | "ask" | "cmd", string>; nkinds: Record<string, string>
   actKey: string; actOpen: string; actClaim: string; actPage: string; checking: string; claimNote: string; againWas: string
   copy: string; copied: string; keyLead: string; keyWhere: string; keyInBot: string; understood: string; closed: string; failed: string
+  /** 918-8 (Roma, Telegram 4102): every card's standard form — a comment, the voice, photos and documents */
+  answerLabel: string; commentLabel: string; answerHint: string; commentHint: string; actAnswer: string; answerEmpty: string
+  attach: string; removeFile: string; filesMax: string; fileTooBig: string; fileFailed: string
 }
 
 const en: TgWaitUi = {
@@ -14,6 +17,10 @@ const en: TgWaitUi = {
   copy: "Copy", copied: "Copied", keyLead: "The key goes straight into the node's secure form — past the chat, past the agents; no model ever sees it.",
   keyWhere: "Where to get it", keyInBot: "Open the form with «🔒 Enter here, in Telegram» under the bot's message — this Mini App was opened too long ago.",
   understood: "Got it", closed: "✓ Done — the card is closed", failed: "Not done: {reason}",
+  answerLabel: "Your answer", commentLabel: "A comment — if you wish", answerHint: "Write or dictate the answer — it reaches the agent with the press",
+  commentHint: "Write, dictate or attach a file — it reaches the agent with the press", actAnswer: "Send the answer",
+  answerEmpty: "Write the answer or attach a file first.", attach: "Attach a photo or a document", removeFile: "Remove {name}",
+  filesMax: "Five files at most.", fileTooBig: "«{name}» is larger than 7 MB.", fileFailed: "«{name}» was not attached: {reason}",
 }
 
 const ru: TgWaitUi = {
@@ -24,6 +31,10 @@ const ru: TgWaitUi = {
   copy: "Скопировать", copied: "Скопировано", keyLead: "Ключ уйдёт прямо в защищённую форму узла — мимо чата и мимо агентов, ни одна модель его не видит.",
   keyWhere: "Где взять", keyInBot: "Откройте форму кнопкой «🔒 Ввести здесь, в Telegram» под сообщением бота: это мини-приложение открыто слишком давно.",
   understood: "Понятно", closed: "✓ Готово — карточка закрыта", failed: "Не получилось: {reason}",
+  answerLabel: "Ваш ответ", commentLabel: "Комментарий — по желанию", answerHint: "Напишите или надиктуйте ответ — он придёт агенту вместе с нажатием",
+  commentHint: "Напишите, надиктуйте или приложите файл — придёт агенту вместе с нажатием", actAnswer: "Отправить ответ",
+  answerEmpty: "Сначала напишите ответ или приложите файл.", attach: "Приложить фото или документ", removeFile: "Убрать {name}",
+  filesMax: "Не больше пяти файлов.", fileTooBig: "«{name}» больше 7 МБ.", fileFailed: "«{name}» не приложен: {reason}",
 }
 
 const ALL: Record<string, TgWaitUi> = { en, ru }

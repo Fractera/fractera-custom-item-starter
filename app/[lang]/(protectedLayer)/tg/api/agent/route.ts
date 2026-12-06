@@ -35,13 +35,14 @@ export async function POST(req: NextRequest) {
   const core = coreUrl()
   const key = process.env.SETTINGS_SECRET?.trim()
   if (!core || !key) return NextResponse.json({ ok: false, reason: "no-core" }, { status: 503, headers: NO_STORE })
-  const body = (await req.json().catch(() => null)) as { model?: unknown; effort?: unknown; act?: unknown; id?: unknown; lang?: unknown } | null
+  const body = (await req.json().catch(() => null)) as { model?: unknown; effort?: unknown; act?: unknown; id?: unknown; lang?: unknown; reply?: unknown; file?: unknown; name?: unknown } | null
   // 893-9 (core step; the owner of the node, 2026-12-02: «задача не может быть оценена как завершенное если она не имеет те же самые
   // инструменты для кастомных элементов»): a card's act — «Я выполнил — проверить» (done), «Понятно» (seen), the key's secure form (entry);
-  // the core acts only on THIS element's own cards (its key names it)
+  // the core acts only on THIS element's own cards (its key names it); 918-8: the card's standard form rides along — the comment
+  // (`reply`) with «done», a file (`file`, base64 ≤ 7 MB) or its removal (`name`)
   if (typeof body?.act === "string") {
     try {
-      const r = await fetch(`${core}/api/node/my-agent`, { method: "POST", headers: { "x-node-key": key, "content-type": "application/json" }, body: JSON.stringify({ act: body.act, id: body.id, lang: body.lang }), cache: "no-store", signal: AbortSignal.timeout(15_000) })
+      const r = await fetch(`${core}/api/node/my-agent`, { method: "POST", headers: { "x-node-key": key, "content-type": "application/json" }, body: JSON.stringify({ act: body.act, id: body.id, lang: body.lang, reply: body.reply, file: body.file, name: body.name }), cache: "no-store", signal: AbortSignal.timeout(15_000) })
       const b = (await r.json().catch(() => null)) as Record<string, unknown> | null
       return NextResponse.json(b ?? { ok: false, reason: `core-${r.status}` }, { status: r.status, headers: NO_STORE })
     } catch {
