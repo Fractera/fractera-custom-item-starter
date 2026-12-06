@@ -38,7 +38,7 @@ export type ThreadTimelineUi = {
   schemeLabel: string
   yesterday: string
   /** 916 (Roma, Telegram 3994): the card on top of an open matter — its next contact from the calendar */
-  next: { label: string; late: string; again: string; yesterday: string; today: string; tomorrow: string; noWords: string }
+  next: { label: string; late: string; again: string; yesterday: string; today: string; tomorrow: string; noWords: string; place: string }
   /** 917: a step's place with no name — a point only */
   placeUnnamed: string
   /** 1.3.0 (the card Roma approved, Telegram 4004, 4056): the story label above a step — `start` for the matter's oldest step, else by kind */
@@ -64,7 +64,7 @@ const UI: Record<"en" | "ru", ThreadTimelineUi> = {
     branches: { one: "{n} branch", few: "{n} branches", many: "{n} branches", other: "{n} branches" },
     steps: { one: "{n} step", few: "{n} steps", many: "{n} steps", other: "{n} steps" },
     schemeLabel: "The diagram of «{title}»",
-    next: { label: "Next contact", late: "Overdue", again: "I will ask again {when}", yesterday: "yesterday", today: "today", tomorrow: "tomorrow", noWords: "I will ask how it is going" },
+    next: { label: "Next contact", late: "Overdue", again: "I will ask again {when}", yesterday: "yesterday", today: "today", tomorrow: "tomorrow", noWords: "I will ask how it is going", place: "by place" },
     placeUnnamed: "the place is marked",
     labels: { start: "How it started", said: "You said", found: "What we found", decided: "What we decided", sent: "Sent", reply: "Reply", reminder: "Reminder", done: "Done", cancelled: "Cancelled" },
     yesterday: "yesterday",
@@ -87,7 +87,7 @@ const UI: Record<"en" | "ru", ThreadTimelineUi> = {
     branches: { one: "{n} ветка", few: "{n} ветки", many: "{n} веток", other: "{n} ветки" },
     steps: { one: "{n} шаг", few: "{n} шага", many: "{n} шагов", other: "{n} шага" },
     schemeLabel: "Схема ветки «{title}»",
-    next: { label: "Следующий контакт", late: "Просрочено", again: "Спрошу снова: {when}", yesterday: "вчера", today: "сегодня", tomorrow: "завтра", noWords: "Спрошу, как продвигается" },
+    next: { label: "Следующий контакт", late: "Просрочено", again: "Спрошу снова: {when}", yesterday: "вчера", today: "сегодня", tomorrow: "завтра", noWords: "Спрошу, как продвигается", place: "по месту" },
     placeUnnamed: "место отмечено",
     labels: { start: "С чего началось", said: "Вы сказали", found: "Что нашли", decided: "Что решили", sent: "Отправлено", reply: "Ответ", reminder: "Напоминание", done: "Готово", cancelled: "Отменено" },
     yesterday: "вчера",

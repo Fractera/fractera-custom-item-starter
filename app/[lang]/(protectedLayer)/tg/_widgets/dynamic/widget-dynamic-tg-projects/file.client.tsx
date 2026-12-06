@@ -11,7 +11,8 @@
 // unfolds their list, each opening its own page. The data comes from the tree's door after the screen. 916 (Roma, Telegram 3994): an
 // open matter's next contact — its time from the calendar, its words the file's next step — stands on top of the timeline, by code.
 // 917-8 (the card Roma approved, Telegram 4004, its look asked again in 4056): that card carries the mock's two buttons — «Другое время»
-// and «Не напоминать» (next.client.tsx); the way to the chat stays at the bottom of every opened step (3650).
+// and «Не напоминать» (next.client.tsx); the way to the chat stays at the bottom of every opened step (3650). 918: a matter whose next
+// contact is a PLACE shows the timeline's third face — «когда будешь рядом» with the place and its circle (tool 1.4.0).
 
 import Link from "next/link"
 import { ChevronDown, ChevronRight, FileText } from "lucide-react"
@@ -27,6 +28,7 @@ import { TgRowView } from "../../../_components/tg-row"
 import { TgToChat, useInsideTelegram } from "../../../_components/tg-to-chat.client"
 import type { Numbers, TreeArtifact, TreeFile, TreeStep } from "../../../_libs/threads"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
+import { far } from "@/lib/projects/geo.mjs"
 import { useNextContact } from "./next.client"
 import { TgNumbers } from "./numbers.client"
 import { TgMarkPlace, TgStepMap } from "./step-place.client"
@@ -125,7 +127,8 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
           lang={lang}
           mediaSrc={mediaSrc}
           placeAction={placeAction}
-          next={data?.file.late ? { at: data.file.late, text: data.file.nextStep, late: true, again: data.file.soon } : data?.file.soon ? { at: data.file.soon, text: data.file.nextStep } : null}
+          next={data?.file.nextPlace ? { at: null, text: data.file.nextStep, place: { name: data.file.nextPlace.name, radius: far(data.file.nextPlace.radius, lang) } }
+            : data?.file.late ? { at: data.file.late, text: data.file.nextStep, late: true, again: data.file.soon } : data?.file.soon ? { at: data.file.soon, text: data.file.nextStep } : null}
           nextAction={contact.error ? <Alert data-block="tg-file-next-failed" variant="destructive"><AlertDescription>{contact.error}</AlertDescription></Alert> : undefined}
           nextActions={contact.actions}
           steps={data?.steps ?? null}

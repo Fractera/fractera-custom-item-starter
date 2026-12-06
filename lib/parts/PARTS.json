@@ -232,7 +232,7 @@
         "en": "Chat timeline",
         "ru": "Хронология чата"
       },
-      "version": "1.3.1",
+      "version": "1.4.1",
       "parts": [
         {
           "id": "tool-flow-view",
@@ -243,14 +243,14 @@
       "source": {
         "from": "core",
         "tool": "tool-thread-timeline",
-        "version": "1.3.1",
-        "bodyHash": "3174ddaf1278b7b8"
+        "version": "1.4.1",
+        "bodyHash": "8719c3823f525e4a"
       },
       "what": {
         "en": "The steps of a chat (a thread) as cards, newest on top — the look Roma approved for a matter: each card with a dot of its status colour and its story label («how it started» for the oldest, «what we decided», «you said» …) and its time on the right, the title, what came back as a paragraph and the result as points, its photos and videos, its place, and its status at the bottom; a fold opens the whole text, the task and what the place offers. A step's branch is listed inside its card; a branch deeper than one level is drawn as a diagram on «Diagram». An open matter's next contact stands on top, tinted and ringed, the day large, with the caller's buttons. Used by the custom template's Telegram Mini App for its matters.",
         "ru": "Шаги чата (треда) карточками, новые сверху — вид, который Рома одобрил для дела: у каждой карточки точка цвета статуса и метка истории («С чего началось» у самого раннего, «Что решили», «Вы сказали» …) и время справа, заголовок, полученное абзацем и итог пунктами, фото и видео шага, его место и статус внизу; раскрытие показывает весь текст, задачу и то, что предлагает место. Ветка шага идёт внутри его карточки; ветка глубже одного уровня рисуется схемой по кнопке «Схема». Следующий контакт открытого дела стоит сверху: тонированный, в рамке, день крупно, с кнопками вызывающего. Используется мини-приложением Telegram кастомного шаблона для его дел."
       },
-      "how": "ThreadTimeline takes steps (null while loading), the language, the words (threadTimelineUi(lang), resolved on the server and handed in as a prop) and an optional action — what an opened step offers at its end, e.g. a way to the chat about it; className is the surface of every card (the place's own card colour). The rules are pure (types/thread-timeline.ts): branchesOf (roots and branches, newest first; an unknown parent makes a root), depthBelow, subtreeOf, labelOf (the story label), pointsOf (a result's points: by line, or at «;»), shortLine. Times are the person's own clock (types/when.ts: whenOf, stampOf, soonOf, bigDayOf). The diagram is the tool flow-view, loaded lazily on the press. `next` ({ at, text, late?, again? }) draws the next contact on top; `nextActions` ([{ id, label, onPress, busy? }]) its buttons in one row, `nextAction` any other node at its end; `mediaSrc(id)` — where a step's photos and videos are read from; `step.place` ({ name, lat, lon }) is a line with a pin, `placeAction(step)` what it offers. Colours are roles, never colours (client/tone.ts): a place maps `--timeline-done|active|planned|late` to its tokens, else the theme answers (text, accent, muted text, alarm).",
+      "how": "ThreadTimeline takes steps (null while loading), the language, the words (threadTimelineUi(lang), resolved on the server and handed in as a prop) and an optional action — what an opened step offers at its end, e.g. a way to the chat about it; className is the surface of every card (the place's own card colour). The rules are pure (types/thread-timeline.ts): branchesOf (roots and branches, newest first; an unknown parent makes a root), depthBelow, subtreeOf, labelOf (the story label), pointsOf (a result's points: by line, or at «;»), shortLine. Times are the person's own clock (types/when.ts: whenOf, stampOf, soonOf, bigDayOf). The diagram is the tool flow-view, loaded lazily on the press. `next` ({ at, text, late?, again?, place? }) draws the next contact on top — 1.4.0: `place` ({ name, radius }, `at` null) is its third face, a contact by place: the name large, the circle in the tone, «by place» on the right; `nextActions` ([{ id, label, onPress, busy? }]) its buttons in one row, `nextAction` any other node at its end; `mediaSrc(id)` — where a step's photos and videos are read from; `step.place` ({ name, lat, lon }) is a line with a pin, `placeAction(step)` what it offers. Colours are roles, never colours (client/tone.ts): a place maps `--timeline-done|active|planned|late` to its tokens, else the theme answers (text, accent, muted text, alarm).",
       "words": {
         "en": [
           "thread-timeline",
@@ -296,7 +296,7 @@
         "components/ui/typography",
         "lib/utils"
       ],
-      "bodyHash": "3174ddaf1278b7b8"
+      "bodyHash": "8719c3823f525e4a"
     },
     {
       "id": "tool-voice-input",

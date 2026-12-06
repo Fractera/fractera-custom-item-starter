@@ -12,6 +12,7 @@ import { addFolder, addThread, briefOf, children, eventMediaType, fileNumbers, f
 import { artifactOfMedia, getArtifact, listArtifacts } from "@/lib/projects/artifacts.mjs"
 import { fileMarks, sumMarks } from "@/lib/projects/marks.mjs"
 import { distanceM, placeOfMatter, placesOfEvents } from "@/lib/projects/places.mjs"
+import { placeNextOf } from "@/lib/projects/near.mjs"
 import type { ArtifactView } from "@/lib/artifacts/types"
 import raw from "../_data/projects.json"
 import { DEFAULT_SORT, orderKeys, type RowStats, SORT_KEYS, type SortKey } from "./sort-order"
@@ -30,7 +31,9 @@ export type TreeRow = { id: string; kind: "folder" | "file"; title: string; when
 /** A step of a file — the shape the timeline tool draws (912-3). */
 export type TreeStep = TimelineStep
 /** 916: `late` — the minute of its next step when that minute passed undone (the file is overdue); `soon` — the next minute ahead. */
-export type TreeFile = { id: string; title: string; state: string; summary: string; nextStep: string | null; soon: number | null; late: number | null }
+export type TreeFile = { id: string; title: string; state: string; summary: string; nextStep: string | null; soon: number | null; late: number | null
+  /** 918: the next contact BY PLACE — the file's armed plan (`lib/projects/near.mjs`): its place's name and circle in metres */
+  nextPlace?: { name: string; radius: number } | null }
 /** 917: where an event happened — its own place (said or marked) or the track's point nearest in time. */
 export type TreePlace = { name: string | null; lat: number | null; lon: number | null; source: string }
 /** 917: «Рядом» — the person's point at the press and which event of a matter counts: its first or its last (Roma, Telegram 4034). */
@@ -232,7 +235,8 @@ export async function fileOf(project: string, id: string): Promise<{ numbers: Nu
   return {
     numbers: fileNumbers(node, events, checks()) as Numbers,
     artifacts: (await listArtifacts(sql, id)).map((a: Row) => ({ id: a.id, tool: a.tool, title: a.title, updatedAt: a.updated_at })),
-    file: { id: node.id, title: node.title, state: node.state, summary: node.summary, nextStep: node.next_step, soon: soonest([node.next_entry]), late: lateOf(node, events) },
+    file: { id: node.id, title: node.title, state: node.state, summary: node.summary, nextStep: node.next_step, soon: soonest([node.next_entry]), late: lateOf(node, events),
+      nextPlace: await placeNextOf(sql, id).then((r: Row | null) => (r ? { name: r.name, radius: r.radius_m } : null)) },
     steps: events.map((e: Row) => ({
       id: e.id, kind: e.kind, status: e.status, at: e.at, happened: e.happened_at ?? null, text: e.text, task: e.task, got: e.got, result: e.result, parent: e.parent,
       soon: e.status === "planned" ? soonest([e.entry]) : null,
