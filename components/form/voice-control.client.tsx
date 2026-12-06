@@ -133,7 +133,7 @@ export function VoiceControl({
   )
 
   return (
-    <div data-voice-control={variant} className="flex w-full flex-col gap-2">
+    <div data-block="vni60" data-voice-control={variant} className="flex w-full flex-col gap-2">
       {variant === "textarea" ? (
         <>
           <Textarea
@@ -156,7 +156,7 @@ export function VoiceControl({
         // элемента срезала бы ему скругления справа, и заблокированное поле
         // выглядело бы обрубленным без всякой причины.
         withVoice ? (
-          <ButtonGroup className="w-full">
+          <ButtonGroup data-block="x5v62" className="w-full">
             <Input
               id={id}
               ref={inputRef}
@@ -191,14 +191,14 @@ export function VoiceControl({
 
       {/* Одно место, три состояния, взаимно исключающие друг друга. */}
       {v.recording ? (
-        <div
+        <div data-block="bl39g"
           data-voice-bar
           ref={el => {
             if (el) v.setBarCapacity(Math.floor(el.clientWidth / (VOICE_BAR.width + VOICE_BAR.gap)))
           }}
           className="relative h-12 w-full overflow-hidden rounded-lg border border-border bg-muted/40"
         >
-          <div className="absolute inset-0 flex items-center" style={{ gap: `${VOICE_BAR.gap}px`, paddingInline: 4 }}>
+          <div data-block="fe1rp" className="absolute inset-0 flex items-center" style={{ gap: `${VOICE_BAR.gap}px`, paddingInline: 4 }}>
             {v.bars.map((h, i) => (
               <span
                 key={i}
@@ -212,15 +212,15 @@ export function VoiceControl({
           </span>
         </div>
       ) : v.draft !== null ? (
-        <div data-voice-draft className="flex w-full flex-col gap-2">
-          <Small>{L.draftTitle}</Small>
+        <div data-block="g2kf4" data-voice-draft className="flex w-full flex-col gap-2">
+          <Small data-block="ici3r">{L.draftTitle}</Small>
           <Textarea
             value={v.draft}
             onChange={e => v.setDraft(e.target.value)}
             rows={Math.min(8, Math.max(2, v.draft.split("\n").length + 1))}
             className="text-[length:var(--fs-body)] md:text-[length:var(--fs-body)]"
           />
-          <div className="flex items-center gap-2">
+          <div data-block="p1ns4" className="flex items-center gap-2">
             <Button type="button" size="sm" onClick={v.accept} disabled={!v.draft.trim()} data-voice-accept>
               {L.accept}
             </Button>
@@ -232,7 +232,7 @@ export function VoiceControl({
       ) : null}
 
       {failure && (
-        <Small data-voice-failure className="text-warning">
+        <Small data-block="c3o5d" data-voice-failure className="text-warning">
           {failure}
           {v.noteLink && <> <a href={v.noteLink.href} target="_blank" rel="noopener" className="underline" data-voice-openai-link>{v.noteLink.label}</a></>}
           {keyHint && v.note === L.noKey && (
