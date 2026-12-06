@@ -8,6 +8,8 @@ import type { GroupHelpUi } from "../../../_components/tg-help.client"
  *  `thread-timeline`, 912-3). */
 export type TreeUi = {
   numbers: { records: string; withTasks: string; today: string; loading: string }
+  /** 916: the status marks of a row, for a screen reader — `{n}` the count */
+  marks: { overdue: string; active: string; done: string; none: string }
   sortLabel: string
   sorts: { fresh: string; active: string; urgent: string }
   failed: string
@@ -138,6 +140,7 @@ const en: ProjectsUi = {
   },
   tree: {
     numbers: { records: "records", withTasks: "with tasks", today: "tasks today", loading: "Loading" },
+    marks: { overdue: "{n} overdue", active: "{n} in progress", done: "{n} done", none: "nothing yet" },
     sortLabel: "Order",
     sorts: { fresh: "Newest", active: "Active", urgent: "Urgent" },
     failed: "The list did not load. Open the screen again — your data is safe.",
@@ -232,6 +235,7 @@ const ru: ProjectsUi = {
   },
   tree: {
     numbers: { records: "записей", withTasks: "с задачами", today: "задач сегодня", loading: "Загружаю" },
+    marks: { overdue: "просрочено: {n}", active: "в работе: {n}", done: "завершено: {n}", none: "пока пусто" },
     sortLabel: "Порядок",
     sorts: { fresh: "Новые", active: "Активные", urgent: "Срочные" },
     failed: "Список не загрузился. Откройте экран снова — данные на месте.",

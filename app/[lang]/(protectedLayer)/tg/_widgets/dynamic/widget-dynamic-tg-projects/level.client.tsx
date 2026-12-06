@@ -4,6 +4,7 @@
 // server), then the list: a folder by its name, a chat with its date, a chip when it waits or is finished, and its newest words. Drawn at
 // once with spinners and a skeleton; the data comes from the tree's door `tg/api/level` after the screen is shown («вместо цифр вращаются
 // индикаторы загрузки»), ten rows a page, the next ten when the end of the list comes into view (3635: «ленивая загрузка по 10 записей»).
+// 916: a folder shows the status marks of every file below it; a file only its red mark when it is overdue (its chip says the rest).
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { TgRowView } from "../../../_components/tg-row"
 import type { Numbers, Sort, TreeRow } from "../../../_libs/threads"
 import { TgAddNode } from "./add-node.client"
+import { TgMarks } from "./marks.client"
 import { TgNumbers } from "./numbers.client"
 import type { TreeUi } from "./ui.i18n"
 import { whenOf } from "@/_tools/thread-timeline/types/when"
@@ -94,9 +96,9 @@ export function TgLevel({ lang, at, base, place, ui, dialogUi }: { lang: string;
         {rows ? <TgAddNode at={at} dialogUi={dialogUi} divided={false} lang={lang} onAdded={() => { setNumbers(null); again(sort) }} place={place} ui={ui.add} /> : null}
         {rows && !rows.length ? <p className="relative px-4 py-3.5 text-[length:var(--fs-small)] text-muted-foreground leading-normal before:absolute before:top-0 before:right-0 before:left-4 before:h-px before:bg-border" data-block="tg-level-empty">{ui.empty}</p> : null}
         {(rows ?? []).map((r) => r.kind === "folder" ? (
-          <TgRowView divided href={`${base}/${r.id}`} key={r.id} title={r.title} />
+          <TgRowView divided href={`${base}/${r.id}`} key={r.id} marks={<TgMarks marks={r.marks} ui={ui.marks} />} title={r.title} />
         ) : (
-          <TgRowView dim={r.state === "done" || r.state === "cancelled"} divided href={`${base}/${r.id}`} key={r.id} stamp={whenOf(r.when, lang, ui.yesterday)} title={r.title}>
+          <TgRowView dim={r.state === "done" || r.state === "cancelled"} divided href={`${base}/${r.id}`} key={r.id} marks={r.marks?.overdue ? <TgMarks marks={r.marks} ui={ui.marks} /> : null} stamp={whenOf(r.when, lang, ui.yesterday)} title={r.title}>
             {chip(r) || r.line ? (
               <span className="flex min-w-0 items-center gap-1.5 text-[length:var(--fs-small)] text-muted-foreground" data-block="tg-level-line">
                 {chip(r) ? <Badge data-block="lcrl8" variant="secondary">{chip(r)}</Badge> : null}

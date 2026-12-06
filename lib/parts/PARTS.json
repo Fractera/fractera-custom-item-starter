@@ -232,7 +232,7 @@
         "en": "Chat timeline",
         "ru": "Хронология чата"
       },
-      "version": "1.0.0",
+      "version": "1.1.0",
       "parts": [
         {
           "id": "tool-flow-view",
@@ -243,14 +243,14 @@
       "source": {
         "from": "core",
         "tool": "tool-thread-timeline",
-        "version": "1.0.0",
-        "bodyHash": "9b03ad82947fc2fd"
+        "version": "1.1.0",
+        "bodyHash": "c929b98238f0ff0d"
       },
       "what": {
         "en": "The steps of a chat (a thread) as a vertical timeline, newest on top: each with its status mark on a rail (planned — a clock, in progress — an arc in the accent, done — a check), its words and time, the status and one short line, and a button folding open the task, what came back and the result. A step's branch is listed below it; a branch deeper than one level is drawn as a diagram on «Diagram». Not used by anything yet: the custom template's Telegram Mini App takes it for its chats.",
         "ru": "Шаги чата (треда) вертикальной лентой, новые сверху: у каждого знак статуса на линии (запланировано — часы, в процессе — дуга акцентным цветом, завершено — галочка), слова и время, статус и одна короткая строка и кнопка, раскрывающая задачу, полученное и итог. Ветка шага идёт под ним; ветка глубже одного уровня рисуется схемой по кнопке «Схема». Пока не используется: его берёт мини-приложение Telegram кастомного шаблона для своих чатов."
       },
-      "how": "ThreadTimeline takes steps (null while loading), the language, the words (threadTimelineUi(lang), resolved on the server and handed in as a prop) and an optional action — what an opened step offers at its end, e.g. a way to the chat about it; className gives the list the place's own card colour. The rules are pure (types/thread-timeline.ts): branchesOf (roots and branches, newest first; an unknown parent makes a root), depthBelow, subtreeOf, shortLine (a planned step on the clock — «a reminder from Cron comes in Telegram»; in progress — what came back; done — its result; else its kind). Times are the person's own clock (types/when.ts: whenOf, stampOf, soonOf). The diagram is the tool flow-view, loaded lazily on the press.",
+      "how": "ThreadTimeline takes steps (null while loading), the language, the words (threadTimelineUi(lang), resolved on the server and handed in as a prop) and an optional action — what an opened step offers at its end, e.g. a way to the chat about it; className gives the list the place's own card colour. The rules are pure (types/thread-timeline.ts): branchesOf (roots and branches, newest first; an unknown parent makes a root), depthBelow, subtreeOf, shortLine (a planned step on the clock — «a reminder from Cron comes in Telegram»; in progress — what came back; done — its result; else its kind). Times are the person's own clock (types/when.ts: whenOf, stampOf, soonOf). The diagram is the tool flow-view, loaded lazily on the press. 916: `next` ({ at, text, late? }) draws an open matter's next contact on top in its own look (the day and the hour large, the alarm colour when late), `nextAction` what it offers; `mediaSrc(id)` — where a step's photos and videos (`step.media`) are read from, drawn in the step.",
       "words": {
         "en": [
           "thread-timeline",
@@ -277,6 +277,7 @@
       "body": [
         "_tools/thread-timeline/client/status-mark.tsx",
         "_tools/thread-timeline/client/thread-timeline.client.tsx",
+        "_tools/thread-timeline/client/timeline-next.tsx",
         "_tools/thread-timeline/client/timeline-scheme.client.tsx",
         "_tools/thread-timeline/client/timeline-step.client.tsx",
         "_tools/thread-timeline/types/thread-timeline.i18n.ts",
@@ -292,7 +293,7 @@
         "components/ui/typography",
         "lib/utils"
       ],
-      "bodyHash": "9b03ad82947fc2fd"
+      "bodyHash": "c929b98238f0ff0d"
     },
     {
       "id": "tool-voice-input",
@@ -925,6 +926,7 @@
         ]
       },
       "usedBy": [
+        "_tools/thread-timeline/client/timeline-next.tsx",
         "_tools/thread-timeline/client/timeline-step.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/clamped-chips.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/index.client.tsx",
@@ -933,6 +935,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-row.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/marks.client.tsx",
         "components/ai-elements/chain-of-thought.tsx",
         "components/ai-elements/tool.tsx",
         "components/shell/shell-account.client.tsx"

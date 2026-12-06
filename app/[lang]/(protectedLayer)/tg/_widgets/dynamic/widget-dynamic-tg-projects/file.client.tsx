@@ -8,7 +8,8 @@
 // каждого шага»): it carries the chat and the step — the door writes their brief for the agent, the bot writes where the person was
 // (912-3). 912-7 (Roma 3614: «Нажатие на артефакт покажет результат тех случаях которых он существует во всех остальных случаях будет
 // показан просто диалог»): «Артефакты» with none keeps the dialog and says so; with one it opens that artifact's page; with several it
-// unfolds their list, each opening its own page. The data comes from the tree's door after the screen.
+// unfolds their list, each opening its own page. The data comes from the tree's door after the screen. 916 (Roma, Telegram 3994): an
+// open matter's next contact — its time from the calendar, its words the file's next step — stands on top of the timeline, by code.
 
 import Link from "next/link"
 import { ChevronDown, ChevronRight, FileText } from "lucide-react"
@@ -90,6 +91,9 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat }: {
   }, [lang, at])
   useEffect(() => load(), [load])
 
+  // 916: a step's photo or video through the Mini App's locked door (the same one as an artifact's pictures)
+  const mediaSrc = useCallback((id: string) => `/${lang}/tg/api/artifact?media=${encodeURIComponent(id)}`, [lang])
+
   // 912-3: at the bottom of every opened step — the way to the chat about it (drawn only inside Telegram, where the chat is)
   const toStep = useCallback((s: TimelineStep) => (
     <TgToChat compact hint="" label={toChat} lang={lang} section={{ path, href, thread, event: s.id }} />
@@ -100,7 +104,18 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat }: {
       <TgNumbers numbers={data?.numbers ?? null} ui={ui.numbers} />
       <Artifacts href={href} lang={lang} list={data ? data.artifacts : null} ui={ui} />
       {failed ? <Alert data-block="tg-file-failed"><AlertDescription>{ui.failed}</AlertDescription></Alert> : null}
-      {failed ? null : <ThreadTimeline action={inside ? toStep : undefined} className="bg-[var(--tg-card)]" lang={lang} steps={data?.steps ?? null} ui={timeline} />}
+      {failed ? null : (
+        <ThreadTimeline
+          action={inside ? toStep : undefined}
+          className="bg-[var(--tg-card)]"
+          lang={lang}
+          mediaSrc={mediaSrc}
+          next={data?.file.late ? { at: data.file.late, text: data.file.nextStep, late: true, again: data.file.soon } : data?.file.soon ? { at: data.file.soon, text: data.file.nextStep } : null}
+          nextAction={inside ? <TgToChat compact hint="" label={toChat} lang={lang} section={{ path, href, thread }} /> : undefined}
+          steps={data?.steps ?? null}
+          ui={timeline}
+        />
+      )}
     </div>
   )
 }

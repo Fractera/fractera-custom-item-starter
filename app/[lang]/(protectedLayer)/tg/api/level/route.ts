@@ -3,12 +3,16 @@ import { after, NextRequest, NextResponse } from "next/server"
 import { isId, projectOf } from "@/lib/projects/threads.mjs"
 import raw from "../../_data/projects.json"
 import { adminOfMiniApp } from "../../_libs/admin-only"
-import { addNode, artifactFor, fileOf, groupsNumbers, levelOf, mirrorNow, nodeHead, SORTS, type Sort } from "../../_libs/threads"
+import { addNode, artifactFor, fileOf, groupsNumbers, levelOf, mirrorNow, nodeHead, placesMarks, SORTS, type Sort } from "../../_libs/threads"
+import { readItems, treeDir } from "../../_libs/projects-catalog.mjs"
+import { elementRoot } from "@/lib/page-tree"
 
 // THE TREE'S ONE DOOR (node step 912-2; Roma, Telegram 3614: «Все позиции динамические будут требовать обращения к инструментам которые
 // будут их подгружать … вместо цифр вращаются индикаторы загрузки до сих пор данные не будут получены»). Every screen of Projects draws
 // its shell at once and its island asks here:
-//   GET ?at=<section or group>                  → { numbers }                  the three numbers over everything below
+//   GET ?at=<section or group>                  → { numbers, marks }           the three numbers over everything below; 916: the status
+//                                                marks of its rows (a section — each group, a group — each item, by its slug)
+//   GET ?at=projects                            → { marks }                    916: the home screen — the marks of every group
 //   GET ?at=<group>/<item>[/<folder id>]&sort=fresh|active|urgent&offset=N → { numbers (the first page), rows, total, next } — ten rows
 //                                                a page, sorted here (Roma 3635: «ленивая загрузка например по 10 записей»)
 //   GET ?at=<group>/<item>/<file id>            → { numbers, file, artifacts, steps }  a file, its artifacts (912-7), its steps
@@ -30,10 +34,16 @@ export async function GET(req: NextRequest) {
   const asked = req.nextUrl.searchParams.get("sort") as Sort | null
   const page = { sort: asked && SORTS.includes(asked) ? asked : "fresh" as Sort, offset: Math.max(0, Math.min(100_000, Number(req.nextUrl.searchParams.get("offset")) || 0)) }
   try {
+    if (parts.length === 1 && parts[0] === "projects") return answer({ ok: true, marks: await placesMarks(SECTIONS.flatMap((s) => s.groups.map((g) => g.slug))) })
     if (parts.length === 1 && SLUG.test(parts[0])) {
       const section = SECTIONS.find((s) => s.slug === parts[0])
-      const groups = section ? section.groups.map((g) => g.slug) : SECTIONS.some((s) => s.groups.some((g) => g.slug === parts[0])) ? [parts[0]] : null
-      return groups ? answer({ ok: true, numbers: await groupsNumbers(groups) }) : answer({ ok: false, error: "no-place" }, 404)
+      const holder = section ? null : SECTIONS.find((s) => s.groups.some((g) => g.slug === parts[0]))
+      const groups = section ? section.groups.map((g) => g.slug) : holder ? [parts[0]] : null
+      if (!groups) return answer({ ok: false, error: "no-place" }, 404)
+      // a section's rows are its groups; a group's rows are its items, keyed by the item's own slug
+      const rows = section ? groups : (readItems(treeDir(elementRoot()), holder!.slug, parts[0]) as { slug: string }[]).map((it) => `${parts[0]}/${it.slug}`)
+      const marks = Object.fromEntries(Object.entries(await placesMarks(rows)).map(([k, v]) => [k.split("/").pop() as string, v]))
+      return answer({ ok: true, numbers: await groupsNumbers(groups), marks })
     }
     const project = projectOf(parts.slice(0, 2).join("/"))
     if (!project || parts.length > 4) return answer({ ok: false, error: "bad-at" }, 400)

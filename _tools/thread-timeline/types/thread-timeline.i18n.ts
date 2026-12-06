@@ -37,6 +37,8 @@ export type ThreadTimelineUi = {
   /** `{title}` — the branch the diagram draws, for a screen reader */
   schemeLabel: string
   yesterday: string
+  /** 916 (Roma, Telegram 3994): the card on top of an open matter — its next contact from the calendar */
+  next: { label: string; late: string; again: string; yesterday: string; today: string; tomorrow: string; noWords: string }
 }
 
 const UI: Record<"en" | "ru", ThreadTimelineUi> = {
@@ -58,6 +60,7 @@ const UI: Record<"en" | "ru", ThreadTimelineUi> = {
     branches: { one: "{n} branch", few: "{n} branches", many: "{n} branches", other: "{n} branches" },
     steps: { one: "{n} step", few: "{n} steps", many: "{n} steps", other: "{n} steps" },
     schemeLabel: "The diagram of «{title}»",
+    next: { label: "Next contact", late: "Overdue", again: "I will ask again {when}", yesterday: "yesterday", today: "today", tomorrow: "tomorrow", noWords: "I will ask how it is going" },
     yesterday: "yesterday",
   },
   ru: {
@@ -78,6 +81,7 @@ const UI: Record<"en" | "ru", ThreadTimelineUi> = {
     branches: { one: "{n} ветка", few: "{n} ветки", many: "{n} веток", other: "{n} ветки" },
     steps: { one: "{n} шаг", few: "{n} шага", many: "{n} шагов", other: "{n} шага" },
     schemeLabel: "Схема ветки «{title}»",
+    next: { label: "Следующий контакт", late: "Просрочено", again: "Спрошу снова: {when}", yesterday: "вчера", today: "сегодня", tomorrow: "завтра", noWords: "Спрошу, как продвигается" },
     yesterday: "вчера",
   },
 }

@@ -73,7 +73,7 @@ server, client or combined function. One page changes nothing: it is still a ser
   доведём до конца?» — node step 910-12, the owner of the node, Telegram 3826); their yes, or a task they give to do over time (a series
   of posts), makes it a file in the same turn; «спасибо, разобралась» leaves an interest at most (skill `proactivity` §3). Its place is a group of the map
   (`tg/_data/projects.json` lists every section and group — «Дом» lives in «Жизнь») and an item of it (none fits — `npm run projects --
-  item <group> "<title>"`, a line, no build), then `npm run projects -- add <group>/<item> "<title>" --text "<their words>"`. `add`
+  item <group> "<title>"`, a line, no build), then `npm run projects -- add <group>/<item> "<title>" --text "<the trouble in one sentence>" --media <their photo or video>`, the talk as a `decided` step (skill `proactivity`, 916). `add`
   puts its first check on the calendar itself — tomorrow at 10:00, a reminder with the file's button, no model: a file with no time
   is a matter nobody will remember (the owner of the node, 2026-12-04, Telegram 3744: «что нам гарантирует … завтра ей никто не
   напомнит»; 3748: «лучше … перестраховаться и поставить на будущее дату»). In the same answer say it in words and offer their own

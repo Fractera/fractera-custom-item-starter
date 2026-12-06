@@ -18,6 +18,8 @@ export type TgRowViewProps = {
   hint?: string | null
   /** a short value on the right: a count, a date */
   aside?: string | null
+  /** 916: the status marks on the right, before the chevron (Roma, Telegram 4007) — the title never moves */
+  marks?: ReactNode
   /** an inner address of the Mini App, or the site (`external`) */
   href?: string | null
   external?: boolean
@@ -33,7 +35,7 @@ export type TgRowViewProps = {
   dim?: boolean
 }
 
-export function TgRowView({ media, tone, title, hint, aside, href, external, soon, divided, children, stamp, dim }: TgRowViewProps) {
+export function TgRowView({ media, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim }: TgRowViewProps) {
   const body = (
     <>
       {media ? <ItemMedia className={cn("size-9 rounded-[10px]", tone ? `${TILE[tone]} text-(--tg-tile-fg)` : "bg-muted text-foreground")}>{media}</ItemMedia> : null}
@@ -49,6 +51,7 @@ export function TgRowView({ media, tone, title, hint, aside, href, external, soo
       </ItemContent>
       <ItemActions className="gap-1.5 text-muted-foreground">
         {soon ? <Badge data-block="qbjpk" variant="secondary">{soon}</Badge> : null}
+        {marks}
         {aside ? <span className="text-[length:var(--fs-small)] tabular-nums">{aside}</span> : null}
         {href ? <ChevronRight aria-hidden className="size-4 opacity-60" /> : null}
       </ItemActions>

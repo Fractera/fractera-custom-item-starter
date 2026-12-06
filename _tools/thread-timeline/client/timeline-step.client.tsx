@@ -24,6 +24,8 @@ export type StepView = {
   /** the short line of a box of the diagram */
   metaOf: (s: TimelineStep) => string
   action?: (s: TimelineStep) => ReactNode
+  /** 916: where a step's photo or video is read from — the caller's door; none — the media are not drawn */
+  mediaSrc?: (id: string) => string
   /** the one opened step of the timeline (Roma, Telegram 3655: «если одна вкладка шага открыта то другая вкладка шага закрывается») */
   openId: string | null
   onOpen: (id: string | null) => void
@@ -71,6 +73,16 @@ export function TimelineStepRow({ step, view, last, level }: { step: TimelineSte
             </CollapsibleTrigger>
           ) : null}
         </div>
+        {view.mediaSrc && step.media?.length ? (
+          <div className="mt-1.5 flex flex-col gap-2" data-block="thread-timeline-media">
+            {step.media.map((m) => m.type.startsWith("video/") ? (
+              <video className="aspect-video w-full rounded-lg bg-muted object-cover" controls data-block="thread-timeline-video" key={m.id} playsInline preload="metadata" src={view.mediaSrc!(m.id)} />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- the person's own photo through the locked door, never optimised by a shared cache
+              <img alt="" className="w-full rounded-lg bg-muted object-cover" data-block="thread-timeline-photo" key={m.id} loading="lazy" src={view.mediaSrc!(m.id)} />
+            ))}
+          </div>
+        ) : null}
         <CollapsibleContent data-block="thread-timeline-fold">
           <div className="mt-2 flex flex-col gap-3 rounded-lg bg-muted/40 px-3 py-3" data-block="thread-timeline-detail">
             {fields.map((f) => (

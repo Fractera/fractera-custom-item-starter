@@ -22,6 +22,8 @@ export type TimelineStep = {
   parent: string | null
   /** A planned step's next calendar time (unix seconds) — the clock's, never a date of its own. */
   soon: number | null
+  /** 916: the step's photos and videos — their ids; where they are read from is the caller's (`mediaSrc`) */
+  media?: { id: string; type: string }[]
 }
 
 export type { Plural, StepKinds, ThreadTimelineUi } from "./thread-timeline.i18n"

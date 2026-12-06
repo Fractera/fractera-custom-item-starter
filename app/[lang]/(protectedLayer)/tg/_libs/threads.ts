@@ -8,8 +8,9 @@ import { learn } from "@/lib/fractera/knowledge"
 import { forget, remember } from "@/lib/fractera/vectors"
 import { elementRoot } from "@/lib/page-tree"
 import { flush, skeletonGraph } from "@/lib/projects/mirror.mjs"
-import { addFolder, addThread, briefOf, children, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf } from "@/lib/projects/threads.mjs"
+import { addFolder, addThread, briefOf, children, eventMediaType, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf } from "@/lib/projects/threads.mjs"
 import { artifactOfMedia, getArtifact, listArtifacts } from "@/lib/projects/artifacts.mjs"
+import { fileMarks, sumMarks } from "@/lib/projects/marks.mjs"
 import type { ArtifactView } from "@/lib/artifacts/types"
 import raw from "../_data/projects.json"
 import { readItems, treeDir } from "./projects-catalog.mjs"
@@ -21,10 +22,13 @@ import { readItems, treeDir } from "./projects-catalog.mjs"
 // time's one truth (Roma 3602). A write from the Mini App is mirrored into the graph after the answer (`mirrorNow`).
 
 export type Numbers = { records: number; withTasks: number; today: number }
-export type TreeRow = { id: string; kind: "folder" | "file"; title: string; when: number; state: string; line: string | null; soon: number | null }
+/** 916 (Roma, Telegram 3997, 4007): the status marks of a row — every file below it, overdue · active · done. */
+export type Marks = { overdue: number; active: number; done: number }
+export type TreeRow = { id: string; kind: "folder" | "file"; title: string; when: number; state: string; line: string | null; soon: number | null; marks?: Marks }
 /** A step of a file — the shape the timeline tool draws (912-3). */
 export type TreeStep = TimelineStep
-export type TreeFile = { id: string; title: string; state: string; summary: string; nextStep: string | null; soon: number | null }
+/** 916: `late` — the minute of its next step when that minute passed undone (the file is overdue); `soon` — the next minute ahead. */
+export type TreeFile = { id: string; title: string; state: string; summary: string; nextStep: string | null; soon: number | null; late: number | null }
 export type NodeHead = { id: string; kind: "folder" | "file"; title: string; state: string; path: { id: string; title: string }[] }
 /** 912-7: an artifact of a file as «Артефакты» lists it — without its body. */
 export type TreeArtifact = { id: string; tool: string; title: string; updatedAt: number }
@@ -60,7 +64,59 @@ function soonest(ids: (string | null)[], now = new Date()): number | null {
 }
 
 const checks = () => entryChecks(readPlan())
+
+/** 916: each file's newest event kind — a `reminder` with nothing after it is a question the person has not answered. */
+async function lastKinds(ids: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  if (!ids.length) return out
+  for (const e of await sql(`SELECT thread, kind FROM tg_thread_events WHERE thread IN (${ids.map(() => "?").join(", ")}) ORDER BY at DESC, rowid DESC`, ids)) {
+    if (!out.has(e.thread)) out.set(e.thread, e.kind)
+  }
+  return out
+}
+
+/** 916: when a file that is not closed became overdue, or null: the clock's reminder with nothing after it (its minute), else the minute
+ *  of its one-time next step when it passed. */
+function lateOf(node: Row, events: Row[], now = new Date()): number | null {
+  if (node.state === "done" || node.state === "cancelled") return null
+  const newest = [...events].sort((a, b) => b.at - a.at)[0]
+  if (newest?.kind === "reminder") return newest.happened_at ?? newest.at
+  if (!node.next_entry) return null
+  const s = readPlan()?.schedules.find((x) => x.id === node.next_entry)
+  if (!s || s.repeat !== "once" || !s.enabled) return null
+  const [y, mo, d] = s.start.split("-").map(Number)
+  const [h, mi] = s.time.split(":").map(Number)
+  const at = new Date(y, mo - 1, d, h, mi)
+  return at <= now ? Math.floor(at.getTime() / 1000) : null
+}
 const clip = (s: unknown, n: number) => { const t = String(s ?? "").replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t }
+
+/** 916: each file's own mark by the calendar (lib/projects/marks.mjs — overdue · active · done; a cancelled one none). */
+async function marksOfFiles(files: Row[]): Promise<Map<string, "overdue" | "active" | "done" | null>> {
+  if (!files.length) return new Map()
+  const ids = files.map((f) => f.id as string)
+  const marks = ids.map(() => "?").join(", ")
+  const planned = await sql(`SELECT thread, id, entry, status FROM tg_thread_events WHERE status = 'planned' AND entry IS NOT NULL AND thread IN (${marks})`, ids)
+  const kinds = await lastKinds(ids)
+  return fileMarks(files as { id: string; state: string; next_entry?: string | null }[], planned as { thread: string; id: string; entry: string | null; status: string }[], readPlan(), new Date(), kinds) as Map<string, "overdue" | "active" | "done" | null>
+}
+
+/** 916: the marks of the rows of a section's, a group's or the home screen — each key a group (`<group>`, every item of it) or an item
+ *  (`<group>/<item>`), summed over every file below it. */
+export async function placesMarks(keys: string[]): Promise<Record<string, Marks>> {
+  const tree = treeDir(elementRoot())
+  const projectsOf = (key: string): string[] => {
+    if (key.includes("/")) return [key]
+    const section = SECTIONS.find((s) => s.groups.some((x) => x.slug === key))?.slug
+    return section ? (readItems(tree, section, key) as RawItem[]).map((it) => `${key}/${it.slug}`) : []
+  }
+  const wanted = new Map(keys.map((k) => [k, projectsOf(k)]))
+  const files = await filesUnder(sql, { projects: [...new Set([...wanted.values()].flat())] })
+  const marks = await marksOfFiles(files)
+  const out: Record<string, Marks> = {}
+  for (const [key, list] of wanted) out[key] = sumMarks(marks, files.filter((f: Row) => list.includes(f.project)).map((f: Row) => f.id)) as Marks
+  return out
+}
 
 /** A node's title, kind, state and the folders above it — the head a screen draws; null — no such node under that item. */
 export async function nodeHead(project: string, id: string): Promise<NodeHead | null> {
@@ -111,6 +167,11 @@ export async function levelOf(project: string, folder: string | null, { sort = "
     }
     for (const r of page) r.line = lines.get(r.id) ?? null
   }
+  // 916: a folder carries the marks of every file below it, a file its own
+  for (const r of page) {
+    const below = r.kind === "folder" ? await filesUnder(sql, { folder: r.id }) : nodes.filter((n: Row) => n.id === r.id)
+    r.marks = sumMarks(await marksOfFiles(below), below.map((f: Row) => f.id)) as Marks
+  }
   const numbers = offset === 0 ? ((await numbersOf(sql, await filesUnder(sql, folder ? { folder } : { project }), checks())) as Numbers) : undefined
   return { ...(numbers ? { numbers } : {}), rows: page, total: all.length, next: offset + PAGE < all.length ? offset + PAGE : null }
 }
@@ -120,13 +181,15 @@ export async function fileOf(project: string, id: string): Promise<{ numbers: Nu
   const node = await getNode(sql, id)
   if (!node || node.project !== project || node.kind !== "file") return null
   const events = await listEvents(sql, id)
+  const media = (await mediaOfEvents(sql, events.map((e: Row) => e.id))) as Map<string, { id: string; type: string }[]>
   return {
     numbers: fileNumbers(node, events, checks()) as Numbers,
     artifacts: (await listArtifacts(sql, id)).map((a: Row) => ({ id: a.id, tool: a.tool, title: a.title, updatedAt: a.updated_at })),
-    file: { id: node.id, title: node.title, state: node.state, summary: node.summary, nextStep: node.next_step, soon: soonest([node.next_entry]) },
+    file: { id: node.id, title: node.title, state: node.state, summary: node.summary, nextStep: node.next_step, soon: soonest([node.next_entry]), late: lateOf(node, events) },
     steps: events.map((e: Row) => ({
       id: e.id, kind: e.kind, status: e.status, at: e.at, happened: e.happened_at ?? null, text: e.text, task: e.task, got: e.got, result: e.result, parent: e.parent,
       soon: e.status === "planned" ? soonest([e.entry]) : null,
+      media: media.get(e.id) ?? [],
     })),
   }
 }
@@ -142,6 +205,9 @@ export async function artifactFor(project: string, file: string, id: string): Pr
 /** 912-7: the artifact a picture of the storage belongs to — only such a picture is shown by the Mini App's door (and refused by the
  *  element's open media route). */
 export const artifactMedia = (media: string): Promise<string | null> => artifactOfMedia(sql, media)
+
+/** 916: the type of a step's photo or video, or null — not a step's media. */
+export const stepMedia = (media: string): Promise<string | null> => eventMediaType(sql, media)
 
 /** The three numbers over every file of these groups — a section's or a group's screen. */
 export async function groupsNumbers(groups: string[]): Promise<Numbers> {

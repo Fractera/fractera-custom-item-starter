@@ -7,6 +7,7 @@ import { TgHead } from "../../../_components/tg-head.client"
 import { TgGroup, TgNote, TgRows } from "../../../_components/tg-list"
 import { type ProjectGroup, projects } from "../../../_libs/projects"
 import { fill, plural } from "../../../_libs/words"
+import { TgPlaceData } from "./marks.client"
 import { groupRow } from "./rows"
 import { SortTabs } from "./sort-tabs.client"
 import { projectsUi } from "./ui.i18n"
@@ -43,13 +44,15 @@ export function Widget({ lang }: { lang: string }) {
     <div className="flex flex-col gap-4 pb-10" data-block="tg-projects" data-app-column="">
       <TgHead line={plural(ui.line, groups.length, lang)} title={ui.title} />
       <div className="px-3" data-block="tg-projects-lists">
-        <SortTabs
-          actual={ranked((g) => g.active, ui.emptyActual)}
-          all={all}
-          label={ui.sortLabel}
-          popular={ranked((g) => g.pages, ui.emptyPopular)}
-          words={{ all: ui.all, popular: ui.popular, actual: ui.actual }}
-        />
+        <TgPlaceData at="projects" lang={lang}>
+          <SortTabs
+            actual={ranked((g) => g.active, ui.emptyActual)}
+            all={all}
+            label={ui.sortLabel}
+            popular={ranked((g) => g.pages, ui.emptyPopular)}
+            words={{ all: ui.all, popular: ui.popular, actual: ui.actual }}
+          />
+        </TgPlaceData>
       </div>
     </div>
   )

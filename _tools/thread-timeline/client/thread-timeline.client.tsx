@@ -3,6 +3,7 @@
 // task · what came back · the result; a step's branch below it, a branch deeper than one level as a diagram (node step 912-3; Roma,
 // Telegram 3570, 3624, the mockup 4b approved 3630). The tool knows nothing of where it stands: the steps, the words and the language
 // come in; what an opened step offers at its end (a way to the chat about it) comes in as `action`. `steps` null — still loading.
+// 916: `next` — an open matter's next contact (its minute from the caller's calendar) drawn on top in its own look, before every step.
 
 import { useMemo, useState, type ReactNode } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -10,10 +11,17 @@ import { Eyebrow } from "@/components/ui/typography"
 import { cn } from "@/lib/utils"
 import { branchesOf, type ThreadTimelineUi, type TimelineStep } from "../types/thread-timeline"
 import { soonOf, stampOf, whenOf } from "../types/when"
+import { TimelineNext, type TimelineNextStep } from "./timeline-next"
 import { TimelineStepRow, type StepView } from "./timeline-step.client"
 
-export function ThreadTimeline({ steps, lang, ui, action, className }: {
+export function ThreadTimeline({ steps, lang, ui, action, className, next, nextAction, mediaSrc }: {
   steps: TimelineStep[] | null
+  /** 916: where a step's photo or video is read from (the caller's locked door) */
+  mediaSrc?: (id: string) => string
+  /** 916: the next contact of an open matter; none — a closed or quiet one */
+  next?: TimelineNextStep | null
+  /** what the next contact's card offers at its end */
+  nextAction?: ReactNode
   lang: string
   ui: ThreadTimelineUi
   action?: (step: TimelineStep) => ReactNode
@@ -34,8 +42,8 @@ export function ThreadTimeline({ steps, lang, ui, action, className }: {
       }
       return stampOf(s.happened ?? s.at, lang, ui.yesterday)
     }
-    return { ui, lang, kids: tree.kids, timeOf, metaOf: (s) => [ui.statuses[s.status], timeOf(s)].filter(Boolean).join(" · "), action, openId, onOpen: setOpenId }
-  }, [tree, lang, ui, action, openId])
+    return { ui, lang, kids: tree.kids, timeOf, metaOf: (s) => [ui.statuses[s.status], timeOf(s)].filter(Boolean).join(" · "), action, mediaSrc, openId, onOpen: setOpenId }
+  }, [tree, lang, ui, action, mediaSrc, openId])
 
   return (
     <section className="flex flex-col gap-1.5" data-block="thread-timeline">
@@ -43,6 +51,7 @@ export function ThreadTimeline({ steps, lang, ui, action, className }: {
         <Eyebrow className="tracking-wider text-muted-foreground" data-block="thread-timeline-title">{ui.title}</Eyebrow>
         <span className="text-[length:var(--fs-eyebrow)] uppercase tracking-wider text-muted-foreground">{ui.newestFirst}</span>
       </div>
+      {next ? <TimelineNext action={nextAction} lang={lang} next={next} ui={ui} /> : null}
       <div className={cn("overflow-hidden rounded-xl bg-card", className)} data-block="thread-timeline-list" data-thread-timeline={tree ? "ready" : "loading"}>
         {!tree || !view ? (
           <div aria-busy="true" aria-label={ui.loading} className="flex flex-col" data-block="thread-timeline-wait" role="status">

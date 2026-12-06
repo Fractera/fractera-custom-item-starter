@@ -6,9 +6,11 @@
 //   npm run projects -- pull <id>                                               every event of a file in full, oldest first
 //   npm run projects -- folder <group>/<item> "<name>" [--in <folder id>]      a new folder (an account, «Reels») at any depth
 //   npm run projects -- add <group>/<item> "<title>" --text "<what was said>" [--in <folder id>] [--with "<name>"]… [--summary "<…>"]
+//                          [--media <a photo or video file>]…   916: the person's photo or video goes into your storage and plays in the step
 //   npm run projects -- item <group> "<title>" [--line "<what lives here>"]    a new item of a group, as the person's «＋ Добавить»
 //   npm run projects -- event <id> <said|found|decided|sent|reply|reminder|done|cancelled> "<words>" [--status planned|active|done]
 //                          [--task "<…>"] [--got "<…>"] [--result "<…>"] [--entry <calendar id>] [--parent <event id>] [--with …]
+//                          [--media <a photo or video file>]…
 //   npm run projects -- step <event id> <planned|active|done> [--got "<…>"] [--result "<…>"]      a step moves (Roma 3624)
 //   npm run projects -- state <id> <open|waiting|done|cancelled> ["<why>"]   914: opened again — its check comes back (tomorrow 10:00)
 //   npm run projects -- quiet <id> ["<their words>"]
@@ -49,19 +51,44 @@ import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
 import { catalogOf, elementDirOf, entryOf, parseAt, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
 import { CHECK_TIME, agenda, armChecks, bindExisting, defaultAt, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
-import { addEvent, addFolder, addThread, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
+import { addEvent, addEventMedia, addFolder, addThread, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
 import { BUTTONS_MAX, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
 import { artifactKinds } from './artifact-kinds.mjs'
-import { dropArtifact, getArtifact, listArtifacts, mediaIdOf, mediaOf, PICTURE_MAX, PICTURE_TYPES, pictureKind, picturesOf, rewritePictures, writeArtifact } from '../lib/projects/artifacts.mjs'
+import { dropArtifact, getArtifact, listArtifacts, mediaIdOf, mediaOf, PICTURE_MAX, PICTURE_TYPES, pictureKind, picturesOf, rewritePictures, stepMediaType, VIDEO_MAX, writeArtifact } from '../lib/projects/artifacts.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const env = elementEnv(ROOT)
 const [cmd, ...rest] = process.argv.slice(2)
 const many = (name) => rest.flatMap((a, i) => (a === `--${name}` && rest[i + 1] !== undefined ? [rest[i + 1]] : []))
 const one = (name) => many(name)[0] ?? null
+
+/** 916: the `--media` files, checked before anything is written — a photo or a video, readable, within its size. */
+function mediaFiles() {
+  return many('media').map((path) => {
+    const type = stepMediaType(path)
+    if (!type) fail(`--media «${path}»: a photo (png, jpg, webp, gif) or a video (mp4, mov, webm)`, 2)
+    let size = 0
+    try { size = statSync(path).size } catch { fail(`--media «${path}»: no such file`, 2) }
+    const max = type.startsWith('video/') ? VIDEO_MAX : PICTURE_MAX
+    if (size > max) fail(`--media «${path}»: ${Math.round(size / 1048576)} MB, at most ${max / 1048576} MB`, 2)
+    return { path, type }
+  })
+}
+
+/** 916: the files into this element's storage, each named on the step; no storage here — the step stays, said aloud. */
+async function attachMedia(event, files) {
+  if (!files.length) return
+  const storage = storageFor(env)
+  if (!storage) { console.log(`===PROJECTS_MEDIA_OWED=== no storage on this computer (REMOTE_DATA_URL and ELEMENT_KEY) — the step is kept without its ${files.length} file(s)`); return }
+  for (const f of files) {
+    const id = await storage.put(readFileSync(f.path), `step-${basename(f.path)}`, f.type)
+    await addEventMedia(sql, { event, media: id, type: f.type })
+    console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
+  }
+}
 const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--body', '--body-file'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
@@ -373,11 +400,13 @@ try {
     const r = await addFolder(sql, { project, parent: one('in'), title: plain[1] })
     console.log(`===PROJECTS_FOLDER=== ${r.id} · ${await at(r.id)} · page ${href(project, r.id)}`)
   } else if (cmd === 'add') {
+    const media = mediaFiles()
     const project = projectOf(plain[0])
     if (!project) fail('add <group>/<item> "<title>" --text "<what was said>" [--in <folder id>]', 2)
     await itemMustExist(project)
     const r = await addThread(sql, { project, parent: one('in'), title: plain[1], text: one('text'), parties: many('with'), summary: one('summary'), source })
     console.log(`===PROJECTS_ADDED=== ${r.id} · ${await at(r.id)} · page ${href(project, r.id)}`)
+    await attachMedia(r.event, media)
     // 914 (Roma 3744: «что нам гарантирует … завтра ей никто не напомнит»; 3748): the code sets the first check, never the model — a
     // file with no time on the calendar is a matter nobody will remember (skill proactivity, §3)
     try {
@@ -413,9 +442,11 @@ try {
       const entryId = one('entry')
       const plan = entryId ? readSchedule(CAL) : null
       if (entryId && !entryOf(plan, entryId)) fail(`no calendar entry «${entryId}» — npm run calendar -- list`, 2)
+      const media = mediaFiles()
       const r = await addEvent(sql, { ...fields, status: one('status') ?? undefined, entry: entryId })
       if (entryId) { bindExisting(plan, entryId, { thread: id, step: r.id, project: (await getNode(sql, id)).project }); saveSchedule(CAL, plan) }
       console.log(`===PROJECTS_EVENT=== ${r.id} · file ${r.thread}${entryId ? ` · calendar entry ${entryId} now names this step` : ''}`)
+      await attachMedia(r.id, media)
     }
   } else if (cmd === 'step') {
     const [id, status] = plain
