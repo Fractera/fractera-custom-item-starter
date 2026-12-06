@@ -108,54 +108,82 @@
   height: auto;
 }
 
-/* 915-8 (Roma, Telegram 4112: «под заголовок слишком мелкий … вообще не читается»): the lead speaks in the wordmark's rounded voice and
-   in the foreground colour. A phone reads it as one calm line, larger; a wide screen with motion allowed watches it typed — the static
-   line then stays only for search engines and screen readers (visually hidden, never `display: none`). */
+/* 915-8 (Roma, Telegram 4112: «под заголовок слишком мелкий … вообще не читается»; 4123: «шрифт похожий на код … пишет не человек а
+   именно компьютер или агент»): the lead is printed by an agent — a code face (JetBrains Mono, served by this element itself), the
+   foreground colour. Where motion is allowed it is typed (`hello-typewriter.client.tsx`) and the static line stays only for search
+   engines and screen readers (visually hidden, never `display: none`); with reduced motion the static line is the lead. */
 .lead {
-  font-family: "Nunito Variable", "Nunito", ui-rounded, system-ui, sans-serif;
-  font-weight: 650;
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
   font-size: clamp(1.3rem, 5.2vw, 1.6rem);
   line-height: 1.35;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--foreground);
 }
 
+/* The typed lead: four lines on a phone (its size stays — Roma 4123: «на мобильной версии нормально»), two on a wide screen at 30 %
+   more than 915-8's clamp(1.55rem, 2.1vw, 2rem). The box never changes its height. */
 .typeBox {
+  --lines: 4;
   display: none;
   position: relative;
-  width: min(46rem, 100%);
-  font-family: "Nunito Variable", "Nunito", ui-rounded, system-ui, sans-serif;
-  font-weight: 650;
-  font-size: clamp(1.55rem, 2.1vw, 2rem);
+  width: 100%;
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
+  font-size: clamp(1.3rem, 5.2vw, 1.6rem);
   line-height: 1.35;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-align: center;
   color: var(--foreground);
 }
 
-/* exactly two lines: the box never jumps while a phrase is typed or erased */
 .typeText,
 .typeProbe {
-  height: 2.7em;
+  height: calc(var(--lines) * 1.35em);
   overflow: hidden;
   text-wrap: balance;
 }
 
 .typeProbe {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   visibility: hidden;
   pointer-events: none;
 }
 
+/* the page lies in place from the start, pale, almost unseen; it comes in softly */
+.typeText {
+  animation: ghost-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes ghost-in {
+  from { opacity: 0; }
+}
+
+/* a letter not typed yet: its ghost, where it will stand (Roma 4123: «бледно серый почти не читаемый») */
+.letter {
+  color: color-mix(in oklab, var(--foreground) 9%, transparent);
+  transition: color 100ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* the typing only develops it, in the same place */
+.letterOn {
+  color: var(--foreground);
+  transition: color 100ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* the caret: an underscore on the next letter's cell, 20 % larger than a letter (Roma 4124: «горизонтальную палочку нижней подчёркивания
+   … больше на 20% чем шрифт текста»); --x and --y are the bottom left of that letter, measured by the browser */
 .cursor {
-  display: inline-block;
-  width: 0.09em;
-  height: 1.05em;
-  margin-left: 0.08em;
-  vertical-align: -0.14em;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.72em;
+  height: 0.1em;
+  translate: calc(var(--x) - 0.06em) calc(var(--y) - 0.24em);
   border-radius: 1px;
   background: var(--primary);
+  pointer-events: none;
   animation: blink 1.05s steps(1, end) infinite;
 }
 
@@ -170,7 +198,15 @@
   }
 }
 
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 768px) {
+  .typeBox {
+    --lines: 2;
+    width: min(58rem, 100%);
+    font-size: clamp(2rem, 2.73vw, 2.6rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
   .typeBox {
     display: block;
   }

@@ -1,5 +1,6 @@
 // @local — the home's first screen of a new element (915-7), one route's widget; its parts are shadcn primitives
 import "@fontsource-variable/nunito/wght.css"
+import "@fontsource-variable/jetbrains-mono/wght.css"
 import { Check } from "lucide-react"
 import { H1, Lead, P } from "@/components/ui/typography"
 import { Genie } from "./genie"
@@ -39,9 +40,11 @@ export function HelloAgentic({ lang }: { lang: string }) {
       <div data-block="hla13" data-app-column className="relative flex w-full flex-col items-center">
         <H1 data-block="hla04" scale="hero" className={`${s.wordmark} ${s.rise} max-w-5xl text-center lowercase`}><Wordmark text={w.wordmark} accent={w.accent} /></H1>
 
-        {/* 915-8 (Roma 4112): a phone reads the lead larger in the wordmark's voice; a wide screen watches it typed (the static line stays for search and readers) */}
+        {/* 915-8 (Roma 4112, 4123): the lead is printed by an agent in a code face, typed where motion is allowed (the static line stays for search, readers and reduced motion) */}
         <Lead data-block="hla05" className={`${s.rise} ${s.d1} ${s.lead} mt-8 max-w-2xl text-center text-pretty`}>{w.lead}</Lead>
         {w.typewriter.intro.length ? <div data-block="hla19" className={`${s.rise} ${s.d1} mt-8 flex w-full justify-center`}><HelloTypewriter intro={w.typewriter.intro} phrases={w.typewriter.phrases} /></div> : null}
+        {/* without JavaScript nothing is typed: the static lead is the lead, the empty box goes (the page reads without JavaScript) */}
+        {w.typewriter.intro.length ? <noscript><style>{`.${s.typeBox}{display:none}.${s.lead}{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal}`}</style></noscript> : null}
 
         <ul data-block="hla06" className={`${s.rise} ${s.d2} mt-12 grid w-full max-w-3xl gap-x-10 gap-y-4 sm:grid-cols-2`}>
           {w.points.map((point) => (
