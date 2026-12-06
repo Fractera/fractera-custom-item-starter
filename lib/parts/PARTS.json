@@ -1010,6 +1010,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/dials.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/open-browser.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-geo/geo.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/index.tsx",
@@ -1452,6 +1453,7 @@
         ]
       },
       "usedBy": [
+        "app/[lang]/(protectedLayer)/tg/_components/tg-geo-hint.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-list.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-row.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx"
@@ -1835,8 +1837,8 @@
       },
       "usedBy": [
         "app/[lang]/(architectLayer)/_components/live-log.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-numbers.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/numbers.client.tsx",
         "components/agent-kit/client/claude-subscription.client.tsx",
         "components/agent-kit/client/telegram-channel.client.tsx",
         "components/ai-elements/prompt-input.tsx"
@@ -1926,9 +1928,9 @@
         ]
       },
       "usedBy": [
+        "app/[lang]/(protectedLayer)/tg/_components/tg-pill-tabs.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-shell.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/tabs.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/sorts.client.tsx"
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/tabs.client.tsx"
       ]
     },
     {

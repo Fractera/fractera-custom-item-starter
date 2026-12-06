@@ -12,6 +12,8 @@ import { adminOfMiniApp } from "../../_libs/admin-only"
 // LocationManager answers it, and the agent's Telegram plugin drops location messages (measured 2026-12-06).
 //   GET                                       → { mode, near }           «где я был»: `press` (default) or `open`; `near` — how many
 //                                                reminders by place wait (918): only then the Mini App takes a silent point at its opening
+//   GET ?list=1                               → { mode, near, list, firedToday }  918: the screen «Geo» — every armed reminder with its
+//                                                place, circle, words and matter; the browser measures the distances from its own point
 //   POST { kind: "point", lat, lon, accuracy } → { ok, near }            a point of the track (at «Рядом», at an opening in `open` mode)
 //   POST { kind: "mark", event, lat, lon, accuracy } → { ok, near }      «Отметить место» of a step: its own place, and a track point
 //   POST { kind: "check", lat, lon, accuracy } → { ok, near }            918: a point for the circles only (an opening in `press` mode
@@ -56,7 +58,15 @@ export async function GET(req: NextRequest) {
   if (who !== 200) return answer({ ok: false }, who)
   try {
     const waiting = Number((await sql("SELECT COUNT(*) AS n FROM tg_place_reminders WHERE state = 'armed'"))[0]?.n ?? 0)
-    return answer({ ok: true, mode: await placeMode(sql), near: waiting })
+    if (req.nextUrl.searchParams.get("list") !== "1") return answer({ ok: true, mode: await placeMode(sql), near: waiting })
+    const midnight = new Date()
+    midnight.setHours(0, 0, 0, 0)
+    const rows = await sql(`SELECT r.id, r.name, r.words, r.kind, r.radius_m, r.lat, r.lon, r.fired_at, r.thread, n.title, n.project
+      FROM tg_place_reminders r LEFT JOIN tg_nodes n ON n.id = r.thread WHERE r.state = 'armed' ORDER BY r.created_at DESC LIMIT 500`)
+    const list = rows.map((r) => ({ id: r.id, name: r.name, words: r.words, kind: r.kind, radius: r.radius_m, lat: r.lat, lon: r.lon,
+      firedAt: r.fired_at ?? null, file: r.title ? { id: r.thread, title: r.title, project: r.project } : null }))
+    const firedToday = Number((await sql("SELECT COUNT(*) AS n FROM tg_place_reminders WHERE fired_at >= ?", [Math.floor(midnight.getTime() / 1000)]))[0]?.n ?? 0)
+    return answer({ ok: true, mode: await placeMode(sql), near: waiting, list, firedToday })
   } catch { return answer({ ok: false, error: "no-data" }, 503) }
 }
 

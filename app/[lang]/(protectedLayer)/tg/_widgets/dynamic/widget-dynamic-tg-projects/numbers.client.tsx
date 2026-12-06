@@ -5,26 +5,14 @@
 // of a section's or a group's screen (916: it reads the screen's one answer, `TgPlaceData`), the level and the file draw `TgNumbers` with
 // what their own door answered.
 
-import { Spinner } from "@/components/ui/spinner"
+import { TgNumberCells } from "../../../_components/tg-numbers"
 import type { Numbers } from "../../../_libs/threads"
 import { usePlaceData } from "./marks.client"
 import type { TreeUi } from "./ui.i18n"
 
-/** The three cells; no numbers yet — a spinner in each, the labels already in place. */
+/** The three cells; no numbers yet — a spinner in each, the labels already in place (the look — `TgNumberCells`, 918). */
 export function TgNumbers({ numbers, ui }: { numbers: Numbers | null; ui: TreeUi["numbers"] }) {
-  const cells: [number | undefined, string][] = [[numbers?.records, ui.records], [numbers?.withTasks, ui.withTasks], [numbers?.today, ui.today]]
-  return (
-    <div className="grid grid-cols-3 divide-x divide-border rounded-xl bg-[var(--tg-card)]" data-block="tg-numbers" data-tg-numbers={numbers ? "ready" : "loading"}>
-      {cells.map(([n, label]) => (
-        <div className="flex flex-col gap-1 px-3.5 py-3" data-block="tg-number" key={label}>
-          <span className="flex h-[var(--fs-h2)] items-center font-sans font-semibold text-[length:var(--fs-h2)] leading-none tabular-nums" data-block="tg-number-value">
-            {numbers ? n : <Spinner aria-label={ui.loading} className="size-5 text-muted-foreground" />}
-          </span>
-          <span className="text-[length:var(--fs-small)] text-muted-foreground leading-tight">{label}</span>
-        </div>
-      ))}
-    </div>
-  )
+  return <TgNumberCells cells={[{ value: numbers?.records, label: ui.records }, { value: numbers?.withTasks, label: ui.withTasks }, { value: numbers?.today, label: ui.today }]} loading={ui.loading} />
 }
 
 /** A section's or a group's numbers — from the screen's one answer (`TgPlaceData`); not answered yet — the spinners. */

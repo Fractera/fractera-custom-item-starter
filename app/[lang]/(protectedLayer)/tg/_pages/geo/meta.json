@@ -1,0 +1,7 @@
+{
+  "order": 25,
+  "roles": [
+    "admin"
+  ],
+  "bare": true
+}

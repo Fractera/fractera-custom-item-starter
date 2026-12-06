@@ -140,6 +140,19 @@
               }
             },
             {
+              "slug": "geo",
+              "kind": "schedule",
+              "icon": "map-pin",
+              "title": {
+                "en": "Geo",
+                "ru": "Geo"
+              },
+              "hint": {
+                "en": "Reminders by place",
+                "ru": "Напоминания по месту"
+              }
+            },
+            {
               "slug": "element",
               "kind": "nav",
               "icon": "element",

@@ -1,0 +1,10 @@
+{
+  "title": "Geo",
+  "description": "Reminders by place — what lies around you: a small, medium, large and huge circle.",
+  "body": [
+    {
+      "kind": "widget-dynamic-tg-geo",
+      "bid": "g7e1q"
+    }
+  ]
+}

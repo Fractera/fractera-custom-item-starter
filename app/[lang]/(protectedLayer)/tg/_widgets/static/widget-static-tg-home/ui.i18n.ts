@@ -1,3 +1,4 @@
+import type { TgGeoHintUi } from "../../../_components/tg-geo-hint.client"
 import type { TgSearchUi } from "../../../_components/tg-search.client"
 // Words of the Mini App's home screen (node step 821). `en` is the base, `ru` the translation; the server picks one language.
 import type { Plural } from "../../../_libs/words"
@@ -7,6 +8,8 @@ export type HomeUi = {
   agent: string
   sections: string; projects: string; projectsHint: string; directions: Plural; cron: string; cronTasks: Plural; cronNext: string
   element: string; elementHint: string; settings: string; settingsHint: string
+  /** 918: «Geo» — the reminders by place */
+  geo: string; geoHint: TgGeoHintUi
 }
 
 const en: HomeUi = {
@@ -18,6 +21,7 @@ const en: HomeUi = {
   sections: "Sections", projects: "Projects", projectsHint: "{directions} · {n} started", directions: { one: "{n} direction", other: "{n} directions" },
   cron: "Cron", cronTasks: { one: "{n} task", other: "{n} tasks" }, cronNext: "next today at {time}",
   element: "Element", elementHint: "site, people, agent", settings: "Settings", settingsHint: "{n} of 6 filled",
+  geo: "Geo", geoHint: { idle: "reminders by place", none: "no reminders by place yet", count: { one: "{n} reminder", other: "{n} reminders" }, nearest: "the nearest {d} away" },
 }
 
 const ru: HomeUi = {
@@ -31,6 +35,7 @@ const ru: HomeUi = {
   directions: { one: "{n} направление", few: "{n} направления", many: "{n} направлений", other: "{n} направления" },
   cron: "Cron", cronTasks: { one: "{n} задача", few: "{n} задачи", many: "{n} задач", other: "{n} задачи" }, cronNext: "ближайшая сегодня в {time}",
   element: "Элемент", elementHint: "сайт, люди, агент", settings: "Настройки", settingsHint: "заполнено {n} из 6",
+  geo: "Geo", geoHint: { idle: "напоминания по месту", none: "напоминаний по месту пока нет", count: { one: "{n} напоминание", few: "{n} напоминания", many: "{n} напоминаний", other: "{n} напоминания" }, nearest: "ближайшее в {d}" },
 }
 
 const ALL: Record<string, HomeUi> = { en, ru }

@@ -11,7 +11,9 @@ import { TgHead } from "../../../_components/tg-head.client"
 import { TgIntro } from "../../../_components/tg-intro.client"
 import { TgSearch } from "../../../_components/tg-search.client"
 import { tgIntroUi } from "../../../_components/tg-intro.i18n"
-import { TgGroup, TgRows } from "../../../_components/tg-list"
+import { TgGeoHint } from "../../../_components/tg-geo-hint.client"
+import { TgGroup, TgIcon, TgRow } from "../../../_components/tg-list"
+import { TgRowView } from "../../../_components/tg-row"
 import { calendarFacts, elementFacts, settingsFilled } from "../../../_libs/element-facts"
 import { projectsSummary } from "../../../_libs/projects"
 import { fill, plural } from "../../../_libs/words"
@@ -32,14 +34,12 @@ export function Widget({ lang }: { lang: string }) {
         <TgHomeAgent dialogUi={appDialogUi(lang)} lang={lang} ui={tgAgentUi(lang)} waitUi={tgWaitUi(lang)} />
         <TgIntro ui={tgIntroUi(lang)} />
         <TgGroup title={ui.sections}>
-          <TgRows
-            rows={[
-              { icon: "layout-grid", title: ui.projects, hint: fill(ui.projectsHint, { directions: plural(ui.directions, p.groups, lang), n: p.started }), href: `${base}/projects` },
-              { icon: "calendar-days", title: ui.cron, hint: [plural(ui.cronTasks, on.length, lang), cal.next ? fill(ui.cronNext, { time: cal.next.time }) : null].filter(Boolean).join(" · "), href: `${base}/cron` },
-              { icon: "boxes", title: ui.element, hint: ui.elementHint, href: `${base}/element` },
-              { icon: "settings", title: ui.settings, hint: fill(ui.settingsHint, { n: settingsFilled(facts) }), href: `${base}/settings` },
-            ]}
-          />
+          <TgRow href={`${base}/projects`} hint={fill(ui.projectsHint, { directions: plural(ui.directions, p.groups, lang), n: p.started })} icon="layout-grid" title={ui.projects} />
+          <TgRow divided hint={[plural(ui.cronTasks, on.length, lang), cal.next ? fill(ui.cronNext, { time: cal.next.time }) : null].filter(Boolean).join(" · ")} href={`${base}/cron`} icon="calendar-days" title={ui.cron} />
+          {/* 918 (the mock approved in 4113): «Geo» — how many reminders by place wait and the nearest, asked by an island */}
+          <TgRowView divided href={`${base}/geo`} media={<TgIcon name="map-pin" />} title={ui.geo} tone="pink"><TgGeoHint lang={lang} ui={ui.geoHint} /></TgRowView>
+          <TgRow divided hint={ui.elementHint} href={`${base}/element`} icon="boxes" title={ui.element} />
+          <TgRow divided hint={fill(ui.settingsHint, { n: settingsFilled(facts) })} href={`${base}/settings`} icon="settings" title={ui.settings} />
         </TgGroup>
         <TgNatives lang={lang} ui={tgAgentUi(lang)} />
       </div>
