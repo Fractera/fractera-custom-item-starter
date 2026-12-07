@@ -8,7 +8,7 @@ import { READ_PREF_JS } from "./shared-prefs";
 // Inline theme bootstrap (runs before paint to avoid a light/dark flash). Shared by
 // every root-owning zone ([lang] + (service)) after the static-rendering refactor
 // (step 131), so the script lives in one place instead of being duplicated per layout.
-const defaultTheme = process.env.NEXT_PUBLIC_DEFAULT_THEME ?? "light";
+const defaultTheme = process.env.NEXT_PUBLIC_DEFAULT_THEME ?? "dark";
 
 const themeScript = `
 (function() {

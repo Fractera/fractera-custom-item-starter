@@ -31,7 +31,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>('light');
 
   useEffect(() => {
-    const envDefault = (process.env.NEXT_PUBLIC_DEFAULT_THEME as ThemeMode | undefined) ?? 'light';
+    const envDefault = (process.env.NEXT_PUBLIC_DEFAULT_THEME as ThemeMode | undefined) ?? 'dark';
     const saved = readPref(THEME_KEY) as ThemeMode | null;
     const active = saved ?? envDefault;
     setMode(active);
