@@ -130,6 +130,11 @@
       "play": "Продолжить",
       "back": "Назад",
       "forward": "Вперёд"
+    },
+    "phone": {
+      "time": "9:41",
+      "title": "Fractera Item",
+      "subtitle": "mini app"
     }
   }
 }
