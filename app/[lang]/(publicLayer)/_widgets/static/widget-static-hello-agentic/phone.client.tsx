@@ -50,7 +50,7 @@ export function Phone({ words }: { words: HelloPhoneWords }) {
         </div>
       </div>
       {/* Roma 4348 asked for check boxes: shadcn's Checkbox, one always on — a press on the one that is on keeps it */}
-      <div data-block="hla39" aria-label={words.choose} className={s.phoneSwitch}>
+      <div data-block="hla39" role="group" aria-label={words.choose} className={s.phoneSwitch}>
         {(Object.keys(SCREENS) as Screen[]).map((k) => (
           <Label data-block="hla40" key={k} className={s.phoneChoice}>
             <Checkbox checked={k === shown} onCheckedChange={() => setShown(k)} />
