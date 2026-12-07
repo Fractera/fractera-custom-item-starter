@@ -20,6 +20,11 @@
       "id": "daily-project-reminder",
       "name": "Project reminder",
       "description": "Sends a message to this element's Telegram bot: a reminder that you have a project at the element's main address, with the link."
+    },
+    {
+      "id": "starter-page-letter",
+      "name": "The starter-page letter",
+      "description": "Once, 15 minutes after this element's first start (node step 923): while the home page is still the template's stub, sends the letter about it — look through the examples, build your own page in its place, join the links of a personal brand on it — to this element's bot (no bot: the node's main chat), with no model, and keeps one interest in this element's proactivity. The stub already replaced — nothing is sent."
     }
   ],
   "seed": {
@@ -31,6 +36,13 @@
         "name": "Welcome from your calendar",
         "message": "This is an automatic message from your calendar in the project {address}: have a good mood!",
         "afterHours": 24,
+        "enabled": true
+      },
+      {
+        "id": "starter-page-letter",
+        "event": "starter-page-letter",
+        "name": "About your starter page",
+        "afterHours": 0.25,
         "enabled": true
       }
     ]

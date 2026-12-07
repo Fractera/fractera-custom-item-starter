@@ -2,6 +2,7 @@ import { appendFileSync, mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { AGENT_TASK, NODE_NOTICE, TELEGRAM_MESSAGE, dueAt, elementDir, hm, readPlan, seedSchedule, ymd, type CronSchedule } from "./due"
 import dailyProjectReminder from "./events/daily-project-reminder"
+import starterPageLetter from "./events/starter-page-letter"
 import { sendToOwner } from "./telegram"
 import { wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
@@ -36,6 +37,8 @@ const EVENTS: Record<string, (s: CronSchedule, bound?: Bound) => Promise<Result>
   [AGENT_TASK]: wakeOwnAgent,
   [NODE_NOTICE]: noticeMainChat,
   "daily-project-reminder": dailyProjectReminder,
+  // 923 (the owner of the node, Telegram 4398): the starter-page letter 15 minutes after the first start, then only proactivity.
+  "starter-page-letter": starterPageLetter,
 }
 
 const MINUTE = 60_000
