@@ -8,8 +8,8 @@ import s from "./hello.module.css"
 // Roma, Telegram 4318, 4320: «справа на широкой версии экрана был нарисован iPhone немножко повёрнутый таким образом чтобы правый край
 // был ближе … чуть-чуть отбрасывал тень вниз при наведении мышки чтобы он немножко наклонялся … открыта вкладка» of the Mini App;
 // «возьми новый и пусть все будет на английском … чтобы у него ещё даже стекло чуть-чуть бликовало чтоб было фото реалистично». The
-// screen is a screenshot of the custom template's own Mini App (its menu open, English, light — Telegram's own look) taken from the
-// template itself, so a release that changes the menu takes a new picture; Telegram's bar above it and the status bar are drawn. Only
+// screen is a screenshot of the custom template's own Mini App (4328: «Projects» open with the red, orange and green counts, English,
+// dark) taken from the template itself, so a release that changes the menu takes a new picture; Telegram's bar above it and the status bar are drawn. Only
 // CSS moves it (no script): the turn, the tilt on hover, the floor shadow and the glare. From 1280 px, beside the column, mirroring the
 // genie on the left; none on tablets and phones — a phone inside a phone. Decorative: hidden from screen readers.
 export function Phone({ words }: { words: HelloPhoneWords }) {
