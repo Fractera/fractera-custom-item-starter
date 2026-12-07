@@ -84,13 +84,13 @@
   color: var(--primary);
 }
 
-/* The genie (Roma, Telegram 3907, 3919, 3921): the author's own picture, mirrored, still, at the bottom left of the stage, its bottom on the line of the hint under
+/* The genie (Roma, Telegram 3907, 3919, 3921): the author's own picture, mirrored, still, at the bottom left of the stage, 120 px above (Roma 4254) the line of the hint under
    the button, its right edge clear of the text, the rest free to leave the screen on the left (3926); from 1280 px (narrower, only a hand peeks from the edge), none on tablets and
    phones. */
 .genie {
   display: none;
   position: absolute;
-  bottom: 0;
+  bottom: 7.5rem;
   right: calc(50% + 25rem);
   width: clamp(22rem, 26vw, 34rem);
   aspect-ratio: 1;
@@ -121,7 +121,7 @@
   color: var(--foreground);
 }
 
-/* The typed lead: four lines on a phone (its size stays — Roma 4123: «на мобильной версии нормально»), two on a wide screen at 30 %
+/* The typed lead: four lines on a phone (its size stays — Roma 4123: «на мобильной версии нормально»), three on a wide screen (Roma 4254) at 30 %
    more than 915-8's clamp(1.55rem, 2.1vw, 2rem). The box never changes its height. */
 .typeBox {
   --lines: 4;
@@ -200,7 +200,7 @@
 
 @media (min-width: 768px) {
   .typeBox {
-    --lines: 2;
+    --lines: 3;
     width: min(58rem, 100%);
     font-size: clamp(2rem, 2.73vw, 2.6rem);
   }

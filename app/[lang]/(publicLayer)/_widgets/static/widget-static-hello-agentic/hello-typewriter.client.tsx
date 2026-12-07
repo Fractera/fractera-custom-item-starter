@@ -6,7 +6,7 @@
 // нижней подчёркивания … больше на 20% чем шрифт текста»). Every page of a phrase lies in place from the start as a pale ghost — the
 // browser lays it out once at the real width and font, so no line ever jumps — and the typing only develops each letter where it already
 // stood; the caret, a blinking underscore 20 % larger than the letters, stands on the next letter and goes to the start of the next line
-// with it. A phrase longer than the box (two lines on a wide screen, four on a phone) goes on as the next page after the box is cleared.
+// with it. A phrase longer than the box (three lines on a wide screen, four on a phone) goes on as the next page after the box is cleared.
 // The intro is typed with the pauses the page data names, held, then every phrase in turn — typed, held 3 s, taken back — and the cycle
 // starts over. Runs wherever motion is allowed; the static lead stays for search engines, screen readers and reduced motion.
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react"
