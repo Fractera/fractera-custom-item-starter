@@ -5,6 +5,8 @@ export type SettingsUi = {
   title: string; line: string; soon: string; how: string
   instruction: string; instructionEmpty: string; owner: string; ownerHint: string; project: string; empty: string
   skills: string; skillsN: Plural; subscriptions: string; noSubscriptions: string; example: string; until: string; mcp: string; noMcp: string
+  /** 927: the row into «Ключи» */
+  keys: string; keysHint: string
 }
 
 const en: SettingsUi = {
@@ -13,6 +15,7 @@ const en: SettingsUi = {
   owner: "About the owner", ownerHint: "whose app this is", project: "About the project", empty: "empty",
   skills: "Skills", skillsN: { one: "{n} skill", other: "{n} skills" }, subscriptions: "Subscriptions", noSubscriptions: "none yet",
   example: "none yet — an example: {names}", until: "until {date}", mcp: "MCP connectors", noMcp: "none",
+  keys: "Keys", keysHint: "third-party keys — enter or replace in a secure form",
 }
 
 const ru: SettingsUi = {
@@ -22,6 +25,7 @@ const ru: SettingsUi = {
   skills: "Навыки", skillsN: { one: "{n} навык", few: "{n} навыка", many: "{n} навыков", other: "{n} навыка" },
   subscriptions: "Подписки", noSubscriptions: "пока нет", example: "пока нет — пример: {names}", until: "до {date}",
   mcp: "MCP-коннекторы", noMcp: "нет",
+  keys: "Ключи", keysHint: "сторонние ключи — ввести или заменить в защищённой форме",
 }
 
 const ALL: Record<string, SettingsUi> = { en, ru }

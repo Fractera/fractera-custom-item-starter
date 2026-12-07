@@ -3,6 +3,7 @@ import { Widget as Projects } from './dynamic/widget-dynamic-tg-projects'
 import { projectScreen } from './dynamic/widget-dynamic-tg-projects/screens'
 import { Widget as Build } from './dynamic/widget-dynamic-tg-build'
 import { Widget as Geo } from './dynamic/widget-dynamic-tg-geo'
+import { Widget as Keys } from './dynamic/widget-dynamic-tg-keys'
 import { quizScreen } from './dynamic/widget-dynamic-tg-build/screens'
 import { Widget as Cron } from './static/widget-static-tg-cron'
 import { Widget as Element } from './static/widget-static-tg-element'
@@ -24,6 +25,8 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
   'widget-static-tg-cron': (lang) => <Cron lang={lang} />,
   // 918 (Roma, Telegram 4103, the mock approved in 4113): «Geo» — the reminders by place around the person, in four circles.
   'widget-dynamic-tg-geo': (lang) => <Geo lang={lang} />,
+  // 927 (core; Roma, Telegram 4483): «Ключи» — the third-party keys this element declares, each into the core's secure form.
+  'widget-dynamic-tg-keys': (lang) => <Keys lang={lang} />,
   // 821: «Элемент» — сайт, люди, агент (910-7: строительство — свой экран «Строительство»).
   'widget-static-tg-element': (lang) => <Element lang={lang} />,
   // 821: «Настройки» — инструкция, владелец, проект, навыки, подписки, MCP.

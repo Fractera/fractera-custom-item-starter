@@ -338,6 +338,7 @@
             "/[lang]/tg/api/artifact",
             "/[lang]/tg/api/level",
             "/[lang]/tg/api/next",
+            "/[lang]/tg/api/keys",
             "/[lang]/tg/api/place",
             "/[lang]/tg/api/quiz",
             "/[lang]/tg/api/search"

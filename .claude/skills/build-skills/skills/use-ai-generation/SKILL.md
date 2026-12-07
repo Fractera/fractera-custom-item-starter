@@ -29,6 +29,10 @@ The vendored `ai-sdk` (`.claude/skills/ai-sdk/`, its `SOURCE.md`) says HOW the A
 - The key: `openAiKey()` from `lib/openai-key.ts` — the one reader; never `process.env` in a route, never in a browser, never in git.
   It is the node's OpenAI key: every call is paid from the person's OpenAI account. No key → say so in one line; never fall back to
   something else.
+- 🛑 **No key and a rejected key are two words** (core step 927, fractera.ai's report 2026-12-07): no key → `no-key`; a 401 or 403
+  from OpenAI → `bad-key` — the key exists and OpenAI refused it — never `no-key`, or the person is sent to add a key they already
+  added. The refusal is read by `lib/openai-error.cjs`, never by a guess of the caller. The key is typed only in the node's secure
+  form: the Mini App's «Ключи» or `npm run ask-person -- … --secret OPENAI_API_KEY` (OpenAI checks it live, the element restarts).
 - 🛑 Never the Claude subscription for the site's own work: the subscription runs agents, not the element's runtime calls.
 - 🛑 No AI Gateway (`AI_GATEWAY_API_KEY`): a second path for the key diverges silently.
 - The model id is a setting: `process.env.OPENAI_TEXT_MODEL`, the person's choice; a literal in code is a debt (`_tools/*/server/*`

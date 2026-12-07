@@ -27,6 +27,7 @@ export function Widget({ lang }: { lang: string }) {
               { icon: "sparkles", title: ui.skills, hint: plural(ui.skillsN, f.skills, lang) },
               { icon: "credit-card", title: ui.subscriptions, hint: subs },
               { icon: "plug", title: ui.mcp, hint: f.mcp.length ? f.mcp.join(", ") : ui.noMcp },
+              { icon: "key-round", title: ui.keys, hint: ui.keysHint, href: `/${lang}/tg/keys` },
             ]}
           />
         </TgGroup>
