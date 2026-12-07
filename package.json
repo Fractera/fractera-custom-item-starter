@@ -128,7 +128,8 @@
     "test:admin-pages-gate": "node lib/auth/admin-pages-gate.test.mjs",
     "artifact-kinds": "node scripts/artifact-kinds.mjs",
     "test:artifacts": "node lib/projects/artifacts.test.mjs",
-    "test:ask-person-for": "node scripts/ask-person-for.test.mjs"
+    "test:ask-person-for": "node scripts/ask-person-for.test.mjs",
+    "test:own-site": "node lib/own-site.test.mts"
   },
   "dependencies": {
     "@a2a-js/sdk": "1.3.0",

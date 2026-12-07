@@ -44,13 +44,19 @@ export function linkOn(kind: LinkKind): boolean {
 // `roman.<зона>` вели на `<зона>`. Теперь без `domain.json` адрес — поддомен элемента в зоне узла, то же правило, что у
 // узла (`app/api/node/preview-url`, 393): `<адрес>.<зона>`, адрес — `address.json` (переименование), иначе id = имя папки
 // данных. У узла нет своего домена — `null`, остаётся `url` проекта.
+// 922-1 (fractera.ai, 2026-12-07: «fractera.ai называет себя root.fractera.ai» — canonical, sitemap, robots and llms.txt on a name
+// with no certificate, up to two weeks): the element the node gave the zone's own name to (the domain file's `apex`, written by the
+// core since 922; a server's file before it says the same by `service`) IS the zone — never `<id>.<zone>`.
 function subdomainUrl(dir: string): string | null {
   const file = process.env.NODE_DOMAIN_FILE?.trim()
   if (!file) return null
-  let zone: unknown
-  try { zone = (JSON.parse(readFileSync(file, "utf8")) as { zone?: unknown }).zone } catch { return null }
+  let domain: { zone?: unknown; apex?: unknown; service?: unknown }
+  try { domain = JSON.parse(readFileSync(file, "utf8")) as typeof domain } catch { return null }
+  const zone = domain.zone
   if (typeof zone !== "string" || !/^[a-z0-9.-]+$/.test(zone)) return null
-  let address: unknown = basename(dir.replace(/[\\/]+$/, ""))
+  const id = basename(dir.replace(/[\\/]+$/, ""))
+  if (domain.apex === id || (domain.apex === undefined && domain.service === id)) return `https://${zone}`
+  let address: unknown = id
   try {
     const a = (JSON.parse(readFileSync(join(dir, "address.json"), "utf8")) as { address?: unknown }).address
     if (typeof a === "string") address = a
