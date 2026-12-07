@@ -19,8 +19,11 @@ designed; the page keeps `awaitingDesign` (noindex, out of the sitemap).
 
 ## The iPhone (915-11)
 
-`phone.tsx` draws an iPhone on the right of a wide stage (from 1280 px), mirroring the genie: turned with its right edge nearer, a shadow
-on the floor, leaning towards the visitor on hover with a glare across the glass — CSS only, no script, no movement with reduced motion.
-Its screen is `phone-screen.webp`, a screenshot of this template's own Mini App (`/en/tg/projects`, dark, with the red, orange and green counts of
-sample matters added on the stand and removed after — Roma 4328; 390×844 at 3×, resized to 780 px wide). Telegram's bar and the status bar are drawn; their words are `hello.phone` of `_data/en.json` (English in every language).
-When the Mini App's menu changes, take the picture again from the template's stand — never from an element with someone's data.
+`phone.client.tsx` draws an iPhone on the right of a wide stage (from 1280 px): its centre and the genie's on the middle of the first
+screen (Roma 4343), turned with its right edge nearer, a shadow on the floor, leaning towards the visitor on hover with a glare across the
+glass — CSS only. Under it a choice of two screens, one at a time, «Core app» by default (Roma 4348):
+- `phone-screen-core.webp` — the core's Pult (`/api/node/tg-app?lang=en`), its real markup with SAMPLE data (no person's account), dark;
+- `phone-screen-project.webp` — this template's own Mini App (`/en/tg/projects`, dark): the menu open over «Projects», «Projects»
+  unfolded, the red, orange and green counts of sample matters added on the stand and removed after.
+Both 390×844 at 3×, resized to 780 px wide. Telegram's bar, the status bar and the choice's labels are `hello.phone` of the page data —
+English in every language (Roma 4320). When a Mini App changes, take its picture again the same way — never from someone's data.

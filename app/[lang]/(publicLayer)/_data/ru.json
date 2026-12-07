@@ -133,8 +133,16 @@
     },
     "phone": {
       "time": "9:41",
-      "title": "Fractera Item",
-      "subtitle": "mini app"
+      "subtitle": "mini app",
+      "choose": "Which Mini App the phone shows",
+      "core": {
+        "title": "Fractera",
+        "label": "Core app"
+      },
+      "project": {
+        "title": "Fractera Item",
+        "label": "Project app"
+      }
     }
   }
 }

@@ -1160,6 +1160,7 @@
         "app/[lang]/(protectedLayer)/admin/_components/site-settings-editors/feature-switches.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/index.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
+        "app/[lang]/(publicLayer)/_widgets/static/widget-static-hello-agentic/phone.client.tsx",
         "components/agent-kit/client/telegram-remove.client.tsx"
       ]
     },
@@ -1489,6 +1490,7 @@
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-add-item.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
+        "app/[lang]/(publicLayer)/_widgets/static/widget-static-hello-agentic/phone.client.tsx",
         "components/agent-kit/client/telegram-channel.client.tsx",
         "components/agent-kit/client/telegram-remove.client.tsx",
         "components/auth/google-setup.client.tsx",
