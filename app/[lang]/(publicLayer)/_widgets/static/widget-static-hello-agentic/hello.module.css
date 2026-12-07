@@ -206,9 +206,19 @@
   }
 }
 
+/* hidden where nothing moves; shown with the typed lead (the media rule below must come after this one) */
+.typeControls {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .typeBox {
     display: block;
+    cursor: pointer;
+  }
+
+  .typeControls {
+    display: flex;
   }
 
   .lead {
@@ -220,4 +230,19 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+/* 915-9 (Roma, Telegram 4271): the typed lead and its pause under it, one column */
+.typeStage {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* the pause stays quiet under the text: an icon in the muted foreground, never louder than the call to action */
+.typeControls {
+  justify-content: center;
+  margin-top: 0.5rem;
+  color: var(--muted-foreground);
 }

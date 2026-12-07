@@ -51,6 +51,7 @@
       ],
       "phrases": [
         "Open source.",
+        "Fractera is truly free: your Claude Code agent installs the node, and from then on you work from Telegram.",
         "Over 5,000 checked community skills: before building, the agent looks at how the best already did it.",
         "Full privacy: every piece of data stays on your server or your computer.",
         "Up to 1,000 Next.js 16+ servers under the hood, each with its own Claude Code agent.",
@@ -75,6 +76,8 @@
         "Speak by voice: dictate in Telegram, and the agent understands and does it.",
         "Need your own online office? Say so by voice, and the agent builds the site or app itself.",
         "Agents agree among themselves, then work without a model — over their own APIs.",
+        "A task that needs a life of its own becomes a separate product, with its own agent on its own server.",
+        "For a team, over 900 free subdomains, one for each member.",
         "Your own remote in Telegram: projects, the calendar and every matter's card at hand.",
         "Run your social media by talking: tell the agent what you want, and it drafts posts in your voice and shows the numbers.",
         "Set up scouts: they watch your competitors and trends and write to you in Telegram right away.",
@@ -87,12 +90,16 @@
         "Pages are built ahead of time, so they open instantly and barely load the server.",
         "Your site is an app too: install it from a phone's home screen, and it opens even offline.",
         "Your own server, and the node works around the clock, even with the laptop closed.",
+        "Two ways to run it: on a home computer for free, on your own VPS steadily, around the clock.",
         "Connect GitHub, and the agent saves every change there; the whole node can be restored from your fork.",
         "Every agent has its own million-token window and, if you wish, its own Claude subscription.",
         "Design from other authors' skills: pick a style, and the agent builds the site in it.",
         "Keys and passwords go only through a secure form, past the chat and past the model.",
-        "You own everything: if Fractera disappeared tomorrow, nothing of yours would break."
-      ]
+        "You own everything: if Fractera disappeared tomorrow, nothing of yours would break.",
+        "The source code is wholly yours, with no dependence on the architecture's creator."
+      ],
+      "pause": "Pause",
+      "play": "Play"
     }
   }
 }

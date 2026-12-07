@@ -7,9 +7,13 @@
 // browser lays it out once at the real width and font, so no line ever jumps — and the typing only develops each letter where it already
 // stood; the caret, a blinking underscore 20 % larger than the letters, stands on the next letter and goes to the start of the next line
 // with it. A phrase longer than the box (three lines on a wide screen, four on a phone) goes on as the next page after the box is cleared.
-// The intro is typed with the pauses the page data names, held, then every phrase in turn — typed, held 3 s, taken back — and the cycle
+// The intro is typed with the pauses the page data names, held, then every phrase in turn — typed, held 5 s, taken back — and the cycle
 // starts over. Runs wherever motion is allowed; the static lead stays for search engines, screen readers and reduced motion.
+// 915-9 (Roma, Telegram 4271): a pause under the text — «Пауза» becomes «Продолжить» and back; a press on the text itself does the same;
+// a space at a soft wrap lies at the start of the next row, so the caret never stands on it: it waits after the row's last letter.
+import { Pause, Play } from "lucide-react"
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { Button } from "@/components/ui/button"
 import s from "./hello.module.css"
 
 export type TypeChunk = [string, number]
@@ -18,8 +22,8 @@ const MOTION = "(prefers-reduced-motion: no-preference)"
 /** An agent prints evenly — no human jitter. */
 const TYPE_MS = 30
 const ERASE_MS = 8
-const HOLD_MS = 3000
-const PAGE_HOLD_MS = 1400
+const HOLD_MS = 5000
+const PAGE_HOLD_MS = 3400
 /** The pale page shows, the caret blinking on its first letter, before the first letter develops. */
 const GHOST_MS = 420
 const START_MS = 1100
@@ -68,7 +72,7 @@ function pagesOf(chars: string[], fits: (t: string) => boolean, strong: Set<numb
   return best?.pages ?? greedy
 }
 
-export function HelloTypewriter({ intro, phrases }: { intro: TypeChunk[]; phrases: string[] }) {
+export function HelloTypewriter({ intro, phrases, pause, play }: { intro: TypeChunk[]; phrases: string[]; pause: string; play: string }) {
   const [page, setPage] = useState<{ n: number; chars: string[] }>({ n: 0, chars: [] })
   const [shown, setShown] = useState(0)
   const [typing, setTyping] = useState(false)
@@ -76,6 +80,9 @@ export function HelloTypewriter({ intro, phrases }: { intro: TypeChunk[]; phrase
   const box = useRef<HTMLDivElement>(null)
   const probe = useRef<HTMLDivElement>(null)
   const text = useRef<HTMLDivElement>(null)
+  const [paused, setPaused] = useState(false)
+  const held = useRef(false)
+  const toggle = () => { held.current = !held.current; setPaused(held.current) }
 
   // the caret stands on the next letter's own place, or right after the last one when the page is typed; an empty box keeps it where it was
   useLayoutEffect(() => {
@@ -83,7 +90,8 @@ export function HelloTypewriter({ intro, phrases }: { intro: TypeChunk[]; phrase
       const b = box.current?.getBoundingClientRect()
       const letters = text.current?.children
       if (!b || !letters) return
-      const next = letters[shown]?.getClientRects()[0]
+      const ahead = letters[shown]
+      const next = ahead && !isSpace(ahead.textContent ?? "") ? ahead.getClientRects()[0] : undefined
       const last = shown > 0 ? letters[shown - 1]?.getClientRects()[0] : undefined
       const r = next ?? last
       if (r) setCaret({ x: (next ? r.left : r.right) - b.left, y: r.bottom - b.top })
@@ -98,7 +106,17 @@ export function HelloTypewriter({ intro, phrases }: { intro: TypeChunk[]; phrase
     let alive = true
     let at = 0
     let count = 0
-    const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+    const tick = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+    // every wait goes in slices and stands still while the person holds the text
+    const sleep = async (ms: number) => {
+      let left = ms
+      while (alive && left > 0) {
+        if (held.current) { await tick(100); continue }
+        const slice = Math.min(left, 100)
+        await tick(slice)
+        left -= slice
+      }
+    }
     const show = (k: number) => { at = k; if (alive) setShown(k) }
     const lay = (chars: string[]) => { if (alive) setPage({ n: ++count, chars }) }
     const fits = (t: string) => {
@@ -154,12 +172,19 @@ export function HelloTypewriter({ intro, phrases }: { intro: TypeChunk[]; phrase
 
   const where = caret ? ({ "--x": `${caret.x}px`, "--y": `${caret.y}px` } as CSSProperties) : undefined
   return (
-    <div aria-hidden className={s.typeBox} data-block="hla15" ref={box}>
-      <div className={s.typeProbe} data-block="hla16" ref={probe} />
-      <div className={s.typeText} data-block="hla17" key={page.n} ref={text}>
-        {page.chars.map((c, i) => <span className={i < shown ? s.letterOn : s.letter} data-block="hla20" key={i}>{c}</span>)}
+    <div className={s.typeStage} data-block="hla21">
+      <div aria-hidden className={s.typeBox} data-block="hla15" ref={box} onClick={toggle}>
+        <div className={s.typeProbe} data-block="hla16" ref={probe} />
+        <div className={s.typeText} data-block="hla17" key={page.n} ref={text}>
+          {page.chars.map((c, i) => <span className={i < shown ? s.letterOn : s.letter} data-block="hla20" key={i}>{c}</span>)}
+        </div>
+        {where ? <span className={s.cursor} data-block="hla18" data-typing={typing && !paused ? "yes" : "no"} style={where} /> : null}
       </div>
-      {where ? <span className={s.cursor} data-block="hla18" data-typing={typing ? "yes" : "no"} style={where} /> : null}
+      <div className={s.typeControls} data-block="hla22">
+        <Button type="button" variant="ghost" size="icon" aria-label={paused ? play : pause} aria-pressed={paused} onClick={toggle}>
+          {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+        </Button>
+      </div>
     </div>
   )
 }
