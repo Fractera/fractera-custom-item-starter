@@ -84,13 +84,21 @@
   color: var(--primary);
 }
 
-/* The genie (Roma, Telegram 3907, 3919, 3921): the author's own picture, mirrored, still, at the bottom left of the stage, 120 px above (Roma 4254) the line of the hint under
-   the button, its right edge clear of the text, the rest free to leave the screen on the left (3926); from 1280 px (narrower, only a hand peeks from the edge), none on tablets and
-   phones. */
+/* The genie (Roma, Telegram 3907, 3919, 3921): the author's own picture, mirrored, still, on the left of the stage, its centre on the
+   middle of the first screen (4343), its right edge clear of the text, the rest free to leave the screen on the left (3926); from 1280 px,
+   none on tablets and phones. */
+/* 915-11 (Roma 4343: «вычисляли середину экрана … чтобы оно оказалось в центре а не снизу»): the genie and the phone are children of
+   the stage and their centres stand on the middle of the first screen — half the window's height below the stage's top, less the header
+   above it — whatever the column's height; the phone's centre on the genie's. */
+.stage {
+  --first-middle: calc(50svh - 3.5rem);
+}
+
 .genie {
   display: none;
   position: absolute;
-  bottom: 7.5rem;
+  top: var(--first-middle);
+  translate: 0 -50%;
   right: calc(50% + 25rem);
   width: clamp(22rem, 26vw, 34rem);
   aspect-ratio: 1;
@@ -254,9 +262,13 @@
 .phoneStage {
   display: none;
   position: absolute;
-  top: 12rem;
+  /* Roma 4338: the phone's centre at the genie's height — both on the middle of the first screen (4343); the width also yields to the
+     window's height, so a short screen still shows the phone's bottom */
+  --phone-w: min(clamp(12.5rem, 15vw, 18rem), 21vh);
+  top: var(--first-middle);
+  translate: 0 -50%;
   left: calc(50% + 27rem);
-  width: clamp(12.5rem, 15vw, 18rem);
+  width: var(--phone-w);
   perspective: 900px;
   perspective-origin: 20% 40%;
   /* `cqi` of the phone's own rim and of everything inside it is a part of this width (a box never measures its own cqi) */

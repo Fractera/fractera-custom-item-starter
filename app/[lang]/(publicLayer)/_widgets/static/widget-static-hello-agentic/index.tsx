@@ -61,9 +61,10 @@ export function HelloAgentic({ lang }: { lang: string }) {
         <div data-block="hla10" className={`${s.rise} ${s.d3} mt-14 flex flex-col items-center gap-3`}>
           <HelloCta lang={lang} words={w.cta} />
         </div>
-        <Genie />
-        <Phone words={w.phone} />
       </div>
+      {/* 915-11 (Roma 4343): the genie and the phone hang on the middle of the first screen, not on the column's bottom */}
+      <Genie />
+      <Phone words={w.phone} />
     </section>
   )
 }
