@@ -1018,6 +1018,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/step-place.client.tsx",
         "app/[lang]/(publicLayer)/_widgets/static/widget-static-hello-agentic/hello-cta.client.tsx",
+        "app/[lang]/(publicLayer)/_widgets/static/widget-static-hello-agentic/hello-typewriter.client.tsx",
         "app/[lang]/_components/cookie-banner/cookie-banner.client.tsx",
         "app/[lang]/error.tsx",
         "components/agent-kit/agent-links.tsx",
