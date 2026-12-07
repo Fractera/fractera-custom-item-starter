@@ -23,7 +23,10 @@ for (const tz of ZONES) {
     const r = spawnSync(process.execPath, [f], { env: { ...process.env, TZ: tz }, encoding: 'utf8', windowsHide: true, timeout: 120_000 })
     if (r.status === 0) continue
     bad++
-    const tail = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n').slice(-6).join('\n')
+    // 921-2 (aifa.dev, 2026-12-07): the failed subtest by name with its error, not the runner's totals
+    const lines = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n')
+    const named = lines.filter((l) => /^\s*not ok |^\s+(error|location):|^\s+[+-] /.test(l)).slice(0, 12)
+    const tail = (named.length ? named : lines.slice(-6)).join('\n')
     console.log(`✗ ${f} in ${tz}\n${tail}`)
   }
 }
