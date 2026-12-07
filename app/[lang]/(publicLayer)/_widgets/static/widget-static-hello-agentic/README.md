@@ -16,3 +16,11 @@ designed; the page keeps `awaitingDesign` (noindex, out of the sitemap).
 - **Page** — the home's body names this widget as its only item; `meta.json` keeps `bare: true` and `awaitingDesign: true`.
 - **Markdown copy** — `markdown.ts`. Listed in `(publicLayer)/_widgets/index.tsx` and `_widgets/markdown.ts`.
 - **Replaced by** the element's own home: its agent removes the widget from the home's body when it builds the real page.
+
+## The iPhone (915-11)
+
+`phone.tsx` draws an iPhone on the right of a wide stage (from 1280 px), mirroring the genie: turned with its right edge nearer, a shadow
+on the floor, leaning towards the visitor on hover with a glare across the glass — CSS only, no script, no movement with reduced motion.
+Its screen is `phone-screen.webp`, a screenshot of this template's own Mini App (`/en/tg`, the menu open, light, 390×844 at 3×, resized to
+780 px wide). Telegram's bar and the status bar are drawn; their words are `hello.phone` of `_data/en.json` (English in every language).
+When the Mini App's menu changes, take the picture again from the template's stand — never from an element with someone's data.

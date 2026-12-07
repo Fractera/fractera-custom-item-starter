@@ -4,6 +4,7 @@ import "@fontsource-variable/jetbrains-mono/wght.css"
 import { Check } from "lucide-react"
 import { H1, Lead, P } from "@/components/ui/typography"
 import { Genie } from "./genie"
+import { Phone } from "./phone"
 import { HelloCta } from "./hello-cta.client"
 import { HelloTypewriter } from "./hello-typewriter.client"
 import { helloWords } from "./words"
@@ -61,6 +62,7 @@ export function HelloAgentic({ lang }: { lang: string }) {
           <HelloCta lang={lang} words={w.cta} />
         </div>
         <Genie />
+        <Phone words={w.phone} />
       </div>
     </section>
   )
