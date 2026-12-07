@@ -11,7 +11,10 @@
 // starts over. Runs wherever motion is allowed; the static lead stays for search engines, screen readers and reduced motion.
 // 915-9 (Roma, Telegram 4271): a pause under the text — «Пауза» becomes «Продолжить» and back; a press on the text itself does the same;
 // a space at a soft wrap lies at the start of the next row, so the caret never stands on it: it waits after the row's last letter.
-import { Pause, Play } from "lucide-react"
+// 915-10 (Roma, Telegram 4296: «слева и справа добавь значки перемотки вперёд и назад вдруг пользователи не успеют до конца прочитать и
+// захотят откатиться назад»): «Назад» brings the phrase before the one on screen — or the one just leaving, while it is taken back —
+// and «Вперёд» the next; the page clears at once, the phrase is typed again and held, and a pause is let go.
+import { FastForward, Pause, Play, Rewind } from "lucide-react"
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import s from "./hello.module.css"
@@ -72,7 +75,9 @@ function pagesOf(chars: string[], fits: (t: string) => boolean, strong: Set<numb
   return best?.pages ?? greedy
 }
 
-export function HelloTypewriter({ intro, phrases, pause, play }: { intro: TypeChunk[]; phrases: string[]; pause: string; play: string }) {
+type Labels = { pause: string; play: string; back: string; forward: string }
+
+export function HelloTypewriter({ intro, phrases, labels }: { intro: TypeChunk[]; phrases: string[]; labels: Labels }) {
   const [page, setPage] = useState<{ n: number; chars: string[] }>({ n: 0, chars: [] })
   const [shown, setShown] = useState(0)
   const [typing, setTyping] = useState(false)
@@ -83,6 +88,9 @@ export function HelloTypewriter({ intro, phrases, pause, play }: { intro: TypeCh
   const [paused, setPaused] = useState(false)
   const held = useRef(false)
   const toggle = () => { held.current = !held.current; setPaused(held.current) }
+  /** Phrases to move by, asked by «Назад» / «Вперёд»; the cycle reads it at its next slice. */
+  const skip = useRef<number | null>(null)
+  const jump = (by: number) => { skip.current = (skip.current ?? 0) + by; held.current = false; setPaused(false) }
 
   // the caret stands on the next letter's own place, or right after the last one when the page is typed; an empty box keeps it where it was
   useLayoutEffect(() => {
@@ -110,7 +118,7 @@ export function HelloTypewriter({ intro, phrases, pause, play }: { intro: TypeCh
     // every wait goes in slices and stands still while the person holds the text
     const sleep = async (ms: number) => {
       let left = ms
-      while (alive && left > 0) {
+      while (alive && left > 0 && skip.current === null) {
         if (held.current) { await tick(100); continue }
         const slice = Math.min(left, 100)
         await tick(slice)
@@ -128,20 +136,20 @@ export function HelloTypewriter({ intro, phrases, pause, play }: { intro: TypeCh
     // the letters go back into the ghost, quickly, then the pale page leaves
     const takeBack = async () => {
       setTyping(true)
-      while (alive && at > 0) { show(Math.max(0, at - 2)); await sleep(ERASE_MS) }
+      while (alive && at > 0 && skip.current === null) { show(Math.max(0, at - 2)); await sleep(ERASE_MS) }
       setTyping(false)
       lay([])
     }
     const type = async (chars: string[], pauses: Map<number, number>, first: boolean) => {
       for (const [i, p] of pagesOf(chars, fits, new Set(pauses.keys())).entries()) {
-        if (!alive) return
-        if (i > 0) { await sleep(PAGE_HOLD_MS); await takeBack(); await sleep(300) }
+        if (!alive || skip.current !== null) return
+        if (i > 0) { await sleep(PAGE_HOLD_MS); await takeBack(); await sleep(300); if (skip.current !== null) return }
         show(0)
         lay(chars.slice(p.from, p.to))
         await sleep(first && i === 0 ? START_MS : GHOST_MS)
         setTyping(true)
         for (let k = 1; k <= p.to - p.from; k++) {
-          if (!alive) return
+          if (!alive || skip.current !== null) return
           show(k)
           const pause = pauses.get(p.from + k)
           if (pause) { setTyping(false); await sleep(pause); setTyping(true) } else await sleep(TYPE_MS)
@@ -154,17 +162,22 @@ export function HelloTypewriter({ intro, phrases, pause, play }: { intro: TypeCh
       const pauses = new Map<number, number>()
       let end = 0
       for (const [piece, pause] of intro) { end += [...piece].length; pauses.set(end, pause) }
+      // 0 — the intro, k — the phrase k; the cycle goes round them, «Назад» / «Вперёд» move it
+      const count = phrases.length + 1
+      const wrap = (k: number) => ((k % count) + count) % count
+      let item = 0
       let first = true
       while (alive) {
-        await type(chars, pauses, first)
+        if (item === 0) await type(chars, pauses, first)
+        else await type([...phrases[item - 1]], new Map(), false)
         first = false
         await sleep(HOLD_MS)
-        for (const phrase of phrases) {
-          if (!alive) return
-          await takeBack(); await sleep(450); await type([...phrase], new Map(), false)
-          await sleep(HOLD_MS)
-        }
-        await takeBack(); await sleep(450)
+        let by = skip.current
+        // while the phrase is taken back, «Назад» means the phrase leaving, not the one before it
+        if (by === null) { await takeBack(); await sleep(450); by = skip.current; if (by !== null && by < 0) by += 1 }
+        skip.current = null
+        if (by !== null) { setTyping(false); show(0); lay([]); await tick(120) }
+        item = wrap(item + (by ?? 1))
       }
     })()
     return () => { alive = false }
@@ -181,8 +194,14 @@ export function HelloTypewriter({ intro, phrases, pause, play }: { intro: TypeCh
         {where ? <span className={s.cursor} data-block="hla18" data-typing={typing && !paused ? "yes" : "no"} style={where} /> : null}
       </div>
       <div className={s.typeControls} data-block="hla22">
-        <Button type="button" variant="ghost" size="icon" aria-label={paused ? play : pause} aria-pressed={paused} onClick={toggle}>
+        <Button type="button" variant="ghost" size="icon" aria-label={labels.back} onClick={() => jump(-1)}>
+          <Rewind aria-hidden />
+        </Button>
+        <Button type="button" variant="ghost" size="icon" aria-label={paused ? labels.play : labels.pause} aria-pressed={paused} onClick={toggle}>
           {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+        </Button>
+        <Button type="button" variant="ghost" size="icon" aria-label={labels.forward} onClick={() => jump(1)}>
+          <FastForward aria-hidden />
         </Button>
       </div>
     </div>

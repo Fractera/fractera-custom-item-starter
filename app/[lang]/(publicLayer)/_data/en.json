@@ -100,6 +100,26 @@
         "Connect GitHub, and the agent saves every change there; the whole node can be restored from your fork.",
         "Every agent has its own million-token window and, if you wish, its own Claude subscription.",
         "Design from other authors' skills: pick a style, and the agent builds the site in it.",
+        "A site factory, like your own Vercel: up to 900 partners on one server, each with a domain of their own.",
+        "Your own domain with a security certificate: the site opens over HTTPS, with the lock in the address bar.",
+        "Buttons right in the chat: the agent sends a button, and it takes you straight to the right management tab or an outside resource.",
+        "A Telegram Mini App as the remote for the whole project: every element, its chat and its numbers in one handy window.",
+        "Write like the leaders: blend the styles of several authors and publish to every social network at once.",
+        "Competitor monitoring: never miss a single new feature of theirs, and always know what they found.",
+        "Your digital self: the agent studies your expert posts and writes new ones in the same style.",
+        "Build a link to smart glasses: look at a person, and the history of your meetings is before your eyes.",
+        "Build your own trading bot and experiment with different technologies.",
+        "A rare product or service? The agent finds it with a web search across the world.",
+        "Build an AI answering machine with your own voice, and spam never reaches you again.",
+        "A hard task, like finding flights, the agent solves in the background: it writes or connects a server made for exactly that.",
+        "At a conference: contact cards make themselves, and every meeting gets a short summary.",
+        "Working at a trade show? Photograph the exhibits and business cards, and the agent writes a report on the show and on your potential partners.",
+        "Build an audio guide for social media: a photo of a landmark becomes a story, and the story a video for your channels.",
+        "Broken furniture, wiring or a machine? A couple of photos, and the agent tells you how to fix it, from buying the parts to calling a pro.",
+        "Look up the nearest shops, restaurants, hotels and suppliers on Google Maps, and with your permission the agent writes to them on your behalf and settles the details.",
+        "Give the agent your CRM: it takes your sales apart and proposes a strategy to grow them.",
+        "The agent as your teacher: it draws up a programme, gives lessons and checks what you have learned.",
+        "Turn any book into a course: the agent leads you through it lesson by lesson and checks what you know.",
         "Keys and passwords go only through a secure form, past the chat and past the model.",
         "Only lawful ways: the agent never gets around restrictions. Stuck at a CAPTCHA, it writes to you in Telegram with a link, and you pass the CAPTCHA yourself.",
         "Everything important (paying, publishing, signing in) happens only with you taking part, so your money and the law stay under your control.",
@@ -107,7 +127,9 @@
         "The source code is wholly yours, with no dependence on the architecture's creator."
       ],
       "pause": "Pause",
-      "play": "Play"
+      "play": "Play",
+      "back": "Back",
+      "forward": "Forward"
     }
   }
 }
