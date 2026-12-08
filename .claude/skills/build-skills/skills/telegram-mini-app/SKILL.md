@@ -258,22 +258,24 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   чате «…»»), then closes the Mini App; the core's hook `came-from` adds «⟦node · came-from …⟧» before the person's next words for 30 minutes.
   Read that line: the person's words are about that section unless they name another.
 
-## 3d. «Строительство» — the building of the site or app (node step 910-7; the owner, Telegram 3488, card 5ca52c05)
+## 3d. «Строительство» — the building of the site or app (node step 910-7; 931 — the owner, Telegram 4568, 4573, card 6aef9b65)
 
-- **One screen, `/tg/build`** (widget `tg/_widgets/dynamic/widget-dynamic-tg-build/`): the head says the step being built now
-  (`development-docs/current-step.md`); «Перейти в чат» first — it carries the OPEN TAB's tag: «Строительство › Квиз» with the first
-  open question of the quiz, or «Строительство › Реверс-инжиниринг» (with «Какой сайт… разобрать?» while there is no study); then the
-  tabs «Квиз» | «Реверс-инжиниринг»; then «Репозиторий» — GitHub and the deploy.
-- **«Квиз»** is the product quiz (skill `product-quiz`; it designs the site or app and nothing else): the analytics, depth and F, open
-  questions, the tree, revisions. Its own screens keep their addresses — a branch `/tg/quiz/1/2`, a product version `/tg/quiz/p2`, a
-  revision `/tg/quiz/v3`; their way back leads to `/tg/build`, and the old `/tg/quiz` redirects there.
-- **«Реверс-инжиниринг»** lists this element's `study/` (the study pass, skill `product-clone`): the site, the day, how much of REA's
-  ledger is checked — never a record, a captured page or a script of someone else's product. A new study starts in the chat.
+- **`/tg/build` is the head and ONE card of four rows** (widget `tg/_widgets/dynamic/widget-dynamic-tg-build/`), each a TgRow with a
+  chevron and its state in one line, each opening its own screen: «Квиз» (`/tg/quiz`), «Реверс-инжиниринг» (`/tg/study`), «GitHub»
+  (`/tg/github`), «Развёртывание» (`/tg/deploy`). The head says the version being built (871) or the step (`current-step.md`). No
+  «Перейти в чат», no tabs, no eyebrow here (4573: «какой смысл в кнопке чат … вообще не понимаю») — the chat lives on the screens
+  whose topic it carries. Telegram's «Назад» from each of the four leads to `/tg/build` (`parentOf` in `tg-bridge.client.tsx`).
+- **«Квиз»** (`/tg/quiz`) is the product quiz (skill `product-quiz`; it designs the site or app and nothing else): «Перейти в чат» with
+  the first open question, then the analytics, depth and F, open questions, the tree, revisions. Its own screens keep their addresses —
+  a branch `/tg/quiz/1/2`, a product version `/tg/quiz/p2`, a revision `/tg/quiz/v3`; their way back leads to `/tg/quiz`.
+- **«Реверс-инжиниринг»** (`/tg/study`) — «Перейти в чат» («Какой сайт… разобрать?» while there is no study), then this element's
+  `study/` (the study pass, skill `product-clone`): the site, the day, how much of REA's ledger is checked — never a record, a captured
+  page or a script of someone else's product.
 - **GitHub** (`/tg/github`, core step 929) — the repository, «Не отправлено», «Новое на GitHub» (a tap asks GitHub and takes what is
   new), «Последняя отправка», «Отправить в GitHub»; not connected — «Подключить GitHub» (the node makes a private repository). **«Развёртывание»**
   (`/tg/deploy`) — on the site, waiting, «Выкатить на сайт», earlier versions (a second tap goes back by a new commit). Both ask
   `tg/api/build`, which asks the core with your own key (`/api/node/my-build`) — the panel's own functions, never a copy of them.
-- A tab of building is added here, never beside «Проекты» (`check:tg-menu`).
+- A part of building is a fifth row here, never beside «Проекты» (`check:tg-menu`).
 
 ## 4. Telegram's side
 

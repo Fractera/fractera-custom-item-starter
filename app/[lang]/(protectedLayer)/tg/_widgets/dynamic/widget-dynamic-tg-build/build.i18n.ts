@@ -1,80 +1,100 @@
-// Words of «Строительство» of this element's Telegram Mini App (core step 910-7; Roma, Telegram 3488, card 5ca52c05). `en` is the base,
-// `ru` the translation; the dictionary is the server's — the tabs island gets only the words it shows (check:lang-delivery).
+// Words of «Строительство» of this element's Telegram Mini App (core step 910-7; 931 — Roma, Telegram 4568, card 6aef9b65: four rows, each
+// opening its own screen). `en` is the base, `ru` the translation; the dictionary is the server's — an island gets only the words it shows
+// (check:lang-delivery).
 
-export type BuildTabsUi = { list: string; quiz: string; study: string; chat: string; chatHint: string }
+/** The words the deploy row's island shows. */
+export type DeployRowUi = { hint: string; onSite: string; nothing: string; waits: string }
 
 export type BuildUi = {
   title: string
   /** `{step}` — the step the agent builds now */
   stepLine: string
   noStep: string
-  tabs: BuildTabsUi
-  studyTitle: string
+  quiz: string
+  quizNone: string
+  quizDraft: string
+  /** `{p}` — percent filled, `{open}` — open questions */
+  quizLine: string
+  study: string
   studyNone: string
+  studyEmpty: string
+  /** `{n}` */
+  studyCount: string
+  studyTitle: string
   /** the question the bot writes under the path when there is no study yet */
   studyAsk: string
   /** `{date}`, `{verified}`, `{total}` */
   studyLine: string
   /** `{date}` */
   studyNoLedger: string
-  repoTitle: string
+  chat: string
+  chatHint: string
   github: string
   /** `{repo}` */
   githubNever: string
   githubNone: string
   deploy: string
-  deployHint: string
-  soon: string
+  deployRow: DeployRowUi
 }
 
 const en: BuildUi = {
   title: "Building",
   stepLine: "Now: {step}",
   noStep: "No step yet — tell the agent in the chat what to build",
-  tabs: {
-    list: "Building",
-    quiz: "Quiz",
-    study: "Reverse engineering",
-    chat: "Go to the chat",
-    chatHint: "The agent gets this tab's tag and goes on from it",
-  },
+  quiz: "Quiz",
+  quizNone: "not started yet",
+  quizDraft: "a draft exists, the tree is not started yet",
+  quizLine: "{p}% filled · open questions: {open}",
+  study: "Reverse engineering",
+  studyNone: "no studies yet",
+  studyEmpty: "No studies yet.",
+  studyCount: "studies: {n}",
   studyTitle: "Studies",
-  studyNone: "No study yet. Press «Go to the chat» and name a site, an app or an SDK — the agent studies it in its own study pass and keeps it here.",
   studyAsk: "Which site, app or SDK shall I study?",
   studyLine: "{date} · {verified} of {total} checked",
   studyNoLedger: "{date} · no ledger yet",
-  repoTitle: "Repository",
+  chat: "Go to the chat",
+  chatHint: "Name a site, an app or an SDK — the agent studies it in its own study pass and keeps it here",
   github: "GitHub",
   githubNever: "{repo} · not sent yet",
-  githubNone: "Not connected",
+  githubNone: "not connected",
   deploy: "Deploy",
-  deployHint: "on the site, waiting, earlier versions",
-  soon: "soon",
+  deployRow: {
+    hint: "on the site, waiting, earlier versions",
+    onSite: "on the site since {t}",
+    nothing: "nothing waits",
+    waits: "waiting: {n}",
+  },
 }
 
 const ru: BuildUi = {
   title: "Строительство",
   stepLine: "Сейчас: {step}",
   noStep: "Шагов пока нет — скажите агенту в чате, что строить",
-  tabs: {
-    list: "Строительство",
-    quiz: "Квиз",
-    study: "Реверс-инжиниринг",
-    chat: "Перейти в чат",
-    chatHint: "Агент получит метку этой вкладки и продолжит с неё",
-  },
+  quiz: "Квиз",
+  quizNone: "ещё не начат",
+  quizDraft: "черновик есть, дерево ещё не начато",
+  quizLine: "готов на {p}% · открытых вопросов: {open}",
+  study: "Реверс-инжиниринг",
+  studyNone: "исследований пока нет",
+  studyEmpty: "Исследований пока нет.",
+  studyCount: "исследований: {n}",
   studyTitle: "Разборы",
-  studyNone: "Разборов пока нет. Нажмите «Перейти в чат» и назовите сайт, приложение или SDK — агент разберёт его в отдельном проходе и сохранит здесь.",
   studyAsk: "Какой сайт, приложение или SDK разобрать?",
   studyLine: "{date} · проверено {verified} из {total}",
   studyNoLedger: "{date} · журнала пока нет",
-  repoTitle: "Репозиторий",
+  chat: "Перейти в чат",
+  chatHint: "Назовите сайт, приложение или SDK — агент разберёт его в отдельном проходе и сохранит здесь",
   github: "GitHub",
   githubNever: "{repo} · ещё не отправлялся",
-  githubNone: "Не подключён",
+  githubNone: "не подключён",
   deploy: "Развёртывание",
-  deployHint: "на сайте, ждёт выкатки, прежние версии",
-  soon: "скоро",
+  deployRow: {
+    hint: "на сайте, ждёт выкатки, прежние версии",
+    onSite: "на сайте с {t}",
+    nothing: "ничего не ждёт",
+    waits: "ждёт: {n}",
+  },
 }
 
 const ALL: Record<string, BuildUi> = { en, ru }

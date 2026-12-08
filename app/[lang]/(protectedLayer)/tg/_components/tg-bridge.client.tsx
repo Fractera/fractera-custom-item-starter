@@ -86,8 +86,13 @@ function listenOnce() {
 /** 840-4: Back goes to the screen above this one — never `history.back()`, which does nothing when the screen was the first one opened. */
 export function parentOf(path: string, home: string): string {
   if (path === home || !path.startsWith(`${home}/`)) return home
-  return path.slice(0, path.lastIndexOf("/")) || home
+  const up = path.slice(0, path.lastIndexOf("/")) || home
+  // 931: the four rows of «Строительство» live one level down in the address but open from it — their Back leads there
+  return up === home && UNDER_BUILD.has(path.slice(home.length + 1)) ? `${home}/build` : up
 }
+
+/** 931 (Roma, Telegram 4568): the screens the rows of «Строительство» open. */
+const UNDER_BUILD = new Set(["quiz", "study", "github", "deploy"])
 
 export function TgBridge({ home }: { home: string }) {
   const path = usePathname()

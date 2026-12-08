@@ -1,7 +1,7 @@
 // @local — the tab «Квиз» of «Строительство» (core step 852-7 made it a screen; 910-7 — Roma, Telegram 3488, card 5ca52c05 — a tab of
 // «Строительство»): the analytics panel (branches, depth, questions, answers, open, % complete, each level's breadth), the depth and
 // automation dials, the open questions to read, the tree's level 1, the revisions, and the browser. 871: once the tree is cut, the version
-// being built and what it must prove come first. The chat is the button above the tabs (it carries the first open question). Drawn on
+// being built and what it must prove come first. The chat is the button above it on /tg/quiz (931; it carries the first open question). Drawn on
 // the server from `development-docs/product/quiz.json` at render; the dials are the one island.
 
 import { Small } from "@/components/ui/typography"
