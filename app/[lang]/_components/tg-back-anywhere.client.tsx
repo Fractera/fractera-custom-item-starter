@@ -26,6 +26,9 @@ function post(type: string, data: Record<string, unknown>) {
   } catch { /* not inside Telegram */ }
 }
 
+/** The Mini App's own screens — `/<lang>/tg…`, or `/tg…` on a one-language site whose routes carry no language (929 re-check). */
+const MINI_APP = /^\/(?:[a-z]{2}(?:-[A-Za-z0-9]+)?\/)?tg(?:\/|$)/
+
 const insideTelegram = () => {
   const w = window as TgWindow
   try { return Boolean(w.TelegramWebviewProxy) || Boolean(sessionStorage.getItem("tg-init")) } catch { return Boolean(w.TelegramWebviewProxy) }
@@ -35,12 +38,12 @@ export function TgBackAnywhere({ lang }: { lang: string }) {
   const path = usePathname()
   useEffect(() => {
     const home = `/${lang}/tg`
-    if (path === home || path.startsWith(`${home}/`) || !insideTelegram()) return
+    if (MINI_APP.test(path) || !insideTelegram()) return
     const w = window as TgWindow
     const canBack = window.history.length > 1
     const onEvent: Receiver = (type) => {
       // a client route back into `/tg` — its own bridge answers there, never this one
-      if (type !== "back_button_pressed" || window.location.pathname.startsWith(home)) return
+      if (type !== "back_button_pressed" || MINI_APP.test(window.location.pathname)) return
       if (canBack) window.history.back()
       else window.location.assign(home)
     }
