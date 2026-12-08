@@ -2,8 +2,10 @@
 // element's own key. The state's shape and the two calls — no markup here.
 
 export type BuildVersion = { hash: string; at: string; subject: string }
+/** Core step 938-5: the element's OWN GitHub key as GitHub described it when it was saved; `node` — the node's shared key stands in. */
+export type BuildKey = { own: boolean; login: string | null; expires: string | null; expired: boolean; node: boolean }
 export type BuildState = {
-  github: { repo: string | null; ahead: number | null; behind: number | null; dirty: number; lastPushedAt: string | null; canConnect: boolean; connecting: boolean }
+  github: { repo: string | null; ahead: number | null; behind: number | null; dirty: number; lastPushedAt: string | null; canConnect: boolean; connecting: boolean; key?: BuildKey }
   deploy: { onSite: (BuildVersion & { deployedAt: string | null }) | null; waiting: BuildVersion[]; uncommitted: number; previous: BuildVersion[]; running: boolean }
 }
 type Answer = { ok?: boolean; reason?: string; [k: string]: unknown }
@@ -18,9 +20,9 @@ export async function readBuild(lang: string): Promise<{ ok: true; state: BuildS
   }
 }
 
-export async function buildAct(lang: string, act: "push" | "pull" | "connect" | "deploy" | "rollback", commit?: string): Promise<Answer> {
+export async function buildAct(lang: string, act: "push" | "pull" | "connect" | "deploy" | "rollback" | "key", commit?: string): Promise<Answer> {
   try {
-    const r = await fetch(`/${lang}/tg/api/build`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ act, ...(commit ? { commit } : {}) }) })
+    const r = await fetch(`/${lang}/tg/api/build`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ act, lang, ...(commit ? { commit } : {}) }) })
     return (await r.json()) as Answer
   } catch (e) {
     return { ok: false, reason: String(e) }

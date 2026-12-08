@@ -1,6 +1,9 @@
 "use client"
 // @local — the island of GitHub (core step 929): asks the build door after hydration; the repository's row opens it on GitHub through
 // Telegram (`web_app_open_link`), «Новое на GitHub» asks GitHub and takes what is new, the one blue button sends. Mock b9a43714.
+// Core step 938-5 (Roma 4872, mocks approved on card 7684a62f: «Это то что нужно»): over «Подключить GitHub» the row «Свой ключ элемента»
+// — the element's OWN GitHub key (its account, its end date); the row opens the core's secure form with this launch's signed data, as a
+// row of «Ключи» does, and comes back here after «Сохранить» or «Назад»; with no key at all the blue button pales under «Сначала ключ».
 
 import { Github, Upload } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
@@ -8,14 +11,28 @@ import { Button } from "@/components/ui/button"
 import { tgPost } from "../../../_components/tg-bridge.client"
 import { useInsideTelegram } from "../../../_components/tg-to-chat.client"
 import { TgGroup, TgNote, TgRow } from "../../../_components/tg-list"
-import { buildAct, readBuild, when, type BuildState } from "../../../_libs/build-door"
+import { buildAct, readBuild, when, type BuildKey, type BuildState } from "../../../_libs/build-door"
 import { fill, plural } from "../../../_libs/words"
 import type { GithubUi } from "./ui.i18n"
+
+const launch = () => { try { return sessionStorage.getItem("tg-init") ?? "" } catch { return "" } }
+
+/** The row's words: its account and end date as GitHub said when the key was saved; none — the node's shared key may stand in. */
+function keyRow(k: BuildKey | undefined, ui: GithubUi, lang: string, opening: boolean) {
+  const date = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso.slice(0, 10) : d.toLocaleDateString(lang, { day: "numeric", month: "short" }) }
+  return {
+    title: k?.own && k.login ? k.login : ui.keyOwn,
+    hint: k?.own ? ui.keyOwnHint : k?.node ? ui.keyNodeHint : undefined,
+    aside: opening ? ui.opening : !k?.own ? ui.keyNone : k.expired ? ui.keyExpired : k.expires ? fill(ui.keyUntil, { date: date(k.expires) }) : ui.keyForever,
+    tone: (k?.own && !k.expired ? "green" : "orange") as "green" | "orange",
+  }
+}
 
 export function TgGithub({ lang, ui }: { lang: string; ui: GithubUi }) {
   const [state, setState] = useState<BuildState | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState<"push" | "pull" | "connect" | null>(null)
+  const [opening, setOpening] = useState(false)
   const load = useCallback(async () => {
     const r = await readBuild(lang)
     if (r.ok) setState(r.state); else setMsg(fill(ui.failed, { reason: r.reason }))
@@ -30,7 +47,7 @@ export function TgGithub({ lang, ui }: { lang: string; ui: GithubUi }) {
     return () => clearInterval(t)
   }, [connecting, load])
   useEffect(() => {
-    const back = (e: PageTransitionEvent) => { if (e.persisted) void load() }
+    const back = (e: PageTransitionEvent) => { if (e.persisted) { setOpening(false); void load() } }
     window.addEventListener("pageshow", back)
     return () => window.removeEventListener("pageshow", back)
   }, [load])
@@ -44,23 +61,38 @@ export function TgGithub({ lang, ui }: { lang: string; ui: GithubUi }) {
     await load()
   }
 
+  // 938-5: the core gives a one-time address of its form; the launch's signed data goes with it (the form's second lock)
+  const enterKey = async () => {
+    const init = launch()
+    if (!init) { setMsg(ui.inBot); return }
+    setOpening(true); setMsg(null)
+    const d = await buildAct(lang, "key")
+    if (d.ok && typeof d.url === "string") { window.location.href = `${d.url}#tgWebAppData=${encodeURIComponent(init)}`; return }
+    setOpening(false)
+    const why = String(d.reason ?? "?"); setMsg(ui.reasons[why] ?? fill(ui.openFailed, { reason: why }))
+  }
+
   if (!state) return <TgNote>{msg ?? ui.loading}</TgNote>
   const g = state.github
   const note = msg ? <p className="px-4 text-center text-[length:var(--fs-small)] text-muted-foreground text-balance" data-block="tg-github-msg">{msg}</p> : null
   if (!g.repo) {
+    const k = keyRow(g.key, ui, lang, opening)
     return (
       <>
         <TgGroup title={ui.repo}>
           <TgRow hint={ui.noneHint} icon="github" title={g.connecting || busy === "connect" ? ui.connecting : ui.none} tone="gray" />
         </TgGroup>
-        {g.canConnect ? (
-          <div className="flex flex-col gap-1.5" data-block="tg-github-connect">
-            <Button className="h-12 w-full rounded-xl text-[length:var(--fs-body)]" disabled={busy !== null || g.connecting} onClick={() => void act("connect")} type="button">
-              <Github aria-hidden className="size-5" />{ui.connect}
-            </Button>
-            <p data-block="lbelc" className="px-4 text-center text-[length:var(--fs-small)] text-muted-foreground text-balance">{ui.connectNote}</p>
+        <TgGroup title={ui.key}>
+          <div data-block="tg-github-key" onClickCapture={(e) => { e.preventDefault(); if (!opening) void enterKey() }}>
+            <TgRow aside={k.aside} external hint={k.hint} href="#" icon="key-round" title={k.title} tone={k.tone} />
           </div>
-        ) : <TgNote>{ui.noToken}</TgNote>}
+        </TgGroup>
+        <div className="flex flex-col gap-1.5" data-block="tg-github-connect">
+          <Button className="h-12 w-full rounded-xl text-[length:var(--fs-body)]" disabled={!g.canConnect || busy !== null || g.connecting} onClick={() => void act("connect")} type="button">
+            <Github aria-hidden className="size-5" />{ui.connect}
+          </Button>
+          <p data-block="lbelc" className="px-4 text-center text-[length:var(--fs-small)] text-muted-foreground text-balance">{g.canConnect ? ui.connectNote : ui.keyFirst}</p>
+        </div>
         {note}
       </>
     )

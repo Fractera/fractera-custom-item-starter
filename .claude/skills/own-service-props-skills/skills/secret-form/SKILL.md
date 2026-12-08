@@ -26,7 +26,7 @@ node's window guard refuses an answer that asks for a key with no form in the sa
 | your own key for a NATIVE you call (it answered `412 no_caller_key` — a search, a model it pays per caller; core step 920) | the command in its answer's `window`: `npm run ask-person -- "<what it is for>" --secret <NAME> --for <that native's id> --where <its page of keys>` — the key goes into that native's vault, your own cell, and nothing restarts; never into your code, never in a chat |
 | the node's OpenAI key, Stripe keys, the sign-in's keys (Google, Resend), the node's own keys | not yours — `npm run tell-core -- "<what the person wants and why>"`: the core's main agent puts the core's own form |
 | your bot's token | your page «Telegram-бот» in the node's panel |
-| your repository's GitHub token | your page «GitHub» in the node's panel |
+| your repository's GitHub token | `npm run ask-person -- "<what it is for>" --secret GITHUB_TOKEN` — the core's GitHub form (core step 938): GitHub checks it first, a key that does not work is not kept, it serves only YOUR repository; or the person's own row «Свой ключ элемента» on your Mini App's GitHub screen |
 | a sign-in to someone else's site (LinkedIn, Google, a bank) | never in the node: that site's own page, their own hands |
 A refused name says why (the node's and the sign-in's keys, `NEXT_PUBLIC_*` baked into a build, Stripe and OpenAI — their own screens).
 

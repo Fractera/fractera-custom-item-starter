@@ -5,7 +5,8 @@ import { adminOfMiniApp } from "../../_libs/admin-only"
 
 // GITHUB И РАЗВЁРТЫВАНИЕ В MINI APP (шаг ядра 929; Рома, Telegram 4517; макеты утверждены на карточке b9a43714). Дверь спрашивает ядро своим
 // ключом (`/api/node/my-build`): GET — репозиторий и что на сайте, что ждёт, прежние версии; POST {act} — отправить, забрать, подключить,
-// выкатить, откатить {commit}. Только администратору элемента и архитектору.
+// выкатить, откатить {commit}, `key` {lang} — адрес защищённой формы своего ключа GitHub (шаг ядра 938-5). Только администратору элемента и
+// архитектору.
 export const dynamic = "force-dynamic"
 
 const NO_STORE = { "Cache-Control": "no-store" }
@@ -32,8 +33,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const who = await adminOfMiniApp(req)
   if (who !== 200) return NextResponse.json({ ok: false }, { status: who, headers: NO_STORE })
-  const b = (await req.json().catch(() => null)) as { act?: unknown; commit?: unknown } | null
-  const act = typeof b?.act === "string" && ["push", "pull", "connect", "deploy", "rollback"].includes(b.act) ? b.act : ""
+  const b = (await req.json().catch(() => null)) as { act?: unknown; commit?: unknown; lang?: unknown } | null
+  const act = typeof b?.act === "string" && ["push", "pull", "connect", "deploy", "rollback", "key"].includes(b.act) ? b.act : ""
   if (!act) return NextResponse.json({ ok: false, reason: "bad-act" }, { status: 400, headers: NO_STORE })
-  return core("POST", { act, ...(act === "rollback" && typeof b?.commit === "string" ? { commit: b.commit } : {}) })
+  return core("POST", { act, lang: b?.lang === "en" ? "en" : "ru", ...(act === "rollback" && typeof b?.commit === "string" ? { commit: b.commit } : {}) })
 }
