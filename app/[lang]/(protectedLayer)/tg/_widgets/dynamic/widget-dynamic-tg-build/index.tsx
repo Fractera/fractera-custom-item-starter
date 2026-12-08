@@ -12,7 +12,6 @@ import { fill } from "../../../_libs/words"
 import { buildUi } from "./build.i18n"
 import { QuizTab } from "./quiz-tab"
 import { readRepo } from "./repo"
-import { RepoRow } from "./repo-row.client"
 import { readStudies } from "./studies"
 import { BuildTabs } from "./tabs.client"
 import { quizUi } from "./ui.i18n"
@@ -65,8 +64,9 @@ export function Widget({ lang }: { lang: string }) {
           ui={ui.tabs}
         />
         <TgGroup title={ui.repoTitle}>
-          <RepoRow aside={pushed} hint={repoHint} title={ui.github} url={repo ? `https://github.com/${repo.repo}` : null} />
-          <TgRow divided hint={ui.deployHint} icon="rocket" soon={ui.soon} title={ui.deploy} />
+          {/* 929 (Roma 4517: «есть вкладка GitHub есть вкладка развёртывания они не работают»): both open their own screens */}
+          <TgRow aside={pushed} hint={repoHint} href={`/${lang}/tg/github`} icon="github" title={ui.github} tone="gray" />
+          <TgRow divided hint={ui.deployHint} href={`/${lang}/tg/deploy`} icon="rocket" title={ui.deploy} />
         </TgGroup>
       </div>
     </div>

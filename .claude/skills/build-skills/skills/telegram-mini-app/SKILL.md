@@ -63,8 +63,15 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 - The look is this element's own: its design tokens, light and dark. The site's header, footer and menus are hidden on this branch by
   `data-tg-app` (the layout); Telegram's own header takes the element's background (`tg/_components/tg-bridge.client.tsx`).
 - A phone first: 390 px, one column, one hand, a 44 px hit area, every state in words (loading, empty, error).
-- A screen is seen before it is shown: `npm run eyes -- <the address>/tg/<slug>` at 390 px in both themes (skill `use-eyes`); on this
-  computer you pass every lock — check it as the admin role sees it.
+- A screen is seen before it is shown: `npm run eyes -- <the address>/tg/<slug> --width 390 --telegram` in both themes (skill
+  `use-eyes`); on this computer you pass every lock — check it as the admin role sees it. A NEW or changed screen goes to your person as
+  that screenshot BEFORE any deploy, and is built only after their yes (the owner of the node, 2026-12-08, Telegram 4537: «нельзя мне
+  сначала показать скриншот»; a screen checked only at 1440 px ran over itself on his phone).
+- A row is `TgRow`: a coloured tile by its icon, the name, a short state on the right, the chevron — the whole row is the act. Never a
+  button inside a row, never a description line under it (Telegram 4537: «Зачем нужна кнопка ввести если вместо этого ты можешь сделать
+  стрелочку вправо»). One blue primary button per screen (`h-12 w-full rounded-xl`), a secondary one light grey, one muted line under them.
+- Telegram's «Назад» works on every screen: `/tg` has its bridge; a page outside `/tg` opened inside Telegram is held by
+  `app/[lang]/_components/tg-back-anywhere.client.tsx` (core step 928) — never navigate to a page of your own that removes it.
 
 ## 3a. The menu — one file, two windows (node steps 789, 790, 821)
 
@@ -262,9 +269,10 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   revision `/tg/quiz/v3`; their way back leads to `/tg/build`, and the old `/tg/quiz` redirects there.
 - **«Реверс-инжиниринг»** lists this element's `study/` (the study pass, skill `product-clone`): the site, the day, how much of REA's
   ledger is checked — never a record, a captured page or a script of someone else's product. A new study starts in the chat.
-- **GitHub** reads the repository the core linked, from this element's own data (`$SERVICE_DATA_DIR/github/state.json` — the key next to
-  it never); inside Telegram it opens in the person's browser (`web_app_open_link`). Not connected — the row says to ask in the chat;
-  you answer by skill `github-element`.
+- **GitHub** (`/tg/github`, core step 929) — the repository, «Не отправлено», «Новое на GitHub» (a tap asks GitHub and takes what is
+  new), «Последняя отправка», «Отправить в GitHub»; not connected — «Подключить GitHub» (the node makes a private repository). **«Развёртывание»**
+  (`/tg/deploy`) — on the site, waiting, «Выкатить на сайт», earlier versions (a second tap goes back by a new commit). Both ask
+  `tg/api/build`, which asks the core with your own key (`/api/node/my-build`) — the panel's own functions, never a copy of them.
 - A tab of building is added here, never beside «Проекты» (`check:tg-menu`).
 
 ## 4. Telegram's side

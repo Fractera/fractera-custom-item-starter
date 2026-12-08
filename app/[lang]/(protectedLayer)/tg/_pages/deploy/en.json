@@ -1,0 +1,10 @@
+{
+  "title": "Deploy",
+  "description": "What is on the element's site, what waits, rolling it out and going back to an earlier version.",
+  "body": [
+    {
+      "kind": "widget-dynamic-tg-deploy",
+      "bid": "d5p2w"
+    }
+  ]
+}

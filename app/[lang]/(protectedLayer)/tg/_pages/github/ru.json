@@ -1,0 +1,10 @@
+{
+  "title": "GitHub",
+  "description": "Репозиторий элемента: что ещё не отправлено, что нового на GitHub, и отправка туда.",
+  "body": [
+    {
+      "kind": "widget-dynamic-tg-github",
+      "bid": "g4h8n"
+    }
+  ]
+}
