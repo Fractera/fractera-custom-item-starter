@@ -35,7 +35,7 @@ export function StudyScreen({ lang }: { lang: string }) {
   const href = `/${lang}/tg/study`
   return (
     <div className="flex flex-col gap-5 pb-10" data-block="tg-study" data-app-column="">
-      <TgHead line={ui.title} title={ui.study} />
+      <TgHead line={ui.title} title={ui.study} wrap />
       <div className="flex flex-col gap-6 px-3" data-block="tg-study-body">
         <TgToChat hint={ui.chatHint} label={ui.chat} lang={lang} section={{ path: [ui.title, ui.study], href, ask: studies.length ? null : ui.studyAsk }} />
         {studies.length ? (
