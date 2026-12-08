@@ -23,6 +23,7 @@ import { CookieBanner } from "./_components/cookie-banner/cookie-banner.client";
 import { bannerUi } from "./_components/cookie-banner/cookie-banner.i18n";
 import { featureOn } from "@/config/platform-config";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw.client";
+import { TgBackAnywhere } from "./_components/tg-back-anywhere.client"; // 928: Telegram's «Назад» outside the Mini App
 import { InstallPrompt } from "@/components/pwa/install-prompt.client";
 import { installUi } from "@/components/pwa/install-prompt.i18n";
 import { IosSplash } from "@/components/pwa/ios-splash";
@@ -208,6 +209,7 @@ export default async function LangLayout({
                 повторное открытие. Стратегия — сеть первой для страниц, поэтому
                 устаревшая страница невозможна (см. public/sw.js). */}
             <RegisterServiceWorker enabled={offlineOn} />
+            <TgBackAnywhere lang={lang} />
             {/* Предложение установить приложение. Слова резолвятся на СЕРВЕРЕ и
                 едут пропсом: словарь на 82 языка не имеет права оказаться в
                 браузере. Кнопка появляется, только когда браузер сам сообщил,
