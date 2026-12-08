@@ -5,6 +5,8 @@ export type KeysUi = {
   /** `{t}` — the last four characters of a long key */
   set: string; setShort: string; core: string; none: string; stripe: string
   enter: string; change: string; opening: string; where: string; inBot: string
+  /** what a familiar key is for, in the person's language; any other key shows its `.env.example` comment */
+  known: Record<string, string>
 }
 
 const en: KeysUi = {
@@ -13,6 +15,7 @@ const en: KeysUi = {
   note: "A key goes into the node's secure form, never through the chat; the element restarts with it.",
   set: "set · …{t}", setShort: "set", core: "the node's key serves it", none: "not set", stripe: "on its own Stripe screen",
   enter: "Enter", change: "Replace", opening: "Opening…", where: "Where to get it", inBot: "Open the Mini App from the element's bot in Telegram",
+  known: { OPENAI_API_KEY: "Voice input and translations of this element" },
 }
 
 const ru: KeysUi = {
@@ -21,6 +24,7 @@ const ru: KeysUi = {
   note: "Ключ уходит в защищённую форму узла, мимо чата; элемент перезапустится с ним.",
   set: "задан · …{t}", setShort: "задан", core: "работает ключ узла", none: "не задан", stripe: "на своём экране Stripe",
   enter: "Ввести", change: "Заменить", opening: "Открываю…", where: "Где взять", inBot: "Откройте мини-приложение из бота элемента в Telegram",
+  known: { OPENAI_API_KEY: "Голосовой ввод и переводы этого элемента" },
 }
 
 const ALL: Record<string, KeysUi> = { en, ru }

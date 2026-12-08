@@ -42,10 +42,11 @@ export function TgKeys({ lang, ui }: { lang: string; ui: KeysUi }) {
     <>
       <TgGroup foot={msg ? <p className="px-4 text-[length:var(--fs-small)] text-destructive" data-block="tg-keys-msg">{msg}</p> : null}>
         {keys.map((k, i) => (
+          // 927 (Roma, Telegram 4511 — on a phone the name, the button and the state ran over each other): the name breaks at its
+          // underscores, the state is the line under it, only the button stays on the right
           <TgRowView
-            aside={k.stripe ? ui.stripe : k.set ? (k.tail ? fill(ui.set, { t: k.tail }) : ui.setShort) : k.core ? ui.core : ui.none}
             divided={i > 0}
-            hint={k.help || null}
+            hint={k.stripe ? ui.stripe : k.set ? (k.tail ? fill(ui.set, { t: k.tail }) : ui.setShort) : k.core ? ui.core : ui.none}
             key={k.name}
             marks={k.stripe ? null : (
               <Button data-block="tg-keys-enter" disabled={busy !== null} onClick={() => void enter(k.name)} size="sm" type="button" variant={k.set || k.core ? "outline" : "default"}>
@@ -53,8 +54,9 @@ export function TgKeys({ lang, ui }: { lang: string; ui: KeysUi }) {
               </Button>
             )}
             media={<KeyRound aria-hidden className="size-[18px]" />}
-            title={k.name}
+            title={k.name.replaceAll("_", "_\u200b")}
           >
+            {ui.known[k.name] ?? k.help ? <span className="text-[length:var(--fs-small)] text-muted-foreground text-pretty" data-block="tg-keys-help">{ui.known[k.name] ?? k.help}</span> : null}
             {k.where && !k.stripe ? <a className="text-[length:var(--fs-small)] text-primary underline" data-block="tg-keys-where" href={k.where} rel="noreferrer" target="_blank">{ui.where}</a> : null}
           </TgRowView>
         ))}
