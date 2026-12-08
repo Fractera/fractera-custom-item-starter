@@ -1,30 +1,22 @@
 // Words of the Mini App's «Ключи» — the element's third-party keys (core step 927). `en` base, `ru` translation.
 
 export type KeysUi = {
-  title: string; line: string; loading: string; failed: string; empty: string; note: string
-  /** `{t}` — the last four characters of a long key */
-  set: string; setShort: string; core: string; none: string; stripe: string
-  enter: string; change: string; opening: string; where: string; inBot: string
-  /** what a familiar key is for, in the person's language; any other key shows its `.env.example` comment */
-  known: Record<string, string>
+  title: string; line: string; loading: string; failed: string; openFailed: string; empty: string
+  setShort: string; none: string; stripe: string; opening: string; inBot: string
 }
 
 const en: KeysUi = {
   title: "Keys", line: "the element's third-party keys", loading: "Loading…", failed: "Not loaded: {reason}",
+  openFailed: "The form did not open: {reason}",
   empty: "This element declares no third-party keys. When its agent adds one, it appears here.",
-  note: "A key goes into the node's secure form, never through the chat; the element restarts with it.",
-  set: "set · …{t}", setShort: "set", core: "node's key", none: "not set", stripe: "Stripe",
-  enter: "Enter", change: "Replace", opening: "Opening…", where: "Where to get it", inBot: "Open the Mini App from the element's bot in Telegram",
-  known: { OPENAI_API_KEY: "Voice input and translations of this element" },
+  setShort: "set", none: "not set", stripe: "Stripe", opening: "opening…", inBot: "Open the Mini App from the element's bot in Telegram",
 }
 
 const ru: KeysUi = {
   title: "Ключи", line: "сторонние ключи элемента", loading: "Загрузка…", failed: "Не загрузилось: {reason}",
+  openFailed: "Форма не открылась: {reason}",
   empty: "Элемент не объявил сторонних ключей. Когда агент добавит ключ, он появится здесь.",
-  note: "Ключ уходит в защищённую форму узла, мимо чата; элемент перезапустится с ним.",
-  set: "задан · …{t}", setShort: "задан", core: "ключ узла", none: "не задан", stripe: "Stripe",
-  enter: "Ввести", change: "Заменить", opening: "Открываю…", where: "Где взять", inBot: "Откройте мини-приложение из бота элемента в Telegram",
-  known: { OPENAI_API_KEY: "Голосовой ввод и переводы этого элемента" },
+  setShort: "задан", none: "не задан", stripe: "Stripe", opening: "открываю…", inBot: "Откройте мини-приложение из бота элемента в Telegram",
 }
 
 const ALL: Record<string, KeysUi> = { en, ru }

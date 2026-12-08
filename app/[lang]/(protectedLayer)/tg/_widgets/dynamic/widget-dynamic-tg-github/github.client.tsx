@@ -6,6 +6,7 @@ import { Github, Upload } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { tgPost } from "../../../_components/tg-bridge.client"
+import { useInsideTelegram } from "../../../_components/tg-to-chat.client"
 import { TgGroup, TgNote, TgRow } from "../../../_components/tg-list"
 import { buildAct, readBuild, when, type BuildState } from "../../../_libs/build-door"
 import { fill, plural } from "../../../_libs/words"
@@ -20,12 +21,25 @@ export function TgGithub({ lang, ui }: { lang: string; ui: GithubUi }) {
     if (r.ok) setState(r.state); else setMsg(fill(ui.failed, { reason: r.reason }))
   }, [lang, ui.failed])
   useEffect(() => { void load() }, [load])
+  const inside = useInsideTelegram()
+  const connecting = state?.github.connecting === true
+  // the repository the person asked for is being made: its end is read every 3 s, never in rest (929 re-check)
+  useEffect(() => {
+    if (!connecting) return
+    const t = setInterval(() => { void load() }, 3000)
+    return () => clearInterval(t)
+  }, [connecting, load])
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => { if (e.persisted) void load() }
+    window.addEventListener("pageshow", back)
+    return () => window.removeEventListener("pageshow", back)
+  }, [load])
 
   const act = async (what: "push" | "pull" | "connect") => {
     setBusy(what); setMsg(null)
     const d = await buildAct(lang, what)
     setBusy(null)
-    if (!d.ok) { setMsg(fill(ui.failed, { reason: String(d.reason ?? "?") })); return }
+    if (!d.ok) { const why = String(d.reason ?? "?"); setMsg(ui.reasons[why] ?? fill(ui.actFailed, { reason: why })); return }
     if (what === "pull") setMsg(typeof d.behind === "number" && d.behind > 0 ? plural(ui.pulled, d.behind, lang) : ui.upToDate)
     await load()
   }
@@ -56,7 +70,7 @@ export function TgGithub({ lang, ui }: { lang: string; ui: GithubUi }) {
   return (
     <>
       <TgGroup title={ui.repo}>
-        <div data-block="tg-github-repo" onClickCapture={(e) => { e.preventDefault(); tgPost("web_app_open_link", { url }) }}>
+        <div data-block="tg-github-repo" onClickCapture={(e) => { if (!inside) return; e.preventDefault(); tgPost("web_app_open_link", { url }) }}>
           <TgRow external hint={ui.branch} href={url} icon="github" title={g.repo} tone="gray" />
         </div>
       </TgGroup>

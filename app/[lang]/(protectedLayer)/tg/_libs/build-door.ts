@@ -4,7 +4,7 @@
 export type BuildVersion = { hash: string; at: string; subject: string }
 export type BuildState = {
   github: { repo: string | null; ahead: number | null; behind: number | null; dirty: number; lastPushedAt: string | null; canConnect: boolean; connecting: boolean }
-  deploy: { onSite: BuildVersion | null; waiting: BuildVersion[]; previous: BuildVersion[]; running: boolean }
+  deploy: { onSite: (BuildVersion & { deployedAt: string | null }) | null; waiting: BuildVersion[]; uncommitted: number; previous: BuildVersion[]; running: boolean }
 }
 type Answer = { ok?: boolean; reason?: string; [k: string]: unknown }
 

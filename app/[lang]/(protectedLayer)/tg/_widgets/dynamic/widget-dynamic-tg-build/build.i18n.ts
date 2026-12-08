@@ -46,9 +46,9 @@ const en: BuildUi = {
   repoTitle: "Repository",
   github: "GitHub",
   githubNever: "{repo} · not sent yet",
-  githubNone: "Not connected — say «connect GitHub» in the chat",
-  deploy: "Preview and deploy",
-  deployHint: "accept or roll back",
+  githubNone: "Not connected",
+  deploy: "Deploy",
+  deployHint: "on the site, waiting, earlier versions",
   soon: "soon",
 }
 
@@ -71,9 +71,9 @@ const ru: BuildUi = {
   repoTitle: "Репозиторий",
   github: "GitHub",
   githubNever: "{repo} · ещё не отправлялся",
-  githubNone: "Не подключён — скажите в чате «подключи GitHub»",
-  deploy: "Предпросмотр и развёртывание",
-  deployHint: "принять или откатить",
+  githubNone: "Не подключён",
+  deploy: "Развёртывание",
+  deployHint: "на сайте, ждёт выкатки, прежние версии",
   soon: "скоро",
 }
 
