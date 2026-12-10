@@ -54,7 +54,13 @@ disappears) or `npm run ask-person -- again <id> "<what is wrong>"` (it shows yo
 A card holds the act, never points to it (core step 893-10; the owner of the node: «у меня должно быть интерфейс для того чтобы я все
 настроил»): their act must be finishable inside the card's window — a key → `--secret <NAME>` (the form is in the window); an act with
 no window kind of yours → `npm run tell-core` so the core gives it one; never a card of words «go to …, press …».
-`npm run ask-person -- list` — your open requests; `-- drop <id>` — take one back. Chrome's own windows («Открыть приложение
+**Several steps — ONE checklist, one card at a time** (core step 945; the owner of the node, 2026-12-10: «один ответ одна задача с
+кнопкой»; «это принцип связанных карточек»): `npm run ask-person -- checklist "<title>" --step "<step 1>" --step "<step 2>" …` — the
+first is the one the others need — prints its id; then ONE card, `npm run ask-person -- --checklist <id> --step 1 "<the card's words>"
+…`, which carries the checklist (✅ done, 🔴 not yet, «шаг 1 из N»). After its check (`done`) the next card goes in your next answer; a
+step you did yourself — `npm run ask-person -- checklist-done <id> <n>`. The node shows your person one card of yours at a time: a second
+one answers `===ASK_QUEUED===` and waits unseen — name only the first task in your answer, never a list.
+`npm run ask-person -- list` — your open requests (shown or queued) and checklists; `-- drop <id>` — take one back. Chrome's own windows («Открыть приложение
 "Telegram"?», a file save) are invisible to the browser extension: never open a `t.me` address in the person's tab
 (`https://web.telegram.org/k/#@<name>` instead), and name such a window in `--hint` with the button to press.
 

@@ -7,6 +7,8 @@ export type TgWaitUi = {
   /** 918-8 (Roma, Telegram 4102): every card's standard form — a comment, the voice, photos and documents */
   answerLabel: string; commentLabel: string; answerHint: string; commentHint: string; actAnswer: string; answerEmpty: string
   attach: string; removeFile: string; filesMax: string; fileTooBig: string; fileFailed: string
+  /** core step 945 (the owner of the node, Telegram 239, the mock he accepted): the checklist of linked steps; the cards behind this one */
+  stepOf: string; moreAfter: string
 }
 
 const en: TgWaitUi = {
@@ -21,6 +23,7 @@ const en: TgWaitUi = {
   commentHint: "Write, dictate or attach a file — it reaches the agent with the press", actAnswer: "Send the answer",
   answerEmpty: "Write the answer or attach a file first.", attach: "Attach a photo or a document", removeFile: "Remove {name}",
   filesMax: "Five files at most.", fileTooBig: "«{name}» is larger than 7 MB.", fileFailed: "«{name}» was not attached: {reason}",
+  stepOf: "step {n} of {of}", moreAfter: "After this one — {n} more",
 }
 
 const ru: TgWaitUi = {
@@ -35,6 +38,7 @@ const ru: TgWaitUi = {
   commentHint: "Напишите, надиктуйте или приложите файл — придёт агенту вместе с нажатием", actAnswer: "Отправить ответ",
   answerEmpty: "Сначала напишите ответ или приложите файл.", attach: "Приложить фото или документ", removeFile: "Убрать {name}",
   filesMax: "Не больше пяти файлов.", fileTooBig: "«{name}» больше 7 МБ.", fileFailed: "«{name}» не приложен: {reason}",
+  stepOf: "шаг {n} из {of}", moreAfter: "После этой — ещё {n}",
 }
 
 const ALL: Record<string, TgWaitUi> = { en, ru }

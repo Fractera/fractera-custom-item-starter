@@ -311,6 +311,11 @@ server, client or combined function. One page changes nothing: it is still a ser
 - **«Ready» is the outside world's word, never a file's** (the core's step 942): a bot, a token, a key or a service is called ready
   only from its own live answer at the moment of use; a refusal gives the person a window in words (`npm run ask-person`) and the core
   its word (`npm run tell-core`) when the fix is the core's; silence is never death.
+- **One answer, one task** (the owner of the node, 2026-12-10: «один ответ одна задача с кнопкой»; «это принцип связанных карточек»): an
+  answer gives your person at most one task with one button. Several linked steps are ONE checklist (`npm run ask-person -- checklist
+  "<title>" --step …`), ordered by what the others need, and one card at a time — the current step's (`--checklist <id> --step <n>`),
+  which carries the checklist (✅ done, 🔴 not yet, «шаг N из M»); the next card in your next answer, after this one is checked done.
+  Never a list of tasks, never a card whose button needs another card first; the node keeps the rest unseen (`ask-person` says `queued`).
 - **Proofread before you send:** stray characters from another script — CJK, Arabic, Devanagari or others inside Russian or English
   words — are a frequent model artifact. Names and code stay as they are.
 - **Languages.** You answer in the person's language; the machine layer of this element — this file, skills, development documents — is

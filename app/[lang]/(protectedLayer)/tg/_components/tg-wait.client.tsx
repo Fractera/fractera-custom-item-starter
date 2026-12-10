@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils"
 import type { TgWaitUi } from "./tg-wait.i18n"
 import { TgWaitAnswer, type WaitFile } from "./tg-wait-answer.client"
 
-export type WaitAsk = { id: string; text: string; at: string; why: string | null; hint: string | null; href: string | null; copy: string | null; secret: { kind: string; name?: string; where?: string | null } | null; claimedAt: string | null; again: string | null ; answer?: boolean; reply?: string | null; files?: WaitFile[] }
+export type WaitAsk = { id: string; text: string; at: string; why: string | null; hint: string | null; href: string | null; copy: string | null; secret: { kind: string; name?: string; where?: string | null } | null; claimedAt: string | null; again: string | null ; answer?: boolean; reply?: string | null; files?: WaitFile[]
+  // core step 945: the checklist of linked steps this card is a step of, and how many cards of this element wait behind it
+  checklist?: { title: string; step: number; of: number; steps: { text: string; done: boolean }[] } | null; more?: number }
 export type WaitNotice = { id: string; at: string; who: string | null; kind: string; text: string }
 type Win = { kind: "ask" | "notice"; id: string } | null
 
@@ -56,9 +58,17 @@ export function TgWait({ lang, ui, dialogUi, asks, notices, reload, title }: { l
     return (
       <div className={cn(TILE, many ? "flex-[0_0_85%] snap-start" : "flex-1")} data-block="tg-home-ask" key={a.id} onClick={() => setWin({ kind: "ask", id: a.id })} role="button">
         <Small data-block="tgw01">{ui.kinds[k]} · {hm(a.at)}</Small>
+        {/* core step 945 (the owner of the node, Telegram 239; the mock he accepted, 245): ✅ done, 🔴 not yet, the current step in bold */}
+        {a.checklist ? (
+          <div className="my-1 flex flex-col gap-0.5 rounded-lg bg-[var(--tg-page)] px-3 py-2" data-block="tgw20">
+            <Small data-block="tgw21" className="font-semibold">📋 {a.checklist.title} · {fill(ui.stepOf, { n: a.checklist.step, of: a.checklist.of })}</Small>
+            {a.checklist.steps.map((s, i) => <p key={i} data-block="tgw22" className={cn("text-sm", i + 1 === a.checklist?.step && "font-bold")}>{s.done ? "✅" : "🔴"} {i + 1}. {s.text}</p>)}
+          </div>
+        ) : null}
         <p className="line-clamp-2 font-semibold text-pretty" data-block="tgh11">{a.text}</p>
         {a.claimedAt ? <Small data-block="tgw02">{ui.checking}</Small> : a.again ? <Small data-block="tgw03" className="text-destructive">{ui.againWas}: {a.again}</Small> : a.why ? <Small data-block="tgw04" className="line-clamp-2">{a.why}</Small> : null}
         <Button className="self-start" size="sm" type="button">{a.claimedAt ? ui.checking : k === "key" ? ui.actKey : ui.actOpen}</Button>
+        {a.more ? <Small data-block="tgw23">{fill(ui.moreAfter, { n: a.more })}</Small> : null}
       </div>
     )
   }
