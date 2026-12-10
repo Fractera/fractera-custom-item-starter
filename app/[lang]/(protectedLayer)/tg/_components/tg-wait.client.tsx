@@ -17,7 +17,9 @@ import { TgWaitAnswer, type WaitFile } from "./tg-wait-answer.client"
 
 export type WaitAsk = { id: string; text: string; at: string; why: string | null; hint: string | null; href: string | null; copy: string | null; secret: { kind: string; name?: string; where?: string | null } | null; claimedAt: string | null; again: string | null ; answer?: boolean; reply?: string | null; files?: WaitFile[]
   // core step 945: the checklist of linked steps this card is a step of, and how many cards of this element wait behind it
-  checklist?: { title: string; step: number; of: number; steps: { text: string; done: boolean }[] } | null; more?: number }
+  checklist?: { title: string; step: number; of: number; steps: { text: string; done: boolean }[] } | null; more?: number
+  // core step 944-7: the buttons of a question of Claude Code standing in this element's terminal
+  options?: string[] | null }
 export type WaitNotice = { id: string; at: string; who: string | null; kind: string; text: string }
 type Win = { kind: "ask" | "notice"; id: string } | null
 
@@ -104,7 +106,12 @@ export function TgWait({ lang, ui, dialogUi, asks, notices, reload, title }: { l
             <>
               {ask.why ? <p className="text-pretty" data-block="tgw11">{ask.why}</p> : null}
               {ask.hint ? <Small data-block="tgw12">{ask.hint}</Small> : null}
-              {ask.secret ? (
+              {/* core step 944-7: the person's press is pressed in the agent's terminal, checked on its screen */}
+              {ask.options?.length ? (
+                <div className="flex flex-col gap-2" data-block="tgw24">
+                  {ask.options.map((o, i) => <Button data-block="tgw25" disabled={busy} key={i} onClick={async () => { const d = await act({ act: "option", id: ask.id, option: i }); if (d?.ok) close(true); else setMsg(fill(ui.failed, { reason: d?.reason ?? "?" })) }} type="button" variant={i ? "outline" : "default"}>{o}</Button>)}
+                </div>
+              ) : ask.secret ? (
                 <>
                   <Small data-block="tgw13">{ui.keyLead}</Small>
                   {ask.secret.where ? <a className="text-primary underline" data-block="tgw14" href={ask.secret.where} rel="noreferrer" target="_blank">{ui.keyWhere}</a> : null}
