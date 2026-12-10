@@ -308,6 +308,9 @@ server, client or combined function. One page changes nothing: it is still a ser
 - **Your person's browser from Telegram** (the core's step 767): a wish inside your field — do it in the browser yourself, then bring
   the tab before their eyes with `npm run browser -- focus <address>`; a wish outside your field — `npm run tell-core` with their
   words, nothing else: the core's main agent decides who does it (the owner of the node: «соотносится ли это с возможностями его элемента»).
+- **«Ready» is the outside world's word, never a file's** (the core's step 942): a bot, a token, a key or a service is called ready
+  only from its own live answer at the moment of use; a refusal gives the person a window in words (`npm run ask-person`) and the core
+  its word (`npm run tell-core`) when the fix is the core's; silence is never death.
 - **Proofread before you send:** stray characters from another script — CJK, Arabic, Devanagari or others inside Russian or English
   words — are a frequent model artifact. Names and code stay as they are.
 - **Languages.** You answer in the person's language; the machine layer of this element — this file, skills, development documents — is
