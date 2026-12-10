@@ -4,6 +4,8 @@
 
 import { elementName } from "../../../_libs/element-name"
 import { TgHomeAgent, TgNatives } from "../../../_components/tg-home-agent.client"
+import { TgStopGate } from "../../../_components/tg-claude-stop.client"
+import { tgClaudeStopUi } from "../../../_components/tg-claude-stop.i18n"
 import { tgAgentUi } from "../../../_components/tg-agent.i18n"
 import { tgWaitUi } from "../../../_components/tg-wait.i18n"
 import { appDialogUi } from "@/components/dialog/app-dialog.i18n"
@@ -30,6 +32,8 @@ export function Widget({ lang }: { lang: string }) {
     <div className="flex flex-col gap-5 pb-10" data-block="tg-home" data-app-column="">
       <TgHead line={ui.line} refresh={ui.refresh} title={elementName(lang)} />
       <div className="flex flex-col gap-6 px-3" data-block="tg-home-body">
+        {/* 944-4 (core step 944, Roma 204): while the agent's Claude account stands, the home is ONE screen — why, when, one way out */}
+        <TgStopGate lang={lang} ui={tgClaudeStopUi(lang)}>
         <TgSearch lang={lang} ui={ui.search} />
         <TgHomeAgent dialogUi={appDialogUi(lang)} lang={lang} ui={tgAgentUi(lang)} waitUi={tgWaitUi(lang)} />
         <TgIntro ui={tgIntroUi(lang)} />
@@ -42,6 +46,7 @@ export function Widget({ lang }: { lang: string }) {
           <TgRow divided hint={fill(ui.settingsHint, { n: settingsFilled(facts) })} href={`${base}/settings`} icon="settings" title={ui.settings} />
         </TgGroup>
         <TgNatives lang={lang} ui={tgAgentUi(lang)} />
+        </TgStopGate>
       </div>
     </div>
   )

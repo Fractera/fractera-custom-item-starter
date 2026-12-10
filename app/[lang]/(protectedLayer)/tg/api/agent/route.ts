@@ -1,7 +1,7 @@
 // @api the element's own agent card, limits, model switch and its own cards for its Mini App
 import { NextRequest, NextResponse } from "next/server"
 import { coreUrl } from "@/lib/a2a/log"
-import { adminOfMiniApp } from "../../_libs/admin-only"
+import { adminOfMiniApp, viewerOfMiniApp } from "../../_libs/admin-only"
 
 // СВОЙ АГЕНТ В MINI APP (шаг узла 821; макет v2 владельца — «идеально», Telegram 438): карточка агента этого элемента — работает,
 // ждёт или спит, модель и усилие, своя подписка или узла, бот — и заполнение его окна контекста. Островок главной и экрана «Элемент»
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ lang
     const r = await fetch(`${core}/api/node/my-agent?lang=${lang === "ru" ? "ru" : "en"}`, { headers: { "x-node-key": key }, cache: "no-store", signal: AbortSignal.timeout(8_000) })
     const b = (await r.json().catch(() => null)) as { ok?: boolean; reason?: string; agent?: unknown; live?: boolean; context?: unknown; limits?: unknown; asks?: unknown; notices?: unknown; natives?: unknown } | null
     if (!r.ok || !b?.ok) return NextResponse.json({ ok: false, reason: b?.reason ?? `core-${r.status}` }, { status: 502, headers: NO_STORE })
-    return NextResponse.json({ ok: true, agent: b.agent, live: b.live === true, context: b.context ?? null, limits: b.limits ?? null, asks: b.asks ?? [], notices: b.notices ?? [], natives: b.natives ?? [] }, { headers: NO_STORE })
+    return NextResponse.json({ ok: true, viewer: await viewerOfMiniApp(req), agent: b.agent, live: b.live === true, context: b.context ?? null, limits: b.limits ?? null, asks: b.asks ?? [], notices: b.notices ?? [], natives: b.natives ?? [] }, { headers: NO_STORE })
   } catch {
     return NextResponse.json({ ok: false, reason: "core-silent" }, { status: 502, headers: NO_STORE })
   }
