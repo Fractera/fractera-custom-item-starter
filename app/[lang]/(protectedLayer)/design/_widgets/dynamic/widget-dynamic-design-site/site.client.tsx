@@ -37,8 +37,8 @@ export function SiteSets({ lang }: { lang: string }) {
     void read()
   }
 
-  if (error) return <div className="px-3"><TgNote>{w.failed(error)}</TgNote></div>
-  if (!s) return <div className="px-3"><TgNote>{w.loading}</TgNote></div>
+  if (error) return <div data-block="bm26r" className="px-3"><TgNote>{w.failed(error)}</TgNote></div>
+  if (!s) return <div data-block="zh1z2" className="px-3"><TgNote>{w.loading}</TgNote></div>
   return (
     <div className="flex flex-col gap-5 px-3 pb-10" data-block="design-site-sets">
       {s.set && s.members.length ? (
@@ -53,7 +53,7 @@ export function SiteSets({ lang }: { lang: string }) {
       {s.set && s.members.length ? (
         <div className="flex flex-col gap-2" data-block="design-site-next">
           <Button className="h-12 w-full rounded-xl" disabled={pressed || s.busy || !waiting} onClick={() => void buildNext()}>{w.buildNext}</Button>
-          {s.busy ? <p className="text-center text-[length:var(--fs-small)] text-muted-foreground">{w.busy}</p> : null}
+          {s.busy ? <p data-block="pgnl6" className="text-center text-[length:var(--fs-small)] text-muted-foreground">{w.busy}</p> : null}
         </div>
       ) : null}
       {s.history.length ? (

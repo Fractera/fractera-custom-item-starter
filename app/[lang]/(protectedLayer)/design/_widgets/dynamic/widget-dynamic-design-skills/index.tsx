@@ -6,7 +6,7 @@ import { Skills } from "./skills.client"
 export function Widget({ lang }: { lang: string }) {
   const w = studioWords(lang)
   return (
-    <div className="flex flex-col gap-4" data-block="design-skills">
+    <div className="flex flex-col gap-4" data-block="design-skills" data-app-column="">
       <DesignHead back={{ href: `/${lang}/design`, label: w.back }} title={w.skillsTitle} />
       <Skills lang={lang} />
     </div>

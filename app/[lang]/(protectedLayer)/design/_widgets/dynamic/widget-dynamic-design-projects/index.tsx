@@ -7,7 +7,7 @@ import { ProjectSets } from "./projects.client"
 export function Widget({ lang }: { lang: string }) {
   const w = studioWords(lang)
   return (
-    <div className="flex flex-col gap-4" data-block="design-projects">
+    <div className="flex flex-col gap-4" data-block="design-projects" data-app-column="">
       <DesignHead back={{ href: `/${lang}/design`, label: w.back }} line={w.projectsLine} title={w.projectsTitle} />
       <ProjectSets lang={lang} />
     </div>

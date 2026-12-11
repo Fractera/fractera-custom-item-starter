@@ -23,13 +23,13 @@ export function PrototypeView({ id, lang }: { id: string; lang: string }) {
   const shot = (kind: "mobile" | "desktop") => `/api/prototypes/${encodeURIComponent(id)}/shot?kind=${kind}`
   return (
     <div className="flex flex-col gap-5 px-3 pb-10" data-block="design-prototype-view">
-      <Tabs defaultValue="mobile">
+      <Tabs data-block="rw5lb" defaultValue="mobile">
         <TabsList className="w-full" data-block="design-prototype-tabs">
           <TabsTrigger value="mobile">{w.phone}</TabsTrigger>
           <TabsTrigger value="desktop">{w.computer}</TabsTrigger>
         </TabsList>
         {(["mobile", "desktop"] as const).map((k) => (
-          <TabsContent key={k} value={k}>
+          <TabsContent data-block="rkktl" key={k} value={k}>
             <div className="overflow-hidden rounded-2xl bg-[var(--tg-card)]" data-block="design-prototype-shot">
               <img alt={id} className="block max-h-[60vh] w-full object-cover object-top" src={shot(k)} />
             </div>

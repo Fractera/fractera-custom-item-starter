@@ -6,7 +6,7 @@ import { Hub } from "./hub.client"
 export function Widget({ lang }: { lang: string }) {
   const w = studioWords(lang)
   return (
-    <div className="flex flex-col gap-5 pb-10" data-block="design-hub">
+    <div className="flex flex-col gap-5 pb-10" data-block="design-hub" data-app-column="">
       <DesignHead line={w.line} title={w.title} />
       <Hub lang={lang} />
     </div>
