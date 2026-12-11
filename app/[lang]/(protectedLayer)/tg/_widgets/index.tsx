@@ -6,6 +6,7 @@ import { Widget as Geo } from './dynamic/widget-dynamic-tg-geo'
 import { Widget as Keys } from './dynamic/widget-dynamic-tg-keys'
 import { Widget as Github } from './dynamic/widget-dynamic-tg-github'
 import { Widget as Deploy } from './dynamic/widget-dynamic-tg-deploy'
+import { Widget as Domain } from './dynamic/widget-dynamic-tg-domain'
 import { quizScreen } from './dynamic/widget-dynamic-tg-build/screens'
 import { Widget as Cron } from './static/widget-static-tg-cron'
 import { Widget as Bots } from './static/widget-static-tg-bots'
@@ -33,6 +34,8 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
   // 929 (core; Roma, Telegram 4517; mocks approved b9a43714): GitHub and «Развёртывание» of «Строительство».
   'widget-dynamic-tg-github': (lang) => <Github lang={lang} />,
   'widget-dynamic-tg-deploy': (lang) => <Deploy lang={lang} />,
+  // 951-4 (core; Roma, Telegram 623): «Домен» — a readable name and a domain of the node's list.
+  'widget-dynamic-tg-domain': (lang) => <Domain lang={lang} />,
   // 951 (Roma, Telegram 580–608): «Элемент» is gone — «Telegram-боты» and the three kinds of the element's apps took its place.
   'widget-static-tg-bots': (lang) => <Bots lang={lang} />,
   'widget-static-tg-apps-telegram': (lang) => <Apps kind="telegram" lang={lang} />,

@@ -340,6 +340,7 @@
             "/[lang]/tg/api/next",
             "/[lang]/tg/api/keys",
             "/[lang]/tg/api/build",
+            "/[lang]/tg/api/domain",
             "/[lang]/tg/api/place",
             "/[lang]/tg/api/quiz",
             "/[lang]/tg/api/search",

@@ -16,6 +16,7 @@ import { fill } from "../../../_libs/words"
 import { buildUi } from "./build.i18n"
 import { DeployRow } from "./deploy-row.client"
 import { DesignRow } from "./design-row.client"
+import { DomainRow } from "./domain-row.client"
 import { readRepo } from "./repo"
 import { readStudies } from "./studies"
 import { quizUi } from "./ui.i18n"
@@ -48,6 +49,7 @@ export function Widget({ lang }: { lang: string }) {
           <TgRow divided hint={studies.length ? fill(ui.studyCount, { n: studies.length }) : ui.studyNone} href={`/${lang}/tg/study`} icon="scan-search" title={ui.study} tone="orange" />
           <DesignRow href={`/${lang}/design`} lang={lang} title={ui.design} ui={ui.designRow} />
           <TgRow divided hint={ui.siteSettingsHint} href={`/${lang}/admin/site-settings`} icon="sliders-horizontal" title={ui.siteSettings} />
+          <DomainRow hint={ui.domainHint} href={`/${lang}/tg/domain`} lang={lang} title={ui.domain} />
           <TgRow aside={pushed} divided hint={repoHint} href={`/${lang}/tg/github`} icon="github" title={ui.github} tone="gray" />
           <DeployRow href={`/${lang}/tg/deploy`} lang={lang} title={ui.deploy} ui={ui.deployRow} />
         </TgGroup>

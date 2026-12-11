@@ -1,0 +1,10 @@
+{
+  "title": "Домен",
+  "description": "Где открывается сайт элемента: понятное имя и свой домен.",
+  "body": [
+    {
+      "kind": "widget-dynamic-tg-domain",
+      "bid": "d7m4n"
+    }
+  ]
+}

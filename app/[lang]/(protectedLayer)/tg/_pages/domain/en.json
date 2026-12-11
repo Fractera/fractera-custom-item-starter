@@ -1,0 +1,10 @@
+{
+  "title": "Domain",
+  "description": "Where the element's site answers: a readable name and an own domain.",
+  "body": [
+    {
+      "kind": "widget-dynamic-tg-domain",
+      "bid": "d7m4n"
+    }
+  ]
+}

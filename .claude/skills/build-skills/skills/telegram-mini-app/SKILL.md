@@ -284,7 +284,10 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   new), «Последняя отправка», «Отправить в GitHub»; not connected — «Подключить GitHub» (the node makes a private repository). **«Развёртывание»**
   (`/tg/deploy`) — on the site, waiting, «Выкатить на сайт», earlier versions (a second tap goes back by a new commit). Both ask
   `tg/api/build`, which asks the core with your own key (`/api/node/my-build`) — the panel's own functions, never a copy of them.
-- A part of building is a fifth row here, never beside «Проекты» (`check:tg-menu`).
+- **«Домен»** (`/tg/domain`, core step 951-4) — where the site answers, a readable name instead of the id (the node moves the subdomain, the
+  folder and the bot's button; refused while you work — your person writes «выключить» first), a domain already added in the node's panel
+  (a dedicated server only). It asks `tg/api/domain` → the core's `/api/node/my-domain`. root has no name to change.
+- A part of building is a row here, never beside «Проекты» (`check:tg-menu`).
 
 ## 4. Telegram's side
 
