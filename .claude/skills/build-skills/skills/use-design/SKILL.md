@@ -1,10 +1,10 @@
 ---
 name: use-design
 description: >
-  Builder skill. Where the look is decided — the brief and this element's own tokens in `DESIGN-CONFIG` (fonts, colours of both
-  themes, type scale, corners, spacing, width). Load it when the person asks to change colours, a theme, a font, «make it darker»,
-  «bigger text», «our brand colours», «where do I change the design», asks about /admin/design, and before writing any colour,
-  font or radius into code.
+  Builder skill. The look — the brief and this element's tokens in `DESIGN-CONFIG` — and the design studio `/design`: sets of up to
+  five skills for its own look or a project file (a cover, a textbook). Load it when the person asks to change colours or a font,
+  for a design of the site or a project («сделай дизайн обложки»), to compare designs, when the core wakes you for a prototype, and
+  before writing a colour or font into code.
 ---
 
 <!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: development-docs/README.md, «Proof marks») -->
@@ -59,9 +59,43 @@ the core.
 | the only writer of the file | `lib/architect/design-config-writer.ts` (the core's key door `app/api/settings/design` uses it too) |
 | the brief | `lib/design-brief.ts` (shape: `lib/design-brief-shape.ts`, `npm run test:design-brief`), widget `widget-dynamic-design-brief` |
 | the core's button | «Build → Design» of this element: a core page with the link the browser picks (this computer — the local port) |
+| the design studio | `app/[lang]/(protectedLayer)/design/` — `/<lang>/design`: the sets, the prototypes' screens, the projects' designs (950); its door `design/api/studio` asks the core with your own key |
+
+## The design studio — `/<lang>/design` (core step 950; Roma, Telegram 506, 530, 531)
+
+One tool, two targets; the map of what lives where is `app/[lang]/(protectedLayer)/design/README.md` — read it before you put anything
+anywhere.
+- **`site`** — this element's own look. A prototype is CODE (`prototypes/_pages/<id>/`); the winner is pinned (`npm run design:pin`), a build.
+- **`file:<id>`** — a file of the Mini App's Projects (a textbook, a page to order, a cover). Its prototype is DATA: a work folder in
+  your data and an artifact `artifact-design` of that file — the HTML prototype in a closed frame and the package for outside tools
+  (tokens.json, DESIGN.md, pictures). «Утвердить» names the winner: no build, your own look untouched.
+
+**A set («заход»)** compares at most five skills for one target: the person stars them on `/design/skills` (`?target=file:<id>` for a
+file); the core holds the cap (a sixth is refused, whoever asks) and keeps every set — who took part, who won and why. The last winner
+takes one of the five places of the next set (champion and challengers), so a new set never ends worse. Sets are unlimited.
+
+**The presses are the person's, the work is yours.** «Собрать следующий» — the core wakes your design pass for ONE prototype, the
+whole order in the wake text:
+- the site — `npm run prototype -- new <id> --skill "<mark>" --from <page>` … `done <id>`, the two screenshots, commit;
+- a file — `npm run prototype -- new <id> --skill "<mark>" --file <file id>` (it prints the order): tokens.json first, DESIGN.md,
+  prototype.html (one self-contained page, at most 150 000 bytes), the two pictures at 390 and 1280 px; then `npm run prototype -- done
+  <id>` stores the artifact of the file and tells the core «made» itself. No commit, no build. Never write an `artifact-design` by
+  hand with `projects -- artifact`: only `done` puts a prototype into the file's set.
+«Утвердить» on a prototype's screen — the site: the core wakes you to pin it; a file: the core names the winner, nothing for you to do.
+
+**Chat = remote, tab = canvas** (Roma 530: «если пользователи задают вопросы связанные с дизайном его отрисовать в соответствующую
+вкладку»). A design request in the chat is answered ON ITS CANVAS — never plain words about a design:
+1. find the target — `⟦came from the section …⟧` names it; a file — `npm run projects -- find "<their words>"` (two close files — one
+   question with a button for each); their own site or app — `site`; a new matter — `npm run projects -- add …` first (skill
+   `telegram-mini-app` §3b);
+2. answer in one or two lines with the button onto it: `npm run projects -- reply "<one line: what to do there>" --chat <chat_id>
+   --open design:<file id>` (or `--open design:site`, `--open design`) — the last reply of your turn;
+3. the person stars the skills and presses «Собрать следующий» there; your design pass is woken with its order.
 
 ## What to do with a request
 
+- **«Сделай дизайн обложки / учебника / страницы на заказ», «сравни дизайны»** — the studio, the file as its target («Chat = remote,
+  tab = canvas» above).
 - **«Change the colours / font / corners»** — give the person the link to the right page of the workshop
   (`/<lang>/admin/design/colors` and so on) and say what to pick there. Do not change the value yourself: the person sees the preview
   next to the controls and decides.
@@ -87,4 +121,4 @@ the core.
 - The workshop edits this element only; it sends nothing to the other elements of the node.
 - Every container of the editors carries `data-block` (`npm run widgets:ids`).
 
-Requests that bring this skill — the full list, moved from its description in 717-4: «rounder corners».
+Requests that bring this skill — the full list, moved from its description in 717-4 and 950-6: «rounder corners», «bigger text», «make it darker», «our brand colours», «where do I change the design», a theme, the fonts, the spacing, /admin/design.

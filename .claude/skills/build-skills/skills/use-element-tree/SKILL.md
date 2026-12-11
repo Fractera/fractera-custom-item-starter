@@ -98,6 +98,12 @@ description: >
     │       ├── _pages/ admin/ · users/ · site-settings/ (+ features · header · footer · cookie-banner) · design/ (+ colors · type · shape)
     │       ├── _components/ design-editors/ · site-settings-editors/ · section-tabs.tsx  ← 579: own design and site settings (skills use-design, use-site-settings)
     │       ├── api/settings/ app · design · platform /route.ts  ← the doors of those pages: write only while the link to Design / CONFIG is off
+    │   ├── design/                 ← 950: the design studio — sets of up to five skills for the site's look or a project file (skill use-design)
+    │   │   ├── layout.tsx · page.tsx · _data/ · [...slug]/page.tsx · README.md (the map) · CLAUDE.md · api/studio/route.ts
+    │   │   ├── _components/ (the set, the prototype view) · _libs/ (words, file-pages) · _widgets/ (hub · skills · site · projects)
+    │   │   └── _pages/ site/ · projects/ · skills/  (+ screens with no folder: site/<id>, projects/<file id>[/<id>])
+    │   ├── prototypes/             ← 711: the site's design prototypes, a data folder each — opened from the studio (skill use-design)
+    │   ├── tg/                     ← the Telegram Mini App: home, Projects, «Строительство», Cron, Settings (skill telegram-mini-app)
     │   └── messenger-h2a/          ← 459: H2A Messenger — only the architect; UI only from ai-elements (skill use-messenger)
     │       ├── layout.tsx · page.tsx (list of conversations) · _data/ {meta,en,ru}.json · README.md
     │       ├── _components/README.md · _libs/README.md · _widgets/README.md

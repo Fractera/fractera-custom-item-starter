@@ -42,6 +42,7 @@
 //   npm run projects -- mirror                                                  write what the graph and the cards' vectors owe now
 //   npm run projects -- reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id> [--open …]
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
+//                          950-6: --open design | design:site | design:<file id> — a design answer opens its canvas, the studio
 //   npm run projects -- artifact <file id> "<title>" (--body-file <path> | --body "<…>") [--tool <artifact kind>] [--id <artifact id>]
 //                          912-7: the file's RESULT at its own address, drawn by an artifact tool of this element (default the kit's
 //                          artifact-markdown); a picture written ![words](<a file path>) is put into your storage and becomes
@@ -68,6 +69,7 @@ import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
 import { BUTTONS_MAX, sendWithButtons } from '../lib/projects/telegram.mjs'
+import { studioOpenOf } from '../lib/design/pages.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
 import { artifactKinds } from './artifact-kinds.mjs'
 import { dropArtifact, getArtifact, listArtifacts, mediaIdOf, mediaOf, PICTURE_MAX, PICTURE_TYPES, pictureKind, picturesOf, rewritePictures, stepMediaType, VIDEO_MAX, writeArtifact } from '../lib/projects/artifacts.mjs'
@@ -239,10 +241,18 @@ if (cmd === 'reply') {
   const text = plain.join(' ').trim()
   const chat = one('chat')
   const opens = many('open')
-  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item> [--open …]', 2)
+  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id | design | design:site | design:<file id>> [--open …]', 2)
   if (opens.length > BUTTONS_MAX) fail(`at most ${BUTTONS_MAX} buttons: one clearly nearer → one, close → two or three`, 2)
   const buttons = []
   for (const o of opens) {
+    // 950-6: a design answer lands on its canvas — the studio's screen, never plain words about a design
+    if (/^design(:|$)/.test(o)) {
+      const id = o.startsWith('design:') && o !== 'design:site' ? o.slice('design:'.length) : null
+      const b = studioOpenOf(o, LANG, id && isId(id) ? await getNode(sql, id) : null)
+      if (!b) fail(`no studio screen «${clip(o, 60)}» — design · design:site · design:<file id> (a file of the tree)`, 2)
+      buttons.push(b)
+      continue
+    }
     const project = projectOf(o)
     if (project) { buttons.push({ label: `＋ ${placeOf(project)}`, href: href(project) }); continue }
     const node = isId(o) ? await getNode(sql, o) : null

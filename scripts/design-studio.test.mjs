@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BRANCH_GROUP, pageLock } from '../lib/page-lock.mjs'
 import { decideAdminPage } from '../lib/auth/admin-pages-gate.mjs'
-import { artifactPages, fileIdOf, filePageOf } from '../lib/design/pages.mjs'
+import { artifactPages, fileIdOf, filePageOf, studioOpenOf } from '../lib/design/pages.mjs'
 import { fileWorkDir } from '../lib/design/work-dir.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -80,6 +80,13 @@ const files = read(P, 'design', '_widgets', 'dynamic', 'widget-dynamic-design-pr
 ok(/target=\{`file:\$\{set\[1\]\}`\}/.test(files) && /target=\{`file:\$\{file\}`\}/.test(files) && /\[a-z0-9\]\{12,40\}/.test(files), 'both screens of a file take its id in the file id form')
 const client = read(ROOT, 'lib', 'design', 'studio.ts')
 ok(/design\/projects\/\$\{encodeURIComponent\(target\.slice\(5\)\)\}/.test(client), 'the projects list and the hub lead into each file\'s set')
+
+// 950-6: the agent's design answer opens its canvas — `projects reply --open design | design:site | design:<file id>`
+ok(studioOpenOf('design', 'ru')?.href === '/ru/design' && studioOpenOf('design:site', 'en')?.href === '/en/design/site', 'the studio and the site\'s look by their words')
+ok(studioOpenOf(`design:${F}`, 'ru', fileNode)?.href === `/ru/design/projects/${F}` && studioOpenOf(`design:${F}`, 'ru', fileNode).label.includes('Учебник'), 'a file\'s designs, its button named by the file')
+ok(studioOpenOf(`design:${F}`, 'ru', { ...fileNode, kind: 'folder' }) === null && studioOpenOf(`design:${F}`, 'ru', null) === null && studioOpenOf('design:../x', 'ru', fileNode) === null && studioOpenOf('designx', 'ru') === null, 'NEGATIVE: a folder, no file, a strange word — no button')
+const projectsCli = read(ROOT, 'scripts', 'projects.mjs')
+ok(/studioOpenOf\(o, LANG, id && isId\(id\) \? await getNode\(sql, id\) : null\)/.test(projectsCli), 'projects reply builds the studio\'s buttons from the tree')
 
 const map = read(P, 'design', 'README.md')
 ok(/`site`/.test(map) && /`file:<id>`/.test(map) && /prototypes\/_pages\/<id>/.test(map) && /admin\/design/.test(map), 'the map names both targets and where each result goes')

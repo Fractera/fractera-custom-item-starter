@@ -2,7 +2,7 @@
 name: telegram-mini-app
 description: >
   Builder skill. This element's Telegram Mini App, the branch `/<lang>/tg` for its admin: home, «Ваш сайт • Приложение» with
-  «Строительство» (quiz, studies, GitHub), Projects (data only), Cron, Element, Settings. Load it when the person asks for «мини-приложение»,
+  «Строительство» (quiz, studies, design, GitHub), Projects (data only), Cron, Element, Settings. Load it when the person asks for «мини-приложение»,
   «экран в боте», «дашборд на телефоне», names a project («мой Instagram»), asks where its work goes, and before adding
   anything under `app/[lang]/(protectedLayer)/tg/`.
 ---
@@ -231,7 +231,9 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   becomes `media:<id>`; another site's picture is refused — save it as a file first, where that site's rules allow. A new body of the
   same artifact: `artifact-show <id>` → edit → `artifact … --id <id>` (its address stays; pictures it no longer holds are deleted).
   `artifacts <file id>` lists them, `artifact-drop <id>` removes one. Then the person gets it: `reply "<one line>" --chat <chat_id>
-  --open <artifact id>` — the button opens the artifact itself. No build: data shows at once.
+  --open <artifact id>` — the button opens the artifact itself. No build: data shows at once. The kit's `artifact-design` (a project's
+  design, core step 950) is born only by `npm run prototype -- done` for a member of the file's design set — never by `artifact` by
+  hand (skill `use-design`).
 - **A kind you do not have is a TOOL, never a new body** (the owner of the node, Telegram 3661: «где нужен артефакт который будет
   показывать например подсветку кода например Java скрипт с комментариями … надо объяснить пользователю что этот шаг потребует
   сборке»). The command refuses an unknown `--tool` and says the road: 1) `parts_find` — a highlighter, a chart, a map may be ready
@@ -260,12 +262,15 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 
 ## 3d. «Строительство» — the building of the site or app (node step 910-7; 931 — the owner, Telegram 4568, 4573, card 6aef9b65)
 
-- **`/tg/build` is the head and ONE card of four rows** (widget `tg/_widgets/dynamic/widget-dynamic-tg-build/`), each a TgRow with a
-  chevron and its state in one line, each opening its own screen: «Квиз» (`/tg/quiz`), «Реверс-инжиниринг» (`/tg/study`), «GitHub»
-  (`/tg/github`), «Развёртывание» (`/tg/deploy`). The head says the version being built (871) or the step (`current-step.md`). No
-  «Перейти в чат», no tabs, no eyebrow here (4573: «какой смысл в кнопке чат … вообще не понимаю») — the chat lives on the screens
-  whose topic it carries. Telegram's «Назад» from each of the four leads to `/tg/build`: the item's `rows` in `menu.json` name them (950-4,
-  `lib/tg-back.mjs`).
+- **`/tg/build` is the head and ONE card of five rows** (widget `tg/_widgets/dynamic/widget-dynamic-tg-build/`), each a TgRow with a
+  chevron and its state in one line, each opening its own screen: «Квиз» (`/tg/quiz`), «Реверс-инжиниринг» (`/tg/study`), «Дизайн»
+  (`/design` — the design studio, core step 950), «GitHub» (`/tg/github`), «Развёртывание» (`/tg/deploy`). The head says the version
+  being built (871) or the step (`current-step.md`). No «Перейти в чат», no tabs, no eyebrow here (4573: «какой смысл в кнопке чат …
+  вообще не понимаю») — the chat lives on the screens whose topic it carries. Telegram's «Назад» from each leads to `/tg/build`: the
+  item's `rows` in `menu.json` name them (950-4, `lib/tg-back.mjs`).
+- **«Дизайн»** opens the design studio `/<lang>/design` — its OWN branch beside `tg/`, one implementation for the phone and the
+  computer (law 848: the Mini App is a remote, never a copy of an app's function). Its line is the comparison's state from the studio's
+  door. No design screen lives inside `tg/`; the studio mounts the same Telegram bridge with its own Back (skill `use-design`).
 - **«Квиз»** (`/tg/quiz`) is the product quiz (skill `product-quiz`; it designs the site or app and nothing else): «Перейти в чат» with
   the first open question, then the analytics, depth and F, open questions, the tree, revisions. Its own screens keep their addresses —
   a branch `/tg/quiz/1/2`, a product version `/tg/quiz/p2`, a revision `/tg/quiz/v3`; their way back leads to `/tg/quiz`.

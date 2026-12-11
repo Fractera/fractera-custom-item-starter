@@ -40,7 +40,8 @@ A production build is always the whole app; the only lever is how many route fil
 
 | What | Where |
 |---|---|
-| branches | `app/[lang]/(publicLayer)` · `(protectedLayer)/{account,staff,finance,admin}` · `(guestLayer)/guest` |
+| branches | `app/[lang]/(publicLayer)` · `(protectedLayer)/{account,staff,finance,admin,tg,design,prototypes,messenger-h2a}` · `(guestLayer)/guest` |
+| screens without a folder | a branch's `VIRTUAL` in its `_widgets/index.tsx`, given to `childRoute` (821): addresses the data make — the Mini App's `projects/<group>`, the design studio's `site/<id>` and `projects/<file id>[/<id>]` (950); a real folder at the same address always wins |
 | reading the tree | `lib/page-tree.ts` — `branchRoot`, `branchChild`, `branchChildren`, `wordsIn` |
 | building a root and a child | `lib/branch-page.tsx` — `rootPage`, `childRoute` |
 | working widgets of a page | `<branch>/_widgets/static|dynamic/widget-…/`, listed in `<branch>/_widgets/index.tsx` |
