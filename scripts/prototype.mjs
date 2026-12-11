@@ -6,6 +6,8 @@
 //        папка прототипа: слова исходной страницы, копия токенов (`DESIGN-CONFIG`), свой пустой набор секций (`sections/index.ts`),
 //        запись прототипа — статус «draft»
 //   npm run prototype -- done <id>     проверка (токены, DESIGN.md, слова без цвета, свой набор секций) и статус «ready»
+//   npm run prototype -- new <id> --skill <mark> --file <file id>  /  done <id> [--dry]   950-5: дизайн ФАЙЛА проекта — данные, не код:
+//        рабочая папка в данных элемента вне git и артефакт файла `artifact-design` (scripts/prototype-file.mjs)
 //   npm run prototype -- list          прототипы элемента
 //   npm run prototype -- index         проводка своих наборов прототипов (`_components/prototype-sections.ts`); её пишет и сборка
 //   npm run design:pin -- <id>         победитель: его токены → DESIGN-CONFIG, DESIGN.md → элемент, его слова → исходная страница, его
@@ -18,6 +20,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, renameSync, r
 import { join, relative, sep } from 'node:path'
 import { EMPTY_SET, ID, LANG, ROOT, SKILL_MARK, archiveDir, colourLeaks, designFile, elementSectionsDir, exists, pagesDir, passportFile, prototypeDir, readJson, recordProblems, sectionsDir, sourceDir, tokenProblems, writeWiring } from './prototype-lib.mjs'
 import { addToSet, kindsOfPage, pageFolders, readSet, repeatedKinds, setFolders, setProblems } from './sections-lib.mjs'
+import { dataDir, doneFilePrototype, newFilePrototype, workDir } from './prototype-file.mjs'
 
 const [cmd, id, ...rest] = process.argv.slice(2)
 const flag = (name) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] ?? '' : null }
@@ -59,6 +62,18 @@ if (cmd === 'index') {
 if (!id || !ID.test(id)) fail('give the prototype id: lowercase letters, digits and dashes')
 const dir = prototypeDir(id)
 
+// 950-5: a project FILE's prototype is data — a work folder outside git and an artifact of that file (`prototype-file.mjs`)
+if (cmd === 'new' && flag('--file') !== null) {
+  const r = newFilePrototype(id, { skill: flag('--skill'), file: flag('--file'), title: flag('--title') })
+  if (r.fail) fail(r.fail)
+  console.log(`===PROTOTYPE_FILE_NEW=== ${id} for the file ${flag('--file')}: ${r.dir} — the element's data, outside git: nothing here is committed.
+Write in it, in order: tokens.json FIRST (it holds the element's tokens as a start), then DESIGN.md (the rules tokens cannot hold), then
+prototype.html — ONE self-contained page (its CSS inside, pictures from https or data:; its scripts run in a frame with no network), then
+the two pictures: npm run eyes -- file://${r.dir}/prototype.html --width 390 --out ${r.dir}/shots/mobile.png
+and the same with --width 1280 --out ${r.dir}/shots/desktop.png. Then: npm run prototype -- done ${id}`)
+  process.exit(0)
+}
+
 if (cmd === 'new') {
   if (exists(dir)) fail(`${id} exists — pick another id or regenerate inside it`)
   const skill = flag('--skill')
@@ -82,6 +97,15 @@ Next: write tokens.json FIRST (the whole look: colours of both themes, fonts fro
 then DESIGN.md (the rules tokens cannot hold), then the page's words and sections — no colour in the words, only tokens. A section
 the element has not: its folder in this prototype's sections/ and its line in sections/index.ts (the shape of components/sections/).
 Then: npm run prototype -- done ${id}`)
+  process.exit(0)
+}
+
+if (cmd === 'done' && workDir(id ?? '') && existsSync(join(workDir(id), 'prototype.json'))) {
+  const r = await doneFilePrototype(id, { dry: rest.includes('--dry') })
+  if (r.fail) fail(r.fail)
+  if (r.dry) { console.log(`===PROTOTYPE_FILE_BODY=== ${id}: ${r.dry} — the body only, nothing stored (--dry)`); process.exit(0) }
+  console.log(`===PROTOTYPE_FILE_READY=== ${id}: the artifact ${r.artifact} of its file — ${r.page}; ${r.told}.
+Give it to the person with its button: npm run projects -- reply "<one line>" --chat <chat id> --open ${r.artifact}`)
   process.exit(0)
 }
 
@@ -180,4 +204,4 @@ ${lost.length ? `The losers' sections left the tree — git keeps them at ${head
   process.exit(0)
 }
 
-fail('commands: new <id> --skill <mark> [--from home|<slug>] · done <id> · list · index · pin <id> (npm run design:pin -- <id>)')
+fail(`commands: new <id> --skill <mark> [--from home|<slug>] · new <id> --skill <mark> --file <file id> (a project's design, data in ${dataDir()}/design) · done <id> [--dry] · list · index · pin <id> (npm run design:pin -- <id>)`)

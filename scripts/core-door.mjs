@@ -30,6 +30,20 @@ export function coreUrl() {
   return a && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(a) ? a.replace(/\/+$/, '') : null
 }
 
+/** POST JSON to a core door with the node key → { status, body } (core step 950-5: a file prototype tells the core it is made). */
+export async function corePost(path, payload) {
+  const core = coreUrl()
+  const key = env.SETTINGS_SECRET?.trim()
+  if (!core) return { status: 0, body: null, error: 'the address of the core is unknown here (NODE_DOMAIN_FILE → logs/runtime.json)' }
+  if (!key) return { status: 0, body: null, error: 'no node key here (SETTINGS_SECRET in .env.local)' }
+  try {
+    const r = await fetch(`${core}${path}`, { method: 'POST', headers: { 'X-Node-Key': key, 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000) })
+    return { status: r.status, body: await r.json().catch(() => null) }
+  } catch (e) {
+    return { status: 0, body: null, error: `the core did not answer: ${e instanceof Error ? e.message : e}` }
+  }
+}
+
 /** GET a core door with the node key → { status, body } (body is the parsed JSON, or null). */
 export async function coreGet(path) {
   const core = coreUrl()

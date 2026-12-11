@@ -1,6 +1,55 @@
 {
   "tools": [
     {
+      "id": "artifact-design",
+      "entry": "client/artifact-design.client.tsx",
+      "dir": "_tools/artifact-design",
+      "version": "1.0.1",
+      "parts": [
+        {
+          "id": "tool-artifact-markdown",
+          "version": "1.0.1"
+        }
+      ],
+      "scope": "any",
+      "artifact": true,
+      "source": {
+        "from": "core",
+        "tool": "tool-artifact-design",
+        "version": "1.0.1",
+        "bodyHash": "400a98078f758a68"
+      },
+      "needs": [
+        "browser"
+      ],
+      "npmDeps": [],
+      "usedBy": [],
+      "en": {
+        "title": "Design artifact",
+        "what": "Draws a project file's design: the live prototype in a frame that can neither read the page nor send anything anywhere, at phone or computer width, the rules of the look with its pictures, and the package for outside tools — prototype.html, tokens.json, DESIGN.md as downloads. The kit's second artifact kind — a design made for a project (a textbook, an order page, a cover) lives in its file as data, never as the element's code.",
+        "how": "Its default export takes the props every artifact tool takes: { artifact: { id, tool, version, title, body, updatedAt }, lang, mediaUrl?, className? }. The body is Markdown in a fixed shape — the rules as text, the pictures ![words](media:<id>), a ```json tokens fence and a ```html prototype fence — written by the element's `npm run prototype -- done <id>` of a --file prototype (designBody in types/artifact-design.ts reads and writes the same shape). The frame is <iframe sandbox=\"allow-scripts\"> with srcdoc (never allow-same-origin) and a Content-Security-Policy put first into its document: connect-src, form-action, frame-src and worker-src 'none'. The rules and pictures are drawn by its part tool-artifact-markdown.",
+        "value": "A design for a project is a result, not a rebuild of the element: it stays at its own address in the file, the person compares and approves it from the phone, and takes the package to Figma, Canva or any builder. The frame keeps a foreign skill's page from touching the person's session."
+      },
+      "ru": {
+        "title": "Артефакт дизайна",
+        "what": "Рисует дизайн файла проекта: живой прототип в рамке, которая не может ни прочитать страницу, ни что-то отправить, шириной телефона или компьютера, правила облика с картинками и пакет для внешних инструментов — prototype.html, tokens.json, DESIGN.md для скачивания. Второй вид артефакта в комплекте — дизайн для проекта (учебник, страница на заказ, обложка) живёт в его файле данными, никогда не кодом элемента.",
+        "how": "Его экспорт по умолчанию принимает те же свойства, что любой инструмент-артефакт: { artifact: { id, tool, version, title, body, updatedAt }, lang, mediaUrl?, className? }. Тело — Markdown в постоянной форме: правила текстом, картинки ![слова](media:<id>), часть ```json tokens и часть ```html prototype; его пишет `npm run prototype -- done <id>` прототипа с --file (designBody в types/artifact-design.ts читает и пишет ту же форму). Рамка — <iframe sandbox=\"allow-scripts\"> с srcdoc (никогда allow-same-origin) и Content-Security-Policy первой строкой документа: connect-src, form-action, frame-src и worker-src 'none'. Правила и картинки рисует его часть tool-artifact-markdown.",
+        "value": "Дизайн для проекта — это итог, а не пересборка элемента: он остаётся по своему адресу в файле, человек сравнивает и утверждает его с телефона и уносит пакет в Figma, Canva или любой конструктор. Рамка не даёт странице чужого навыка дотронуться до сессии человека."
+      },
+      "words": {
+        "en": [
+          "design artifact with live prototype",
+          "project design package tokens",
+          "sandboxed html prototype"
+        ],
+        "ru": [
+          "артефакт дизайна с живым прототипом",
+          "пакет дизайна проекта токены",
+          "html прототип в песочнице"
+        ]
+      }
+    },
+    {
       "id": "artifact-markdown",
       "entry": "client/artifact-markdown.client.tsx",
       "dir": "_tools/artifact-markdown",
