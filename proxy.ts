@@ -593,7 +593,8 @@ async function architectPagesGate(request: NextRequest): Promise<NextResponse | 
 // вернулся бы сюда же, и круг не кончился бы). Роль — архитектор или свой админ элемента (lib/roles.ts → PROTECTED_GROUP_ROLES.admin).
 // 🔒 Двери ветки (`/<язык>/admin/api/…`) мимо: они стерегут себя сами ролью по сессии и отвечают JSON, а не переадресацией.
 // Исключения — те же, что у ворот /api: хозяин за своей клавиатурой, режим разработки, временный адрес туннеля, ЧТЕНИЕ витрины Fractera.
-const ELEMENT_ADMIN_BRANCHES = new Set(["tg", "admin"]);
+// 950-2 (core; Roma, Telegram 531): the design studio and the prototypes it opens stand behind the same lock as the Mini App.
+const ELEMENT_ADMIN_BRANCHES = new Set(["tg", "admin", "design", "prototypes"]);
 
 async function elementAdminPagesGate(request: NextRequest): Promise<NextResponse | null> {
   const { pathname, search } = request.nextUrl;

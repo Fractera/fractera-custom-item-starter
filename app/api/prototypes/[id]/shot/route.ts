@@ -1,14 +1,16 @@
-// @api the architect gets a design prototype screenshot for its preview
+// @api the element admin gets a design prototype screenshot for its preview
 import { NextRequest, NextResponse } from "next/server"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { getSession } from "@/lib/auth/get-session"
 import { prototypeDir } from "@/lib/prototypes"
+import { PROTECTED_GROUP_ROLES } from "@/lib/roles"
 
 // СНИМОК ПРОТОТИПА ДИЗАЙНА (узел, шаг 715; владелец 2026-11-10: «справа как раз поставь маленькое превью»). Снимки лежат в папке
 // прототипа `prototypes/_pages/<id>/shots/{desktop,mobile}.png` — их кладёт агент элемента после генерации, ядро читает их с диска для
 // карусели. Эта дверь отдаёт тот же файл списку прототипов элемента.
-// 🔒 ТОЛЬКО АРХИТЕКТОРУ — тот же замок, что у ветки «Прототипы дизайна»: снимок показывает облик до его выбора.
+// 🔒 ТОТ ЖЕ ЗАМОК, ЧТО У ВЕТКИ «ПРОТОТИПЫ ДИЗАЙНА»: снимок показывает облик до его выбора. 950-2 (ядро): архитектор и свой админ элемента
+// (`PROTECTED_GROUP_ROLES.admin`) — мастерская `design/` показывает снимки и ему.
 // 🔒 ИМЯ ПРОВЕРЯЕТСЯ ДО ПУТИ (`prototypeDir`), вид — из двух слов; иначе 404.
 export const dynamic = "force-dynamic"
 const KINDS = new Set(["desktop", "mobile"])
@@ -16,7 +18,7 @@ const KINDS = new Set(["desktop", "mobile"])
 export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const s = await getSession(req)
   if (!s) return NextResponse.json({ ok: false }, { status: 401 })
-  if (!s.roles?.includes("architect")) return NextResponse.json({ ok: false }, { status: 403 })
+  if (!s.roles?.some((r) => (PROTECTED_GROUP_ROLES.admin as readonly string[]).includes(r))) return NextResponse.json({ ok: false }, { status: 403 })
   const { id } = await ctx.params
   const kind = req.nextUrl.searchParams.get("kind") ?? "desktop"
   const dir = prototypeDir(id)

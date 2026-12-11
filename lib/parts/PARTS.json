@@ -452,6 +452,7 @@
       "usedBy": [
         "app/[lang]/(protectedLayer)/account/layout.tsx",
         "app/[lang]/(protectedLayer)/admin/layout.tsx",
+        "app/[lang]/(protectedLayer)/design/layout.tsx",
         "app/[lang]/(protectedLayer)/finance/layout.tsx",
         "app/[lang]/(protectedLayer)/messenger-h2a/layout.tsx",
         "app/[lang]/(protectedLayer)/prototypes/layout.tsx",

@@ -60,9 +60,13 @@ const ALLOWED = new Map([
   ['app/[lang]/(protectedLayer)/admin/page.tsx', 'КОРЕНЬ ветки admin'],
   ['app/[lang]/(protectedLayer)/admin/[...slug]/page.tsx', 'РЕБЁНОК ветки admin: страница и страница в папке роли (402)'],
   // 711-4 (владелец 2026-11-09: «прямо в шаблоне изначально раздел прототипы дизайна»): ветка прототипов дизайна, только архитектор.
-  ['app/[lang]/(protectedLayer)/prototypes/layout.tsx', 'замок ветки prototypes: только архитектор (711-4)'],
+  ['app/[lang]/(protectedLayer)/prototypes/layout.tsx', 'замок ветки prototypes: архитектор и свой админ элемента (711-4; 950-2)'],
   ['app/[lang]/(protectedLayer)/prototypes/page.tsx', 'КОРЕНЬ ветки prototypes: список прототипов дизайна (711-4)'],
   ['app/[lang]/(protectedLayer)/prototypes/[slug]/page.tsx', 'РЕБЁНОК ветки prototypes: прототип со своей копией токенов (711-4)'],
+  // ветка «design» (шаг ядра 950-2; Рома, Telegram 531: «нужно ли … создать соответствующую вкладку прототипа дизайна?»; план — «Да»)
+  ['app/[lang]/(protectedLayer)/design/layout.tsx', 'замок ветки design: архитектор и свой админ элемента (950-2)'],
+  ['app/[lang]/(protectedLayer)/design/page.tsx', 'КОРЕНЬ ветки design: мастерская дизайна — облик своего сайта и дизайны проектов (950-2)'],
+  ['app/[lang]/(protectedLayer)/design/[...slug]/page.tsx', 'РЕБЁНОК ветки design: облик, проекты, библиотека, экраны заходов без папки (950-2)'],
   // ветка «messenger-h2a» (шаг узла 459, владелец 2026-10-12: «H2H Messenger – H2A Messenger … только при входе архитектора»)
   ['app/[lang]/(protectedLayer)/messenger-h2a/layout.tsx', 'замок ветки messenger-h2a: только архитектор'],
   ['app/[lang]/(protectedLayer)/messenger-h2a/page.tsx', 'КОРЕНЬ ветки messenger-h2a: список бесед'],
@@ -104,6 +108,7 @@ const ALLOWED = new Map([
   ['app/[lang]/(protectedLayer)/tg/api/place/route.ts', 'дверь мест Mini App: точка человека из LocationManager, место шага, режим «где я был», место в чат через свой бот — только администратору элемента и архитектору (ядро, шаг 917; Рома, Telegram 4026, 4030, 4034, «В работу» 4043)'],
   ['app/[lang]/(protectedLayer)/tg/api/next/route.ts', 'дверь следующего контакта дела в Mini App: «Другое время» переносит его минуту, «Не напоминать» делает дело тихим — только администратору элемента и архитектору (ядро, шаг 917-8; Рома, Telegram 4004, 4056)'],
   ['app/[lang]/(protectedLayer)/tg/api/keys/route.ts', 'дверь «Ключи» Mini App: сторонние ключи, объявленные элементом, и одноразовый адрес защищённой формы ядра — значение ключа через неё не идёт, только администратору элемента и архитектору (ядро, шаг 927; Рома, Telegram 4483)'],
+  ['app/[lang]/(protectedLayer)/design/api/studio/route.ts', 'дверь мастерской дизайна: заходы до пяти навыков, библиотека по десять, прототипы по одному, утверждение — ядро своим ключом, только администратору элемента и архитектору (ядро, шаг 950-2)'],
   ['app/[lang]/(protectedLayer)/tg/api/build/route.ts', 'дверь GitHub и «Развёртывания» Mini App: состояние репозитория и сайта, отправить, забрать, подключить, выкатить, откатить — функции пульта через ядро, только администратору элемента и архитектору (ядро, шаг 929; Рома, Telegram 4517)'],
   ['app/api/settings/changed/route.ts', 'сигнал CONFIG и «Дизайна»'],
   ['app/api/settings/design/route.ts', 'дверь дизайна элемента'],

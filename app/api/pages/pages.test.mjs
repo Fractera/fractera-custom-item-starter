@@ -67,7 +67,7 @@ rmSync(tmp, { recursive: true, force: true })
 
 // This template's own tree: every public data page is listed for guests.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
-const own = await handle({}, node, { root: ROOT, branchRoles: { admin: ['architect'], account: ['user'], staff: ['manager'], finance: ['finance'], tg: ['architect'], 'messenger-h2a': ['architect'], prototypes: ['architect'] } })
+const own = await handle({}, node, { root: ROOT, branchRoles: { admin: ['architect'], account: ['user'], staff: ['manager'], finance: ['finance'], tg: ['architect'], 'messenger-h2a': ['architect'], prototypes: ['architect'], design: ['architect'] } })
 const ownPaths = (own.body.pages ?? []).map((p) => p.path)
 check('the template itself: home, privacy, terms, cookies, accessibility for guests', ['/', '/privacy', '/terms', '/cookies', '/accessibility'].every((p) => own.body.pages.find((x) => x.path === p)?.access === 'guest'), ownPaths)
 check('the template itself: the agent pages of its administration', ['/admin/agent/telegram', '/admin/agent/terminal', '/admin/agent/subscription'].every((p) => ownPaths.includes(p)), ownPaths)

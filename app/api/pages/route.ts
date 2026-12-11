@@ -17,7 +17,9 @@ const BRANCH_ROLES: Record<string, readonly string[]> = {
   ...PROTECTED_GROUP_ROLES,
   tg: PROTECTED_GROUP_ROLES.admin,
   "messenger-h2a": ARCHITECT_LAYER_ROLES,
-  prototypes: ["architect"],
+  // 950-2: the design studio and the prototypes it opens — the admin category, as their layouts
+  design: PROTECTED_GROUP_ROLES.admin,
+  prototypes: PROTECTED_GROUP_ROLES.admin,
 }
 
 export async function GET(req: NextRequest) {

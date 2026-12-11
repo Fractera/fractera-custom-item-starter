@@ -342,7 +342,8 @@
             "/[lang]/tg/api/build",
             "/[lang]/tg/api/place",
             "/[lang]/tg/api/quiz",
-            "/[lang]/tg/api/search"
+            "/[lang]/tg/api/search",
+            "/[lang]/design/api/studio"
           ],
           "a2aEndpoint": "/api/a2a",
           "a2aSkills": [
