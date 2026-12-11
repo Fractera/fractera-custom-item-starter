@@ -78,12 +78,15 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 - The drawer of the Mini App (☰, beside the large title of every screen — `tg/_components/tg-head.client.tsx`) and the core's «Working
   process» of this element draw ONE menu: `tg/_data/menu.json`. The core reads it through the door `GET /api/tg-menu`; Telegram through
   `tg/_libs/tg-menu.ts`. Never a second menu, never a screen built for the core apart.
-- One mode, three groups (the owner, Telegram 412, 2026-11-21; node step 910-7 — the owner, Telegram 3488, «Ваш сайт • Приложение …
-  выше чем группы которая начинается с вкладки проекта»): «Главная» · **«Ваш сайт • Приложение»** — a group that folds under its own
-  row (`id: site`, `collapsible`, its `icon` and `title`): «Открыть сайт» (`nav`, `href: "/"`) and «Строительство» (screen `build`) ·
-  then «Проекты» (opens into its four sections, `add` «Все направления») · «Cron» (one calendar for every project) · «Элемент» (site,
-  people, agent) · «Настройки» (instruction, owner, project, skills, subscriptions, MCP) · «Как начать». `common` stays empty in the
-  shape the core reads. The A2A screens return when the network lives.
+- One mode; home = drawer 1:1 (core step 951; the owner of the node, Telegram 580–608, the mocks approved in 608): «Главная» ·
+  **«Ваш сайт • Приложение»** — ONE item (`build`, group `id: site`): its screen holds «Открыть сайт», then «Строительство» (quiz,
+  reverse engineering, design, site settings — CONFIG, GitHub, deploy) · «Проекты» (its four sections, `add` «Все направления») · «Cron»
+  · «Geo» · «Telegram-боты» (folding, the agent's bot, screen `bots`) · «Пользователи» (`nav` → `/admin/users`) · «Настройки» (instruction,
+  owner, project, skills, subscriptions, MCP, keys; groups «Приложения» and «Гаджеты») · «Как начать». No «Элемент». The element's apps
+  are many per kind — Telegram, Android, iOS (screens `apps-<kind>`: the list and «Добавить» → the window «Скоро»): a kind with no app
+  lives in «Настройки», with its first app it moves to home and the drawer under the site (`lib/tg-apps.mjs` `placeOf`), each app a row →
+  «Открыть» + its own «Строительство». Gadgets (очки, наушники, телефон) only open the window «Скоро» (`?soon=<id>`, `tg-soon.client.tsx`,
+  the owner's words in `tg-soon.i18n.ts`). `common` stays empty in the shape the core reads. The A2A screens return when the network lives.
 - **Every item says what it is for** — `kind`: `nav` (a link to a real page of this element: `href` like `/admin/orders`, optional
   `roles`), `chat` (sections leading to the chat on their topic — «Проекты»), `stats`, `schedule`, `search`, `control`, `help`, `build`
   (the building of the site or app — only inside «Ваш сайт • Приложение»). The drawer opens a `nav` item's page as it is; everything
@@ -252,7 +255,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 
 ## 3c. The core's facts and the chat (node step 821)
 
-- **The agent card** (home) and **the subscription and the bot** («Элемент») — the island `tg/_components/tg-agent.client.tsx` asks
+- **The agent card** (home) and **the bot** («Telegram-боты», `only="bot"`) — the island `tg/_components/tg-agent.client.tsx` asks
   the branch's door `GET /<lang>/tg/api/agent` (the admin category); the door asks the core `GET /api/node/my-agent` with this element's
   own key — the core answers only about this element, never the node's composition or the architect's e-mail.
 - **«Перейти в чат»** posts the section the person leaves from to `POST /<lang>/tg/api/context` (`SERVICE_DATA_DIR/tg-context.json`;

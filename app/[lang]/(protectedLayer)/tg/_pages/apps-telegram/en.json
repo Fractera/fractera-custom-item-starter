@@ -1,0 +1,10 @@
+{
+  "title": "Telegram apps",
+  "description": "The element's Telegram apps: a shop, a booking, a client's account.",
+  "body": [
+    {
+      "kind": "widget-static-tg-apps-telegram",
+      "bid": "a3t8w"
+    }
+  ]
+}

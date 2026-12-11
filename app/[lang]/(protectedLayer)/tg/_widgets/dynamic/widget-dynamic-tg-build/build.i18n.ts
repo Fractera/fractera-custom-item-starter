@@ -10,6 +10,8 @@ export type DesignRowUi = { hint: string; none: string; chosen: string; ready: s
 
 export type BuildUi = {
   title: string
+  /** 951: the site's screen — «Открыть сайт», then the group «Строительство» with «Настройки сайта» (CONFIG, moved from «Элемент») */
+  site: string; siteLine: string; openSite: string; openSiteHint: string; building: string; siteSettings: string; siteSettingsHint: string
   /** `{step}` — the step the agent builds now */
   stepLine: string
   noStep: string
@@ -44,6 +46,8 @@ export type BuildUi = {
 
 const en: BuildUi = {
   title: "Building",
+  site: "Your site", siteLine: "The site and its building", openSite: "Open the site", openSiteHint: "the element's public pages", building: "Building",
+  siteSettings: "Site settings", siteSettingsHint: "name, menu, languages, sign-in",
   stepLine: "Now: {step}",
   noStep: "No step yet — tell the agent in the chat what to build",
   quiz: "Quiz",
@@ -82,6 +86,8 @@ const en: BuildUi = {
 
 const ru: BuildUi = {
   title: "Строительство",
+  site: "Ваш сайт", siteLine: "Сайт и его строительство", openSite: "Открыть сайт", openSiteHint: "публичные страницы элемента", building: "Строительство",
+  siteSettings: "Настройки сайта", siteSettingsHint: "название, меню, языки, вход",
   stepLine: "Сейчас: {step}",
   noStep: "Шагов пока нет — скажите агенту в чате, что строить",
   quiz: "Квиз",

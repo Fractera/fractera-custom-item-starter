@@ -1,0 +1,10 @@
+{
+  "title": "Telegram-боты",
+  "description": "Боты элемента в Telegram: сегодня один — бот его агента.",
+  "body": [
+    {
+      "kind": "widget-static-tg-bots",
+      "bid": "b7t2q"
+    }
+  ]
+}

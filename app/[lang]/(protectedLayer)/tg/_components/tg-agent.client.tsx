@@ -11,7 +11,8 @@ import { TgRowView } from "@/components/tg/tg-row"
 
 export type Agent = { mode: "coding" | "waiting" | "sleeping"; model: string | null; effort: string | null; ultracode: boolean; account: "node" | "own" | null; bot: string | null }
 
-export function TgAgent({ lang, ui }: { lang: string; variant?: "element"; ui: TgAgentUi }) {
+/** 951: `only="bot"` — the bot alone, for «Telegram-боты» (the subscription lives in the home's agent card). */
+export function TgAgent({ lang, ui, only }: { lang: string; variant?: "element"; only?: "bot"; ui: TgAgentUi }) {
   const [got, setGot] = useState<Agent | "loading" | "error">("loading")
   useEffect(() => {
     let live = true
@@ -24,10 +25,12 @@ export function TgAgent({ lang, ui }: { lang: string; variant?: "element"; ui: T
 
   if (got === "loading") return <Skeleton className="h-14 w-full rounded-none" data-block="tg-agent-wait" />
   if (got === "error") return <TgRowView hint={ui.noAnswer} media={<Bot aria-hidden className="size-[18px]" />} title={ui.agent} tone="blue" />
+  const bot = <TgRowView divided={!only} external hint={got.bot ? `@${got.bot}` : ui.noBot} href={got.bot ? `https://t.me/${got.bot}` : null} media={<Send aria-hidden className="size-[18px]" />} title={ui.bot} tone="blue" />
+  if (only === "bot") return bot
   return (
     <>
       <TgRowView hint={got.account === "own" ? ui.own : got.account === "node" ? ui.node : ui.notSigned} media={<Sparkles aria-hidden className="size-[18px]" />} title={ui.subscription} tone="orange" />
-      <TgRowView divided external hint={got.bot ? `@${got.bot}` : ui.noBot} href={got.bot ? `https://t.me/${got.bot}` : null} media={<Send aria-hidden className="size-[18px]" />} title={ui.bot} tone="blue" />
+      {bot}
     </>
   )
 }

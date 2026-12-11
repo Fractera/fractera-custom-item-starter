@@ -7,7 +7,9 @@ export type HomeUi = {
   line: string; refresh: string; search: TgSearchUi; today: string; todayTasks: Plural; todayNone: string; next: string; calm: string
   agent: string
   sections: string; projects: string; projectsHint: string; directions: Plural; cron: string; cronTasks: Plural; cronNext: string
-  element: string; elementHint: string; settings: string; settingsHint: string
+  /** 951: «Ваш сайт • Приложение» — one row; «Telegram-боты»; «Пользователи»; a kind of apps once it has one */
+  site: string; siteHint: string; bots: string; users: string; usersHint: string; kinds: Record<string, string>; kindHint: Plural
+  settings: string; settingsHint: string
   /** 918: «Geo» — the reminders by place */
   geo: string; geoHint: TgGeoHintUi
 }
@@ -20,7 +22,9 @@ const en: HomeUi = {
   agent: "Agent",
   sections: "Sections", projects: "Projects", projectsHint: "{directions} · {n} started", directions: { one: "{n} direction", other: "{n} directions" },
   cron: "Cron", cronTasks: { one: "{n} task", other: "{n} tasks" }, cronNext: "next today at {time}",
-  element: "Element", elementHint: "site, people, agent", settings: "Settings", settingsHint: "{n} of 6 filled",
+  site: "Your site • App", siteHint: "the site and its building", bots: "Telegram bots", users: "Users", usersHint: "accounts and roles",
+  kinds: { telegram: "Telegram apps", android: "Android apps", ios: "iOS apps" }, kindHint: { one: "{n} app", other: "{n} apps" },
+  settings: "Settings", settingsHint: "{n} of 6 filled",
   geo: "Geo", geoHint: { idle: "reminders by place", none: "no reminders by place yet", count: { one: "{n} reminder", other: "{n} reminders" }, nearest: "the nearest {d} away" },
 }
 
@@ -34,7 +38,10 @@ const ru: HomeUi = {
   sections: "Разделы", projects: "Проекты", projectsHint: "{directions} · начато {n}",
   directions: { one: "{n} направление", few: "{n} направления", many: "{n} направлений", other: "{n} направления" },
   cron: "Cron", cronTasks: { one: "{n} задача", few: "{n} задачи", many: "{n} задач", other: "{n} задачи" }, cronNext: "ближайшая сегодня в {time}",
-  element: "Элемент", elementHint: "сайт, люди, агент", settings: "Настройки", settingsHint: "заполнено {n} из 6",
+  site: "Ваш сайт • Приложение", siteHint: "сайт и его строительство", bots: "Telegram-боты", users: "Пользователи", usersHint: "учётные записи и роли",
+  kinds: { telegram: "Telegram-приложения", android: "Android-приложения", ios: "iOS-приложения" },
+  kindHint: { one: "{n} приложение", few: "{n} приложения", many: "{n} приложений", other: "{n} приложения" },
+  settings: "Настройки", settingsHint: "заполнено {n} из 6",
   geo: "Geo", geoHint: { idle: "напоминания по месту", none: "напоминаний по месту пока нет", count: { one: "{n} напоминание", few: "{n} напоминания", many: "{n} напоминаний", other: "{n} напоминания" }, nearest: "ближайшее в {d}" },
 }
 

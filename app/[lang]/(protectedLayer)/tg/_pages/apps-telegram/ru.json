@@ -1,0 +1,10 @@
+{
+  "title": "Telegram-приложения",
+  "description": "Telegram-приложения элемента: магазин, бронирование, кабинет клиента.",
+  "body": [
+    {
+      "kind": "widget-static-tg-apps-telegram",
+      "bid": "a3t8w"
+    }
+  ]
+}

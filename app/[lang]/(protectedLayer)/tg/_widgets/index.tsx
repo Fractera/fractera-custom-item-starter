@@ -8,7 +8,8 @@ import { Widget as Github } from './dynamic/widget-dynamic-tg-github'
 import { Widget as Deploy } from './dynamic/widget-dynamic-tg-deploy'
 import { quizScreen } from './dynamic/widget-dynamic-tg-build/screens'
 import { Widget as Cron } from './static/widget-static-tg-cron'
-import { Widget as Element } from './static/widget-static-tg-element'
+import { Widget as Bots } from './static/widget-static-tg-bots'
+import { Widget as Apps } from './static/widget-static-tg-apps'
 import { Widget as Home } from './static/widget-static-tg-home'
 import { Widget as Settings } from './static/widget-static-tg-settings'
 import { Widget as Start } from './static/widget-static-tg-start'
@@ -32,8 +33,11 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
   // 929 (core; Roma, Telegram 4517; mocks approved b9a43714): GitHub and «Развёртывание» of «Строительство».
   'widget-dynamic-tg-github': (lang) => <Github lang={lang} />,
   'widget-dynamic-tg-deploy': (lang) => <Deploy lang={lang} />,
-  // 821: «Элемент» — сайт, люди, агент (910-7: строительство — свой экран «Строительство»).
-  'widget-static-tg-element': (lang) => <Element lang={lang} />,
+  // 951 (Roma, Telegram 580–608): «Элемент» is gone — «Telegram-боты» and the three kinds of the element's apps took its place.
+  'widget-static-tg-bots': (lang) => <Bots lang={lang} />,
+  'widget-static-tg-apps-telegram': (lang) => <Apps kind="telegram" lang={lang} />,
+  'widget-static-tg-apps-android': (lang) => <Apps kind="android" lang={lang} />,
+  'widget-static-tg-apps-ios': (lang) => <Apps kind="ios" lang={lang} />,
   // 821: «Настройки» — инструкция, владелец, проект, навыки, подписки, MCP.
   'widget-static-tg-settings': (lang) => <Settings lang={lang} />,
   // 840-4: «Как начать» — the first text of the Mini App, always reachable from the drawer.

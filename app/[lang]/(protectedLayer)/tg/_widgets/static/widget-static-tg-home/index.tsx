@@ -1,9 +1,14 @@
 // @local — the home screen of this element's Telegram Mini App (node step 821; the owner's mock v2 A, «идеально» 438; 840-4 — its top is the
 // Pult's top, Telegram 971): «Как начать» until «Прочитано», the agent's card, «Топливо подписки» and «Ждёт вас» (an island asking the core
 // through the branch's door), and the four sections on coloured tiles with what each holds now (today's calendar lives in Cron's line).
+// 951 (Roma, Telegram 580–608, the mocks approved in 608): the home is the drawer 1:1 — «Ваш сайт • Приложение» (one row → the site's
+// screen of two cards), «Проекты», Cron, Geo, «Telegram-боты», «Пользователи», «Настройки»; a kind of apps stands here only once it has
+// an app (`lib/tg-apps.mjs`), until then in «Настройки». «Элемент» and the node's native elements are gone from an element's remote.
 
 import { elementName } from "../../../_libs/element-name"
-import { TgHomeAgent, TgNatives } from "../../../_components/tg-home-agent.client"
+import { TgHomeAgent } from "../../../_components/tg-home-agent.client"
+import { TgAgent } from "../../../_components/tg-agent.client"
+import { APP_KINDS, appsOf, elementApps, placeOf } from "@/lib/tg-apps.mjs"
 import { TgStopGate } from "../../../_components/tg-claude-stop.client"
 import { tgClaudeStopUi } from "../../../_components/tg-claude-stop.i18n"
 import { tgAgentUi } from "../../../_components/tg-agent.i18n"
@@ -21,6 +26,9 @@ import { projectsSummary } from "../../../_libs/projects"
 import { fill, plural } from "../../../_libs/words"
 import { homeUi } from "./ui.i18n"
 
+/** 951: the tile of a kind of apps — the same on home, in the drawer and in «Настройки». */
+const KIND_ICON: Record<string, string> = { telegram: "send", android: "smartphone", ios: "apple" }
+
 export function Widget({ lang }: { lang: string }) {
   const ui = homeUi(lang)
   const base = `/${lang}/tg`
@@ -28,6 +36,7 @@ export function Widget({ lang }: { lang: string }) {
   const on = cal.entries.filter((e) => e.on)
   const p = projectsSummary(lang)
   const facts = elementFacts()
+  const apps = elementApps()
   return (
     <div className="flex flex-col gap-5 pb-10" data-block="tg-home" data-app-column="">
       <TgHead line={ui.line} refresh={ui.refresh} title={elementName(lang)} />
@@ -37,15 +46,25 @@ export function Widget({ lang }: { lang: string }) {
         <TgSearch lang={lang} ui={ui.search} />
         <TgHomeAgent dialogUi={appDialogUi(lang)} lang={lang} ui={tgAgentUi(lang)} waitUi={tgWaitUi(lang)} />
         <TgIntro ui={tgIntroUi(lang)} />
-        <TgGroup title={ui.sections}>
+        <TgGroup>
+          <TgRow hint={ui.siteHint} href={`${base}/build`} icon="app-window" title={ui.site} />
+          {APP_KINDS.filter((k) => placeOf(k, apps) === "home").map((k) => (
+            <TgRow divided hint={plural(ui.kindHint, appsOf(k, apps).length, lang)} href={`${base}/apps-${k}`} icon={KIND_ICON[k]} key={k} title={ui.kinds[k]} />
+          ))}
+        </TgGroup>
+        <TgGroup>
           <TgRow href={`${base}/projects`} hint={fill(ui.projectsHint, { directions: plural(ui.directions, p.groups, lang), n: p.started })} icon="layout-grid" title={ui.projects} />
           <TgRow divided hint={[plural(ui.cronTasks, on.length, lang), cal.next ? fill(ui.cronNext, { time: cal.next.time }) : null].filter(Boolean).join(" · ")} href={`${base}/cron`} icon="calendar-days" title={ui.cron} />
           {/* 918 (the mock approved in 4113): «Geo» — how many reminders by place wait and the nearest, asked by an island */}
           <TgRowView divided href={`${base}/geo`} media={<TgIcon name="map-pin" />} title={ui.geo} tone="pink"><TgGeoHint lang={lang} ui={ui.geoHint} /></TgRowView>
-          <TgRow divided hint={ui.elementHint} href={`${base}/element`} icon="boxes" title={ui.element} />
+        </TgGroup>
+        <TgGroup title={ui.bots}>
+          <TgAgent lang={lang} only="bot" ui={tgAgentUi(lang)} />
+        </TgGroup>
+        <TgGroup>
+          <TgRow hint={ui.usersHint} href={`/${lang}/admin/users`} icon="users" title={ui.users} />
           <TgRow divided hint={fill(ui.settingsHint, { n: settingsFilled(facts) })} href={`${base}/settings`} icon="settings" title={ui.settings} />
         </TgGroup>
-        <TgNatives lang={lang} ui={tgAgentUi(lang)} />
         </TgStopGate>
       </div>
     </div>

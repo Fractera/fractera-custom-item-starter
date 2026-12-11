@@ -3,6 +3,8 @@ import type { Plural } from "../../../_libs/words"
 
 export type SettingsUi = {
   title: string; line: string; soon: string; how: string
+  /** 951: «Приложения» (a kind with no app lives here) and «Гаджеты» (each opens the window «Скоро») */
+  apps: string; kinds: Record<string, string>; noApps: string; gadgets: string; gadgetRows: Record<string, string>; gadgetHint: string
   instruction: string; instructionEmpty: string; owner: string; ownerHint: string; project: string; empty: string
   skills: string; skillsN: Plural; subscriptions: string; noSubscriptions: string; example: string; until: string; mcp: string; noMcp: string
   /** 927: the row into «Ключи» */
@@ -11,6 +13,8 @@ export type SettingsUi = {
 
 const en: SettingsUi = {
   title: "Settings", line: "{n} of 6 filled", soon: "soon", how: "Any part changes by your words to the agent in the chat.",
+  apps: "Apps", kinds: { telegram: "Telegram apps", android: "Android apps", ios: "iOS apps" }, noApps: "none yet",
+  gadgets: "Gadgets", gadgetRows: { glasses: "Smart glasses", headphones: "Headphones", phone: "Phone — answering machine" }, gadgetHint: "soon — what it will do",
   instruction: "The element's instruction", instructionEmpty: "empty — the agent writes what only this element does",
   owner: "About the owner", ownerHint: "whose app this is", project: "About the project", empty: "empty",
   skills: "Skills", skillsN: { one: "{n} skill", other: "{n} skills" }, subscriptions: "Subscriptions", noSubscriptions: "none yet",
@@ -20,6 +24,8 @@ const en: SettingsUi = {
 
 const ru: SettingsUi = {
   title: "Настройки", line: "заполнено {n} из 6", soon: "скоро", how: "Любую часть можно изменить словами агенту в чате.",
+  apps: "Приложения", kinds: { telegram: "Telegram-приложения", android: "Android-приложения", ios: "iOS-приложения" }, noApps: "пока ни одного",
+  gadgets: "Гаджеты", gadgetRows: { glasses: "Умные очки", headphones: "Наушники", phone: "Телефон — автоответчик" }, gadgetHint: "скоро — что он будет уметь",
   instruction: "Инструкция элемента", instructionEmpty: "пусто — агент запишет, что делает только этот элемент",
   owner: "О владельце", ownerHint: "чьё это приложение", project: "О проекте", empty: "пусто",
   skills: "Навыки", skillsN: { one: "{n} навык", few: "{n} навыка", many: "{n} навыков", other: "{n} навыка" },

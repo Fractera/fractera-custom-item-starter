@@ -4,6 +4,9 @@
 // state in one line and a chevron to its own screen: Квиз (/tg/quiz), Реверс-инжиниринг (/tg/study), Дизайн (the studio /design — core
 // step 950-4, the approved mock S1), GitHub, Развёртывание. Everything else is read from this element's own folder at render (the page
 // keeps 30 s); the design and deploy rows' states are islands that ask their doors after hydration.
+// 951 (Roma, Telegram 597: «проваливаемся в экран … первая карточка с одним действием открыть сайт», then what building holds): this is
+// the screen of «Ваш сайт • Приложение» — «Открыть сайт», then «Строительство»
+// with «Настройки сайта» under «Дизайн» (CONFIG left «Элемент», which is gone). The address stays `tg/build`.
 
 import { TgHead } from "../../../_components/tg-head.client"
 import { TgGroup, TgRow } from "@/components/tg/tg-list"
@@ -35,12 +38,16 @@ export function Widget({ lang }: { lang: string }) {
   const pushed = repo?.pushedAt ? new Date(`${repo.pushedAt}T12:00:00Z`).toLocaleDateString(lang, { day: "numeric", month: "short" }) : null
   return (
     <div className="flex flex-col gap-5 pb-10" data-block="tg-build" data-app-column="">
-      <TgHead line={line} title={ui.title} />
+      <TgHead line={line} title={ui.site} />
       <div className="flex flex-col gap-6 px-3" data-block="tg-build-body">
         <TgGroup>
+          <TgRow external hint={ui.openSiteHint} href={`/${lang}`} icon="globe" title={ui.openSite} />
+        </TgGroup>
+        <TgGroup title={ui.building}>
           <TgRow hint={quizHint} href={`/${lang}/tg/quiz`} icon="list-tree" title={ui.quiz} tone="purple" />
           <TgRow divided hint={studies.length ? fill(ui.studyCount, { n: studies.length }) : ui.studyNone} href={`/${lang}/tg/study`} icon="scan-search" title={ui.study} tone="orange" />
           <DesignRow href={`/${lang}/design`} lang={lang} title={ui.design} ui={ui.designRow} />
+          <TgRow divided hint={ui.siteSettingsHint} href={`/${lang}/admin/site-settings`} icon="sliders-horizontal" title={ui.siteSettings} />
           <TgRow aside={pushed} divided hint={repoHint} href={`/${lang}/tg/github`} icon="github" title={ui.github} tone="gray" />
           <DeployRow href={`/${lang}/tg/deploy`} lang={lang} title={ui.deploy} ui={ui.deployRow} />
         </TgGroup>

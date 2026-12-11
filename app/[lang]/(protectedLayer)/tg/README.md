@@ -47,10 +47,11 @@ The owner of the node, 2026-11-18: «очень важно понимать чт
 процессах на левом меню». The Mini App IS this element's working process, seen from the phone; the core's «Working process» shows the
 same thing on the computer.
 
-- **The source is one file:** `_data/menu.json` — one mode (the owner, Telegram 412, 2026-11-21): «Главная» · «Ваш сайт • Приложение»
-  (910-7, Roma 3488: a folding group, `id: site` — «Открыть сайт» and «Строительство», the ONLY place of building) · «Проекты» (data only; opens into
-  its four sections; `add` «Все направления») · «Cron» (one calendar for every project) · «Элемент» (site, people, agent) ·
-  «Настройки» (instruction, owner, project, skills, subscriptions, MCP). The A2A screens return when the network lives.
+- **The source is one file:** `_data/menu.json` — one mode; home = drawer 1:1 (core step 951, Roma 608): «Главная» · «Ваш сайт •
+  Приложение» (one item, `id: site` — its screen: «Открыть сайт», then «Строительство», the ONLY place of building) · «Проекты» (data only;
+  its four sections; `add` «Все направления») · «Cron» · «Geo» · «Telegram-боты» · «Пользователи» · «Настройки» (with «Приложения» —
+  `apps-<kind>` while a kind has no app, `lib/tg-apps.mjs` — and «Гаджеты», the window «Скоро») · «Как начать». The A2A screens return
+  when the network lives.
 - **Telegram** draws it in the drawer of `/tg` (`_components/tg-shell.client.tsx`, through `_libs/tg-menu.ts`).
 - **The core** draws the same tree in the left menu of this element under «Working process», asking the door `GET /api/tg-menu`
   (`app/api/tg-menu/`, the node key) — it never copies the file; a press opens the same screen `/<lang>/tg/<slug>`.
