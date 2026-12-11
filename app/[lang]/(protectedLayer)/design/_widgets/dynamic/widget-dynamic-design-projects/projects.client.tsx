@@ -1,11 +1,12 @@
 "use client"
-// @local — the project files that have a design set (core step 950-3): each with its count or its winner; none — the note says how one
-// appears. Asks `design/api/studio?targets=1` after hydration.
+// @local — the project files that have a design set (core step 950-3): each by its name in Projects with its count or its winner, and
+// each leads into its own set (950-8, `/design/projects/<file>`); none — the note says how one appears. Asks
+// `design/api/studio?targets=1` after hydration.
 
 import { useEffect, useState } from "react"
 import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
 import { nameOfMark } from "@/lib/design/marks"
-import { readTargets, type Target } from "@/lib/design/studio"
+import { readTargets, setHref, type Target } from "@/lib/design/studio"
 import { studioWords } from "../../../_libs/words.i18n"
 
 export function ProjectSets({ lang }: { lang: string }) {
@@ -21,7 +22,7 @@ export function ProjectSets({ lang }: { lang: string }) {
           <TgRows rows={files.map((t) => ({
             icon: "book-open", tone: "teal" as const, title: t.title ?? t.target.slice(5),
             hint: t.winner ? w.approvedHint(nameOfMark(t.winner)) : w.skillsHint(t.count),
-            href: `/${lang}/design/skills?target=${encodeURIComponent(t.target)}`,
+            href: setHref(lang, t.target),
           }))} />
         </TgGroup>
       ) : <TgNote>{targets ? w.noProjects : w.loading}</TgNote>}

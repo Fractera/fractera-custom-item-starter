@@ -1,11 +1,12 @@
 "use client"
 // @local — the two routes of the design studio (core step 950-3, S2; Roma 530: «дизайны собственной страницы и дизайны проектов»): the
-// site's path in four rows plus fonts and colours, then the project files that have a set. Asks `design/api/studio` after hydration.
+// site's path in four rows plus fonts and colours, then the project files that have a set — each opens its own set (950-8). Asks
+// `design/api/studio` after hydration.
 
 import { useEffect, useState } from "react"
 import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
 import { nameOfMark } from "@/lib/design/marks"
-import { readStudio, readTargets, type Studio, type Target } from "@/lib/design/studio"
+import { readStudio, readTargets, setHref, type Studio, type Target } from "@/lib/design/studio"
 import { studioWords } from "../../../_libs/words.i18n"
 
 export function Hub({ lang }: { lang: string }) {
@@ -41,7 +42,7 @@ export function Hub({ lang }: { lang: string }) {
         {files.length ? (
           <TgRows rows={files.map((t) => ({
             icon: "book-open", tone: "teal" as const, title: t.title ?? t.target.slice(5),
-            hint: t.winner ? w.approvedHint(nameOfMark(t.winner)) : w.skillsHint(t.count), href: `${base}/design/projects`,
+            hint: t.winner ? w.approvedHint(nameOfMark(t.winner)) : w.skillsHint(t.count), href: setHref(lang, t.target),
           }))} />
         ) : <TgNote>{targets ? w.noProjects : error ? w.noAnswer : w.loading}</TgNote>}
       </TgGroup>

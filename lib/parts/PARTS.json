@@ -935,10 +935,10 @@
       },
       "replaces": [],
       "usedBy": [
+        "app/[lang]/(protectedLayer)/design/_components/prototype-view.client.tsx",
+        "app/[lang]/(protectedLayer)/design/_components/target-sets.client.tsx",
         "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-hub/hub.client.tsx",
         "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-projects/projects.client.tsx",
-        "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-site/prototype.client.tsx",
-        "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-site/site.client.tsx",
         "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-skills/skills.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/growth.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/index.tsx",
@@ -1194,8 +1194,8 @@
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/index.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/server-table-tools.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
-        "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-site/prototype.client.tsx",
-        "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-site/site.client.tsx",
+        "app/[lang]/(protectedLayer)/design/_components/prototype-view.client.tsx",
+        "app/[lang]/(protectedLayer)/design/_components/target-sets.client.tsx",
         "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-skills/skills.client.tsx",
         "app/[lang]/(protectedLayer)/prototypes/_widgets/dynamic/widget-dynamic-prototypes-list/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-add-item.client.tsx",
@@ -2134,7 +2134,7 @@
         ]
       },
       "usedBy": [
-        "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-site/prototype.client.tsx",
+        "app/[lang]/(protectedLayer)/design/_components/prototype-view.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-pill-tabs.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-shell.client.tsx"
       ]

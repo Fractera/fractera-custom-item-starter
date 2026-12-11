@@ -53,6 +53,14 @@ const EN = {
   projectsTitle: "Designs of projects",
   projectsLine: "A textbook, a page to order, a cover — each lives in its project's file",
   back: "Design",
+  // 950-8: a project file's own set and prototype
+  fileTitle: "The file's design",
+  fileLine: "Prototypes one by one — each becomes an artifact of the file",
+  fileHint: "the project's file",
+  fileUnknown: "The file is not in Projects",
+  toProtos: "Next — prototypes",
+  openDesign: "Open the whole design",
+  approvedFile: "Approved — the design won this set, its package is in the file's artifacts",
 }
 
 const RU: typeof EN = {
@@ -105,6 +113,13 @@ const RU: typeof EN = {
   projectsTitle: "Дизайны проектов",
   projectsLine: "Учебник, страница на заказ, обложка — каждый живёт в файле своего проекта",
   back: "Дизайн",
+  fileTitle: "Дизайн файла",
+  fileLine: "Прототипы по одному — каждый станет артефактом файла",
+  fileHint: "файл проекта",
+  fileUnknown: "Файла нет в «Проектах»",
+  toProtos: "Дальше — прототипы",
+  openDesign: "Открыть дизайн целиком",
+  approvedFile: "Утверждено — дизайн победил в заходе, его пакет лежит в артефактах файла",
 }
 
 export type StudioWords = typeof EN

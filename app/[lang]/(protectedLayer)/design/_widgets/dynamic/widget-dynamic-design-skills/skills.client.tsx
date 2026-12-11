@@ -12,7 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { TgGroup, TgNote } from "@/components/tg/tg-list"
 import { TgRowView } from "@/components/tg/tg-row"
 import { cn } from "@/lib/utils"
-import { LIMIT, readLibrary, studioAct, targetOfAddress, type Skill } from "@/lib/design/studio"
+import { LIMIT, readLibrary, setHref, studioAct, targetOfAddress, type Skill } from "@/lib/design/studio"
 import { studioWords } from "../../../_libs/words.i18n"
 
 export function Skills({ lang }: { lang: string }) {
@@ -57,7 +57,8 @@ export function Skills({ lang }: { lang: string }) {
   }
 
   const full = count >= LIMIT
-  const brief = target === "site" ? `/${lang}/admin/design` : `/${lang}/design/projects`
+  // the site goes on to its brief and references; a project file — straight to its own set and prototypes (950-8)
+  const onward = target === "site" ? `/${lang}/admin/design` : setHref(lang, target)
   return (
     <div className="flex flex-col gap-3 px-3 pb-40" data-block="design-skills-list">
       {total !== null ? <p className="px-1 text-[length:var(--fs-small)] text-muted-foreground" data-block="design-skills-lead">{w.skillsLine(total)}</p> : null}
@@ -100,8 +101,8 @@ export function Skills({ lang }: { lang: string }) {
             {Array.from({ length: LIMIT }, (_, i) => <span className={cn("size-2 rounded-full", i < count ? "bg-primary" : "bg-muted")} key={i} />)}
           </span>
         </div>
-        <Link aria-disabled={!count} className={buttonVariants({ className: cn("h-12 w-full rounded-xl", !count && "pointer-events-none opacity-50") })} data-block="design-skills-next" href={brief}>
-          {w.toBrief}
+        <Link aria-disabled={!count} className={buttonVariants({ className: cn("h-12 w-full rounded-xl", !count && "pointer-events-none opacity-50") })} data-block="design-skills-next" href={onward}>
+          {target === "site" ? w.toBrief : w.toProtos}
         </Link>
       </div>
     </div>

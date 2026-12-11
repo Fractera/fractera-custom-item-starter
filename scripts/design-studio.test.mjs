@@ -9,6 +9,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BRANCH_GROUP, pageLock } from '../lib/page-lock.mjs'
 import { decideAdminPage } from '../lib/auth/admin-pages-gate.mjs'
+import { artifactPages, fileIdOf, filePageOf } from '../lib/design/pages.mjs'
+import { fileWorkDir } from '../lib/design/work-dir.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const P = join(ROOT, 'app', '[lang]', '(protectedLayer)')
@@ -57,7 +59,29 @@ for (const f of ['layout.tsx', 'page.tsx', '[...slug]/page.tsx', 'README.md', 'C
   ok(existsSync(join(P, 'design', f)), `design/${f}`)
 }
 ok(['site', 'projects', 'skills'].every((s) => existsSync(join(P, 'design', '_pages', s, 'en.json')) && existsSync(join(P, 'design', '_pages', s, 'ru.json'))), 'the three routes in both languages')
+// 950-8: a project file's design at its own addresses — named from this element's own tree, never from the request
+const F = 'mh2k9x01ab3c4d'
+const fileNode = { id: F, kind: 'file', title: 'Учебник', project: 'work/books' }
+ok(fileIdOf(`file:${F}`) === F && fileIdOf('site') === null && fileIdOf('file:../../etc') === null && fileIdOf('file:ABC') === null, 'only a file target names a file')
+ok(filePageOf(fileNode, 'ru') === `/ru/tg/projects/work/books/${F}`, 'the file\'s page is the Mini App\'s own address')
+ok(filePageOf({ ...fileNode, kind: 'folder' }, 'ru') === null && filePageOf(null, 'ru') === null, 'a folder or nothing has no file page')
+const pageOf = artifactPages(fileNode, [{ id: 'mh2kaa00f00d1234', thread: F }, { id: 'mh2kbb00f00d5678', thread: 'otherfile0000001' }], 'ru')
+ok(pageOf('mh2kaa00f00d1234') === `/ru/tg/projects/work/books/${F}/mh2kaa00f00d1234`, 'an artifact of the file gets its page')
+ok(pageOf('mh2kbb00f00d5678') === null && pageOf('mh2kcc00f00d9999') === null && pageOf('../x') === null && pageOf(null) === null, 'another file\'s artifact, an unknown or a malformed id get none')
+ok(artifactPages({ ...fileNode, kind: 'folder' }, [{ id: 'mh2kaa00f00d1234', thread: F }], 'ru')('mh2kaa00f00d1234') === null, 'negative control: no file page — no artifact page')
+ok(fileWorkDir('/el', 'cover-k9x2', { SERVICE_DATA_DIR: '/data/el' }) === '/data/el/design/cover-k9x2' && fileWorkDir('/el', 'cover-k9x2', {}) === '/el/data/design/cover-k9x2', 'a file prototype works in the element\'s data')
+ok(fileWorkDir('/el', '../x', {}) === null && fileWorkDir('/el', 'A', {}) === null, 'a work folder\'s id is checked before the path')
+ok(/withFilePages\(lang, body\)/.test(studio) && /withFileTitles\(lang, body\.targets\)/.test(studio), 'the door names files and artifacts from its own tree')
+ok(/const ACTS = new Set\(\["star", "unstar", "next", "approve"\]\)/.test(studio) && !/"made"/.test(studio), 'the person\'s door has no «made»: only the agent\'s script reports a prototype')
+ok(/fileWorkDir\(elementRoot\(\), id, process\.env\)/.test(shot), 'a file prototype\'s pictures come from its work folder')
+const widgets = read(P, 'design', '_widgets', 'index.tsx')
+ok(/prototypeScreen\(slug, lang\) \?\? fileScreen\(slug, lang\)/.test(widgets), 'a file\'s set and prototype are screens of the studio')
+const files = read(P, 'design', '_widgets', 'dynamic', 'widget-dynamic-design-projects', 'file-screens.tsx')
+ok(/target=\{`file:\$\{set\[1\]\}`\}/.test(files) && /target=\{`file:\$\{file\}`\}/.test(files) && /\[a-z0-9\]\{12,40\}/.test(files), 'both screens of a file take its id in the file id form')
+const client = read(ROOT, 'lib', 'design', 'studio.ts')
+ok(/design\/projects\/\$\{encodeURIComponent\(target\.slice\(5\)\)\}/.test(client), 'the projects list and the hub lead into each file\'s set')
+
 const map = read(P, 'design', 'README.md')
 ok(/`site`/.test(map) && /`file:<id>`/.test(map) && /prototypes\/_pages\/<id>/.test(map) && /admin\/design/.test(map), 'the map names both targets and where each result goes')
 
-console.log(`===DESIGN_STUDIO_OK=== ${passed} checks: one admin lock for the studio and its prototypes, the door asks the core by its own key`)
+console.log(`===DESIGN_STUDIO_OK=== ${passed} checks: one admin lock for the studio and its prototypes, the door asks the core by its own key, a file's design at its own addresses`)

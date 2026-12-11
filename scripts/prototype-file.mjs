@@ -14,11 +14,13 @@ import { join } from 'node:path'
 import { corePost, env } from './core-door.mjs'
 import { ID, ROOT, SKILL_MARK, designFile, readJson, tokenProblems } from './prototype-lib.mjs'
 import { isId } from '../lib/projects/threads.mjs'
+import { fileWorkDir } from '../lib/design/work-dir.mjs'
 
 /** The largest prototype page a body takes: the artifact keeps 200 000 characters, the tokens and the rules need their room. */
 export const HTML_MAX = 150_000
 export const dataDir = () => env.SERVICE_DATA_DIR?.trim() || join(ROOT, 'data')
-export const workDir = (id) => (ID.test(id) ? join(dataDir(), 'design', id) : null)
+/** 950-8: one rule with the server's door of the pictures (`lib/design/work-dir.mjs`). */
+export const workDir = (id) => (ID.test(id ?? '') ? fileWorkDir(ROOT, id, env) : null)
 const write = (file, value) => { mkdirSync(join(file, '..'), { recursive: true }); writeFileSync(file, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`, 'utf8') }
 const fenceFor = (text) => '`'.repeat(Math.max(2, ...Array.from(String(text).matchAll(/`+/g), (m) => m[0].length)) + 1)
 
