@@ -8,13 +8,13 @@ import { PROTECTED_GROUP_ROLES } from "@/lib/roles"
 // пространстве базы узла, их держит ядро (`/api/node/my-design`); дверь спрашивает его своим ключом (`SETTINGS_SECRET` = ключ элемента,
 // 818-7c), и ядро открывает только своё. Цель — облик своего сайта (`site`) или файл проекта (`file:<id>`); заход — до пяти навыков, шестой
 // получает 409 `limit-5` от самого ядра. GET — заход цели, его участники с прототипами и история; `?library=1&cursor=&limit=&q=` —
-// библиотека по десять. POST {act}: `star` {target, skill}, `unstar` {target, mark}, `next` {target} — агент строит ОДИН прототип,
+// библиотека по десять; `?targets=1` — все цели с заходами (950-3, «Дизайны проектов»). POST {act}: `star` {target, skill}, `unstar` {target, mark}, `next` {target} — агент строит ОДИН прототип,
 // `approve` {target, prototype, why}. Только администратору элемента и архитектору — замок здесь, вывеска в layout.tsx.
 export const dynamic = "force-dynamic"
 
 const NO_STORE = { "Cache-Control": "no-store" }
 const ACTS = new Set(["star", "unstar", "next", "approve"])
-const QUERY = ["target", "library", "cursor", "limit", "q"] as const
+const QUERY = ["target", "library", "cursor", "limit", "q", "targets"] as const
 
 async function core(method: "GET" | "POST", query: string, body?: unknown) {
   const url = coreUrl()

@@ -5,7 +5,7 @@
 
 import { P, Small } from "@/components/ui/typography"
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgGroup, TgNote, TgRows } from "../../../_components/tg-list"
+import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
 import { type Growth, type GrowthVersion, nodeHref, type Quiz, type QuizNode, type QuizProof } from "../../../_libs/quiz"
 import { fill } from "../../../_libs/words"
 import { byKey, entries, isPlanned, type VersionNode, versionTree, without } from "@/scripts/quiz-plan.mjs"

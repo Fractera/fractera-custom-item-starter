@@ -3,7 +3,7 @@
 // studies of `study/` with «Перейти в чат» asking which product to study. Drawn at addresses without a folder (`quizScreen`).
 
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgGroup, TgNote, TgRows } from "../../../_components/tg-list"
+import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
 import { TgToChat } from "../../../_components/tg-to-chat.client"
 import { openNodes, readQuiz } from "../../../_libs/quiz"
 import { fill } from "../../../_libs/words"

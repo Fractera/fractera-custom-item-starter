@@ -7,7 +7,7 @@
 import { Rocket } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { TgGroup, TgNote, TgRow } from "../../../_components/tg-list"
+import { TgGroup, TgNote, TgRow } from "@/components/tg/tg-list"
 import { buildAct, readBuild, when, type BuildState } from "../../../_libs/build-door"
 import { fill, plural } from "../../../_libs/words"
 import type { DeployUi } from "./ui.i18n"

@@ -1,0 +1,63 @@
+{
+  "_": "Cards of the reusable parts of this folder. One card per part; the map is lib/parts/PARTS.json.",
+  "parts": [
+    {
+      "id": "tg-list",
+      "kind": "composite",
+      "title": {
+        "en": "Mini App grouped list",
+        "ru": "Сгруппированный список Mini App"
+      },
+      "path": "components/tg/tg-list.tsx",
+      "export": "TgGroup",
+      "what": {
+        "en": "The grouped list of the Telegram Mini App look: a quiet head over a card of rows (TgGroup), a row by an icon's name with its tile (TgRow), rows with hairlines (TgRows), a quiet note (TgNote), a lucide icon by name (TgIcon). For every branch whose layout carries data-tg-app — the Mini App and the design studio.",
+        "ru": "Сгруппированный список в стиле Telegram Mini App: тихий заголовок над карточкой строк (TgGroup), строка по имени иконки с плиткой (TgRow), строки с волосяными линиями (TgRows), тихая заметка (TgNote), иконка lucide по имени (TgIcon). Для любой ветки, чей layout несёт data-tg-app, — Mini App и мастерская дизайна."
+      },
+      "how": "<TgGroup title=\"…\"><TgRows rows={[{ icon: \"palette\", title, hint, href }]} /></TgGroup> · <TgNote>…</TgNote>",
+      "words": {
+        "en": [
+          "grouped list",
+          "settings list",
+          "mini app rows",
+          "list card"
+        ],
+        "ru": [
+          "сгруппированный список",
+          "список настроек",
+          "строки мини-приложения",
+          "карточка списка"
+        ]
+      },
+      "replaces": []
+    },
+    {
+      "id": "tg-row",
+      "kind": "composite",
+      "title": {
+        "en": "Mini App row",
+        "ru": "Строка Mini App"
+      },
+      "path": "components/tg/tg-row.tsx",
+      "export": "TgRowView",
+      "what": {
+        "en": "One row of the Mini App's lists with the icon already drawn: tile, title, its quiet line, a value, marks, a chevron when it opens something. For browser islands that draw their own icon.",
+        "ru": "Одна строка списков Mini App с уже нарисованной иконкой: плитка, заголовок, тихая строка, значение, отметки, стрелка, когда строка что-то открывает. Для островков в браузере со своей иконкой."
+      },
+      "how": "<TgRowView media={<Star />} tone=\"orange\" title hint href divided />",
+      "words": {
+        "en": [
+          "list row",
+          "settings row",
+          "row with chevron"
+        ],
+        "ru": [
+          "строка списка",
+          "строка настроек",
+          "строка со стрелкой"
+        ]
+      },
+      "replaces": []
+    }
+  ]
+}

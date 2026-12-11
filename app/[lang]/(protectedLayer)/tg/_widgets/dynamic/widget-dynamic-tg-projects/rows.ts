@@ -2,7 +2,7 @@
 // in a sorted list the line gives way to its numbers (pages on the site · tasks in Cron). 916: on the right its status marks (Roma,
 // Telegram 4007) in place of the count of pages, filled by the screen's one answer (`TgPlaceData`).
 import { createElement } from "react"
-import type { TgRowProps } from "../../../_components/tg-list"
+import type { TgRowProps } from "@/components/tg/tg-list"
 import type { ProjectGroup } from "../../../_libs/projects"
 import { plural } from "../../../_libs/words"
 import { TgRowMarks } from "./marks.client"

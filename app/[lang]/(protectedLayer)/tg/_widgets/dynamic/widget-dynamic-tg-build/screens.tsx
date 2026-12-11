@@ -5,7 +5,7 @@
 import { Eyebrow, P } from "@/components/ui/typography"
 import type { VirtualScreen } from "@/lib/branch-page"
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgGroup, TgNote, TgRows } from "../../../_components/tg-list"
+import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
 import { nodeAt, nodeHref, type Quiz, type QuizNode, quizGrowth, quizStats, readQuiz, readQuizVersion } from "../../../_libs/quiz"
 import { fill } from "../../../_libs/words"
 import { Analytics, nodeRow, WaysOut } from "./parts"

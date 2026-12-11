@@ -1,5 +1,6 @@
-// @local — one row of the Mini App's grouped lists (node step 821): a tile, the title and its quiet line, a value, a chevron, the hairline
-// above it. Presentational only — no icon map, so a browser island (the agent card) draws the same row without shipping lucide's map.
+// @part tg-row — one row of the Mini App's grouped lists (node step 821): a tile, the title and its quiet line, a value, a chevron, the
+// hairline above it. Presentational only — no icon map, so a browser island (the agent card) draws the same row without shipping lucide's
+// map. 950-3 (core): shared — the Mini App (`tg/`) and the design studio (`design/`) draw the same rows.
 
 import Link from "next/link"
 import type { ReactNode } from "react"

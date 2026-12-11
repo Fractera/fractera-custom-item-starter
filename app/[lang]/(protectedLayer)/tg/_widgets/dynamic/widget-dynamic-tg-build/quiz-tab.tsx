@@ -5,7 +5,7 @@
 // the server from `development-docs/product/quiz.json` at render; the dials are the one island.
 
 import { Small } from "@/components/ui/typography"
-import { TgGroup, TgNote, TgRows } from "../../../_components/tg-list"
+import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
 import { type Quiz, type QuizNode, quizGrowth, quizStats, quizVersions } from "../../../_libs/quiz"
 import { fill, plural } from "../../../_libs/words"
 import { QuizDials } from "./dials.client"

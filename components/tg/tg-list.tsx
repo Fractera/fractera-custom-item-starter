@@ -1,6 +1,7 @@
-// @local — the grouped list of this element's Telegram Mini App (node step 821): a quiet head over a card of rows, the look of
-// Telegram's own settings the owner chose for the Pult's family (Telegram 429, 431, 438). Bound to the /tg branch; rows are shadcn
-// Item, icons are lucide by name, colours are tokens (the page and card surfaces come from `[data-tg-app]` in styles/globals.css).
+// @part tg-list — the grouped list of this element's Telegram Mini App (node step 821): a quiet head over a card of rows, the look of
+// Telegram's own settings the owner chose for the Pult's family (Telegram 429, 431, 438). Rows are shadcn Item, icons are lucide by name,
+// colours are tokens (the page and card surfaces come from `[data-tg-app]` in styles/globals.css). 950-3 (core): shared by the Mini App
+// and the design studio — any branch whose layout carries `data-tg-app`.
 
 import type { ReactNode } from "react"
 import { icons, type LucideIcon } from "lucide-react"

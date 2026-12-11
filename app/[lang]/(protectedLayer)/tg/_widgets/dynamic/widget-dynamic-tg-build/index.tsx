@@ -5,7 +5,7 @@
 // is read from this element's own folder at render (the page keeps 30 s); the deploy row's state is the one island.
 
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgGroup, TgRow } from "../../../_components/tg-list"
+import { TgGroup, TgRow } from "@/components/tg/tg-list"
 import { elementFacts } from "../../../_libs/element-facts"
 import { quizGrowth, quizStats, readQuiz } from "../../../_libs/quiz"
 import { fill } from "../../../_libs/words"

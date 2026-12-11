@@ -7,7 +7,7 @@ import { Bot, Send, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { TgAgentUi } from "./tg-agent.i18n"
-import { TgRowView } from "./tg-row"
+import { TgRowView } from "@/components/tg/tg-row"
 
 export type Agent = { mode: "coding" | "waiting" | "sleeping"; model: string | null; effort: string | null; ultracode: boolean; account: "node" | "own" | null; bot: string | null }
 

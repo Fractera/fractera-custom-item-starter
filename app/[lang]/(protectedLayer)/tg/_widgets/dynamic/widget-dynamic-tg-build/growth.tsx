@@ -6,8 +6,8 @@
 
 import { Small } from "@/components/ui/typography"
 import { cn } from "@/lib/utils"
-import { TgGroup, TgNote, TgRows } from "../../../_components/tg-list"
-import { TILE } from "../../../_components/tg-tone"
+import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
+import { TILE } from "@/components/tg/tg-tone"
 import { type Growth as GrowthData, type GrowthState, type GrowthVersion, versionHref } from "../../../_libs/quiz"
 import { fill } from "../../../_libs/words"
 import type { QuizUi } from "./ui.i18n"

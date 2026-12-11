@@ -1,0 +1,14 @@
+# `components/tg` — the Telegram Mini App look, shared (core step 950-3)
+
+The rows and groups of the Mini App's look, used by every branch whose layout carries `data-tg-app` (styles/globals.css gives the
+surfaces `--tg-page`, `--tg-card` and the tiles `--tg-tile-*`): the Mini App `app/[lang]/(protectedLayer)/tg/` and the design studio
+`app/[lang]/(protectedLayer)/design/`.
+
+| File | What |
+|---|---|
+| `tg-list.tsx` | `TgGroup` (a quiet head over a card of rows), `TgRow` (a row by an icon's name), `TgRows`, `TgNote`, `TgIcon` |
+| `tg-row.tsx` | `TgRowView` — one row with its icon already drawn (browser islands) |
+| `tg-tone.ts` | the tile colours: a row names its tone, or the icon's name chooses it |
+
+A row is the act: the whole row opens its screen, with a chevron; a button inside a row is the exception a person asked for by name
+(the studio's «Сайт» of a skill, Roma 506). Build cost: none — server components and plain props; no data, no door.

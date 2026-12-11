@@ -13,7 +13,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
-import { TILE, toneOf } from "./tg-tone"
+import { TILE, toneOf } from "@/components/tg/tg-tone"
 import type { TgGroup, TgItem, TgMode, TgUi } from "../_libs/tg-menu"
 
 // The owner, 2026-11-18 (Telegram 741–743): «мне нужен интерфейс в котором … шаги могут открываться вниз … папка проекты … папка

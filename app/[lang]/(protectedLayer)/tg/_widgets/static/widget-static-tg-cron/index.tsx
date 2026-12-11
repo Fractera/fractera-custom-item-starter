@@ -3,7 +3,7 @@
 // project's screen counts the same entries by their `project`.
 
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgGroup, TgNote, TgRows, type TgRowProps } from "../../../_components/tg-list"
+import { TgGroup, TgNote, TgRows, type TgRowProps } from "@/components/tg/tg-list"
 import { type CalendarEntry, calendarFacts } from "../../../_libs/element-facts"
 import { projectPlace } from "../../../_libs/projects"
 import { fill } from "../../../_libs/words"

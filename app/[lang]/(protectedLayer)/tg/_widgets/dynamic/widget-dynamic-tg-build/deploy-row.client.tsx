@@ -5,7 +5,7 @@
 
 import { Rocket } from "lucide-react"
 import { useEffect, useState } from "react"
-import { TgRowView } from "../../../_components/tg-row"
+import { TgRowView } from "@/components/tg/tg-row"
 import { readBuild } from "../../../_libs/build-door"
 import { fill } from "../../../_libs/words"
 import type { DeployRowUi } from "./build.i18n"

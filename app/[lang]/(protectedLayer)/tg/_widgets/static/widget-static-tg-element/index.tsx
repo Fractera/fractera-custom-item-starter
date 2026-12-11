@@ -6,7 +6,7 @@
 import { TgAgent } from "../../../_components/tg-agent.client"
 import { tgAgentUi } from "../../../_components/tg-agent.i18n"
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgGroup, TgRows } from "../../../_components/tg-list"
+import { TgGroup, TgRows } from "@/components/tg/tg-list"
 import { elementUi } from "./ui.i18n"
 
 export function Widget({ lang }: { lang: string }) {

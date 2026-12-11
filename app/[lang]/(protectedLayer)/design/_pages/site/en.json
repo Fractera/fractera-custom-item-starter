@@ -4,8 +4,7 @@
   "keywords": "",
   "body": [
     {
-      "kind": "text-p",
-      "text": "The look of this element's own site: its sets, its prototypes and its approved design.",
+      "kind": "widget-dynamic-design-site",
       "bid": "dz2s0"
     }
   ]

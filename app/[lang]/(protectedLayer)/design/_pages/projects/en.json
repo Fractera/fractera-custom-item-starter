@@ -4,8 +4,7 @@
   "keywords": "",
   "body": [
     {
-      "kind": "text-p",
-      "text": "Designs made for the projects of this element; each lives in its own project file.",
+      "kind": "widget-dynamic-design-projects",
       "bid": "dz3p0"
     }
   ]

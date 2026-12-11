@@ -3,7 +3,7 @@
 // folder. Editing waits for the owner's next file; until then every part changes by words to the agent.
 
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgGroup, TgNote, TgRows } from "../../../_components/tg-list"
+import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
 import { elementFacts, settingsFilled } from "../../../_libs/element-facts"
 import { fill, plural } from "../../../_libs/words"
 import { settingsUi } from "./ui.i18n"

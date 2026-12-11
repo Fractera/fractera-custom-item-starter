@@ -4,7 +4,7 @@
 // comes back here after «Сохранить» or «Назад» (core 928, 929); a page a WebView restores from its cache reads its state again.
 
 import { useCallback, useEffect, useState } from "react"
-import { TgGroup, TgNote, TgRow } from "../../../_components/tg-list"
+import { TgGroup, TgNote, TgRow } from "@/components/tg/tg-list"
 import { fill } from "../../../_libs/words"
 import type { KeysUi } from "./ui.i18n"
 
