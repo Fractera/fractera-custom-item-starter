@@ -5,7 +5,7 @@
 
 import type { MouseEvent } from "react"
 import { Github } from "lucide-react"
-import { tgPost } from "../../../_components/tg-bridge.client"
+import { tgPost } from "@/components/tg/tg-bridge.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { useInsideTelegram } from "../../../_components/tg-to-chat.client"
 

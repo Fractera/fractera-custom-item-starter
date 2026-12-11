@@ -1,8 +1,9 @@
 // @local — «Строительство» of this element's Telegram Mini App (core step 910-7; 931 — Roma, Telegram 4568: «это четыре кнопки которые
 // расположены вертикально … и каждый из них открывает свои возможности»; 4573: no chat button here; the mock approved on card 6aef9b65).
-// The head says the version of the product being built (871) or the agent's current step; under it ONE card of four rows, each with its
-// state in one line and a chevron to its own screen: Квиз (/tg/quiz), Реверс-инжиниринг (/tg/study), GitHub, Развёртывание. Everything
-// is read from this element's own folder at render (the page keeps 30 s); the deploy row's state is the one island.
+// The head says the version of the product being built (871) or the agent's current step; under it ONE card of rows, each with its
+// state in one line and a chevron to its own screen: Квиз (/tg/quiz), Реверс-инжиниринг (/tg/study), Дизайн (the studio /design — core
+// step 950-4, the approved mock S1), GitHub, Развёртывание. Everything else is read from this element's own folder at render (the page
+// keeps 30 s); the design and deploy rows' states are islands that ask their doors after hydration.
 
 import { TgHead } from "../../../_components/tg-head.client"
 import { TgGroup, TgRow } from "@/components/tg/tg-list"
@@ -11,6 +12,7 @@ import { quizGrowth, quizStats, readQuiz } from "../../../_libs/quiz"
 import { fill } from "../../../_libs/words"
 import { buildUi } from "./build.i18n"
 import { DeployRow } from "./deploy-row.client"
+import { DesignRow } from "./design-row.client"
 import { readRepo } from "./repo"
 import { readStudies } from "./studies"
 import { quizUi } from "./ui.i18n"
@@ -38,6 +40,7 @@ export function Widget({ lang }: { lang: string }) {
         <TgGroup>
           <TgRow hint={quizHint} href={`/${lang}/tg/quiz`} icon="list-tree" title={ui.quiz} tone="purple" />
           <TgRow divided hint={studies.length ? fill(ui.studyCount, { n: studies.length }) : ui.studyNone} href={`/${lang}/tg/study`} icon="scan-search" title={ui.study} tone="orange" />
+          <DesignRow href={`/${lang}/design`} lang={lang} title={ui.design} ui={ui.designRow} />
           <TgRow aside={pushed} divided hint={repoHint} href={`/${lang}/tg/github`} icon="github" title={ui.github} tone="gray" />
           <DeployRow href={`/${lang}/tg/deploy`} lang={lang} title={ui.deploy} ui={ui.deployRow} />
         </TgGroup>

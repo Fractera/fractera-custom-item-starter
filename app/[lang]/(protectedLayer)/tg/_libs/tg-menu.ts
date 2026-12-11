@@ -5,7 +5,7 @@ import menu from "../_data/menu.json"
 
 type Words = { en: string; [lang: string]: string }
 type RawChild = { slug: string; title: Words; note?: Words }
-type RawItem = { slug: string; kind?: string; href?: string; icon?: string; title: Words; hint?: Words; children?: RawChild[]; add?: Words }
+type RawItem = { slug: string; kind?: string; href?: string; icon?: string; title: Words; hint?: Words; children?: RawChild[]; add?: Words; rows?: string[] }
 type RawGroup = { id?: string; title?: Words; icon?: string; collapsible?: boolean; items: RawItem[] }
 type RawMenu = { ui: Record<string, Words>; modes: Array<{ id: string; title: Words; groups: RawGroup[] }>; common?: RawItem[] }
 
@@ -46,4 +46,17 @@ export function tgMenu(lang: string): { modes: TgMode[]; common: TgItem[]; ui: T
     })),
   }))
   return { modes, common: (raw.common ?? []).map(item), ui }
+}
+
+/** 950-4: `{ <screen>: <the item it opens from> }` — an item's `rows` are the screens its own screen opens (the rows of «Строительство»,
+ *  «Ключи» of «Настройки»); Telegram's Back on such a screen leads to that item, not home (`lib/tg-back.mjs`). `check:tg-menu` holds the
+ *  shape; a malformed entry is skipped here. */
+export function tgUnder(): Record<string, string> {
+  const raw = menu as unknown as RawMenu
+  const items = [...raw.modes.flatMap((m) => m.groups.flatMap((g) => g.items)), ...(raw.common ?? [])]
+  const under: Record<string, string> = {}
+  for (const it of items) for (const row of Array.isArray(it.rows) ? it.rows : []) {
+    if (typeof row === "string" && /^[a-z0-9][a-z0-9-]*$/.test(row) && it.slug) under[row] = it.slug
+  }
+  return under
 }

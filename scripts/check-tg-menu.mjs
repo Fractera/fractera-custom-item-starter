@@ -8,7 +8,9 @@
 //     page built inside the Mini App;
 //   - 910-7 (the owner of the node, 2026-12-04, Telegram 3488: «Проекты внутри Telegram мини приложения работает только с данными не
 //     имеют ничего общего со строителями процессами»): building lives ONLY in the folding group «Ваш сайт • Приложение» (`id: site`) —
-//     a `build` item anywhere else is refused, and so is a child of «Проекты» that is not a `projects/…` section.
+//     a `build` item anywhere else is refused, and so is a child of «Проекты» that is not a `projects/…` section;
+//   - 950-4: an item's `rows` (the screens its own screen opens — «Ключи» of «Настройки») stand in the menu through it and must be a list
+//     of one-word screen names; Telegram's Back on them leads to that item (`lib/tg-back.mjs`).
 // This tag warns (`===TG_MENU_WARN===`, exit 0): live elements built screens before the law. `--strict` fails the build — the next tag
 // of the template turns it on in `prebuild`.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -55,8 +57,15 @@ for (const m of menu.modes ?? []) for (const g of m.groups ?? []) for (const it 
 }
 for (const it of menu.common ?? []) if (it?.kind === 'build') problems.push(`«${it?.title?.en ?? it?.slug}»: building lives only in the group «Ваш сайт • Приложение» (id: site)`)
 
-// Every screen folder stands in the menu.
-const inMenu = new Set(items.flatMap((it) => [it?.slug, ...(it?.children ?? []).map((c) => c?.slug)]).filter((s) => typeof s === 'string'))
+// 950-4: `rows` — the screens an item's own screen opens.
+const ROW = /^[a-z0-9][a-z0-9-]*$/
+for (const it of items) {
+  if (it?.rows !== undefined && !(Array.isArray(it.rows) && it.rows.every((r) => typeof r === 'string' && ROW.test(r)))) problems.push(`«${it?.title?.en ?? it?.slug}»: rows must be a list of screen names (one word: a-z, 0-9, -)`)
+}
+
+// Every screen folder stands in the menu — as an item, a child or a row of an item.
+const rowsOf = (it) => (Array.isArray(it?.rows) ? it.rows : [])
+const inMenu = new Set(items.flatMap((it) => [it?.slug, ...(it?.children ?? []).map((c) => c?.slug), ...rowsOf(it)]).filter((s) => typeof s === 'string'))
 const pagesDir = join(TG, '_pages')
 const isDir = (p) => { try { return statSync(p).isDirectory() } catch { return false } }
 for (const name of existsSync(pagesDir) ? readdirSync(pagesDir) : []) {

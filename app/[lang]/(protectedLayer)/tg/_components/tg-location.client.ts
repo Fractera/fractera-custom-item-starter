@@ -6,7 +6,7 @@
 // (core.telegram.org/api/web-events); `web_app_open_location_settings` only in answer to a press. Mini Apps 8.0 and later. Outside
 // Telegram (the node's panel in a browser) — the browser's own geolocation. The events come through the bridge (`tg-event`).
 
-import { tgPost } from "./tg-bridge.client"
+import { tgPost } from "@/components/tg/tg-bridge.client"
 
 export type Point = { lat: number; lon: number; accuracy: number | null; at: number }
 export type LocationState = "ok" | "denied" | "unavailable"

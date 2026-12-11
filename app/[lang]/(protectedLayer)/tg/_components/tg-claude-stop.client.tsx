@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Metric, Small } from "@/components/ui/typography"
-import { tgPost } from "./tg-bridge.client"
+import { tgPost } from "@/components/tg/tg-bridge.client"
 import type { TgClaudeStopUi } from "./tg-claude-stop.i18n"
 
 export type ClaudeStop = { kind: "five" | "week" | "inactive" | "none"; until: string | null; login: "node" | "own"; plan: string | null; together: number; mainBot: string | null }

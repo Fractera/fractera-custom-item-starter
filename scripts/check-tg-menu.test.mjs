@@ -56,7 +56,21 @@ check('negative 910-7: a build item beside «Проекты» fails --strict', b
 const inside = sample({ groups: [site, { items: [projects([{ slug: 'projects/life', title: T('Life') }, { slug: 'quiz', title: T('Quiz') }])] }] }, ['build'])
 const i = run(inside, true)
 check('negative 910-7: a building child inside «Проекты» fails --strict', i.status === 1 && i.stdout.includes('«Проекты» → «Quiz»: Projects work only with data'), i.stdout)
-for (const r of [good, bad, fold, beside, inside]) rmSync(r, { recursive: true, force: true })
+// 950-4: a screen listed in an item's `rows` stands in the menu; without the row it is a screen outside the menu; a malformed `rows` is named.
+const settings = (rows) => ({ slug: 'settings', kind: 'control', title: T('Settings'), ...(rows === undefined ? {} : { rows }) })
+const listed = sample([{ slug: '', kind: 'stats', title: T('Home') }, settings(['keys'])], ['settings', 'keys'])
+const l = run(listed, true)
+check('950-4: a screen in an item\'s rows passes with --strict', l.status === 0 && l.stdout.includes('===TG_MENU_OK==='), l.stdout)
+const unlisted = sample([{ slug: '', kind: 'stats', title: T('Home') }, settings(undefined)], ['settings', 'keys'])
+const u = run(unlisted, false)
+check('negative 950-4: the same screen in no item and no rows warns', u.status === 0 && u.stdout.includes('tg/_pages/keys: a screen outside the menu'), u.stdout)
+const malformed = sample([{ slug: '', kind: 'stats', title: T('Home') }, settings('keys')], ['settings'])
+const m = run(malformed, true)
+check('negative 950-4: rows that are not a list of screen names fail --strict', m.status === 1 && m.stdout.includes('«Settings»: rows must be a list'), m.stdout)
+const odd = sample([{ slug: '', kind: 'stats', title: T('Home') }, settings(['Keys!'])], ['settings'])
+const o2 = run(odd, true)
+check('negative 950-4: a row that is not one word is named', o2.status === 1 && o2.stdout.includes('«Settings»: rows must be a list'), o2.stdout)
+for (const r of [good, bad, fold, beside, inside, listed, unlisted, malformed, odd]) rmSync(r, { recursive: true, force: true })
 
 if (failures) { console.error(`===TEST_CHECK_TG_MENU_FAILED=== ${failures}`); process.exit(1) }
 console.log('===TEST_CHECK_TG_MENU_OK===')

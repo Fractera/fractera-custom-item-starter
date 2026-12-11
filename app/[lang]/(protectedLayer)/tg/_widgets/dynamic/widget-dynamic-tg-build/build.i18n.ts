@@ -1,9 +1,12 @@
 // Words of «Строительство» of this element's Telegram Mini App (core step 910-7; 931 — Roma, Telegram 4568, card 6aef9b65: four rows, each
-// opening its own screen). `en` is the base, `ru` the translation; the dictionary is the server's — an island gets only the words it shows
-// (check:lang-delivery).
+// opening its own screen; 950-4 — «Дизайн», the third row, opens the design studio). `en` is the base, `ru` the translation; the
+// dictionary is the server's — an island gets only the words it shows (check:lang-delivery).
 
 /** The words the deploy row's island shows. */
 export type DeployRowUi = { hint: string; onSite: string; nothing: string; waits: string }
+
+/** The words the design row's island shows (950-4): `{n}` — skills in the open set, `{r}` — prototypes ready, `{name}` — the approved skill. */
+export type DesignRowUi = { hint: string; none: string; chosen: string; ready: string; approved: string }
 
 export type BuildUi = {
   title: string
@@ -35,6 +38,8 @@ export type BuildUi = {
   githubNone: string
   deploy: string
   deployRow: DeployRowUi
+  design: string
+  designRow: DesignRowUi
 }
 
 const en: BuildUi = {
@@ -65,6 +70,14 @@ const en: BuildUi = {
     nothing: "nothing waits",
     waits: "waiting: {n}",
   },
+  design: "Design",
+  designRow: {
+    hint: "skills, brief, prototypes",
+    none: "no skills chosen to compare",
+    chosen: "{n} of 5 chosen",
+    ready: "{n} of 5 chosen · {r} ready",
+    approved: "approved: {name}",
+  },
 }
 
 const ru: BuildUi = {
@@ -94,6 +107,14 @@ const ru: BuildUi = {
     onSite: "на сайте с {t}",
     nothing: "ничего не ждёт",
     waits: "ждёт: {n}",
+  },
+  design: "Дизайн",
+  designRow: {
+    hint: "навыки, бриф, прототипы",
+    none: "навыки для сравнения не выбраны",
+    chosen: "отобрано {n} из 5",
+    ready: "отобрано {n} из 5 · готово {r}",
+    approved: "утверждён: {name}",
   },
 }
 

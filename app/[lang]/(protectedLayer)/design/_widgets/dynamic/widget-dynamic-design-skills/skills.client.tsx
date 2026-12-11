@@ -12,7 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { TgGroup, TgNote } from "@/components/tg/tg-list"
 import { TgRowView } from "@/components/tg/tg-row"
 import { cn } from "@/lib/utils"
-import { LIMIT, readLibrary, studioAct, targetOfAddress, type Skill } from "../../../_libs/studio"
+import { LIMIT, readLibrary, studioAct, targetOfAddress, type Skill } from "@/lib/design/studio"
 import { studioWords } from "../../../_libs/words.i18n"
 
 export function Skills({ lang }: { lang: string }) {

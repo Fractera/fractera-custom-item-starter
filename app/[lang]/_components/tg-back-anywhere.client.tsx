@@ -3,8 +3,11 @@
 // имеют такую же кнопку влево которая должна возвращать предыдущую вкладку которая не работает … решить её можно только при помощи полного
 // выключения Telegram»). Telegram keeps the back button across a whole-page navigation inside its WebView, so the site or an admin page
 // opened from a Mini App screen inherited a visible button nobody heard. Here — only inside Telegram (this tab opened the Mini App, or
-// Telegram's mobile bridge is present) and outside `/tg`, whose own bridge owns the button: a press goes back to the screen that opened
-// the page, or to the Mini App's home when there is no screen behind. Renders nothing; outside Telegram it does nothing.
+// Telegram's mobile bridge is present) and outside a page drawn as the Mini App, whose own bridge owns the button: a press goes back to
+// the screen that opened the page, or to the Mini App's home when there is no screen behind. Renders nothing; outside Telegram it does
+// nothing. 950-4 (core): «drawn as the Mini App» is the mark `data-tg-app` of a branch's layout — the Mini App `/tg` and the design
+// studio `/design`, both mounting `components/tg/tg-bridge.client.tsx` (`lib/tg-back.test.mjs` holds it); the old test of the address
+// `/tg` took the studio's button away and sent its Back into the browser's history (`about:blank` when the studio opened from a chat).
 import { useEffect } from "react"
 import { usePathname } from "next/navigation"
 
@@ -26,8 +29,8 @@ function post(type: string, data: Record<string, unknown>) {
   } catch { /* not inside Telegram */ }
 }
 
-/** The Mini App's own screens — `/<lang>/tg…`, or `/tg…` on a one-language site whose routes carry no language (929 re-check). */
-const MINI_APP = /^\/(?:[a-z]{2}(?:-[A-Za-z0-9]+)?\/)?tg(?:\/|$)/
+/** A page drawn as the Mini App — its layout carries `data-tg-app` and mounts the shared bridge, which owns Telegram's Back there. */
+const ownBridge = () => Boolean(document.querySelector("[data-tg-app]"))
 
 const insideTelegram = () => {
   const w = window as TgWindow
@@ -38,12 +41,12 @@ export function TgBackAnywhere({ lang }: { lang: string }) {
   const path = usePathname()
   useEffect(() => {
     const home = `/${lang}/tg`
-    if (MINI_APP.test(path) || !insideTelegram()) return
+    if (ownBridge() || !insideTelegram()) return
     const w = window as TgWindow
     const canBack = window.history.length > 1
     const onEvent: Receiver = (type) => {
-      // a client route back into `/tg` — its own bridge answers there, never this one
-      if (type !== "back_button_pressed" || MINI_APP.test(window.location.pathname)) return
+      // a client route back into a page drawn as the Mini App — its own bridge answers there, never this one
+      if (type !== "back_button_pressed" || ownBridge()) return
       if (canBack) window.history.back()
       else window.location.assign(home)
     }

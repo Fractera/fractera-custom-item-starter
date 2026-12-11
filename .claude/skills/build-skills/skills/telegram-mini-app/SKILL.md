@@ -61,7 +61,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 - Working parts — cards, lists, a form — are widgets in `tg/_widgets/{static|dynamic}/<name>/` with their door inside the branch
   (skill `build-widget`), built from `components/ui` (skill `use-shadcn`); `parts_find` first.
 - The look is this element's own: its design tokens, light and dark. The site's header, footer and menus are hidden on this branch by
-  `data-tg-app` (the layout); Telegram's own header takes the element's background (`tg/_components/tg-bridge.client.tsx`).
+  `data-tg-app` (the layout); Telegram's own header takes the element's background (`components/tg/tg-bridge.client.tsx`).
 - A phone first: 390 px, one column, one hand, a 44 px hit area, every state in words (loading, empty, error).
 - A screen is seen before it is shown: `npm run eyes -- <the address>/tg/<slug> --width 390 --telegram` in both themes (skill
   `use-eyes`); on this computer you pass every lock — check it as the admin role sees it. A NEW or changed screen goes to your person as
@@ -264,7 +264,8 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   chevron and its state in one line, each opening its own screen: «Квиз» (`/tg/quiz`), «Реверс-инжиниринг» (`/tg/study`), «GitHub»
   (`/tg/github`), «Развёртывание» (`/tg/deploy`). The head says the version being built (871) or the step (`current-step.md`). No
   «Перейти в чат», no tabs, no eyebrow here (4573: «какой смысл в кнопке чат … вообще не понимаю») — the chat lives on the screens
-  whose topic it carries. Telegram's «Назад» from each of the four leads to `/tg/build` (`parentOf` in `tg-bridge.client.tsx`).
+  whose topic it carries. Telegram's «Назад» from each of the four leads to `/tg/build`: the item's `rows` in `menu.json` name them (950-4,
+  `lib/tg-back.mjs`).
 - **«Квиз»** (`/tg/quiz`) is the product quiz (skill `product-quiz`; it designs the site or app and nothing else): «Перейти в чат» with
   the first open question, then the analytics, depth and F, open questions, the tree, revisions. Its own screens keep their addresses —
   a branch `/tg/quiz/1/2`, a product version `/tg/quiz/p2`, a revision `/tg/quiz/v3`; their way back leads to `/tg/quiz`.
@@ -279,7 +280,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 
 ## 4. Telegram's side
 
-- The bridge (`tg-bridge.client.tsx`) tells Telegram the app is ready, expands it and paints its header; 821 — Telegram's theme
+- The bridge (`components/tg/tg-bridge.client.tsx`, shared with the design studio) tells Telegram the app is ready, expands it and paints its header; 821 — Telegram's theme
   becomes this element's tokens inside Telegram (`data-tg-theme`, `styles/globals.css`) and Telegram's own Back button walks back
   through the screens. «Перейти в чат» (`tg-to-chat.client.tsx`) closes the Mini App back to the chat. More of Telegram's controls
   (the main button, haptics) — events of core.telegram.org/api/web-events, read there before the code; posted with `tgPost`, no extra

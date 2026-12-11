@@ -8,7 +8,7 @@
 import { Github, Upload } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { tgPost } from "../../../_components/tg-bridge.client"
+import { tgPost } from "@/components/tg/tg-bridge.client"
 import { useInsideTelegram } from "../../../_components/tg-to-chat.client"
 import { TgGroup, TgNote, TgRow } from "@/components/tg/tg-list"
 import { buildAct, readBuild, when, type BuildKey, type BuildState } from "../../../_libs/build-door"

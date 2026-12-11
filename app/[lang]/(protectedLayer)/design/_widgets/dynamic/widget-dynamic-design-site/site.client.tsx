@@ -7,8 +7,8 @@ import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { TgGroup, TgNote, TgRows, type TgRowProps } from "@/components/tg/tg-list"
-import { nameOfMark } from "../../../_libs/marks"
-import { readStudio, studioAct, type Member, type Studio } from "../../../_libs/studio"
+import { nameOfMark } from "@/lib/design/marks"
+import { readStudio, studioAct, type Member, type Studio } from "@/lib/design/studio"
 import { studioWords } from "../../../_libs/words.i18n"
 
 const TONE = { ready: "green", building: "orange", draft: "orange", waiting: "gray", missing: "red" } as const

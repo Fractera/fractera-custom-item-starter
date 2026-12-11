@@ -23,7 +23,8 @@ A branch of the element's frame (node step 778). The owner, 2026-11-17: «В ф�
   launch data and goes on to the sign-in form, as before; a Telegram account the bot did not admit gets one line, no form.
 - **No site chrome.** `data-tg-app` on the layout's wrapper hides the site's header, footer, menus, banners and badges
   (`styles/globals.css`, the rule with `[data-site-chrome]`); the element's own design tokens stay — its look is its own.
-- **Telegram's own header wears the element's background.** `_components/tg-bridge.client.tsx` tells Telegram the app is ready, expands
+- **Telegram's own header wears the element's background.** `components/tg/tg-bridge.client.tsx` (shared with the design studio, core
+  step 950-4) tells Telegram the app is ready, expands
   it and paints its header and background with the element's background colour (core.telegram.org/api/web-events:
   `web_app_ready`, `web_app_expand`, `web_app_set_header_color`, `web_app_set_background_color`).
 
@@ -35,7 +36,7 @@ A branch of the element's frame (node step 778). The owner, 2026-11-17: «В ф�
 | `layout.tsx` | the sign of the lock (`AccessGate`, the admin category's roles), the chrome-less wrapper, the Telegram bridge |
 | `[...slug]/page.tsx` | the ONE child route — draws every folder of `_pages/` and, with no folder, the projects catalog's own screens (`virtual`, 821) |
 | `_data/` | the words of the root: `meta.json`, `en.json` (required), `ru.json`; **`menu.json` — the ONE menu of the Mini App and of the core's «Working process»** (below); **`projects.json` — the catalog of Projects: 4 sections, 46 directions** (821) |
-| `_components/` | the branch's own components: `tg-bridge.client.tsx` (Telegram's header, theme and Back button), `tg-shell.client.tsx` (the left drawer), `tg-head.client.tsx` (☰ beside a screen's large title), `tg-list.tsx` (the grouped lists), `tg-to-chat.client.tsx` («Перейти в чат») |
+| `_components/` | the branch's own components: `tg-place.client.tsx` (the place at every opening — 917, 918; the bridge itself is `components/tg/tg-bridge.client.tsx`), `tg-shell.client.tsx` (the left drawer), `tg-head.client.tsx` (☰ beside a screen's large title), `tg-list.tsx` (the grouped lists), `tg-to-chat.client.tsx` («Перейти в чат») |
 | `_libs/` | the branch's own logic without markup: `tg-menu.ts` (the menu in one language), `projects.ts` + `projects-catalog.mjs` (the catalog and its numbers; test `npm run test:tg-projects`), `element-facts.ts` (what the element knows about itself), `words.ts` (plurals) |
 | `_widgets/` | the branch's widgets: `static/widget-static-tg-{home,cron,element,settings}`, `dynamic/widget-dynamic-tg-projects` (with the catalog's screens), `dynamic/widget-dynamic-tg-build` (931: «Строительство» — four rows, each its own screen: «Квиз» `/tg/quiz`, «Реверс-инжиниринг» `/tg/study` (the studies of `study/`), GitHub, «Развёртывание»; the quiz — 852: analytics, depth and F, open questions, revisions; 871: the versions of the product, `/tg/quiz/p2`; the tree's own screens `/tg/quiz/1/2`, `/tg/quiz/v3`, their way back to `/tg/quiz`) |
 | `_pages/<slug>/` | the Mini App's screens — data only, one folder per screen |

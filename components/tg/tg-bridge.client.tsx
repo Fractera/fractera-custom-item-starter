@@ -1,10 +1,12 @@
 "use client"
-// @local — the Telegram side of this element's Mini App (node step 778): tells Telegram the app is loaded, expands it and paints
-// Telegram's own header and background with the Mini App's page. 821: Telegram's theme becomes the element's tokens (`data-tg-theme`,
-// styles/globals.css), and Telegram's own Back button walks back inside the Mini App. Bound to the /tg branch; renders nothing.
+// @part tg-bridge — the Telegram side of every branch that opens inside this element's Mini App (node step 778; core step 950-4: the
+// Mini App `/tg` and the design studio `/design` mount the same bridge): tells Telegram the screen is loaded, expands it and paints
+// Telegram's own header and background with the page. 821: Telegram's theme becomes the element's tokens (`data-tg-theme`,
+// styles/globals.css), and Telegram's own Back button walks back — where each screen opens from (`lib/tg-back.mjs`). Renders nothing.
 
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect } from "react"
+import { backVisible, parentOf } from "@/lib/tg-back.mjs"
 
 type TelegramWindow = Window & {
   TelegramWebviewProxy?: { postEvent: (type: string, data: string) => void }
@@ -83,23 +85,20 @@ function listenOnce() {
   })
 }
 
-/** 840-4: Back goes to the screen above this one — never `history.back()`, which does nothing when the screen was the first one opened. */
-export function parentOf(path: string, home: string): string {
-  if (path === home || !path.startsWith(`${home}/`)) return home
-  const up = path.slice(0, path.lastIndexOf("/")) || home
-  // 931: the four rows of «Строительство» live one level down in the address but open from it — their Back leads there
-  return up === home && UNDER_BUILD.has(path.slice(home.length + 1)) ? `${home}/build` : up
-}
+const NONE: Record<string, string> = {}
 
-/** 931 (Roma, Telegram 4568): the screens the rows of «Строительство» open. */
-const UNDER_BUILD = new Set(["quiz", "study", "github", "deploy"])
-
-export function TgBridge({ home }: { home: string }) {
+/** `home` — the branch's own home; `under` — `{ <screen>: <the screen it opens from> }` from the menu's `rows` (the Mini App's layout
+ *  builds it, so the menu never ships to the browser); `top` — where Back leads from `home` itself (the studio → «Строительство»). */
+export function TgBridge({ home, under = NONE, top = null }: { home: string; under?: Record<string, string>; top?: string | null }) {
   const path = usePathname()
   const router = useRouter()
   useEffect(() => {
-    ;(window as TelegramWindow).__tgBack = () => router.push(parentOf(window.location.pathname, home))
-  }, [router, home])
+    const w = window as TelegramWindow
+    const back = () => router.push(parentOf(window.location.pathname, home, under, top))
+    w.__tgBack = back
+    // 950-4: leaving the branch takes the handler away — a public page's Back belongs to `tg-back-anywhere`, never to a stale bridge
+    return () => { if (w.__tgBack === back) delete w.__tgBack }
+  }, [router, home, under, top])
   useEffect(() => {
     tgPost("web_app_ready")
     tgPost("web_app_expand")
@@ -118,27 +117,8 @@ export function TgBridge({ home }: { home: string }) {
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-tg-theme"] })
     return () => watch.disconnect()
   }, [])
-  // 821: Telegram's own Back button — on every screen but the Mini App's home.
-  useEffect(() => { tgPost("web_app_setup_back_button", { is_visible: path !== home }) }, [path, home])
-  // 917 (Roma's choice of «где я был», 4043): in the mode «open» every opening keeps where the person is — silently, only when they already
-  // allowed this bot their location; the default «press» keeps nothing here. 918 (Roma 4088): while a reminder by place waits, every
-  // opening takes the same silent point for the circles only (`check`, never kept) — the door fires what this place holds
-  useEffect(() => {
-    const lang = home.split("/")[1] ?? "en"
-    let live = true
-    fetch(`/${lang}/tg/api/place`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then(async (j: { ok?: boolean; mode?: string; near?: number }) => {
-        if (!live || !j.ok) return
-        const keep = j.mode === "open"
-        if (!keep && !(Number(j.near) > 0)) return
-        const { currentPoint, keepPoint } = await import("./tg-location.client")
-        const p = await currentPoint({ silent: true })
-        if (live && typeof p !== "string") await keepPoint(lang, p, { kind: keep ? "point" : "check" })
-      })
-      .catch(() => null)
-    return () => { live = false }
-  }, [home])
+  // 821: Telegram's own Back button — on every screen but the branch's home, and there too when the home opens from elsewhere (`top`).
+  useEffect(() => { tgPost("web_app_setup_back_button", { is_visible: backVisible(path, home, top) }) }, [path, home, top])
   // 893-9: the signed launch is kept for this tab — the core's key form checks it with this element's bot (`tg-wait.client.tsx`)
   useEffect(() => { try { const d = new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData"); if (d) sessionStorage.setItem("tg-init", d) } catch { /* no storage */ } }, [])
   return null

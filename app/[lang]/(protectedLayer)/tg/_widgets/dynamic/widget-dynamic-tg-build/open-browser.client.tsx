@@ -7,7 +7,7 @@ import { Globe } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Small } from "@/components/ui/typography"
-import { tgPost } from "../../../_components/tg-bridge.client"
+import { tgPost } from "@/components/tg/tg-bridge.client"
 
 type TelegramWindow = Window & { TelegramWebviewProxy?: unknown }
 

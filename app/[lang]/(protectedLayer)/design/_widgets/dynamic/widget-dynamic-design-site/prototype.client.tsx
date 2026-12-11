@@ -8,7 +8,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TgGroup, TgRows } from "@/components/tg/tg-list"
-import { studioAct } from "../../../_libs/studio"
+import { studioAct } from "@/lib/design/studio"
 import { studioWords } from "../../../_libs/words.i18n"
 
 export function PrototypeView({ id, lang }: { id: string; lang: string }) {

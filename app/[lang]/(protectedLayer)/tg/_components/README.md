@@ -19,7 +19,9 @@ Delete the branch folder and nothing else in the element breaks: then the compon
 
 ## In this branch
 
-- `tg-bridge.client.tsx` — tells Telegram the app is ready, expands it, paints its header with the element's background.
+- The Telegram bridge moved to `components/tg/tg-bridge.client.tsx` (core step 950-4): the design studio mounts it too. It tells
+  Telegram the app is ready, expands it, paints its header with the element's background. The layout gives it the menu's `rows`.
+- `tg-place.client.tsx` — the place at every opening (917, 918): kept silently in the mode «open», a check while a reminder by place waits.
 - `tg-shell.client.tsx` — the frame: the top bar (☰ and the current screen's title), the left drawer (the element, the two modes,
   groups, categories opening downward, «Open the element's site»). It draws `../_data/menu.json`; it never holds a menu of its own —
   the same file feeds the core's «Working process» (`../README.md`, «One menu — two windows»).
@@ -34,7 +36,8 @@ Delete the branch folder and nothing else in the element breaks: then the compon
   screen `start` shows the same text.
 - `tg-to-chat.client.tsx` — «Перейти в чат»: the door `../api/context` keeps the section for the agent's hook and makes this element's own
   bot write «📍 Вы пришли из раздела: …» into the chat (840-4: Telegram cannot prefill the chat's field).
-- Telegram's Back (840-4, `tg-bridge.client.tsx`): heard through all three receivers Telegram's clients call, it opens the screen above.
+- Telegram's Back (840-4, `components/tg/tg-bridge.client.tsx`): heard through all three receivers Telegram's clients call, it opens the
+  screen each one opens from — an item's `rows` in `../_data/menu.json` name its screens (950-4, `lib/tg-back.mjs`).
 - `tg-search.client.tsx` — the search at the top of home (841): the question goes to this element's own agent through `../api/search`
   (the core wakes it with `reason: "mini-app-search"`), its bot writes «🔎 Ищу: …», the Mini App closes; the answer comes in the chat —
   the path in Projects, or the core's ladder (the node's elements, native elements, the Fractera marketplace — search v1, Lagrix).

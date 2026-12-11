@@ -9,7 +9,7 @@
 import { MessageCircle } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { tgPost } from "./tg-bridge.client"
+import { tgPost } from "@/components/tg/tg-bridge.client"
 
 type TelegramWindow = Window & { TelegramWebviewProxy?: unknown }
 

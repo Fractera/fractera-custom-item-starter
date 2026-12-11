@@ -9,12 +9,15 @@ const menu = JSON.parse(readFileSync(new URL('../../[lang]/(protectedLayer)/tg/_
 const real = await handle({ lang: 'ru' }, menu)
 check('the real menu: one mode «work», the base /tg (821: the A2A screens wait for the network)', real.status === 200 && real.body.base === '/tg' && real.body.modes.map((m) => m.id).join() === 'work', real)
 const items = real.body.modes[0].groups.flatMap((g) => g.items)
-check('821: Главная, Проекты, Cron, Элемент, Настройки, Как начать — in this order', items.map((i) => i.slug).join() === ',projects,cron,element,settings,start', items.map((i) => i.slug))
-check('848: every item says what it is for — stats, chat, schedule, nav, control, help', items.map((i) => i.kind).join() === 'stats,chat,schedule,nav,control,help', items.map((i) => i.kind))
+// 910-7: the folding group «Ваш сайт • Приложение» (Открыть сайт, Строительство) after Главная; 917: Geo after Cron
+check('821, 910-7, 917: Главная, Открыть сайт, Строительство, Проекты, Cron, Geo, Элемент, Настройки, Как начать — in this order', items.map((i) => i.slug).join() === ',open-site,build,projects,cron,geo,element,settings,start', items.map((i) => i.slug))
+check('848: every item says what it is for — stats, nav, build, chat, schedule, schedule, nav, control, help', items.map((i) => i.kind).join() === 'stats,nav,build,chat,schedule,schedule,nav,control,help', items.map((i) => i.kind))
+// 950-4: an item's `rows` reach the core as they are (the core reads slug, title and children; the screens it opens are the item's)
+check('950-4: «Строительство» lists its screens in rows, «Настройки» lists «Ключи»', items.find((i) => i.slug === 'build')?.rows?.join() === 'quiz,study,github,deploy' && items.find((i) => i.slug === 'settings')?.rows?.join() === 'keys', items.map((i) => [i.slug, i.rows]))
 const projects = items.find((i) => i.slug === 'projects')
 check('821: «Проекты» opens into its four sections (Telegram 425)', projects?.children?.map((c) => c.slug).join() === 'projects/business,projects/audience,projects/knowledge,projects/life', projects)
 check('821: `common` stays in the shape the core reads — empty', Array.isArray(real.body.common) && real.body.common.length === 0, real.body.common)
-const withKid = structuredClone(menu); withKid.modes[0].groups[0].items[1].children.push({ slug: 'projects/my-own', title: { en: 'My own', ru: 'Своё' } })
+const withKid = structuredClone(menu); withKid.modes[0].groups.flatMap((g) => g.items).find((i) => i.slug === 'projects').children.push({ slug: 'projects/my-own', title: { en: 'My own', ru: 'Своё' } })
 check('a child the agent adds passes', (await handle({}, withKid)).status === 200)
 const bad = structuredClone(menu); bad.modes[0].groups[0].items[0].slug = '../admin'
 check('refused: a slug that climbs out', (await handle({}, bad)).body.error === 'bad_item')

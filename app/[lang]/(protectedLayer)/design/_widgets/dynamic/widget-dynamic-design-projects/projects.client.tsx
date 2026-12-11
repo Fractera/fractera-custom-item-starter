@@ -4,8 +4,8 @@
 
 import { useEffect, useState } from "react"
 import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
-import { nameOfMark } from "../../../_libs/marks"
-import { readTargets, type Target } from "../../../_libs/studio"
+import { nameOfMark } from "@/lib/design/marks"
+import { readTargets, type Target } from "@/lib/design/studio"
 import { studioWords } from "../../../_libs/words.i18n"
 
 export function ProjectSets({ lang }: { lang: string }) {

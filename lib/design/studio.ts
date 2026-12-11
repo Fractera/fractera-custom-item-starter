@@ -1,6 +1,6 @@
-// The design studio's calls and shapes (core step 950-3): every screen asks one door of its branch, `design/api/studio`, which asks the
-// core with this element's own key (`/api/node/my-design`). No markup here, no data kept: the sets live in this element's space of the
-// node's database.
+// The design studio's calls and shapes (core step 950-3; here since 950-4 — the Mini App's row «Дизайн» reads the same door): every
+// screen asks one door, `design/api/studio`, which asks the core with this element's own key (`/api/node/my-design`). No markup here,
+// no data kept: the sets live in this element's space of the node's database.
 
 export const LIMIT = 5
 

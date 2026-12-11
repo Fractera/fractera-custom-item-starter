@@ -8,7 +8,7 @@ import { Search } from "lucide-react"
 import { useState } from "react"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Small } from "@/components/ui/typography"
-import { tgPost } from "./tg-bridge.client"
+import { tgPost } from "@/components/tg/tg-bridge.client"
 
 export type TgSearchUi = { placeholder: string; find: string; sending: string; sent: string; short: string; failed: string }
 

@@ -58,6 +58,36 @@
         ]
       },
       "replaces": []
+    },
+    {
+      "id": "tg-bridge",
+      "kind": "composite",
+      "title": {
+        "en": "Telegram Mini App bridge",
+        "ru": "Мост Telegram Mini App"
+      },
+      "path": "components/tg/tg-bridge.client.tsx",
+      "export": "TgBridge",
+      "what": {
+        "en": "The Telegram side of a branch that opens inside the Mini App: says the screen is ready, expands it, takes Telegram's theme, paints Telegram's header with the page and walks Telegram's own Back button where each screen opens from (lib/tg-back.mjs). Mounted once by a branch's layout — the Mini App and the design studio; tgPost sends any other Mini App event.",
+        "ru": "Сторона Telegram у ветки, открытой внутри Mini App: сообщает, что экран готов, разворачивает его, берёт тему Telegram, красит его шапку под страницу и ведёт его собственную кнопку «Назад» туда, откуда открыт экран (lib/tg-back.mjs). Ставится один раз в layout ветки — Mini App и мастерская дизайна; tgPost отправляет любое другое событие Mini App."
+      },
+      "how": "<TgBridge home={`/${lang}/design`} top={`/${lang}/tg/build`} /> · tgPost(\"web_app_open_link\", { url })",
+      "words": {
+        "en": [
+          "telegram bridge",
+          "back button",
+          "telegram theme",
+          "mini app events"
+        ],
+        "ru": [
+          "мост telegram",
+          "кнопка назад",
+          "тема telegram",
+          "события мини-приложения"
+        ]
+      },
+      "replaces": []
     }
   ]
 }
