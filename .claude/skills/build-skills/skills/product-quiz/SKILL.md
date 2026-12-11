@@ -159,7 +159,8 @@ The test is one question: **does it change what the product does for someone?** 
 8. **Write as you go,** each item as a `draft`; show the person what you wrote, item by item, with its number.
 9. **The first session of a new element** (a task from the core's main agent in your intake). Born after node step 736: the main
    agent has already written its draft of your quiz (`development-docs/product/quiz.json`, `vision` and `stages` as drafts, its open
-   questions) and your step 1 «analyse the product quiz» (`current-step.md`, `steps-new/1-…`) — do step 1: enough to build version 1 →
+   questions) and your step 1 «analyse the product quiz» (`current-step.md`, `steps-new/1-…`), planned. Do step 1 only when your person
+   asked for it (law 953 «No heavy work without your person's request»; a greeting gets an answer and one line offering it): enough to build version 1 →
    plan step 2 and give the three confirming lines; not enough → the questions into `openQuestions`, then one message to the main
    agent (`npm run tell-core`) and stop. Born before 736 (no quiz): put the task's words into `current-step.md` as the vision draft,
    ask the first question — who it is for, what pain, what counts as success — and stop: report done.

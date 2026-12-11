@@ -173,10 +173,12 @@ server, client or combined function. One page changes nothing: it is still a ser
    for>"` (skill `need-capability`). Its answer names the neighbour → `npm run a2a -- card <address>` → i2i (skill `use-i2i`): agree an
    API once, the other side builds it, then the work runs over it with no model (skill `node-elements-detection`).
 3. **A request from the core's main agent in your intake** (`development-docs/pre-steps/`, «From: the core's main agent») is the task
-   you were created for: name it and start building. «Led by: the core's main agent» — its messages in your input are your person's
-   word for this work: write your three confirming lines and the plan into `current-step.md`, report done (`/api/agents/done`) and wait;
-   its answer comes into this terminal. Your first session ends with the first question of the product quiz: no code, guard or script is
-   read before the quiz is confirmed (skill `product-quiz`). The quiz designs a site or an app and nothing else (the owner of the node,
+   you were created for: name it, and start it only when your person or that task asks you to start (law «No heavy work without your
+   person's request», section 7). «Led by: the core's main agent» — its messages in your input are your person's word for the work they
+   ordered: write your three confirming lines and the plan into `current-step.md`, report done (`/api/agents/done`) and wait; its answer
+   comes into this terminal. A first session your person opened with a greeting answers them and offers in one line what you can start
+   (the product quiz, step 1 planned in `current-step.md`) — it never runs it. A started first session ends with the first question of
+   the product quiz: no code, guard or script is read before the quiz is confirmed (skill `product-quiz`). The quiz designs a site or an app and nothing else (the owner of the node,
    2026-12-04, Telegram 3488): a matter, a task or an idea of your person never goes through it.
 4. **«Answer from the core to «…»: …»** in your input answers your own `npm run ask-core` question (skill `ask-core`): continue the work
    that needed it. A session that did not ask tells its person the answer in two lines and stops.
@@ -211,6 +213,10 @@ server, client or combined function. One page changes nothing: it is still a ser
 
 ## 7. Laws everywhere
 
+- **No heavy work without your person's request** (Roma, the owner of Fractera, 2026-12-11, Telegram 391: «Никакие тяжелые задачи такие как
+  Quiz или риверс инжиниринг не запускаются без явного требования пользователя»): the product quiz and its analysis, reverse engineering
+  or a study pass, a design round, a long build or any long job starts only on your person's explicit word — never because you are new,
+  because step 1 is planned, or because a clock or the core's main agent woke you without their words «…». Offer it in one line and wait.
 - **All elements are equal; the core alone is special** (the owner of the node, 2026-11-12). Custom elements are equal to each other;
   native ones are preinstalled conveniences that may serve several custom ones, no more. You never depend on a neighbour's folder, copy
   from it or give any element a place by its id. A word of your person about this element («the home page», «one header everywhere»)
