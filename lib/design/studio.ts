@@ -10,6 +10,8 @@ export type Skill = {
   mark: string; name: string; origin: "own" | "base" | "catalog"; source: string | null; summary: string | null; licence: string | null
   stars: number | null; installs: number | null; scripts: number; site: string | null; starred?: boolean
   tried?: { set: number; won: boolean } | null
+  /** core step 958: the skill's living page on the showcase (design.fractera.ai), or null — the core gives it, a path on the showcase only */
+  preview?: { url: string; made: string | null } | null
 }
 export type Member = {
   mark: string; name: string; origin: string; summary: string | null; site: string | null; champion: boolean

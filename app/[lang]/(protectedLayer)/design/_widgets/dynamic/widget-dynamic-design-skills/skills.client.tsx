@@ -8,6 +8,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ExternalLink, Star } from "lucide-react"
 import { toast } from "sonner"
+import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { TgGroup, TgNote } from "@/components/tg/tg-list"
 import { TgRowView } from "@/components/tg/tg-row"
@@ -71,19 +72,25 @@ export function Skills({ lang }: { lang: string }) {
             hint={s.summary}
             key={s.mark}
             marks={s.site ? (
-              <a className={buttonVariants({ variant: "outline", size: "sm", className: "h-8 gap-1 rounded-lg px-2.5" })} data-block="design-skill-site" href={s.site} rel="noopener noreferrer" target="_blank">
+              <a className={buttonVariants({ variant: "outline", size: "sm", className: "relative z-10 h-8 gap-1 rounded-lg px-2.5" })} data-block="design-skill-site" href={s.site} rel="noopener noreferrer" target="_blank">
                 {w.site}<ExternalLink aria-hidden className="size-3.5" />
               </a>
             ) : null}
             media={(
-              <Button aria-label={s.name} aria-pressed={Boolean(s.starred)} className="size-9" data-block="design-star" onClick={() => void toggle(s)} size="icon" variant="ghost">
+              <Button aria-label={s.name} aria-pressed={Boolean(s.starred)} className="relative z-10 size-9" data-block="design-star" onClick={() => void toggle(s)} size="icon" variant="ghost">
                 <Star aria-hidden className={cn("size-6", s.starred ? "fill-primary text-primary" : "text-muted-foreground")} />
               </Button>
             )}
             title={s.name}
           >
-            <span className="line-clamp-1 text-[length:var(--fs-small)] text-muted-foreground" data-block="design-skill-source">
-              {[s.source, s.installs ? `${s.installs.toLocaleString(lang)}` : null, s.tried ? w.tried(s.tried.set, s.tried.won) : null].filter(Boolean).join(" · ")}
+            {/* 958: a skill with a living page — the whole row opens it in a new tab through ONE link stretched under the row; the star
+                and «Сайт» stand above it (z-10) and keep their own jobs (TgRowView's href would wrap them in the link too) */}
+            {s.preview ? (
+              <a aria-label={w.previewOpen(s.name)} className="absolute inset-0 rounded-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" data-block="design-skill-preview-link" href={s.preview.url} rel="noopener noreferrer" target="_blank" />
+            ) : null}
+            <span className="flex min-w-0 items-center gap-1.5 text-[length:var(--fs-small)] text-muted-foreground" data-block="design-skill-source">
+              {s.preview ? <Badge data-block="design-skill-preview" variant="secondary">{w.preview}</Badge> : null}
+              <span className="truncate">{[s.source, s.installs ? `${s.installs.toLocaleString(lang)}` : null, s.tried ? w.tried(s.tried.set, s.tried.won) : null].filter(Boolean).join(" · ")}</span>
             </span>
           </TgRowView>
         ))}
