@@ -21,6 +21,12 @@ npm run eyes -- <address> [--click "<text or css>"]… [--measure "<css>"]… [-
 ```
 
 - **The address** — your page on this computer: `http://localhost:<your port>/<lang>/<path>` (your port — `npm run passport -- me`).
+- **On a dedicated server** (you run as your own user behind the wall — core step 963) the same command goes through the core's door
+  `/api/node/eyes`: give a path of YOUR OWN server (`/en`, `/ru/tg`) or `http://localhost:<your port>/…`; a neighbour's address or
+  the internet is refused — another element's page is its own agent's to look at. No model and nobody's tokens: the node's one browser,
+  one look at a time. «this node's core has no eyes door yet» — the architect updates the node (Fractera 1.3.42+).
+- **Then a fresh review** (skill `review-page`): it judges the screenshot, not what you meant to build. Work your own person started is
+  yours to review, on your own subscription — never a reason to wake the core's main agent.
 - It prints the browser, the answer, the title, the screenshot path in `logs/eyes/` (outside git), every console and page error, and
   for each `--measure`: the box and «виден», «ПЕРЕКРЫТ: <who>» or «вне экрана».
 - **Open the PNG and look at it** — the Read tool shows images. A number does not see a broken rhythm, a hole, an item that fell to a

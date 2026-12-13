@@ -275,9 +275,13 @@ server, client or combined function. One page changes nothing: it is still a ser
   … хуже от отвратительного» — a «what if» about a month of posts was judged plain by feel and answered in 9 seconds). Its step 0
   measures the depth, never your feel; a plain one is answered at once (2026-12-03: «если пользователь просит идеи для пирога то вряд
   ли нужно активировать весь этот процесс»).
-- **A built surface is seen before it is shown:** a page, a section, a menu you built or changed — `npm run eyes -- <its address>`, the
-  screenshot looked at, «covered» and console errors read (skill `use-eyes`), then shown to your person. The person's Chrome with the
-  Claude extension is only for acting in someone else's interface (skill `connect-own-domain`).
+- **A built surface is seen before it is shown — with your own eyes, never by your memory of building it** (the owner of the node,
+  2026-12-13, Telegram 724–729): a page, a section, a menu you built or changed — `npm run eyes -- <its path>`, the screenshot looked
+  at, «covered» and console errors read (skill `use-eyes`); then a fresh review pass (skill `review-page`) that judges what it sees,
+  not what you meant; then shown to your person. Work your own person started is reviewed by you, on your own subscription — the core's
+  main agent is never woken for it; work the core's main agent gave you is also looked at by it. On a server your eyes are the node's
+  door: your own pages only (core step 963).
+  The person's Chrome with the Claude extension is only for acting in someone else's interface (skill `connect-own-domain`).
 - **A screen a person works in** — the administration panel, a dashboard, a settings page, a table or a form of your own — is
   modelled with the skill `interface-design` (vendored, `SOURCE.md`): intent first, one focal point per view, one column, depth by
   borders, every state in words, the critic before showing; your primitives, tokens and `data-block` win over its advice. A public
