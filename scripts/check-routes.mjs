@@ -103,6 +103,8 @@ const ALLOWED = new Map([
   ['app/[lang]/(protectedLayer)/tg/api/search/route.ts', 'дверь поиска Mini App: вопрос человека своему агенту элемента, свой бот пишет «🔎 Ищу: …» (узел, шаг 841; владелец, Telegram 963)'],
   ['app/[lang]/(protectedLayer)/tg/api/quiz/route.ts', 'дверь «Квиз» Mini App: глубина и автоматизация продуктового квиза — два поля quiz.json, дерево не трогает (ядро, шаг 852-7; Рома, Telegram 1299)'],
   ['app/[lang]/(protectedLayer)/tg/api/items/route.ts', 'дверь «＋ Добавить» Mini App: человек дописывает пункт в items.json направления, без сборки (узел, шаг 826)'],
+  ['app/[lang]/(protectedLayer)/tg/api/chat/route.ts', 'the Mini App\'s matter chat: a page of the conversation and the person\'s words into it, admin only (node step 968-A3)'],
+  ['app/[lang]/(protectedLayer)/tg/api/chat/file/route.ts', 'a file of a matter\'s chat for the Mini App, only what the chat store holds, admin only (node step 968-A3)'],
   ['app/[lang]/(protectedLayer)/tg/api/artifact/route.ts', 'дверь картинок артефактов Mini App: только картинка, которую держит артефакт, только администратору элемента и архитектору (ядро, шаг 912-7; Рома, Telegram 3614)'],
   ['app/[lang]/(protectedLayer)/tg/api/level/route.ts', 'дверь дерева Проектов Mini App: уровень любой глубины (три цифры, страница по 10), файл с шагами, «＋ Добавить» папку или чат (ядро, шаг 912-2; Рома, Telegram 3614, 3630, 3635)'],
   ['app/[lang]/(protectedLayer)/tg/api/place/route.ts', 'дверь мест Mini App: точка человека из LocationManager, место шага, режим «где я был», место в чат через свой бот — только администратору элемента и архитектору (ядро, шаг 917; Рома, Telegram 4026, 4030, 4034, «В работу» 4043)'],
@@ -122,6 +124,8 @@ const ALLOWED = new Map([
   ['app/api/users/[[...path]]/route.ts', 'люди этого приложения: список, истории, пакет — через службу входа /api/app-users (580)'],
   ['app/api/tg/open/route.ts', 'the Mini App\'s first stop: Telegram\'s launch data → the ticket (node step 832-6)'],
   ['app/api/tg/session/route.ts', 'Telegram\'s signed launch → this element\'s Telegram ticket (node step 832-6)'],
+  ['app/api/chat/route.ts', 'a page of this element\'s conversation for the core\'s Pult, this element\'s own key only (node step 968-A3)'],
+  ['app/api/chat/file/route.ts', 'a file of this element\'s conversation for the core\'s Pult, this element\'s own key only (node step 968-A3)'],
   ['app/api/tg-menu/route.ts', 'door tg-menu: the Mini App menu for the core\'s Working process (door:add, node step 548-16)'],
   ['app/api/pages/route.ts', 'door pages: list this element\'s pages and who may open each one (door:add, node step 548-16)'],
 ])

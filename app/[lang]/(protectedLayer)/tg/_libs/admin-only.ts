@@ -1,13 +1,19 @@
 import type { NextRequest } from "next/server"
-import { getSession } from "@/lib/auth/get-session"
+import { getSession, type AppSession } from "@/lib/auth/get-session"
 import { PROTECTED_GROUP_ROLES } from "@/lib/roles"
 
 /** The lock of the Mini App's doors (node step 821): the admin category — the architect and this element's own admin
  *  (`lib/roles.ts` → PROTECTED_GROUP_ROLES.admin), the same as the branch's pages; a guest 401, another role 403. */
 export async function adminOfMiniApp(req: NextRequest): Promise<200 | 401 | 403> {
+  return (await adminSessionOfMiniApp(req)).status
+}
+
+/** 968-A3: the same lock with the session it read — for a door that writes in the person's name (the author comes from here). */
+export async function adminSessionOfMiniApp(req: NextRequest): Promise<{ status: 200 | 401 | 403; session: AppSession | null }> {
   const s = await getSession(req)
-  if (!s) return 401
-  return (s.roles ?? []).some((r) => (PROTECTED_GROUP_ROLES.admin as readonly string[]).includes(r)) ? 200 : 403
+  if (!s) return { status: 401, session: null }
+  const admin = (s.roles ?? []).some((r) => (PROTECTED_GROUP_ROLES.admin as readonly string[]).includes(r))
+  return { status: admin ? 200 : 403, session: admin ? s : null }
 }
 
 /** 944-4 (core step 944, Roma 206): who looks — the node's architect, or this element's own admin (an invited person). An invited person on

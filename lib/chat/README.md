@@ -37,6 +37,19 @@ const { messages, before, after } = await loadChat(sql, matterId, { around: mess
 - Deletion takes what belongs only to what is deleted: `deleteMessage`, `deleteChat`, `deleteByAuthor` — each with
   `{ dropFile(storageId) }`, called BEFORE the rows go, so a failure leaves rows to retry and never a file behind.
 
+## The command and the doors (968-A3)
+
+- `npm run chat -- save --chat <id> --via telegram --author person:<id> --tg <chat>:<msg> --text "…" --file <path>` — the writer the
+  node's hooks call (a Telegram message kept before answers `stored: false` and uploads nothing); `load`, `of-telegram` — the head of
+  `scripts/chat.mjs`. Proven over a fake data element by `scripts/chat.test.mjs`.
+- `GET /api/chat?chat=<id>&around=<message>&limit=10` (or `tg_chat` + `tg_msg`) and `GET /api/chat/file?message=<id>&idx=<n>` — the
+  core's Pult, by this element's own key only (`nodeOnly`): a neighbour's pair key never opens a person's talk.
+- `GET|POST /<lang>/tg/api/chat?chat=<id>` and `GET /<lang>/tg/api/chat/file?…` — the Mini App's matter chat, its admin only; a POST
+  keeps `{ text, branch?, replyTo? }` as the session's person, via `miniapp`.
+- The open media route (`/api/media/<id>/file`) refuses a chat's file: an id is not a permission (912-7).
+- `lib/chat/doors.mjs` holds what the doors answer, tested without Next by `doors.test.mjs`; `lib/chat/server.ts` — the server's executor
+  and the file response.
+
 ## Cost and proof (968-A2, 2026-12-14)
 
 No build cost: plain modules, no page, nothing cached. Measured on a database file (`bench:chat`): a page of a chat holding 100 000

@@ -2,6 +2,8 @@ import { dataUrl as nodeDataUrl, isRemoteData } from "@/lib/microservices/urls"
 // @api stream one stored media file to the visitor
 import { storeHeaders } from "@/lib/fractera/data-service"
 import { db } from "@/lib/db"
+import { chatSql } from "@/lib/chat/server"
+import { isChatFile } from "@/lib/chat/store.mjs"
 import { NextRequest, NextResponse } from "next/server"
 
 const DATA_URL    = nodeDataUrl() ?? ""
@@ -25,7 +27,8 @@ export async function GET(
   // (`tg/api/artifact`), never by this open route, whoever holds its id. A database that does not answer refuses too (never fail open).
   try {
     const held = await db.prepare("SELECT 1 AS held FROM tg_artifact_media WHERE media = ?").all(id)
-    if (held.length) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } })
+    // 968-A3: a file of a conversation is the person's too — only the chat's locked doors (`tg/api/chat/file`, `api/chat/file`) show it.
+    if (held.length || (await isChatFile(chatSql, id))) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } })
   } catch {
     return new NextResponse(null, { status: 503, headers: { "Cache-Control": "no-store" } })
   }

@@ -336,6 +336,8 @@
             "/[lang]/tg/api/context",
             "/[lang]/tg/api/items",
             "/[lang]/tg/api/artifact",
+            "/[lang]/tg/api/chat",
+            "/api/chat",
             "/[lang]/tg/api/level",
             "/[lang]/tg/api/next",
             "/[lang]/tg/api/keys",
