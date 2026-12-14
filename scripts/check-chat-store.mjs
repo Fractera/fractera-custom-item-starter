@@ -1,0 +1,70 @@
+// check-chat-store — every conversation of this element is a chat of the AI SDK's model, kept through ONE door (node step 968-A1).
+//
+// Why: the law of both instructions, «Every conversation is a chat of the AI SDK's model, and `lib/chat/store.mjs` is its only door».
+// The owner of the node, 2026-12-14, Telegram 1096: «изначально в самом начале … зафиксируем требования работать именно в таком
+// формате». A second message store works perfectly on the day it is born; the loss shows only later — a feed that misses half the
+// talk, files nobody deletes, an executor whose memory has no matter. So the build refuses it the moment it appears.
+//
+// Three rules, over the tracked and the new files of lib, app, _tools, scripts, components, services:
+//   1. only `lib/chat/store.mjs` writes the chat tables (INSERT, REPLACE, UPDATE, DELETE on chat_chats, chat_messages, chat_files);
+//   2. only `lib/chat/tables.mjs` declares, alters or drops them;
+//   3. no other file declares a table named for talk (message, chat, conversation, dialog, transcript) — a second message store.
+//      A name in KNOWN is an exception said aloud, with the step that removes it.
+// Proven by breaking: `node scripts/check-chat-store.test.mjs`. `--root <dir>` checks another tree (the test runs it on planted copies).
+
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const args = process.argv.slice(2)
+const rootAt = args.indexOf('--root')
+const ROOT = rootAt >= 0 ? args[rootAt + 1] : process.cwd()
+const DIRS = ['lib', 'app', '_tools', 'scripts', 'components', 'services']
+const STORE = 'lib/chat/store.mjs'
+const TABLES_FILE = 'lib/chat/tables.mjs'
+const SELF = ['scripts/check-chat-store.mjs', 'scripts/check-chat-store.test.mjs']
+const CHAT = '(chat_chats|chat_messages|chat_files)'
+const Q = '["`\\[]?'
+const WRITE = new RegExp(`\\b(?:INSERT\\s+(?:OR\\s+\\w+\\s+)?INTO|REPLACE\\s+INTO|UPDATE(?:\\s+OR\\s+\\w+)?|DELETE\\s+FROM)\\s+${Q}${CHAT}\\b`, 'gi')
+const DDL = new RegExp(`\\b(?:CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?TABLE(?:\\s+IF\\s+NOT\\s+EXISTS)?|ALTER\\s+TABLE|DROP\\s+TABLE(?:\\s+IF\\s+EXISTS)?)\\s+${Q}${CHAT}\\b`, 'gi')
+const ANY_TABLE = new RegExp(`\\bCREATE\\s+(?:TEMP(?:ORARY)?\\s+|VIRTUAL\\s+)?TABLE(?:\\s+IF\\s+NOT\\s+EXISTS)?\\s+${Q}([A-Za-z_]\\w*)`, 'gi')
+const TALK = /message|chat|conversation|dialog|transcript/i
+// Exceptions said aloud — each bound to its one file, with the step that removes it.
+const KNOWN = {
+  tgdesk_messages: { file: 'lib/db/index.ts', why: 'the Telegram Desk sample; 968-A2 moves its talk into the chat store' },
+}
+
+const problems = []
+let files = []
+try {
+  files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', ...DIRS], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').filter((f) => /\.((c|m)?(j|t)sx?|sql)$/.test(f))
+} catch {
+  problems.push('git ls-files failed — the guard cannot see the tree')
+}
+
+const lineOf = (src, at) => src.slice(0, at).split('\n').length
+for (const f of new Set(files)) {
+  const full = join(ROOT, f)
+  if (SELF.includes(f) || !existsSync(full)) continue
+  const src = readFileSync(full, 'utf8')
+  if (f !== STORE) {
+    for (const m of src.matchAll(WRITE)) problems.push(`${f}:${lineOf(src, m.index)}: writes ${m[1]} outside ${STORE} — save through its functions, never a second writer`)
+  }
+  if (f !== TABLES_FILE) {
+    for (const m of src.matchAll(DDL)) problems.push(`${f}:${lineOf(src, m.index)}: declares or changes ${m[1]} outside ${TABLES_FILE} — the chat tables have one declaration`)
+    for (const m of src.matchAll(ANY_TABLE)) {
+      const name = m[1]
+      if (!TALK.test(name) || /^chat_(chats|messages|files)$/i.test(name) || KNOWN[name]?.file === f) continue
+      problems.push(`${f}:${lineOf(src, m.index)}: a table for talk «${name}» — a second message store; keep the talk as a chat through ${STORE}`)
+    }
+  }
+}
+
+if (problems.length) {
+  for (const p of problems) console.error(`  ✗ ${p}`)
+  console.error(`===CHAT_STORE_FAILED=== ${problems.length}`)
+  process.exit(1)
+}
+const writer = existsSync(join(ROOT, STORE)) ? `written only by ${STORE}` : `not written anywhere (${STORE} is not born yet)`
+console.log(`===CHAT_STORE_OK=== ${files.length} files: the chat tables ${writer}, no second message store; exceptions said aloud: ${Object.keys(KNOWN).join(', ') || 'none'}`)

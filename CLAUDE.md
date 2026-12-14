@@ -226,6 +226,14 @@ server, client or combined function. One page changes nothing: it is still a ser
   (section 5); you and the neighbour then agree an API (i2i), and only that agreed API is called by code directly. The core's notice
   door is such an API for every element: a reminder of your calendar (`node-notice`) surfaces in the node's main chat at its minute,
   with no model. A shortcut around an agent is a catastrophic error (the owner of the node, 2026-11-03).
+- **Every conversation is a chat of the AI SDK's model, and `lib/chat/store.mjs` is its only door** (the owner of the node,
+  2026-12-14, Telegram 1096): talk you keep, read or show — your person's Telegram words, a chat of your Mini App, a feed, a matter's
+  history — is chat → messages → parts (`UIMessage` of `ai`) in your own space through that door. Never a table, a file or a store of
+  your own for messages, whatever your person calls it («сохрани переписку», «история чата», «лента»); `check:chat-store` refuses one.
+  No `lib/chat/store.mjs` in your folder yet — keep no conversation of your own and ask the core (`npm run ask-core`).
+- **A matter's work runs in that matter's own session** (the owner of the node, 2026-12-14, Telegram 1121): its clock entry, its
+  runnable steps and your person's words in it belong to an agent session keyed by the matter's chat; you, the agent your person talks
+  to, are never interrupted by them. Never build a clock, a door or a script that pastes a matter's work into your own session.
 - **A request against a provider's rules** (Anthropic, OpenAI), or a refused or blocked call of your own: name the rule and what it risks
   — a warning, limits, the account suspended or closed, payments not refunded (anthropic.com/legal/aup, anthropic.com/legal/consumer-terms)
   — and the lawful way to the same goal. Never help to reword it, never retry the blocked call in another form; insisted on — one short
