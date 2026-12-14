@@ -690,6 +690,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-soon.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx",
         "components/agent-kit/client/claude-subscription.client.tsx",
@@ -1014,6 +1015,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-github/github.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-keys/keys.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/index.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/rows.ts",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/screens.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-apps/index.tsx",
@@ -1060,6 +1062,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-geo/geo.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/index.tsx"
       ]
     },
@@ -1143,6 +1146,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx",
         "components/ai-elements/confirmation.tsx"
       ]
@@ -1285,6 +1289,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/index.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-chat.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx",
@@ -1596,6 +1601,7 @@
       },
       "usedBy": [
         "app/[lang]/(protectedLayer)/admin/_components/design-editors/design-brief.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx"
       ]
@@ -2233,6 +2239,7 @@
         "_tools/voice-input/client/voice-input.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_components/design-editors/design-brief.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-site-settings/field-row.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
         "components/form/voice-control.client.tsx",
         "components/request/pre-step-request.client.tsx"
       ]

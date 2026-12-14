@@ -5,12 +5,15 @@
 // whole): pictures at the bubble's width, the person's bubble on the card colour (the mock's finding: `bg-secondary` melted into the
 // Mini App's grey page). Read only: the law (CLAUDE.md §3) forbids a new path that pastes a matter's words into the face, so the input
 // comes with the matter's executor (968-B3); until then the person writes through «Перейти в чат».
+// 968-D2: the branches — the trunk's own talk with its tiles, a branch's own talk with its head and its sub-branches (matter-branches).
 // 🔒 A file part's `storage:<id>` never reaches the browser: its picture is read at the part's address through `tg/api/chat/file`.
 
 import { useCallback, useEffect, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
 import type { ChatAttachment, ChatMessage } from "@/_tools/chat/types/chat"
+import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Button } from "@/components/ui/button"
+import { TgBranchHead, TgBranchTiles, TgClosedNotice, useBranchHash, useBranchState, type Here, type Tile } from "./matter-branches.client"
 import type { TreeUi } from "./ui.i18n"
 
 type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string }
@@ -41,7 +44,8 @@ export function toChatMessage(m: Stored, lang: string, ui: TreeUi["chat"]): Chat
   const at = m.metadata?.at
   return {
     id: m.id,
-    from: m.role === "user" ? "user" : "assistant",
+    // the person on the right; every other voice — the agent, a party relayed by it (Вася), the clock — on the left (the mock r2)
+    from: m.metadata?.author?.startsWith("person:") ? "user" : "assistant",
     text: m.parts.filter((p) => p.type === "text" && p.text).map((p) => p.text).join("\n") || null,
     who: whoOf(m.metadata?.author, ui.who) || null,
     at: at ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(at)) : null,
@@ -49,35 +53,48 @@ export function toChatMessage(m: Stored, lang: string, ui: TreeUi["chat"]): Chat
   }
 }
 
-export function TgMatterChat({ lang, chat, ui, onState }: {
-  lang: string; chat: string; ui: TreeUi["chat"]; onState: (s: MatterChatState) => void
+export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState }: {
+  lang: string; chat: string; matter: string; ui: TreeUi["chat"]; dialogUi: AppDialogUi; onState: (s: MatterChatState) => void
 }) {
+  const branch = useBranchHash()
   const [rows, setRows] = useState<Stored[]>([])
   const [more, setMore] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [tiles, setTiles] = useState<Tile[]>([])
+  const [here, setHere] = useState<Here | null>(null)
+  const [tick, setTick] = useState(0)
 
+  // 968-D2: the trunk's own talk on the matter's level, a branch's own talk inside it (its sub-branches are tiles, never mixed in)
   const page = useCallback(async (before?: string): Promise<Page | null> => {
     const q = new URLSearchParams({ chat, limit: String(PAGE) })
+    if (branch) q.set("branch", branch)
+    else q.set("trunk", "1")
     if (before) q.set("before", before)
     const r = await fetch(`/${lang}/tg/api/chat?${q}`, { cache: "no-store" }).catch(() => null)
     if (!r) return null
     if (r.status === 404) return { ok: true, messages: [], before: false }
     return r.ok ? ((await r.json()) as Page) : null
-  }, [lang, chat])
+  }, [lang, chat, branch])
 
   useEffect(() => {
     let live = true
     onState("loading")
-    void page().then((p) => {
+    const q = new URLSearchParams({ chat, tiles: "1", parent: branch ?? "" })
+    void Promise.all([
+      page(),
+      fetch(`/${lang}/tg/api/chat?${q}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as Promise<{ tiles?: Tile[]; here?: Here | null } | null>,
+    ]).then(([p, t]) => {
       if (!live) return
       if (!p?.ok) { onState("failed"); return }
       const list = p.messages ?? []
       setRows(list)
       setMore(Boolean(p.before))
-      onState(list.length ? "ready" : "empty")
+      setTiles(t?.tiles ?? [])
+      setHere(t?.here ?? null)
+      onState(list.length || t?.tiles?.length || t?.here ? "ready" : "empty")
     })
     return () => { live = false }
-  }, [page, onState])
+  }, [page, onState, lang, chat, branch, tick])
 
   const earlier = useCallback(async () => {
     if (!rows.length) return
@@ -89,19 +106,27 @@ export function TgMatterChat({ lang, chat, ui, onState }: {
     setMore(Boolean(p.before))
   }, [rows, page])
 
-  if (!rows.length) return null
+  const state = useBranchState({ lang, chat, ui: ui.branch, dialogUi, onDone: () => setTick((n) => n + 1) })
+  if (!rows.length && !tiles.length && !here) return null
   return (
-    // the page scrolls, not a box inside it (the mock r1): ten messages read top to bottom, the newest last, «Шаги» under them
-    <Chat
-      messages={rows.map((m) => toChatMessage(m, lang, ui))}
-      photos="large"
-      top={more ? (
-        <Button className="self-center" data-block="tg-matter-chat-earlier" disabled={busy} onClick={() => void earlier()} size="sm" type="button" variant="outline">
-          {busy ? ui.loading : ui.earlier}
-        </Button>
-      ) : null}
-      ui={ui}
-      userClassName="group-[.is-user]:bg-[var(--tg-card)]"
-    />
+    <div className="flex flex-col gap-4" data-block="tg-matter-chat" data-tg-branch={branch ?? ""}>
+      {here ? <TgBranchHead here={here} lang={lang} matter={matter} onClose={() => state.ask(here)} ui={ui.branch} /> : null}
+      {here?.state === "closed" ? <TgClosedNotice busy={state.busy} here={here} lang={lang} onReopen={() => void state.reopen(here)} ui={ui.branch} /> : null}
+      {state.error && here?.state === "closed" ? <p className="text-[length:var(--fs-small)] text-destructive" data-block="tg-branch-failed">{state.error}</p> : null}
+      {/* the page scrolls, not a box inside it (the mock r1): ten messages read top to bottom, the newest last, the tiles under them */}
+      <Chat
+        bottom={<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />}
+        messages={rows.map((m) => toChatMessage(m, lang, ui))}
+        photos="large"
+        top={more ? (
+          <Button className="self-center" data-block="tg-matter-chat-earlier" disabled={busy} onClick={() => void earlier()} size="sm" type="button" variant="outline">
+            {busy ? ui.loading : ui.earlier}
+          </Button>
+        ) : null}
+        ui={ui}
+        userClassName="group-[.is-user]:bg-[var(--tg-card)]"
+      />
+      {state.dialog}
+    </div>
   )
 }

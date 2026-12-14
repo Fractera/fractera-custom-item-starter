@@ -64,6 +64,12 @@ export type TreeUi = {
     emptyTitle: string; emptyNote: string; placeholder: string; send: string; attach: string; place: string; event: string; forwarded: string
     earlier: string; loading: string; failed: string; steps: string
     who: { you: string; agent: string; executor: string; clock: string; node: string; party: string }
+    /** 968-D2 — branches (Roma 1151, the mock round 2) */
+    branch: {
+      tiles: string; variants: string; active: string; closedOn: string; closedHint: string; closedPlain: string; trunk: string
+      close: string; reopen: string; notice: string; noticePlain: string; reasonTitle: string; reasonLabel: string; reasonHint: string
+      confirm: string; failed: string
+    }
   }
   /** 912-7: an artifact's page — the file's result drawn by its tool */
   artifact: {
@@ -229,6 +235,14 @@ const en: ProjectsUi = {
       forwarded: "Forwarded from", earlier: "Show earlier", loading: "Loading…", failed: "The talk did not load. Pull down to try again.",
       steps: "Steps",
       who: { you: "You", agent: "Agent", executor: "Executor", clock: "Reminder", node: "Node", party: "{name} · via the agent" },
+      branch: {
+        tiles: "Branches · {n}", variants: "Options · {n}", active: "active · {at}", closedOn: "closed {at}", closedHint: "Closed: {reason}",
+        closedPlain: "Closed", trunk: "the matter", close: "Close", reopen: "Open again",
+        notice: "Branch closed on {at}: {reason}. The talk is kept; nobody can write here until the branch is opened again.",
+        noticePlain: "Branch closed on {at}. The talk is kept; nobody can write here until the branch is opened again.",
+        reasonTitle: "Close the branch", reasonLabel: "Why", reasonHint: "In your own words — it stays in the matter", confirm: "Close the branch",
+        failed: "It did not work. Try again in a minute.",
+      },
     },
     artifact: {
       loading: "Loading the artifact",
@@ -360,6 +374,14 @@ const ru: ProjectsUi = {
       forwarded: "Переслано от", earlier: "Показать раньше", loading: "Загружаю…", failed: "Переписка не загрузилась. Потяните вниз, чтобы повторить.",
       steps: "Шаги",
       who: { you: "Вы", agent: "Агент", executor: "Исполнитель", clock: "Напоминание", node: "Узел", party: "{name} · через агента" },
+      branch: {
+        tiles: "Ветки · {n}", variants: "Варианты · {n}", active: "активна · {at}", closedOn: "закрыта {at}", closedHint: "Закрыта: {reason}",
+        closedPlain: "Закрыта", trunk: "дело", close: "Закрыть", reopen: "Открыть снова",
+        notice: "Ветка закрыта {at}: {reason}. Переписка сохранена, писать сюда нельзя, пока ветку не откроют снова.",
+        noticePlain: "Ветка закрыта {at}. Переписка сохранена, писать сюда нельзя, пока ветку не откроют снова.",
+        reasonTitle: "Закрыть ветку", reasonLabel: "Почему", reasonHint: "Своими словами — это останется в деле", confirm: "Закрыть ветку",
+        failed: "Не получилось. Попробуйте через минуту.",
+      },
     },
     artifact: {
       loading: "Загружаю артефакт",

@@ -36,6 +36,7 @@ import { useNextContact } from "./next.client"
 import { TgNumbers } from "./numbers.client"
 import { TgMarkPlace, TgStepMap } from "./step-place.client"
 import { TgMatterChat, type MatterChatState } from "./matter-chat.client"
+import { useBranchHash } from "./matter-branches.client"
 import type { TreeUi } from "./ui.i18n"
 
 type Data = { numbers: Numbers; file: TreeFile; artifacts: TreeArtifact[]; steps: TreeStep[] }
@@ -119,6 +120,8 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
   const reload = useCallback(() => { load() }, [load])
   const contact = useNextContact({ file: data?.file.id ?? null, lang, ui: ui.contact, dialogUi, onDone: reload })
   const [talk, setTalk] = useState<MatterChatState>("loading")
+  // 968-D2: inside a branch the screen is that branch's talk alone — the matter's steps belong to the matter's own level
+  const inBranch = useBranchHash() !== null
 
   const steps = (
     <>
@@ -145,8 +148,8 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
 
   return (
     <div className="flex flex-col gap-5" data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"} data-tg-talk={talk}>
-      <TgMatterChat chat={thread} lang={lang} onState={setTalk} ui={ui.chat} />
-      {talk === "ready" ? (
+      <TgMatterChat chat={thread} dialogUi={dialogUi} lang={lang} matter={data?.file.title ?? ""} onState={setTalk} ui={ui.chat} />
+      {inBranch ? null : talk === "ready" ? (
         <Collapsible className="flex flex-col gap-3" data-block="tg-file-steps">
           <CollapsibleTrigger asChild>
             <Button className={`${BIG} group`} data-tg-steps={String(data?.steps.length ?? 0)} variant="secondary">

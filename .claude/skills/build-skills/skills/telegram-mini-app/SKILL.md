@@ -253,6 +253,21 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   locked door shows them (`tg/api/artifact`), the open media route refuses them. Proofs: `npm run test:artifacts`; the page seen with
   `npm run eyes -- <its address> --telegram`.
 
+## 3b-5. A matter's chat and its branches (node step 968; the owner of the node, Telegram 1121, 1149, 1151: «чат дела — его единственный источник правды»)
+
+A matter's screen IS its chat: the talk kept in your chat store (`lib/chat/store.mjs`) on top, ten at a time; the steps fold under
+«Шаги» until they move into the chat too. When a matter talks to several outside people or weighs several options — two masters, «завтра
+за 30 $» against «через месяц за 5 $» — each is a BRANCH, at any depth, and its state is said in the chat itself:
+- a party appears or an option opens → `npm run chat -- branch open --chat <matter id> --title "<Вася · мастер>" --party Вася
+  [--parent <branch>] --text "<what you tell your person>"` (prints the branch id); a party's words go in with `npm run chat -- save
+  --chat <matter id> --via relay --author party:<name> --branch <id> --text "<their words>"`;
+- your person says a branch is over — «с Петей больше не общаемся», «дорого, не берём» — close it the same turn, the reason in THEIR words:
+  `npm run chat -- branch close --chat <matter id> --branch <id> --reason "<their words>" --text "<one line for them>"`; a question about a
+  branch («а что говорил Петя?») closes nothing; they want it back — `branch reopen`;
+- `npm run chat -- branches --chat <matter id> [--parent <branch>]` shows a level as your person sees it (state, date, reason, the last
+  line). In the Mini App they close with «Закрыть» (a reason asked in the window) and reopen with «Открыть снова» — their own messages.
+Never a table, a status column or a file of your own for branches: the index `chat_branches` is rebuilt from the chat's parts.
+
 ## 3c. The core's facts and the chat (node step 821)
 
 - **The agent card** (home) and **the bot** («Telegram-боты», `only="bot"`) — the island `tg/_components/tg-agent.client.tsx` asks
