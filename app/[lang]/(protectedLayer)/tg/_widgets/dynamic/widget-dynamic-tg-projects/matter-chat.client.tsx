@@ -91,8 +91,8 @@ export function TgMatterChat({ lang, chat, ui, onState }: {
 
   if (!rows.length) return null
   return (
+    // the page scrolls, not a box inside it (the mock r1): ten messages read top to bottom, the newest last, «Шаги» under them
     <Chat
-      className="max-h-[70vh]"
       messages={rows.map((m) => toChatMessage(m, lang, ui))}
       photos="large"
       top={more ? (
@@ -101,7 +101,7 @@ export function TgMatterChat({ lang, chat, ui, onState }: {
         </Button>
       ) : null}
       ui={ui}
-      userClassName="bg-[var(--tg-card)]"
+      userClassName="group-[.is-user]:bg-[var(--tg-card)]"
     />
   )
 }
