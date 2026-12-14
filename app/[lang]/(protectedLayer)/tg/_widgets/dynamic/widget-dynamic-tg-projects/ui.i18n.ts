@@ -59,6 +59,12 @@ export type TreeUi = {
   next: string
   artifacts: string
   noArtifacts: string
+  /** 968-B1: the matter's chat on top of its screen — the core's chat tool's words plus ours */
+  chat: {
+    emptyTitle: string; emptyNote: string; placeholder: string; send: string; attach: string; place: string; event: string; forwarded: string
+    earlier: string; loading: string; failed: string; steps: string
+    who: { you: string; agent: string; executor: string; clock: string; node: string; party: string }
+  }
   /** 912-7: an artifact's page — the file's result drawn by its tool */
   artifact: {
     loading: string
@@ -218,6 +224,12 @@ const en: ProjectsUi = {
     next: "Next",
     artifacts: "Artifacts",
     noArtifacts: "No artifacts yet — the dialog is below.",
+    chat: {
+      emptyTitle: "No talk kept yet", emptyNote: "", placeholder: "", send: "Send", attach: "Photo or file", place: "Place", event: "Event",
+      forwarded: "Forwarded from", earlier: "Show earlier", loading: "Loading…", failed: "The talk did not load. Pull down to try again.",
+      steps: "Steps",
+      who: { you: "You", agent: "Agent", executor: "Executor", clock: "Reminder", node: "Node", party: "{name} · via the agent" },
+    },
     artifact: {
       loading: "Loading the artifact",
       failed: "The artifact did not load. Open it again — your data is safe.",
@@ -343,6 +355,12 @@ const ru: ProjectsUi = {
     next: "Дальше",
     artifacts: "Артефакты",
     noArtifacts: "Артефактов пока нет — ниже диалог.",
+    chat: {
+      emptyTitle: "Переписки пока нет", emptyNote: "", placeholder: "", send: "Отправить", attach: "Фото или файл", place: "Место", event: "Событие",
+      forwarded: "Переслано от", earlier: "Показать раньше", loading: "Загружаю…", failed: "Переписка не загрузилась. Потяните вниз, чтобы повторить.",
+      steps: "Шаги",
+      who: { you: "Вы", agent: "Агент", executor: "Исполнитель", clock: "Напоминание", node: "Узел", party: "{name} · через агента" },
+    },
     artifact: {
       loading: "Загружаю артефакт",
       failed: "Артефакт не загрузился. Откройте его снова — данные на месте.",

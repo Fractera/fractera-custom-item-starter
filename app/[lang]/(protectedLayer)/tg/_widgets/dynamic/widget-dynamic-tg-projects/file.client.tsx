@@ -13,6 +13,9 @@
 // 917-8 (the card Roma approved, Telegram 4004, its look asked again in 4056): that card carries the mock's two buttons — «Другое время»
 // and «Не напоминать» (next.client.tsx); the way to the chat stays at the bottom of every opened step (3650). 918: a matter whose next
 // contact is a PLACE shows the timeline's third face — «когда будешь рядом» with the place and its circle (tool 1.4.0).
+// 968-B1 (Roma 1151, the mock 1156): the matter's screen IS its chat — the talk kept in the element's chat store stands on top; the
+// numbers, «Артефакты» and the timeline fold under «Шаги · N» until 968-G3 puts the steps into the chat itself. A matter with no kept
+// talk shows this screen as before, never an empty chat.
 
 import Link from "next/link"
 import { ChevronDown, ChevronRight, FileText } from "lucide-react"
@@ -32,6 +35,7 @@ import { far } from "@/lib/projects/geo.mjs"
 import { useNextContact } from "./next.client"
 import { TgNumbers } from "./numbers.client"
 import { TgMarkPlace, TgStepMap } from "./step-place.client"
+import { TgMatterChat, type MatterChatState } from "./matter-chat.client"
 import type { TreeUi } from "./ui.i18n"
 
 type Data = { numbers: Numbers; file: TreeFile; artifacts: TreeArtifact[]; steps: TreeStep[] }
@@ -114,9 +118,10 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
   // 917-8: the next contact's «Другое время» and «Не напоминать»; a press that worked reloads the matter
   const reload = useCallback(() => { load() }, [load])
   const contact = useNextContact({ file: data?.file.id ?? null, lang, ui: ui.contact, dialogUi, onDone: reload })
+  const [talk, setTalk] = useState<MatterChatState>("loading")
 
-  return (
-    <div className="flex flex-col gap-5" data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"}>
+  const steps = (
+    <>
       <TgNumbers numbers={data?.numbers ?? null} ui={ui.numbers} />
       <Artifacts href={href} lang={lang} list={data ? data.artifacts : null} ui={ui} />
       {failed ? <Alert data-block="tg-file-failed"><AlertDescription>{ui.failed}</AlertDescription></Alert> : null}
@@ -135,6 +140,24 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
           ui={timeline}
         />
       )}
+    </>
+  )
+
+  return (
+    <div className="flex flex-col gap-5" data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"} data-tg-talk={talk}>
+      <TgMatterChat chat={thread} lang={lang} onState={setTalk} ui={ui.chat} />
+      {talk === "ready" ? (
+        <Collapsible className="flex flex-col gap-3" data-block="tg-file-steps">
+          <CollapsibleTrigger asChild>
+            <Button className={`${BIG} group`} data-tg-steps={String(data?.steps.length ?? 0)} variant="secondary">
+              {ui.chat.steps}
+              <Badge className="ml-auto tabular-nums" data-block="tg-file-steps-count" variant="outline">{data?.steps.length ?? "…"}</Badge>
+              <ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="flex flex-col gap-5" data-block="tg-file-steps-body">{steps}</CollapsibleContent>
+        </Collapsible>
+      ) : talk === "loading" ? null : steps}
       {contact.dialog}
     </div>
   )
