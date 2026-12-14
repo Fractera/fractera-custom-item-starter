@@ -1,0 +1,52 @@
+# lib/chat — every conversation of this element, as a chat of the AI SDK's model
+
+The law of both instructions (node step 968; the owner of the node, 2026-12-14, Telegram 1096): talk this element keeps, reads or
+shows — Telegram words, a chat of its Mini App, a feed, a matter's history — is **chat → messages → parts** (`UIMessage` of `ai`) in
+its own database, and `store.mjs` is its only door. `npm run check:chat-store` (in prebuild) refuses a second writer of the chat
+tables, a second declaration, a new table named for talk and a lost column of the format.
+
+## Files
+
+- `tables.mjs` — `CHAT_TABLES` (put into the server's SCHEMA by `lib/db/index.ts`) and `ensureChatTables(sql)` for a script.
+- `store.mjs` — the door. Every function takes the executor `sql(text, params) → rows`: the server's or a script's
+  (`lib/projects/store.mjs` → `sqlFor(root)`); one statement per call (the data door has no transaction).
+- `store.test.mjs` — the samples (`npm run test:chat`, in prebuild). `store.bench.mjs` — the measurement (`npm run bench:chat`, by hand).
+
+## Use
+
+```js
+import { saveMessage, loadChat, storageUrl } from '@/lib/chat/store.mjs'
+// a matter's chat id is the matter's id (tg_nodes.id); talk with no matter goes to 'general'
+await saveMessage(sql, matterId, {
+  role: 'user',
+  parts: [{ type: 'text', text: 'фото шкафа' }, { type: 'file', mediaType: 'image/jpeg', url: storageUrl(storageId) }],
+  metadata: { via: 'telegram', author: `person:${telegramUserId}`, tg: { chat, msg }, at: date * 1000 },
+}) // → { id, chatId, stored } — stored: false is a Telegram message kept before (drop a file uploaded again)
+const { messages, before, after } = await loadChat(sql, matterId, { around: messageId, limit: 10 })
+```
+
+- `metadata`: `at` (ms, default now) · `via` — telegram, miniapp, terminal, clock, node, import · `author` — `person:<id>`, `agent`
+  (the agent your person talks to), `executor` (a matter's own session), `clock`, `node`, `party:<name>` (an outside person an agent
+  relays) · `branch` (the id of a branch's event in the matter) · `tg: { chat, msg }` · `replyTo` · anything else is kept as it is.
+- A file lives in «Хранилище»; its part holds `storage:<id>` (`storageUrl`). The browser gets it only through the element's door with
+  an access check (`fileAt(sql, messageId, idx)` gives the storage id and the chat) — the open media route serves anyone with the id.
+- `loadChat(sql, chat, { before | after | around: messageId, branch, limit })` pages by the pair (at, id), oldest first; `branch` —
+  an id, or `null` for the trunk.
+- `saveChat` (title, the executor's `sessionId`, `tgThread`), `getChat` / `listChats` (`last_at` = the newest message),
+  `chatOfTelegram(chat, msg)`, `moveMessages(ids, toChat)`, `reindexFiles(messageId)`.
+- Deletion takes what belongs only to what is deleted: `deleteMessage`, `deleteChat`, `deleteByAuthor` — each with
+  `{ dropFile(storageId) }`, called BEFORE the rows go, so a failure leaves rows to retry and never a file behind.
+
+## Cost and proof (968-A2, 2026-12-14)
+
+No build cost: plain modules, no page, nothing cached. Measured on a database file (`bench:chat`): a page of a chat holding 100 000
+messages beside a neighbour of 100 000 — p95 0.23–0.42 ms (latest, before, after, around, the trunk), through the index
+`chat_messages_page`; 8 writers × 100 messages at once — 800 rows, each writer's order kept, 0.33 ms a message with the AI SDK's check.
+Reading the node's diary for the same feed took 165–175 ms. Through the data element each statement adds its loopback call.
+
+## Source
+
+The shape is Vercel Chat's (github.com/vercel/chatbot, Apache-2.0): `Message_v2` — parts as JSON beside the message row — save, get
+and delete by chat, the `limit + 1 → more` page. No file of it is copied: its Postgres, Drizzle and Blob do not fit this element's
+database; the store is written for SQLite and the data door. Ours: the (at, id) cursor (its time-only cursor skips messages that
+share a moment — T-A2b shows it), the Telegram key, the file index and the closed list of authors.

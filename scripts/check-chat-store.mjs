@@ -9,12 +9,16 @@
 //   1. only `lib/chat/store.mjs` writes the chat tables (INSERT, REPLACE, UPDATE, DELETE on chat_chats, chat_messages, chat_files);
 //   2. only `lib/chat/tables.mjs` declares, alters or drops them;
 //   3. no other file declares a table named for talk (message, chat, conversation, dialog, transcript) — a second message store.
-//      A name in KNOWN is an exception said aloud, with the step that removes it.
+//      A name in KNOWN is an exception said aloud, with the step that removes it;
+//   4. once `lib/chat/tables.mjs` is born (968-A2): its tables keep every column of SHAPE — the format stands on them; an element's
+//      extra column is fine — and the server's SCHEMA (`lib/db/index.ts`) runs them.
 // Proven by breaking: `node scripts/check-chat-store.test.mjs`. `--root <dir>` checks another tree (the test runs it on planted copies).
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 const args = process.argv.slice(2)
 const rootAt = args.indexOf('--root')
@@ -23,6 +27,8 @@ const DIRS = ['lib', 'app', '_tools', 'scripts', 'components', 'services']
 const STORE = 'lib/chat/store.mjs'
 const TABLES_FILE = 'lib/chat/tables.mjs'
 const SELF = ['scripts/check-chat-store.mjs', 'scripts/check-chat-store.test.mjs']
+// The store's own samples write past it on purpose — the test breaks the file index to rebuild it, the bench fills 200 000 rows.
+const SAMPLES = ['lib/chat/store.test.mjs', 'lib/chat/store.bench.mjs']
 const CHAT = '(chat_chats|chat_messages|chat_files)'
 const Q = '["`\\[]?'
 const WRITE = new RegExp(`\\b(?:INSERT\\s+(?:OR\\s+\\w+\\s+)?INTO|REPLACE\\s+INTO|UPDATE(?:\\s+OR\\s+\\w+)?|DELETE\\s+FROM)\\s+${Q}${CHAT}\\b`, 'gi')
@@ -30,8 +36,14 @@ const DDL = new RegExp(`\\b(?:CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?TABLE(?:\\s+IF\\s
 const ANY_TABLE = new RegExp(`\\bCREATE\\s+(?:TEMP(?:ORARY)?\\s+|VIRTUAL\\s+)?TABLE(?:\\s+IF\\s+NOT\\s+EXISTS)?\\s+${Q}([A-Za-z_]\\w*)`, 'gi')
 const TALK = /message|chat|conversation|dialog|transcript/i
 // Exceptions said aloud — each bound to its one file, with the step that removes it.
-const KNOWN = {
-  tgdesk_messages: { file: 'lib/db/index.ts', why: 'the Telegram Desk sample; 968-A2 moves its talk into the chat store' },
+// None today: the Telegram Desk sample's own tgdesk_messages moved into the chat store in 968-A2.
+const KNOWN = {}
+
+// The columns the chat format stands on — pinned HERE, apart from the declaration, so a column is never lost by one edit.
+const SHAPE = {
+  chat_chats: ['id', 'title', 'created_at', 'session_id', 'tg_thread'],
+  chat_messages: ['id', 'chat_id', 'branch', 'role', 'at', 'via', 'author', 'tg_chat', 'tg_msg', 'reply_to', 'parts', 'text', 'metadata'],
+  chat_files: ['message_id', 'idx', 'storage_id', 'media_type', 'filename'],
 }
 
 const problems = []
@@ -48,7 +60,7 @@ for (const f of new Set(files)) {
   const full = join(ROOT, f)
   if (SELF.includes(f) || !existsSync(full)) continue
   const src = readFileSync(full, 'utf8')
-  if (f !== STORE) {
+  if (f !== STORE && !SAMPLES.includes(f)) {
     for (const m of src.matchAll(WRITE)) problems.push(`${f}:${lineOf(src, m.index)}: writes ${m[1]} outside ${STORE} — save through its functions, never a second writer`)
   }
   if (f !== TABLES_FILE) {
@@ -59,6 +71,26 @@ for (const f of new Set(files)) {
       problems.push(`${f}:${lineOf(src, m.index)}: a table for talk «${name}» — a second message store; keep the talk as a chat through ${STORE}`)
     }
   }
+}
+
+const tablesAt = join(ROOT, TABLES_FILE)
+if (existsSync(tablesAt)) {
+  try {
+    const { CHAT_TABLES } = await import(pathToFileURL(tablesAt).href)
+    const db = new (createRequire(import.meta.url)('better-sqlite3'))(':memory:')
+    db.exec(CHAT_TABLES)
+    for (const [table, columns] of Object.entries(SHAPE)) {
+      const have = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name))
+      const lost = columns.filter((c) => !have.has(c))
+      if (!have.size) problems.push(`${TABLES_FILE}: ${table} is not declared — the chat format needs it`)
+      else if (lost.length) problems.push(`${TABLES_FILE}: ${table} lost ${lost.join(', ')} — the chat format stands on them`)
+    }
+    db.close()
+  } catch (e) {
+    problems.push(`${TABLES_FILE}: its CHAT_TABLES do not run — ${String(e?.message ?? e).split('\n')[0].slice(0, 200)}`)
+  }
+  const schema = join(ROOT, 'lib/db/index.ts')
+  if (existsSync(schema) && !readFileSync(schema, 'utf8').includes('${CHAT_TABLES}')) problems.push('lib/db/index.ts: its SCHEMA does not run ${CHAT_TABLES} — the server would never create the chat tables')
 }
 
 if (problems.length) {

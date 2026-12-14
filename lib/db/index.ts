@@ -6,6 +6,7 @@ import { join, dirname } from "path"
 import { remoteDb } from "./remote-client"
 import { dataService } from "@/lib/fractera/data-service"
 import { THREAD_TABLES } from "@/lib/projects/threads.mjs"
+import { CHAT_TABLES } from "@/lib/chat/tables.mjs"
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS products (
@@ -90,27 +91,14 @@ const SCHEMA = `
   -- заводит продукт в панели уже на своём сервере. Отступление названо вслух и
   -- живёт ровно до регистрации; зарегистрировал — таблицы переименовываются
   -- шагом, а не молча.
-  CREATE TABLE IF NOT EXISTS tgdesk_messages (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    -- Время В СЕКУНДАХ, целым числом: по нему считают «сколько ушло на встречи»
-    -- и режут периоды. Строка ISO рядом — для человека и для сортировки в
-    -- браузере базы; считать по ней нельзя.
-    at_unix       INTEGER NOT NULL,
-    at            TEXT    NOT NULL,
-    -- in | out. Ответ продукта — такая же строка, иначе история однобока и
-    -- «последние двадцать сообщений» показывают только одну сторону разговора.
-    direction     TEXT    NOT NULL,
-    channel       TEXT    NOT NULL DEFAULT 'telegram',
-    chat_id       TEXT,
-    who           TEXT,
-    -- 🔒 Идентификатор сообщения В КАНАЛЕ. Дверь идемпотентна по нему: служба
-    -- повторит доставку, если приложение не ответило вовремя, и без этого
-    -- ключа один голос лёг бы в базу дважды.
-    external_id   TEXT,
-    -- text | voice — чем это БЫЛО. Расшифрованный голос ниже по потоку
-    -- неотличим от печатного текста, и только здесь видно, что человек говорил.
-    raw_kind      TEXT    NOT NULL DEFAULT 'text',
-    text          TEXT    NOT NULL DEFAULT '',
+  -- 968-A2: САМА ПЕРЕПИСКА образца живёт в хранилище чата — chat_messages, единственная дверь lib/chat/store.mjs
+  -- (закон обеих инструкций; check:chat-store не пропустит вторую таблицу сообщений). Уроки прежней tgdesk_messages
+  -- стоят там: ответ продукта — такое же сообщение (role), иначе история однобока; id сообщения в канале — ключ
+  -- идемпотентности (tg_chat, tg_msg), служба повторит доставку, и один голос не ляжет дважды; время — целое число (at,
+  -- мс), по строке считать нельзя; голос — часть file с записью плюс часть text с расшифровкой, и видно, что человек
+  -- говорил. Здесь — только то, что ПРОДУКТ ПОНЯЛ об одном сообщении, по его id в чате.
+  CREATE TABLE IF NOT EXISTS tgdesk_facts (
+    message_id    TEXT PRIMARY KEY,
     -- Пересказ модели. Пусто — разбор ещё не дошёл или не удался; это законное
     -- состояние, а не признак поломки.
     ai_summary    TEXT,
@@ -138,14 +126,12 @@ const SCHEMA = `
     -- вопрос «что говорила Ковальчук» не находил ничего: имя было в одной,
     -- слова — в другой.
     --
-    -- Здесь лежит НОМЕР ПЕРВОГО сообщения связки. Строки не сливаются: слитые,
+    -- Здесь лежит id ПЕРВОГО сообщения связки (chat_messages.id). Строки не сливаются: слитые,
     -- они потеряли бы возможность найтись по отдельности. Связка — ссылка.
-    bundle        INTEGER,
+    bundle        TEXT,
     created_at    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
   );
-  CREATE UNIQUE INDEX IF NOT EXISTS tgdesk_messages_external ON tgdesk_messages (channel, external_id);
-  CREATE INDEX IF NOT EXISTS tgdesk_messages_time ON tgdesk_messages (at_unix);
-  CREATE INDEX IF NOT EXISTS tgdesk_messages_money ON tgdesk_messages (has_financial, at_unix);
+  CREATE INDEX IF NOT EXISTS tgdesk_facts_money ON tgdesk_facts (has_financial);
 
   -- 🔒 СВЯЗЬ МНОГИЕ-КО-МНОГИМ, А НЕ КОЛОНКИ В ГЛАВНОЙ ТАБЛИЦЕ. Одно сообщение
   -- несёт три фотографии и голос: три записи медиатеки, один вектор, один
@@ -158,7 +144,7 @@ const SCHEMA = `
   -- читают вместе с "kind".
   CREATE TABLE IF NOT EXISTS tgdesk_artifacts (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    message_id INTEGER NOT NULL,
+    message_id TEXT NOT NULL,
     kind       TEXT    NOT NULL,          -- media | vector | rag
     ref        TEXT    NOT NULL,
     note       TEXT,
@@ -173,7 +159,7 @@ const SCHEMA = `
   -- заводить колонку под каждое поле значит менять схему на каждый новый род.
   CREATE TABLE IF NOT EXISTS tgdesk_entries (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    message_id INTEGER NOT NULL,
+    message_id TEXT NOT NULL,
     kind       TEXT    NOT NULL,          -- note | task | receipt | place | idea
     title      TEXT    NOT NULL DEFAULT '',
     payload    TEXT,
@@ -213,7 +199,7 @@ const SCHEMA = `
   -- подтверждённое становится active.
   CREATE TABLE IF NOT EXISTS tgdesk_calendar (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    message_id    INTEGER,
+    message_id    TEXT,
     chat_id       TEXT    NOT NULL,
     -- event — встреча, у неё есть место в дне; reminder — напоминание о деле.
     kind          TEXT    NOT NULL DEFAULT 'reminder',
@@ -366,7 +352,11 @@ const SCHEMA = `
 
   -- 912-2: the chats of the Mini App's Projects — threads, their events and the graph mirror's state. Declared once in
   -- lib/projects/threads.mjs (the only writer) and run by both executors: this schema and the agent's command, which may write first.
-${THREAD_TABLES}`
+${THREAD_TABLES}
+
+  -- 968-A2: every conversation of this element — chat → messages → parts of the AI SDK. Declared once in lib/chat/tables.mjs; the only
+  -- writer is lib/chat/store.mjs (the law of both instructions; check:chat-store).
+${CHAT_TABLES}`
 
 // The architecture three streams (projects / pages / endpoints) and their tasks
 // moved fully to the filesystem (README.md per entity, step 108) — these tables
@@ -678,11 +668,8 @@ const LATE_COLUMNS = [
   `ALTER TABLE products ADD COLUMN description  TEXT`,
   `ALTER TABLE products ADD COLUMN i18n         TEXT`,
   `ALTER TABLE development_steps ADD COLUMN kind TEXT NOT NULL DEFAULT 'work'`,
-  `ALTER TABLE tgdesk_messages ADD COLUMN happened_unix INTEGER`,
-  `ALTER TABLE tgdesk_messages ADD COLUMN notes TEXT`,
   `ALTER TABLE tgdesk_entries ADD COLUMN status TEXT NOT NULL DEFAULT 'confirmed'`,
   `ALTER TABLE tgdesk_entries ADD COLUMN currency TEXT`,
-  `ALTER TABLE tgdesk_messages ADD COLUMN bundle INTEGER`,
   // ВТОРОЙ СЛОЙ РЕЕСТРА ПРИЗНАКОВ (83-1). Таблица `fact_registry` уже стоит на
   // сервере с 81-2 — значит `CREATE TABLE IF NOT EXISTS` не добавит ей ни одной
   // колонки, и приехать они могут только этой лестницей.
