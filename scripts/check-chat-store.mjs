@@ -6,7 +6,7 @@
 // talk, files nobody deletes, an executor whose memory has no matter. So the build refuses it the moment it appears.
 //
 // Three rules, over the tracked and the new files of lib, app, _tools, scripts, components, services:
-//   1. only `lib/chat/store.mjs` writes the chat tables (INSERT, REPLACE, UPDATE, DELETE on chat_chats, chat_messages, chat_files);
+//   1. only `lib/chat/store.mjs` writes the chat tables (INSERT, REPLACE, UPDATE, DELETE on chat_chats, chat_messages, chat_files, chat_branches);
 //   2. only `lib/chat/tables.mjs` declares, alters or drops them;
 //   3. no other file declares a table named for talk (message, chat, conversation, dialog, transcript) — a second message store.
 //      A name in KNOWN is an exception said aloud, with the step that removes it;
@@ -27,9 +27,9 @@ const DIRS = ['lib', 'app', '_tools', 'scripts', 'components', 'services']
 const STORE = 'lib/chat/store.mjs'
 const TABLES_FILE = 'lib/chat/tables.mjs'
 const SELF = ['scripts/check-chat-store.mjs', 'scripts/check-chat-store.test.mjs']
-// The store's own samples write past it on purpose — the test breaks the file index to rebuild it, the bench fills 200 000 rows.
-const SAMPLES = ['lib/chat/store.test.mjs', 'lib/chat/store.bench.mjs']
-const CHAT = '(chat_chats|chat_messages|chat_files)'
+// The store's own samples write past it on purpose — the tests break the file and branch index to rebuild them, the bench fills 200 000 rows.
+const SAMPLES = ['lib/chat/store.test.mjs', 'lib/chat/store.bench.mjs', 'lib/chat/branches.test.mjs']
+const CHAT = '(chat_chats|chat_messages|chat_files|chat_branches)'
 const Q = '["`\\[]?'
 const WRITE = new RegExp(`\\b(?:INSERT\\s+(?:OR\\s+\\w+\\s+)?INTO|REPLACE\\s+INTO|UPDATE(?:\\s+OR\\s+\\w+)?|DELETE\\s+FROM)\\s+${Q}${CHAT}\\b`, 'gi')
 const DDL = new RegExp(`\\b(?:CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?TABLE(?:\\s+IF\\s+NOT\\s+EXISTS)?|ALTER\\s+TABLE|DROP\\s+TABLE(?:\\s+IF\\s+EXISTS)?)\\s+${Q}${CHAT}\\b`, 'gi')
@@ -44,6 +44,8 @@ const SHAPE = {
   chat_chats: ['id', 'title', 'created_at', 'session_id', 'tg_thread'],
   chat_messages: ['id', 'chat_id', 'branch', 'role', 'at', 'via', 'author', 'tg_chat', 'tg_msg', 'reply_to', 'parts', 'text', 'metadata'],
   chat_files: ['message_id', 'idx', 'storage_id', 'media_type', 'filename'],
+  // 968-D1: the branches' index — rebuilt from `data-branch` / `data-branch-state` parts by reindexChat
+  chat_branches: ['id', 'chat_id', 'parent', 'title', 'parties', 'message_id', 'at', 'state', 'state_at', 'reason'],
 }
 
 const problems = []
@@ -67,7 +69,7 @@ for (const f of new Set(files)) {
     for (const m of src.matchAll(DDL)) problems.push(`${f}:${lineOf(src, m.index)}: declares or changes ${m[1]} outside ${TABLES_FILE} — the chat tables have one declaration`)
     for (const m of src.matchAll(ANY_TABLE)) {
       const name = m[1]
-      if (!TALK.test(name) || /^chat_(chats|messages|files)$/i.test(name) || KNOWN[name]?.file === f) continue
+      if (!TALK.test(name) || /^chat_(chats|messages|files|branches)$/i.test(name) || KNOWN[name]?.file === f) continue
       problems.push(`${f}:${lineOf(src, m.index)}: a table for talk «${name}» — a second message store; keep the talk as a chat through ${STORE}`)
     }
   }

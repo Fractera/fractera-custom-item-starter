@@ -9,11 +9,20 @@
 //        «Хранилище» first, and a message that is refused takes its uploads back.
 //   npm run chat -- load --chat <id> [--around|--before|--after <message id>] [--limit <1…200>] [--branch <id> | --trunk]
 //   npm run chat -- of-telegram <telegram chat> <telegram message>   → which chat and message it became (exit 1: none)
+// 968-D1 — branches live IN the chat (Roma 1121, 1149, 1151); the agent opens and closes them, the person closes and reopens them in
+// the Mini App. Each is one message: an opening stands in the parent's feed (the trunk's without --parent), a close or a reopen in the
+// branch itself; a party's words go in with `save --author party:<name> --via relay --branch <id>`.
+//   npm run chat -- branch open --chat <id> --title "<Вася · мастер>" [--party <name>]… [--parent <branch>] [--text "<what you say>"]
+//      → {"branch","message"}
+//   npm run chat -- branch close --chat <id> --branch <id> --reason "<their reason, in their words>" [--text "<what you say>"]
+//   npm run chat -- branch reopen --chat <id> --branch <id> [--text "<what you say>"]
+//   npm run chat -- branches --chat <id> [--parent <branch>]   → the tiles of one level: state, date, reason, last moment, last line
+//   npm run chat -- load … --branch <id> --subtree               → the branch and every sub-branch under it
 import { readFileSync } from 'node:fs'
 import { basename, extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { elementEnv, sqlFor, storageFor } from '../lib/projects/store.mjs'
-import { chatOfTelegram, ensureChatTables, loadChat, saveMessage, storageUrl } from '../lib/chat/store.mjs'
+import { branchesOf, chatOfTelegram, ensureChatTables, getBranch, loadChat, newMessageId, saveMessage, storageUrl } from '../lib/chat/store.mjs'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const TYPES = {
@@ -27,15 +36,17 @@ const [cmd, ...rest] = process.argv.slice(2)
 /** @type {Record<string, string | true>} */
 const flags = {}
 const files = []
+const parties = []
 const plain = []
 for (let i = 0; i < rest.length; i++) {
   const a = rest[i]
   if (!a.startsWith('--')) { plain.push(a); continue }
   const k = a.slice(2)
-  if (k === 'trunk') { flags.trunk = true; continue }
+  if (k === 'trunk' || k === 'subtree') { flags[k] = true; continue }
   const v = rest[++i]
   if (v === undefined) die(`--${k} needs a value`)
   if (k === 'file') files.push(v)
+  else if (k === 'party') parties.push(v)
   else flags[k] = v
 }
 
@@ -72,6 +83,29 @@ async function save(sql, env) {
   }
 }
 
+/** One message of the agent with its branch part — an opening, a close or a reopen. */
+async function branchMessage(sql, act) {
+  const chat = String(flags.chat ?? '')
+  const say = (text) => (flags.text || text ? [{ type: 'text', text: String(flags.text || text) }] : [])
+  const meta = { via: 'terminal', author: String(flags.author ?? 'agent') }
+  if (act === 'open') {
+    if (!flags.title) die('branch open needs --title')
+    const id = `b${newMessageId().slice(1)}`
+    const parent = flags.parent ? String(flags.parent) : null
+    const saved = await saveMessage(sql, chat, { role: 'assistant', parts: [...say(), { type: 'data-branch', data: { id, title: String(flags.title), parties, parent } }],
+      metadata: { ...meta, ...(parent ? { branch: parent } : {}) } })
+    return { branch: id, message: saved.id }
+  }
+  if (act !== 'close' && act !== 'reopen') die('branch open | close | reopen')
+  const b = flags.branch ? await getBranch(sql, String(flags.branch)) : null
+  if (!b || b.chatId !== chat) die(`no branch «${flags.branch ?? ''}» in chat «${chat}»`)
+  if (act === 'close' && !flags.reason) die('branch close needs --reason, in the person\'s words')
+  const state = act === 'close' ? 'closed' : 'open'
+  const saved = await saveMessage(sql, chat, { role: 'assistant', parts: [...say(), { type: 'data-branch-state', data: { branch: b.id, state, reason: act === 'close' ? String(flags.reason) : null } }],
+    metadata: { ...meta, branch: b.id } })
+  return { branch: b.id, state, message: saved.id }
+}
+
 try {
   const env = elementEnv(ROOT)
   const { sql } = sqlFor(ROOT, env)
@@ -84,12 +118,15 @@ try {
     if (flags.limit) opts.limit = Number(flags.limit)
     if (flags.trunk) opts.branch = null
     else if (flags.branch) opts.branch = flags.branch
+    if (flags.subtree) opts.subtree = true
     console.log(JSON.stringify(await loadChat(sql, String(flags.chat ?? ''), opts)))
-  } else if (cmd === 'of-telegram') {
+  } else if (cmd === 'branch') console.log(JSON.stringify(await branchMessage(sql, plain[0])))
+  else if (cmd === 'branches') console.log(JSON.stringify(await branchesOf(sql, String(flags.chat ?? ''), flags.parent ? String(flags.parent) : null)))
+  else if (cmd === 'of-telegram') {
     const found = await chatOfTelegram(sql, Number(plain[0]), Number(plain[1]))
     console.log(JSON.stringify(found))
     if (!found) process.exitCode = 1
-  } else die('usage: npm run chat -- save | load | of-telegram … (the head of scripts/chat.mjs)')
+  } else die('usage: npm run chat -- save | load | branch | branches | of-telegram … (the head of scripts/chat.mjs)')
 } catch (e) {
   die(String(e?.message ?? e).replace(/^chat store: /, ''), 1)
 }
