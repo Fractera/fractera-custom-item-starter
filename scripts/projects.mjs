@@ -68,7 +68,7 @@ import { addEvent, addEventMedia, addFolder, addThread, children, ensureTables, 
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
-import { BUTTONS_MAX, sendWithButtons } from '../lib/projects/telegram.mjs'
+import { BUTTONS_MAX, keepReply, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
 import { artifactKinds } from './artifact-kinds.mjs'
@@ -244,6 +244,7 @@ if (cmd === 'reply') {
   if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id | design | design:site | design:<file id>> [--open …]', 2)
   if (opens.length > BUTTONS_MAX) fail(`at most ${BUTTONS_MAX} buttons: one clearly nearer → one, close → two or three`, 2)
   const buttons = []
+  const files = []
   for (const o of opens) {
     // 950-6: a design answer lands on its canvas — the studio's screen, never plain words about a design
     if (/^design(:|$)/.test(o)) {
@@ -261,11 +262,15 @@ if (cmd === 'reply') {
     const owner = art ? await getNode(sql, art.thread) : null
     if (art && owner) { buttons.push({ label: `📄 ${art.title}`, href: `${href(owner.project, owner.id)}/${art.id}` }); continue }
     if (!node) fail(`no file, folder, item or artifact «${clip(o, 60)}»`, 2)
+    if (node.kind === 'file') files.push(node.id)
     buttons.push({ label: `${node.kind === 'folder' ? '📁' : '💬'} ${node.title}`, href: href(node.project, node.id) })
   }
   const r = await sendWithButtons(env, { chat, text, buttons })
   if (!r.ok) fail(`not sent — ${r.detail}; answer in plain words with the reply tool instead`)
-  console.log(`===PROJECTS_REPLY=== sent with ${buttons.length} button(s) · ${r.detail} — this message is your answer of the turn: send nothing after it`)
+  // 968-A4: the answer is talk — kept in this element's chat store, in the chat of the one file it opens (keepReply)
+  const k = await keepReply(sql, { files, chat, messageId: r.messageId, text })
+  const kept = k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`
+  console.log(`===PROJECTS_REPLY=== sent with ${buttons.length} button(s) · ${r.detail}${kept} — this message is your answer of the turn: send nothing after it`)
   process.exit(0)
 }
 
