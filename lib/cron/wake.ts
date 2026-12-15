@@ -57,7 +57,7 @@ export async function runMatterClock(s: CronSchedule, bound: Bound): Promise<{ o
   const text = `Your matter's clock fell due: the calendar entry «${s.name ?? s.id}» (id ${s.id}; ${s.start} ${s.time}, repeat ${s.repeat}). ` +
     `Its words: «${s.message.trim()}». The file at this minute: ${bound.brief ?? `npm run projects -- brief ${s.thread}`}. Do what the entry asks. ` +
     `When it is done: ${step}; the next time — npm run projects -- next ${s.thread} "<the step>" --at …. ` + offerArtifact(s.thread, tg) +
-    (tg ? `Words for the person: npm run projects -- reply "<your words>" --chat ${tg} --open ${s.thread}.` : `Only in this talk, no Telegram: npm run chat -- save --chat ${s.thread} --via node --author executor --role assistant --text "<your words>".`)
+    (tg ? `Words for the person: npm run projects -- reply "<your words>" --gist "<one paragraph of their gist>" --chat ${tg} --open ${s.thread}.` : `Only in this talk, no Telegram: npm run chat -- save --chat ${s.thread} --via node --author executor --role assistant --text "<your words>".`)
   const r = (await runMatter(chatSql, { chat: s.thread, title: bound.title, text, why: "clock", model, effort })) as { ok: boolean; started?: boolean; queued?: number; reason?: string; noDoor?: boolean }
   // an older core: the alarm goes its old road into the face — late and mid-dialogue, but never lost
   if (r.noDoor) return wakeOwnAgent(s, bound)

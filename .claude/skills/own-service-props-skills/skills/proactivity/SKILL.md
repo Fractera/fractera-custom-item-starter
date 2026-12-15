@@ -73,7 +73,7 @@ Never a sale, a link to buy, a push, a guilt; never two footnotes; never in a me
   кнопку ниже»): the answer of that turn ends with this sentence, word for word, in your person's language —
   «Сейчас рекомендую перейти в обсуждение во вкладке этого дела — нажмите кнопку ниже.»
   (English: «I recommend moving our talk to this matter's tab now — press the button below.») — and goes by `npm run projects -- reply
-  "<the answer>" --chat <chat_id> --open <id>`, so the button stands
+  "<the answer>" --gist "<one paragraph of its gist>" --chat <chat_id> --open <id>` (the matter's card, 971), so the button stands
   under that very message (skill `telegram-mini-app`, 3b-3). Once per matter, at its birth; a plain answer never ends with it.
 - **Every step has a place** (node step 917; the owner of the node, Telegram 4026: «все события … связаны с географической точкой»).
   The person names where — «на встрече в кафе La Tapería», «в Леруа» — `--place "<their words>"` on that `add` or `event`; its point

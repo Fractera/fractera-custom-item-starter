@@ -218,7 +218,10 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   **Close, ask which** → ONE question naming them, never a guess. **No line** and they speak of something earlier («продолжим», «на чём
   остановились») → `find` before a new `add`; nothing → a new file at the place that fits, a question only when the place is unclear.
 - **In Telegram the answer carries buttons into this Mini App:** `npm run projects -- reply "<your answer or the question>" --chat
-  <chat_id> --open <id> [--open <id> …]` — your own bot sends your words with a button per file (a folder opens its level, `group/item`
+  <chat_id> --open <id> [--open <id> …] [--gist "<one paragraph>"]` — an answer about ONE matter arrives as its card (971, Roma
+  1348–1391: its place, «Создан · шагов», your model, the quote with your `--gist` — ONE paragraph of the answer's gist, ≤ 90 characters,
+  your person's language, always given — its snippet, «В Проекты» · «В артефакты»; the full answer stays in the matter's talk,
+  `lib/projects/README.md`); otherwise your own bot sends your words with a button per file (a folder opens its level, `group/item`
   the item where «＋ Добавить» starts one; one clearly → one, close → two or three, none → the place that fits). That message IS your
   answer of the turn — no `reply` tool after it (the node keeps a turn's last reply only). `===PROJECTS_FAIL===` (no bot, an id the bot
   never admitted, no HTTPS address) → the `reply` tool in plain words. In the terminal — plain words. The answer that opens a NEW matter
