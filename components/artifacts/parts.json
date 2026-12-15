@@ -1,0 +1,39 @@
+{
+  "_": "Cards of the reusable parts of this folder. One card per part; the map is lib/parts/PARTS.json.",
+  "parts": [
+    {
+      "id": "artifact-card",
+      "kind": "composite",
+      "title": { "en": "Artifact in its frame", "ru": "Артефакт в рамке" },
+      "path": "components/artifacts/artifact-card.client.tsx",
+      "export": "ArtifactCard",
+      "what": {
+        "en": "An artifact of a matter in the AI Elements frame, drawn by the tool its row names: the title with a line above its body, or the body alone when the page around has said them. Used by the Mini App's artifact screen and the artifact's page on the site.",
+        "ru": "Артефакт дела в рамке AI Elements, нарисованный инструментом из его записи: название со строкой над телом или только тело, когда их уже сказала страница вокруг. Им пользуются экран артефакта в мини-приложении и страница артефакта на сайте."
+      },
+      "how": "<ArtifactCard artifact={artifact} lang={lang} media=\"/api/media/{id}/file\" line={line} unknown={ui.unknown} /> — {id} is the storage id of a picture; a private artifact's door is /<lang>/tg/api/artifact?media={id}.",
+      "words": {
+        "en": ["artifact frame", "show an artifact", "result of a matter"],
+        "ru": ["рамка артефакта", "показать артефакт", "результат дела"]
+      },
+      "replaces": []
+    },
+    {
+      "id": "use-copy",
+      "kind": "composite",
+      "title": { "en": "Copy to the clipboard", "ru": "Скопировать в буфер" },
+      "path": "components/artifacts/use-copy.client.ts",
+      "export": "useCopy",
+      "what": {
+        "en": "Words onto the clipboard and the state for the button that did it: done for two and a half seconds, or failed. Works in a phone's WebView without the clipboard API too. `textOf(artifact)` gives an artifact's plain text.",
+        "ru": "Слова в буфер обмена и состояние для кнопки, которая это сделала: «готово» на две с половиной секунды или «не вышло». Работает и в WebView телефона без clipboard API. `textOf(artifact)` даёт простой текст артефакта."
+      },
+      "how": "const { state, copy } = useCopy() · <Button onClick={() => copy(text)}>{state === \"done\" ? ui.copied : ui.copy}</Button>",
+      "words": {
+        "en": ["copy button", "clipboard", "copy text"],
+        "ru": ["кнопка скопировать", "буфер обмена", "скопировать текст"]
+      },
+      "replaces": []
+    }
+  ]
+}

@@ -28,6 +28,10 @@ description: >
 | JSON-LD | `lib/jsonld.ts` | page head |
 | A2A card | `app/.well-known/agent-card.json/route.ts` (`lib/a2a/card.ts`) | `/.well-known/agent-card.json` |
 
+**The public artifacts** (`/<lang>/artifacts/<id>`, core step 968-G1a-1) are in all of these by themselves: their Markdown copy, the sitemap,
+`llms.txt` and the fifty freshest texts in `llms-full.txt` — read from the database by `lib/artifacts/public.ts`, each in the one language of its
+words. A private one is in none, and leaves them all the moment the person closes it.
+
 One source: the copy is built from the same data the page is drawn from — edit the words once, both forms change. A new
 public page folder appears in all of these by itself; a page behind a role never does (`npm run check:aio`).
 

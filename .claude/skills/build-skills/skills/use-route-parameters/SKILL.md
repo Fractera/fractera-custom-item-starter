@@ -35,7 +35,9 @@ Never lead with «dynamic segment» or «slug». Their answer goes verbatim into
 - **A public page per record that the build knows** — a data folder per record in the public branch (skill `use-page-tree`): prerendered,
   indexed, its snippet and markdown twin come by themselves.
 - **A page per record the build cannot know** (records live in your data) — a child route of its branch drawn at the first visit:
-  `dynamicParams = true` and `generateStaticParams()` returning `[]`, the way `messenger-h2a/[...slug]` draws one conversation. Your
+  `dynamicParams = true` and `generateStaticParams()` returning `[]`, the way `messenger-h2a/[...slug]` draws one conversation. A ready
+  PUBLIC example in a custom element — `(publicLayer)/artifacts/[id]` (core step 968-G1a-1): static, drawn anew at once by `revalidatePath`
+  after a write, a private record's HTML holding no word of it. Your
   routes are a closed list: the new route file joins `scripts/check-routes.mjs` with its reason, the data comes only through its door
   with the role checked there, a page behind a role is never indexed. Not sure the tree takes it — ask the core first (skill `ask-core`).
 

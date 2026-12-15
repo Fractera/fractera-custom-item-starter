@@ -63,6 +63,9 @@ export function fileProblems(dir) {
   return out
 }
 
+/** 968-G1a-1: the words a stranger reads under a design's title — its page on the site is private until the person opens it. */
+const describeDesign = (title) => `${/[а-яё]/i.test(title) ? 'Прототип дизайна: вид на телефоне и компьютере, правила облика, цвета и шрифты' : 'A design prototype: its look on a phone and a computer, the rules of the style, colours and fonts'}`
+
 /** `done <id> [--dry]`: the checked package becomes the body, the body becomes the file's artifact, the core hears «made». */
 export async function doneFilePrototype(id, { dry = false } = {}) {
   const dir = workDir(id)
@@ -80,7 +83,7 @@ export async function doneFilePrototype(id, { dry = false } = {}) {
   write(bodyFile, body)
   if (dry) return { dry: bodyFile }
   const title = record.title || `${record.skill.split(/[@:/]/).pop()} · ${id}`
-  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'projects.mjs'), 'artifact', record.file, title, '--body-file', bodyFile, '--tool', 'artifact-design', ...(record.artifact ? ['--id', record.artifact] : [])], { cwd: ROOT, encoding: 'utf8', env: process.env })
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'projects.mjs'), 'artifact', record.file, title, '--body-file', bodyFile, '--tool', 'artifact-design', '--description', describeDesign(title), ...(record.artifact ? ['--id', record.artifact] : [])], { cwd: ROOT, encoding: 'utf8', env: process.env })
   const said = String(r.stdout ?? '') + String(r.stderr ?? '')
   const m = /===PROJECTS_ARTIFACT=== (\S+) .*· page (\S+)/.exec(said)
   if (r.status !== 0 || !m) return { fail: `the artifact was not written:\n${said.trim().slice(0, 600)}` }

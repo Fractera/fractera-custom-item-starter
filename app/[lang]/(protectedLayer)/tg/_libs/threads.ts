@@ -9,7 +9,8 @@ import { forget, remember } from "@/lib/fractera/vectors"
 import { elementRoot } from "@/lib/page-tree"
 import { flush, skeletonGraph } from "@/lib/projects/mirror.mjs"
 import { addFolder, addThread, briefOf, children, eventMediaType, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf } from "@/lib/projects/threads.mjs"
-import { artifactOfMedia, getArtifact, listArtifacts } from "@/lib/projects/artifacts.mjs"
+import { SUPPORTED_LANGUAGES } from "@/config/translations/translations.config"
+import { artifactOfMedia, getArtifact, listArtifacts, setPublic } from "@/lib/projects/artifacts.mjs"
 import { fileMarks, sumMarks } from "@/lib/projects/marks.mjs"
 import { distanceM, placeOfMatter, placesOfEvents } from "@/lib/projects/places.mjs"
 import { placeNextOf } from "@/lib/projects/near.mjs"
@@ -246,12 +247,28 @@ export async function fileOf(project: string, id: string): Promise<{ numbers: Nu
   }
 }
 
-/** 912-7: an artifact of a file under this item, with its body — what its page draws; null — no such artifact of that file. */
-export async function artifactFor(project: string, file: string, id: string): Promise<ArtifactView | null> {
+/** 968-G1a-1: an artifact as its owner's screens draw it — with its page on the site: public or not, and the language of its words. */
+export type OwnArtifact = ArtifactView & { description: string; isPublic: boolean; lang: string | null }
+const ownOf = (a: Row): OwnArtifact => ({ id: a.id, tool: a.tool, version: a.version, title: a.title, body: a.body, updatedAt: a.updated_at, description: a.description, isPublic: Boolean(a.public_at),
+  lang: (SUPPORTED_LANGUAGES as readonly string[]).includes(a.lang) ? a.lang : null })
+
+/** 912-7: an artifact of a file under this item, with its body — what its screen draws; null — no such artifact of that file. */
+export async function artifactFor(project: string, file: string, id: string): Promise<OwnArtifact | null> {
   const node = await getNode(sql, file)
   const art = node && node.project === project && node.kind === "file" ? await getArtifact(sql, id) : null
-  if (!art || art.thread !== node.id) return null
-  return { id: art.id, tool: art.tool, version: art.version, title: art.title, body: art.body, updatedAt: art.updated_at }
+  return art && art.thread === file ? ownOf(art) : null
+}
+
+/** 968-G1a-1: an artifact by its id alone — its private page on the site asks for it so. */
+export async function ownArtifact(id: string): Promise<OwnArtifact | null> {
+  const art = await getArtifact(sql, id)
+  return art ? ownOf(art) : null
+}
+
+/** 968-G1a-1: the person's press «Сделать публичным» / «Сделать приватным»; null — no such artifact. `lang` — the page they pressed on. */
+export async function publishArtifact(id: string, on: boolean, lang: string): Promise<OwnArtifact | null> {
+  if (!(await getArtifact(sql, id))) return null
+  return ownOf((await setPublic(sql, id, { on, lang })) as Row)
 }
 
 /** 912-7: the artifact a picture of the storage belongs to — only such a picture is shown by the Mini App's door (and refused by the

@@ -60,6 +60,8 @@ description: >
     │   │   ├── page.tsx
     │   │   ├── index.md/route.ts
     │   │   └── README.md
+    │   ├── artifacts/             ← a page per artifact of the database (968-G1a-1): README · _components · _libs · _widgets
+    │   │   └── [id]/ {page.tsx, index.md/route.ts, snippet.png/route.ts}
     │   └── _pages/
     │       ├── README.md
     │       ├── privacy/       {meta,en,ru}.json

@@ -20,13 +20,15 @@ export function snippetPath(subPath: string): string {
 }
 
 /** Ответ PNG для маршрута `snippet.png`. Пустой заголовок — 404: картинка без слов хуже общей картинки сайта. */
-export async function snippetResponse(title: string, description: string): Promise<Response> {
+/** 968-G1a-1: `picture` — the page's own picture (a public artifact's first one); `cacheControl` — a page that can be closed again is
+ *  never kept by a shared cache. */
+export async function snippetResponse(title: string, description: string, { picture = null, cacheControl }: { picture?: Buffer | null; cacheControl?: string } = {}): Promise<Response> {
   if (!title.trim()) return new Response('Not found', { status: 404 })
   const root = elementRoot()
   const bg = path.join(root, SNIPPET_BACKGROUND)
-  const png = await renderSnippet({ title, description, background: fs.existsSync(bg) ? bg : null, root })
+  const png = await renderSnippet({ title, description, background: fs.existsSync(bg) ? bg : null, picture, root })
   return new Response(new Uint8Array(png), {
-    headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300, stale-while-revalidate=86400' },
+    headers: { 'Content-Type': 'image/png', 'Cache-Control': cacheControl ?? 'public, max-age=300, stale-while-revalidate=86400' },
   })
 }
 

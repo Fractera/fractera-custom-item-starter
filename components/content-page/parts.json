@@ -1,0 +1,39 @@
+{
+  "_": "Cards of the reusable parts of this folder. One card per part; the map is lib/parts/PARTS.json.",
+  "parts": [
+    {
+      "id": "standard-content-page",
+      "kind": "composite",
+      "title": { "en": "A public page of the site", "ru": "Публичная страница сайта" },
+      "path": "components/content-page/standard-content-page.tsx",
+      "export": "StandardContentPage",
+      "what": {
+        "en": "The one frame of a page that is read: breadcrumbs, a tag, the H1, a subtitle, a line of facts, the body of sections, a slot after the header and one after the body, questions, the way back. The page factory draws every page folder with it; a page of a database record (an artifact) takes it directly.",
+        "ru": "Единственная рамка страницы, которую читают: крошки, ярлык, H1, подзаголовок, строка сведений, тело из секций, место после шапки и место после тела, вопросы, ссылка назад. Фабрика рисует ей каждую папку страницы; страница записи базы (артефакт) берёт её напрямую."
+      },
+      "how": "<StandardContentPage lang={lang} title={t} subtitle={d} tags={[kind]} metaItems={[<time …/>]} breadcrumbs={[{ label: t }]} body={[]} afterBody={…} /> — a page of words is a folder of `_pages/`, never this by hand.",
+      "words": {
+        "en": ["public page frame", "page with a title and breadcrumbs", "article page"],
+        "ru": ["рамка публичной страницы", "страница с заголовком и крошками", "страница статьи"]
+      },
+      "replaces": []
+    },
+    {
+      "id": "page-shell",
+      "kind": "composite",
+      "title": { "en": "The column of a page", "ru": "Колонка страницы" },
+      "path": "components/content-page/page-shell.tsx",
+      "export": "PageShell",
+      "what": {
+        "en": "The `<main>` of a page with its one column: the width the owner chose, the air above and below, full-width slots before and after. For a page that has no header of its own yet — a locked one, a working screen.",
+        "ru": "`<main>` страницы с её одной колонкой: ширина, выбранная владельцем, воздух сверху и снизу, места во всю ширину до и после. Для страницы, у которой своей шапки ещё нет, — закрытой, рабочего экрана."
+      },
+      "how": "<PageShell top=\"content\">{children}</PageShell>",
+      "words": {
+        "en": ["page column", "main of a page", "page width"],
+        "ru": ["колонка страницы", "ширина страницы", "main страницы"]
+      },
+      "replaces": []
+    }
+  ]
+}

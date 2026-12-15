@@ -5,6 +5,7 @@ export function renderSnippet(o: {
   title: string
   description?: string
   background?: string | null
+  picture?: string | Buffer | null
   root: string
   colors?: Record<string, string> | null
 }): Promise<Buffer>

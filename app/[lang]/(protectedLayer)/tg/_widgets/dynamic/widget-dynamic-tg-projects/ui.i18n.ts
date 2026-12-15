@@ -95,6 +95,26 @@ export type TreeUi = {
     updated: string
     /** the list of a file's artifacts, for a screen reader */
     list: string
+    /** 968-G1a-1 (Roma, Telegram 1288): the screen's own big title, the way back into the matter's chat, the panel */
+    title: string
+    back: string
+    panel: string
+    open: string
+    copy: string
+    copied: string
+    copyFailed: string
+    copyLink: string
+    copyText: string
+    publish: string
+    close: string
+    /** what the page is now: private, or public with its address after the words */
+    isPrivate: string
+    isPublic: string
+    /** `noSearch` — the same window on a site, or in a language, its owner keeps closed to search engines */
+    askPublish: { title: string; text: string; noSearch: string }
+    askClose: { title: string; text: string }
+    cancel: string
+    pressFailed: string
   }
   add: {
     button: string
@@ -273,6 +293,23 @@ const en: ProjectsUi = {
       unknown: "This artifact is drawn by the tool «{tool}», which this element does not have. Ask the agent in the chat: it says whether a build is needed.",
       updated: "updated {when}",
       list: "The file's artifacts",
+      title: "Artifact",
+      back: "Back to the chat",
+      panel: "What to do with the artifact",
+      open: "Open",
+      copy: "Copy",
+      copied: "Copied",
+      copyFailed: "Nothing was copied. Select the text and copy it by hand.",
+      copyLink: "Copy the link",
+      copyText: "Copy the text",
+      publish: "Make public",
+      close: "Make private",
+      isPrivate: "Private · only you see it",
+      isPublic: "Public",
+      askPublish: { title: "Make the artifact public?", text: "Anyone will see this page, and search engines like Google may find it. The chat stays closed.", noSearch: "Anyone with the link will see this page. Search engines will not find it: the site's settings keep them out. The chat stays closed." },
+      askClose: { title: "Make the artifact private?", text: "Only you will see the page again. A card already sent in a messenger stays there." },
+      cancel: "Cancel",
+      pressFailed: "It did not work. Try again in a minute.",
     },
     add: {
       button: "Add",
@@ -421,6 +458,23 @@ const ru: ProjectsUi = {
       unknown: "Этот артефакт рисует инструмент «{tool}», которого в этом элементе нет. Спросите агента в чате: он скажет, нужна ли сборка.",
       updated: "обновлён {when}",
       list: "Артефакты файла",
+      title: "Артефакт",
+      back: "Вернуться в чат",
+      panel: "Что сделать с артефактом",
+      open: "Открыть",
+      copy: "Скопировать",
+      copied: "Скопировано",
+      copyFailed: "Не скопировалось. Выделите текст и скопируйте его сами.",
+      copyLink: "Скопировать ссылку",
+      copyText: "Скопировать текст",
+      publish: "Сделать публичным",
+      close: "Сделать приватным",
+      isPrivate: "Приватный · видите только вы",
+      isPublic: "Публичный",
+      askPublish: { title: "Сделать артефакт публичным?", text: "Страницу увидит любой, её смогут найти Google и другие поисковики. Чат останется закрытым.", noSearch: "Страницу увидит любой, у кого есть ссылка. Поисковики её не найдут: сайт или этот язык закрыт для них в настройках. Чат останется закрытым." },
+      askClose: { title: "Сделать артефакт приватным?", text: "Страницу снова будете видеть только вы. Карточка, уже отправленная в мессенджере, там останется." },
+      cancel: "Отмена",
+      pressFailed: "Не получилось. Попробуйте через минуту.",
     },
     add: {
       button: "Добавить",

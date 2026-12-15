@@ -41,10 +41,11 @@ function sectionTitle(section: Surface['section'], lang: string): string {
 }
 
 /** Карта сайта для модели: H1, цитата, разделы со ссылками. */
-export function buildLlmsTxt(lang: string): string {
+export function buildLlmsTxt(lang: string, more: Surface[] = []): string {
   const cfg = getAppConfig()
   const meta = metaForLang(lang)
-  const surfaces = publicSurfaces(lang)
+  // 968-G1a-1: `more` — the public artifacts (`lib/artifacts/public.ts`): they live in the database, so the route reads them and hands them in
+  const surfaces = [...publicSurfaces(lang), ...more]
   // 🔒 ЗАГОЛОВОК КАРТЫ — ИМЯ САЙТА, А НЕ ЗАГОЛОВОК СТРАНИЦЫ. `metaForLang().title`
   // пропущен через шаблон (`%s | Сайт`), и на живом сайте H1 карты вышел как
   // «Fractera — … | Fractera»: имя дважды. Тот же класс ошибки уже был в манифесте.
@@ -79,9 +80,9 @@ export function buildLlmsTxt(lang: string): string {
 }
 
 /** Полные тексты тех же страниц, одним документом. */
-export function buildLlmsFullTxt(lang: string): string {
+export function buildLlmsFullTxt(lang: string, more: Surface[] = []): string {
   const meta = metaForLang(lang)
-  const surfaces = publicSurfaces(lang)
+  const surfaces = [...publicSurfaces(lang), ...more]
   const out: string[] = [
     `# ${meta.siteName}`,
     '',

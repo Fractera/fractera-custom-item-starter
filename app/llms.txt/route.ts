@@ -1,3 +1,4 @@
+import { artifactSurfaces } from "@/lib/artifacts/public";
 import { buildLlmsTxt } from "@/lib/aio/llms";
 import { DEFAULT_LANGUAGE } from "@/config/translations/translations.config";
 
@@ -19,7 +20,7 @@ export const dynamic = "force-static";
 export const revalidate = 86_400;
 
 export async function GET() {
-  return new Response(buildLlmsTxt(DEFAULT_LANGUAGE), {
+  return new Response(buildLlmsTxt(DEFAULT_LANGUAGE, await artifactSurfaces(DEFAULT_LANGUAGE)), {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }

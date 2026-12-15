@@ -1,9 +1,10 @@
 import { dataUrl as nodeDataUrl, isRemoteData } from "@/lib/microservices/urls"
 // @api stream one stored media file to the visitor
 import { storeHeaders } from "@/lib/fractera/data-service"
-import { db } from "@/lib/db"
 import { chatSql } from "@/lib/chat/server"
+import { withoutMetadata } from "@/lib/artifacts/picture.mjs"
 import { isChatFile } from "@/lib/chat/store.mjs"
+import { mediaAccess } from "@/lib/projects/artifacts.mjs"
 import { NextRequest, NextResponse } from "next/server"
 
 const DATA_URL    = nodeDataUrl() ?? ""
@@ -24,11 +25,15 @@ export async function GET(
   const { id } = await params
 
   // 912-7: a picture of an artifact of the Mini App's Projects is the person's own data — shown only by the Mini App's locked door
-  // (`tg/api/artifact`), never by this open route, whoever holds its id. A database that does not answer refuses too (never fail open).
+  // (`tg/api/artifact`), never by this open route, whoever holds its id. 968-G1a-1: the picture of an artifact whose page the person
+  // opened to everybody IS on that public page — served here while it is open, refused again once it is closed, so no shared cache keeps
+  // it (`private`, five minutes). A database that does not answer refuses too (never fail open).
+  let open = false
   try {
-    const held = await db.prepare("SELECT 1 AS held FROM tg_artifact_media WHERE media = ?").all(id)
+    const held = await mediaAccess(chatSql, id)
     // 968-A3: a file of a conversation is the person's too — only the chat's locked doors (`tg/api/chat/file`, `api/chat/file`) show it.
-    if (held.length || (await isChatFile(chatSql, id))) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } })
+    if (held === "private" || (held === null && (await isChatFile(chatSql, id)))) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } })
+    open = held === "public"
   } catch {
     return new NextResponse(null, { status: 503, headers: { "Cache-Control": "no-store" } })
   }
@@ -40,11 +45,13 @@ export async function GET(
     if (!res.ok) return new NextResponse(null, { status: res.status })
 
     const contentType = res.headers.get("content-type") ?? "application/octet-stream"
-    const buffer = await res.arrayBuffer()
+    const stored = await res.arrayBuffer()
+    // 968-G1a-1: a public artifact's picture goes out without what a camera wrote into it — the place above all
+    const buffer = open ? new Uint8Array(await withoutMetadata(stored, contentType)) : stored
     return new NextResponse(buffer, {
       headers: {
         "Content-Type": contentType,
-        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cache-Control": open ? "private, max-age=300" : "public, max-age=31536000, immutable",
       },
     })
   } catch (e) {

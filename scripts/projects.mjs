@@ -43,7 +43,10 @@
 //   npm run projects -- reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id> [--open …]
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
 //                          950-6: --open design | design:site | design:<file id> — a design answer opens its canvas, the studio
-//   npm run projects -- artifact <file id> "<title>" (--body-file <path> | --body "<…>") [--tool <artifact kind>] [--id <artifact id>]
+//   npm run projects -- artifact <file id> "<title>" --description "<…>" (--body-file <path> | --body "<…>") [--tool <artifact kind>] [--id <artifact id>]
+//                          968-G1a-1: it has a page of its own on your site, /<lang>/artifacts/<id> — PRIVATE until the person presses
+//                          «Сделать публичным» on its screen (never a command of yours: you may offer it); the title and the description
+//                          (≤ 160 characters) are written for a stranger — they are what a messenger's card and a search engine show
 //                          912-7: the file's RESULT at its own address, drawn by an artifact tool of this element (default the kit's
 //                          artifact-markdown); a picture written ![words](<a file path>) is put into your storage and becomes
 //                          media:<id>; --id writes a new body of that artifact. Data: no build. A kind you do not have is a TOOL — a build
@@ -57,6 +60,7 @@
 // person's «не напоминай про …» (`quiet`) or closing silences it. 912-4: the same run puts every changed file's card into this element's vector collection `threads` — the
 // core's hook searches it before each message of the person and names the file a vague phrase means (`⟦threads · …⟧`). The three numbers count by the calendar's own rule (`lib/cron/occurs.mjs` over data/cron.json).
 // Lines start with ===PROJECTS_…=== for the agent; no key and no value is ever printed.
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
@@ -72,7 +76,7 @@ import { BUTTONS_MAX, keepReply, linkLang, sendWithButtons } from '../lib/projec
 import { studioOpenOf } from '../lib/design/pages.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
 import { artifactKinds } from './artifact-kinds.mjs'
-import { dropArtifact, getArtifact, listArtifacts, mediaIdOf, mediaOf, PICTURE_MAX, PICTURE_TYPES, pictureKind, picturesOf, rewritePictures, stepMediaType, VIDEO_MAX, writeArtifact } from '../lib/projects/artifacts.mjs'
+import { DESCRIPTION_MAX, dropArtifact, getArtifact, listArtifacts, mediaIdOf, mediaOf, PICTURE_MAX, PICTURE_TYPES, pictureKind, picturesOf, rewritePictures, stepMediaType, VIDEO_MAX, writeArtifact } from '../lib/projects/artifacts.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const env = elementEnv(ROOT)
@@ -113,7 +117,7 @@ async function attachMedia(event, files) {
     console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
   }
 }
-const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind'])
+const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
@@ -260,9 +264,10 @@ if (cmd === 'reply') {
     // 912-7: an artifact opens its own page — the file's result straight from the chat
     const art = !node && isId(o) ? await getArtifact(sql, o) : null
     const owner = art ? await getNode(sql, art.thread) : null
-    if (art && owner) { buttons.push({ label: `📄 ${art.title}`, href: `${href(owner.project, owner.id)}/${art.id}` }); continue }
+    // 968-G1a-1: an answer that gives an artifact is talk of its matter — kept there, never in `general`
+    if (art && owner) { buttons.push({ label: `📄 ${art.title}`, href: `${href(owner.project, owner.id)}/${art.id}` }); if (!files.includes(owner.id)) files.push(owner.id); continue }
     if (!node) fail(`no file, folder, item or artifact «${clip(o, 60)}»`, 2)
-    if (node.kind === 'file') files.push(node.id)
+    if (node.kind === 'file' && !files.includes(node.id)) files.push(node.id)
     buttons.push({ label: `${node.kind === 'folder' ? '📁' : '💬'} ${node.title}`, href: href(node.project, node.id) })
   }
   const r = await sendWithButtons(env, { chat, text, buttons })
@@ -323,14 +328,17 @@ const fileOrFail = async (id, usage) => {
   return f
 }
 const pageOf = (file, artId) => `${href(file.project, file.id)}/${artId}`
+const siteOfArtifact = (a) => `/${a.lang || LANG}/artifacts/${a.id}`
+/** 968-G1a-1: the words of a PUBLIC artifact changed or went — its page on the site is drawn anew now, not in five minutes. */
+const refreshSite = () => { const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'refresh-pages.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 20_000 }); return r.status === 0 ? 'its page is drawn anew now' : 'its page follows within five minutes (the site did not answer)' }
 
 if (cmd === 'artifacts') {
   const file = await fileOrFail(plain[0], 'artifacts <file id>')
   const list = await listArtifacts(sql, file.id)
   const kinds = new Set(artifactKinds(ROOT).map((k) => k.id))
   console.log(`===PROJECTS_ARTIFACTS=== «${clip(file.title, 80)}» · ${list.length} artifact(s)`)
-  for (const a of list) console.log(`- ${a.title} · ${a.tool} v${a.version}${kinds.has(a.tool) ? '' : ' · its tool is not in this element (the screen says so)'} · ${dateOf(a.updated_at)} · id ${a.id} · page ${pageOf(file, a.id)}`)
-  if (!list.length) console.log(`none yet: npm run projects -- artifact ${file.id} "<title>" --body-file <path>`)
+  for (const a of list) console.log(`- ${a.title} · ${a.tool} v${a.version}${kinds.has(a.tool) ? '' : ' · its tool is not in this element (the screen says so)'} · ${dateOf(a.updated_at)} · id ${a.id} · page ${pageOf(file, a.id)} · ${a.public_at ? `PUBLIC at ${siteOfArtifact(a)}` : 'private'}`)
+  if (!list.length) console.log(`none yet: npm run projects -- artifact ${file.id} "<title>" --description "<what it is, for a stranger>" --body-file <path>`)
   process.exit(0)
 }
 
@@ -338,7 +346,8 @@ if (cmd === 'artifact-show') {
   const a = await getArtifact(sql, plain[0])
   if (!a) fail(`artifact-show <artifact id> — no artifact «${clip(plain[0] ?? '', 40)}»`, 2)
   const file = await getNode(sql, a.thread)
-  console.log(`===PROJECTS_ARTIFACT_SHOW=== «${a.title}» · ${a.tool} v${a.version} · ${dateOf(a.updated_at)} · file ${a.thread} · page ${file ? pageOf(file, a.id) : '—'}`)
+  console.log(`===PROJECTS_ARTIFACT_SHOW=== «${a.title}» · ${a.tool} v${a.version} · ${dateOf(a.updated_at)} · file ${a.thread} · page ${file ? pageOf(file, a.id) : '—'} · ${a.public_at ? `PUBLIC at ${siteOfArtifact(a)} — everybody reads what you write into it` : 'private'}`)
+  console.log(`description: ${a.description || '—'}\n`)
   console.log(a.body)
   process.exit(0)
 }
@@ -349,12 +358,12 @@ if (cmd === 'artifact-drop') {
   const storage = r.media.length ? storageFor(env) : null
   let gone = 0
   for (const m of r.media) if (await storage?.drop(m).catch(() => false)) gone++
-  console.log(`===PROJECTS_ARTIFACT_DROP=== ${r.id} «${clip(r.title, 80)}» removed · ${gone}/${r.media.length} picture(s) removed from the storage`)
+  console.log(`===PROJECTS_ARTIFACT_DROP=== ${r.id} «${clip(r.title, 80)}» removed · ${gone}/${r.media.length} picture(s) removed from the storage${r.wasPublic ? ` · it was public: ${refreshSite()}` : ''}`)
   process.exit(0)
 }
 
 if (cmd === 'artifact') {
-  const usage = 'artifact <file id> "<title>" (--body-file <path> | --body "<…>") [--tool <artifact kind>] [--id <artifact id>]'
+  const usage = 'artifact <file id> "<title>" --description "<…>" (--body-file <path> | --body "<…>") [--tool <artifact kind>] [--id <artifact id>]'
   const file = await fileOrFail(plain[0], usage)
   const title = plain.slice(1).join(' ').trim()
   const kinds = artifactKinds(ROOT)
@@ -369,6 +378,10 @@ if (cmd === 'artifact') {
   const id = one('id')
   const prior = id ? await getArtifact(sql, id) : null
   if (id && (!prior || prior.thread !== file.id)) fail(`no artifact «${clip(id, 40)}» of this file — npm run projects -- artifacts ${file.id}`, 2)
+  // 968-G1a-1 (Roma 1295): the words a stranger reads first — asked of every new artifact, kept by a rewrite that gives none
+  const description = String(one('description') ?? '').replace(/\s+/g, ' ').trim()
+  if (!description && !prior?.description) fail(`${usage} — no description: one or two sentences, at most ${DESCRIPTION_MAX} characters, for a person who knows nothing of the matter — what this is and what it gives them. It stands under the title in a messenger's card and in a search answer; write the title for that stranger too («Как починить фасад ящика комода за вечер», never «Схема» or «План v2»)`, 2)
+  if ([...description].length > DESCRIPTION_MAX) fail(`the description is ${[...description].length} characters — at most ${DESCRIPTION_MAX}`, 2)
   const held = prior ? await mediaOf(sql, prior.id) : []
   // the pictures: media:<id> of this artifact stay, a file path goes into the storage, another site's picture is refused
   const base = bodyFile ? dirname(resolve(bodyFile)) : process.cwd()
@@ -409,7 +422,7 @@ if (cmd === 'artifact') {
   }
   let r
   try {
-    r = await writeArtifact(sql, { id: prior?.id, thread: file.id, tool: kind.id, version: kind.version, title, body: map.size ? rewritePictures(body, map) : body, media: [...keep, ...put] })
+    r = await writeArtifact(sql, { id: prior?.id, thread: file.id, tool: kind.id, version: kind.version, title, body: map.size ? rewritePictures(body, map) : body, media: [...keep, ...put], description, lang: LANG })
   } catch (e) {
     for (const m of put) await storage?.drop(m).catch(() => false)
     fail(e.message, 2)
@@ -417,6 +430,8 @@ if (cmd === 'artifact') {
   let gone = 0
   for (const m of r.dropped) if (await storage?.drop(m).catch(() => false)) gone++
   console.log(`===PROJECTS_ARTIFACT=== ${r.id} · ${prior ? 'rewritten' : 'new'} · «${clip(title, 80)}» · ${kind.id} v${kind.version} · file «${clip(file.title, 60)}» · ${put.length} picture(s) stored${r.dropped.length ? ` · ${gone}/${r.dropped.length} old picture(s) removed` : ''} · page ${pageOf(file, r.id)}`)
+  if (r.isPublic) console.log(`this artifact is PUBLIC: everybody reads the new words at ${siteOfArtifact({ id: r.id, lang: prior?.lang })} — ${refreshSite()}`)
+  else console.log(`its own page on the site is ${siteOfArtifact({ id: r.id, lang: LANG })}, private: the person opens it to everybody with «Сделать публичным» on its screen — you may offer it, never do it`)
   console.log(`give it to the person with its button: npm run projects -- reply "<one line about it>" --chat <chat id> --open ${r.id}`)
   process.exit(0)
 }

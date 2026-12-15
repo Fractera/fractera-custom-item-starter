@@ -35,7 +35,7 @@ export function projectScreen(slug: string, lang: string): VirtualScreen | null 
   if (place.kind === "section") return { title: place.section.title, draw: () => <SectionScreen lang={lang} section={place.section} ui={ui} /> }
   if (place.kind === "group") return { title: place.group.title, draw: () => <GroupScreen group={place.group} lang={lang} section={place.section} ui={ui} /> }
   if (place.kind === "item") return { title: place.item.title, draw: () => <ItemScreen group={place.group} item={place.item} lang={lang} section={place.section} ui={ui} /> }
-  if (place.kind === "artifact") return { title: place.item.title, draw: () => <ArtifactScreen artifact={place.artifact} group={place.group} id={place.id} item={place.item} lang={lang} section={place.section} ui={ui} /> }
+  if (place.kind === "artifact") return { title: place.item.title, draw: () => <ArtifactScreen artifact={place.artifact} group={place.group} id={place.id} item={place.item} lang={lang} ui={ui} /> }
   return { title: place.item.title, draw: () => <NodeScreen group={place.group} id={place.id} item={place.item} lang={lang} section={place.section} ui={ui} /> }
 }
 
@@ -147,21 +147,20 @@ async function NodeScreen({ section, group, item, id, ui, lang }: { section: Pro
   )
 }
 
-/** 912-7: an artifact of a file — the file's result at its own address (Roma, Telegram 3569, 3614). Its head is read here (the file it
- *  belongs to for the way back, its own title); its body and the tool that draws it — by its island from the tree's door. */
-async function ArtifactScreen({ section, group, item, id, artifact, ui, lang }: { section: ProjectSection; group: ProjectGroup; item: ProjectItem; id: string; artifact: string; ui: ProjectsUi; lang: string }) {
+/** 912-7: an artifact of a file — the file's result (Roma, Telegram 3569, 3614). 968-G1a-1 (Roma, Telegram 1288: «На странице артефакта нет
+ *  никакого признака что этой страницы артефакта»): the word «Артефакт» is the big title, the matter's name a quiet line under it, the way
+ *  back says «Вернуться в чат». The head is read here; the artifact and its panel — by the island from the tree's door. */
+async function ArtifactScreen({ group, item, id, artifact, ui, lang }: { group: ProjectGroup; item: ProjectItem; id: string; artifact: string; ui: ProjectsUi; lang: string }) {
   const project = `${group.slug}/${item.slug}`
   let head: Awaited<ReturnType<typeof nodeHead>> | undefined
   let art: Awaited<ReturnType<typeof artifactFor>> | undefined
   try { [head, art] = await Promise.all([nodeHead(project, id), artifactFor(project, id, artifact)]) } catch (err) { console.error("[tg] the artifact", artifact, "is not read:", err) }
   if (head === null || head?.kind === "folder" || art === null) notFound()
-  const fileHref = `${item.href}/${id}`
-  const line = [item.title, ...(head ? head.path.map((p) => p.title) : [])].join(" › ")
   return (
-    <div className="flex flex-col gap-5 pb-10" data-block="tg-artifact-screen" data-app-column="">
-      <TgHead back={{ href: fileHref, label: head?.title ?? item.title }} line={line} title={art?.title ?? ui.tree.artifacts} wrap />
-      <div className="flex flex-col gap-5 px-3" data-block="tg-artifact-body-wrap">
-        <TgArtifact at={`${project}/${id}/${artifact}`} href={`${fileHref}/${artifact}`} lang={lang} path={[ui.title, section.title, group.title, item.title, ...(head ? head.path.map((p) => p.title) : [])]} thread={id} toChat={ui.toChat} ui={ui.tree} />
+    <div className="flex flex-col gap-4 pb-10" data-block="tg-artifact-screen" data-app-column="">
+      <TgHead back={{ href: `${item.href}/${id}`, label: ui.tree.artifact.back }} line={head?.title ?? item.title} title={ui.tree.artifact.title} />
+      <div className="px-3" data-block="tg-artifact-body-wrap">
+        <TgArtifact at={`${project}/${id}/${artifact}`} dialogUi={appDialogUi(lang)} lang={lang} ui={ui.tree} />
       </div>
     </div>
   )

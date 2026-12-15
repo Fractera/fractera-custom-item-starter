@@ -7,8 +7,8 @@ rebuild gets its snippet too. Owner, 2026-10-12: «Картинка рядом �
 
 | File | Role |
 |---|---|
-| `render.mjs` (+ `render.d.mts`) | `renderSnippet({ title, description, background, root, colors? })` → PNG; `designColors(root)`; `patternSvg(seed, colors)` |
-| `page-snippet.ts` | `snippetResponse(title, description)` for routes, `snippetPath(subPath)` for `meta.ogImage`, `fillSite` |
+| `render.mjs` (+ `render.d.mts`) | `renderSnippet({ title, description, background, picture?, root, colors? })` → PNG (`picture` — the page's own, whole on the right half); `designColors(root)`; `patternSvg(seed, colors)` |
+| `page-snippet.ts` | `snippetResponse(title, description, { picture?, cacheControl? })` for routes, `snippetPath(subPath)` for `meta.ogImage`, `fillSite` |
 | `../../scripts/snippet-background.mjs` | makes `public/images/snippet/background.webp`: `--prompt` (OpenAI Images, costs money) or `--pattern` (free) |
 
 Install: dependencies `satori`, `@fontsource/inter`, `sharp`; `next.config.ts` traces `@fontsource/inter/files/*-normal.woff`

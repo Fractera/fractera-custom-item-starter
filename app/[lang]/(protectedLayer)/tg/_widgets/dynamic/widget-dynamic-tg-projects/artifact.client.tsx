@@ -1,36 +1,122 @@
 "use client"
-// @local — the page of an artifact of the Mini App's Projects (node step 912-7; Roma, Telegram 3614: «Нажатие на артефакт покажет
-// результат»; 3569: «артефакты имеющие каждый свой адрес в сети»): the file's result drawn by the artifact tool its row names, picked
-// from the registry generated from this element's tool cards (lib/artifacts/kinds.generated.ts) — the kit's Markdown or a kind this
-// element bore itself, with no line here changed. Its pictures come through the Mini App's locked door; «Перейти в чат» at the bottom
-// carries the file and this artifact to the agent (inside Telegram only, where the chat is). The data comes from the tree's door.
+// @local — the screen of an artifact in the Mini App's Projects (node step 912-7; Roma, Telegram 3614: «Нажатие на артефакт покажет
+// результат»), redrawn in 968-G1a-1 on his words (Telegram 1288: «достаточно крупный иметь название слова артефакт как заголовок первого
+// уровня и уже потом шрифт гораздо меньше название проекта. А кнопка назад должна явно называться вернуться в чат … открыть страницу в
+// отдельном окне … В одном уровне должна быть кнопка скопировать … в этой же панели управления должно быть кнопка сделать публичным»):
+// the panel of three — open its own page on the site, copy, make it public — the line that says what it is now, and the artifact in its
+// frame. The big title, the matter's name and the way back stand in `screens.tsx`. The artifact comes from the tree's door; the press
+// goes to `tg/api/artifact`, which takes it only from a page of this site.
 
-import { useEffect, useState } from "react"
+import { Check, Copy, ExternalLink, FileText, Globe, Link2, Lock } from "lucide-react"
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
 import { stampOf } from "@/_tools/thread-timeline/types/when"
+import { ArtifactCard } from "@/components/artifacts/artifact-card.client"
+import { textOf, useCopy } from "@/components/artifacts/use-copy.client"
+import { AppDialog } from "@/components/dialog/app-dialog.client"
+import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Small } from "@/components/ui/typography"
-import { ARTIFACT_KINDS } from "@/lib/artifacts/kinds.generated"
-import type { ArtifactView } from "@/lib/artifacts/types"
-import { TgToChat, useInsideTelegram } from "../../../_components/tg-to-chat.client"
+import { Spinner } from "@/components/ui/spinner"
+import { openOutside } from "../../../_components/tg-location.client"
+import type { OwnArtifact } from "../../../_libs/threads"
 import { fill } from "../../../_libs/words"
 import type { TreeUi } from "./ui.i18n"
 
-type State = { kind: "loading" } | { kind: "ready"; artifact: ArtifactView } | { kind: "gone" } | { kind: "failed" }
+type State = { kind: "loading" } | { kind: "ready"; artifact: OwnArtifact; search: boolean } | { kind: "gone" } | { kind: "failed" }
+type Words = TreeUi["artifact"]
+const ITEM = "min-h-11 gap-3 rounded-lg text-[length:var(--fs-body)]"
 
-export function TgArtifact({ lang, at, href, path, thread, toChat, ui }: {
-  lang: string; at: string; href: string; path: string[]; thread: string; toChat: string; ui: TreeUi
-}) {
+/** A button of the panel: its sign over its word, one of three equal ones. */
+function Action({ icon, children, ...rest }: { icon: ReactNode } & ComponentProps<typeof Button>) {
+  return (
+    <Button
+      className="h-auto min-h-16 min-w-0 flex-1 flex-col gap-1.5 rounded-xl bg-[var(--tg-card)] px-1 py-2.5 text-[length:var(--fs-small)] leading-tight whitespace-normal text-primary hover:bg-[var(--tg-card)] aria-expanded:bg-[var(--tg-card)] aria-expanded:text-primary dark:hover:bg-[var(--tg-card)] [&_svg]:size-5"
+      type="button"
+      variant="ghost"
+      {...rest}
+    >
+      {icon}<span>{children}</span>
+    </Button>
+  )
+}
+
+function Panel({ artifact, search, lang, dialogUi, ui, onChange }: { artifact: OwnArtifact; search: boolean; lang: string; dialogUi: AppDialogUi; ui: Words; onChange: (a: OwnArtifact) => void }) {
+  const { state: copied, copy } = useCopy()
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  // the page's own address: in the language of the artifact's words, as the page names itself
+  const path = `/${artifact.lang ?? lang}/artifacts/${artifact.id}`
+  const [site, setSite] = useState({ origin: "", host: "" })
+  useEffect(() => setSite({ origin: window.location.origin, host: window.location.host }), [])
+  const open = artifact.isPublic
+  const ask = open ? ui.askClose : { title: ui.askPublish.title, text: search ? ui.askPublish.text : ui.askPublish.noSearch }
+
+  async function press() {
+    setBusy(true)
+    setFailed(false)
+    try {
+      const r = await fetch(`/${lang}/tg/api/artifact`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: artifact.id, public: !open }) })
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; isPublic?: boolean; lang?: string | null }
+      if (r.ok && j.ok) { onChange({ ...artifact, isPublic: Boolean(j.isPublic), lang: j.lang ?? artifact.lang }); setAsking(false) } else setFailed(true)
+    } catch { setFailed(true) }
+    setBusy(false)
+  }
+
+  const sign = copied === "done" ? <Check aria-hidden /> : <Copy aria-hidden />
+  const word = copied === "done" ? ui.copied : ui.copy
+  return (
+    <div className="flex flex-col gap-2" data-block="tg-artifact-panel" data-tg-artifact-public={String(open)}>
+      <div aria-label={ui.panel} className="flex gap-2" data-block="tg-artifact-actions" role="group">
+        <Action data-tg-act="open" icon={<ExternalLink aria-hidden />} onClick={() => openOutside(`${site.origin}${path}`)}>{ui.open}</Action>
+        {open ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Action data-tg-act="copy" icon={sign}>{word}</Action></DropdownMenuTrigger>
+            <DropdownMenuContent align="center" className="min-w-52 rounded-xl p-1.5">
+              <DropdownMenuItem className={ITEM} data-tg-act="copy-link" onSelect={() => { void copy(`${site.origin}${path}`) }}><Link2 aria-hidden />{ui.copyLink}</DropdownMenuItem>
+              <DropdownMenuItem className={ITEM} data-tg-act="copy-text" onSelect={() => { void copy(textOf(artifact)) }}><FileText aria-hidden />{ui.copyText}</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : <Action data-tg-act="copy" icon={sign} onClick={() => copy(textOf(artifact))}>{word}</Action>}
+        <Action data-tg-act="publish" icon={open ? <Lock aria-hidden /> : <Globe aria-hidden />} onClick={() => { setFailed(false); setAsking(true) }}>{open ? ui.close : ui.publish}</Action>
+      </div>
+      <p className="flex min-w-0 items-center gap-1.5 px-1 text-[length:var(--fs-small)] text-muted-foreground" data-block="tg-artifact-state" data-tg-artifact-state="">
+        {open ? <Globe aria-hidden className="size-4 shrink-0" /> : <Lock aria-hidden className="size-4 shrink-0" />}
+        <span className="min-w-0 truncate">{open ? <>{ui.isPublic} · <span className="text-foreground">{site.host}{path}</span></> : ui.isPrivate}</span>
+      </p>
+      {copied === "failed" ? <Alert data-block="tg-artifact-copy-failed" role="status"><AlertDescription>{ui.copyFailed}</AlertDescription></Alert> : null}
+      <AppDialog
+        description={ask.text}
+        footer={(
+          <>
+            <Button className="h-11" disabled={busy} onClick={() => setAsking(false)} variant="outline">{ui.cancel}</Button>
+            <Button className="h-11" data-tg-act="confirm" disabled={busy} onClick={press}>{busy ? <Spinner /> : null}{open ? ui.close : ui.publish}</Button>
+          </>
+        )}
+        onOpenChange={(v) => { if (!busy) setAsking(v) }}
+        open={asking}
+        size="sm"
+        title={ask.title}
+        ui={dialogUi}
+      >
+        {failed ? <Alert data-block="tg-artifact-press-failed" variant="destructive"><AlertDescription>{ui.pressFailed}</AlertDescription></Alert> : undefined}
+      </AppDialog>
+    </div>
+  )
+}
+
+export function TgArtifact({ lang, at, dialogUi, ui }: { lang: string; at: string; dialogUi: AppDialogUi; ui: TreeUi }) {
   const [state, setState] = useState<State>({ kind: "loading" })
-  const inside = useInsideTelegram()
 
   useEffect(() => {
     let live = true
     fetch(`/${lang}/tg/api/level?at=${encodeURIComponent(at)}`, { cache: "no-store" })
-      .then(async (r) => ({ status: r.status, j: (await r.json().catch(() => ({}))) as { ok?: boolean; artifact?: ArtifactView } }))
+      .then(async (r) => ({ status: r.status, j: (await r.json().catch(() => ({}))) as { ok?: boolean; artifact?: OwnArtifact; search?: boolean } }))
       .then(({ status, j }) => {
         if (!live) return
-        if (j.ok && j.artifact) setState({ kind: "ready", artifact: j.artifact })
+        if (j.ok && j.artifact) setState({ kind: "ready", artifact: j.artifact, search: Boolean(j.search) })
         else setState({ kind: status === 404 ? "gone" : "failed" })
       })
       .catch(() => { if (live) setState({ kind: "failed" }) })
@@ -39,11 +125,9 @@ export function TgArtifact({ lang, at, href, path, thread, toChat, ui }: {
 
   if (state.kind === "loading") {
     return (
-      <div aria-busy="true" aria-label={ui.artifact.loading} className="flex flex-col gap-3 rounded-xl bg-[var(--tg-card)] p-4" data-block="tg-artifact" data-tg-artifact="loading">
-        <Skeleton className="h-6 w-2/3" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-5/6" />
-        <Skeleton className="h-40 w-full rounded-lg" />
+      <div aria-busy="true" aria-label={ui.artifact.loading} className="flex flex-col gap-4" data-block="tg-artifact" data-tg-artifact="loading">
+        <div className="flex gap-2" data-block="tg-artifact-loading-panel"><Skeleton className="h-[79px] flex-1 rounded-xl" /><Skeleton className="h-[79px] flex-1 rounded-xl" /><Skeleton className="h-[79px] flex-1 rounded-xl" /></div>
+        <div className="flex flex-col gap-3 rounded-xl bg-[var(--tg-card)] p-4" data-block="tg-artifact-loading-body"><Skeleton className="h-6 w-2/3" /><Skeleton className="h-4 w-full" /><Skeleton className="h-40 w-full rounded-lg" /></div>
       </div>
     )
   }
@@ -54,20 +138,11 @@ export function TgArtifact({ lang, at, href, path, thread, toChat, ui }: {
       </Alert>
     )
   }
-  const { artifact } = state
-  const kind = ARTIFACT_KINDS[artifact.tool]
-  const media = (id: string) => `/${lang}/tg/api/artifact?media=${encodeURIComponent(id)}`
+  const { artifact, search } = state
   return (
-    <div className="flex flex-col gap-5" data-block="tg-artifact" data-tg-artifact="ready">
-      <Small data-block="tg-artifact-updated">{fill(ui.artifact.updated, { when: stampOf(artifact.updatedAt, lang, ui.yesterday) })}</Small>
-      {kind ? (
-        <article className="rounded-xl bg-[var(--tg-card)] p-4" data-block="tg-artifact-body" data-tg-artifact-tool={artifact.tool}>
-          <kind.View artifact={artifact} lang={lang} mediaUrl={media} />
-        </article>
-      ) : (
-        <Alert data-block="tg-artifact-unknown" role="status"><AlertDescription>{fill(ui.artifact.unknown, { tool: artifact.tool })}</AlertDescription></Alert>
-      )}
-      {inside ? <TgToChat compact hint="" label={toChat} lang={lang} section={{ path: [...path, artifact.title], href, thread }} /> : null}
+    <div className="flex flex-col gap-4" data-block="tg-artifact" data-tg-artifact="ready">
+      <Panel artifact={artifact} dialogUi={dialogUi} lang={lang} onChange={(a) => setState({ kind: "ready", artifact: a, search })} search={search} ui={ui.artifact} />
+      <ArtifactCard artifact={artifact} lang={lang} line={fill(ui.artifact.updated, { when: stampOf(artifact.updatedAt, lang, ui.yesterday) })} media={`/${lang}/tg/api/artifact?media={id}`} unknown={ui.artifact.unknown} />
     </div>
   )
 }

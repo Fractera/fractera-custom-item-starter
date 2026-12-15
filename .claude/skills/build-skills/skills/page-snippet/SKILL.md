@@ -18,7 +18,7 @@ description: >
 
 | Piece | Where | What it does |
 |---|---|---|
-| the function | `lib/snippet/render.mjs` → `renderSnippet({ title, description, background, root, colors? })` | PNG 1200×630: title (bold, wraps by words, smaller when long), description (≤ 3 lines), background, a shade in the theme background on the left, a glow and a bar in `primary`. Colours — the dark palette of `DESIGN-CONFIG` only |
+| the function | `lib/snippet/render.mjs` → `renderSnippet({ title, description, background, picture?, root, colors? })` | PNG 1200×630: title (bold, wraps by words, smaller when long), description (≤ 3 lines), background, a shade in the theme background on the left, a glow and a bar in `primary`. Colours — the dark palette of `DESIGN-CONFIG` only |
 | the response | `lib/snippet/page-snippet.ts` → `snippetResponse(title, description)`, `snippetPath(subPath)` | reads the background, answers `image/png`; an empty title answers 404 |
 | the routes | `<page folder>/snippet.png/route.ts` — next to `index.md/route.ts` | home and every `_pages` child (a `docs` branch, where it exists, has its own two). `revalidate = 300`, `dynamicParams = true`, empty `generateStaticParams`: drawn on the first request, kept like the page |
 | the meta | `lib/branch-page.tsx` `ogImageOf` → `meta.ogImage = /{lang}/<path>/snippet.png` | og:image, twitter and JSON-LD of the page point to its own snippet. An own image in `meta.json` → `ogImage` still wins |
@@ -27,6 +27,10 @@ description: >
 
 Fonts: Inter from `@fontsource/inter` (`.woff`; satori does not read `.woff2`). Each subset carries its own name — under one name
 the Cyrillic letters came out as «NO GLYPH».
+
+**A page with a picture of its own** (a public artifact, core step 968-G1a-1) passes it as `picture` — bytes or a path: it stands whole and
+untinted on the right, the words keep the left part. A picture put BEHIND the words is neither read nor seen. A picture that cannot be
+read — the card keeps its words and the pattern. A page that can be closed again passes `cacheControl: 'private, no-cache'`.
 
 ## A new page or branch
 

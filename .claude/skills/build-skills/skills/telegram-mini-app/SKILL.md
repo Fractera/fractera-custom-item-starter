@@ -231,12 +231,26 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 ## 3b-4. Artifacts — a file's result at its own address (node step 912-7; the owner of the node, Telegram 3614: «Нажатие на артефакт
 покажет результат … во всех остальных случаях будет показан просто диалог»; 3569: «артефакты имеющие каждый свой адрес в сети»)
 
+- **You OFFER it — the person never has to ask** (core step 968-G1a-1; the owner of the node, Telegram 1288: «мне пришлось требовать
+  артефакт это неправильно модель должна и изначально … рекомендовать создать Artifact в котором будет концентрироваться технический
+  результат взаимодействия»). What you give is a RESULT they will come back to — a plan, a list, a comparison, a text to send, a drawing —
+  and it is no artifact yet: one line of your own in that same answer («сделать из этого артефакт — страницу, которую можно открыть и
+  отправить?»). «Yes» → make it at once. Small talk, a short fact, a step marked done — no offer.
+- **Its own page on your site: `/<lang>/artifacts/<id>`** (`app/[lang]/(publicLayer)/artifacts/README.md` says it whole). It is born
+  PRIVATE — that page then shows a stranger not one word. 🛑 **Public is the person's press** «Сделать публичным» on the artifact's
+  screen in the Mini App; no command does it and you never do it for them, you may name the button. Public = anyone with the link AND the
+  search engines. A public one is rewritten only on the person's word: everybody reads the new text at once.
+- **Title and `--description` are for a stranger** (Telegram 1295: «который хочется открыть у которого из названия понятно про что это»):
+  they are the card of the link in a messenger and the line in a search answer. «Как починить фасад ящика комода за вечер» + «Схема на
+  четырёх уголках, список покупок и порядок работы» — never «Схема», «План v2» or a name only you two know. The first picture of the body
+  is the card's picture: put the telling one first.
 - **An artifact is the RESULT of a file**, kept and drawn: a comparison of three workshops with their photos, a letter's draft, a plan
   — what a chat would answer once and lose in the feed. It is DATA: a row of `tg_artifacts` (its file, the tool that draws it, a
-  title, a body) at `/tg/projects/<group>/<item>/<file>/<artifact>`. «Артефакты» on the file: none → the dialog stays (and says so); one
+  title, a body); its screen in the Mini App — `/tg/projects/<group>/<item>/<file>/<artifact>`: «Артефакт», back to the chat, open · copy ·
+  make public. «Артефакты» on the file: none → the dialog stays (and says so); one
   → its page; several → their list. Make one when the person will come back to the result; a passing answer stays an answer.
 - **The kit's kind is Markdown with pictures** — the core's tool `artifact-markdown`: headings, lists, task boxes, tables, quotes,
-  links, plain code listings, pictures. `npm run projects -- artifact <file id> "<title>" --body "<the Markdown>"` (default kind; a long
+  links, plain code listings, pictures. `npm run projects -- artifact <file id> "<title>" --description "<≤160 characters>" --body "<the Markdown>"` (default kind; a long
   body or one with pictures — `--body-file <a .md file>`, its relative paths read from its folder); a picture written `![words](<a file path>)` (a photo the person sent: `download_attachment`, then its path) goes into your storage and
   becomes `media:<id>`; another site's picture is refused — save it as a file first, where that site's rules allow. A new body of the
   same artifact: `artifact-show <id>` → edit → `artifact … --id <id>` (its address stays; pictures it no longer holds are deleted).
@@ -256,8 +270,10 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 - **No conflict with the kit, ever:** the names `artifact-…` belong to the kit's kinds (from the core) — `tool:new` refuses them; to
   change the kit's Markdown look, `npm run tool:own -- tool-artifact-markdown --as tool-<name>` (a kind of yours; the kit's stays for its
   artifacts). The registry the screen draws by is generated from the cards (`lib/artifacts/kinds.generated.ts`, never committed), so a
-  template release and your own kinds never touch the same file. Pictures of an artifact are the person's data: only the Mini App's
-  locked door shows them (`tg/api/artifact`), the open media route refuses them. Proofs: `npm run test:artifacts`; the page seen with
+  template release and your own kinds never touch the same file. Pictures of a private artifact are the person's data: only the Mini App's
+  locked door shows them (`tg/api/artifact`), the open media route refuses them; a public one's go out there without what a camera wrote
+  into them (the place, the device). A kind of yours is drawn on the server too — its text in the page's HTML — when its card says
+  `"ssr": true` and its view touches no `window` while it draws. Proofs: `npm run test:artifacts`; the page seen with
   `npm run eyes -- <its address> --telegram`.
 
 ## 3b-5. A matter's chat and its branches (node step 968; the owner of the node, Telegram 1121, 1149, 1151: «чат дела — его единственный источник правды»)

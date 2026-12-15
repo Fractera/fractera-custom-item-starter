@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 import { brand } from "@/lib/brand"
-import { SUPPORTED_LANGUAGES } from "@/config/translations/translations.config"
+import { INDEXED_LANGUAGES } from "@/config/translations/translations.config"
+import { artifactPath, publicArtifacts } from "@/lib/artifacts/public"
 import { urlFor } from "@/lib/seo/alternates"
 import { indexableLanguages } from "@/lib/seo/translation-state"
 import { branchRoot, branchChildren } from "@/lib/page-tree"
@@ -76,6 +77,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const page of branchChildren("(publicLayer)")) {
     for (const lang of indexableLanguages(page)) {
       out.push({ url: urlFor(lang, `/${page.slug}`), changeFrequency: "weekly", priority: 0.5 })
+    }
+  }
+
+  // 968-G1a-1: the public artifacts — records of the database, each in the one language of its words; a private one is never here.
+  for (const lang of INDEXED_LANGUAGES) {
+    for (const a of await publicArtifacts(lang)) {
+      out.push({ url: urlFor(lang, artifactPath(a.id)), lastModified: new Date(a.updated_at * 1000), changeFrequency: "weekly", priority: 0.6 })
     }
   }
 
