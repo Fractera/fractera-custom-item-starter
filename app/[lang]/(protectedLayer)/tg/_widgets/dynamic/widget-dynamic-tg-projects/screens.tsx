@@ -133,9 +133,10 @@ async function NodeScreen({ section, group, item, id, ui, lang }: { section: Pro
   const at = `${project}/${id}`
   const isFile = head?.kind === "file"
   return (
-    <div className="flex flex-col gap-5 pb-10" data-block="tg-node-screen" data-app-column="">
+    // 968-B3: a matter's talk fills the screen — its field stands at the bottom edge even under two short messages
+    <div className="flex flex-col gap-5 pb-10 has-[[data-tg-talk=ready]]:min-h-dvh has-[[data-tg-talk=ready]]:pb-0" data-block="tg-node-screen" data-app-column="">
       <TgHead back={back} line={isFile && head ? `${line} · ${ui.tree.states[head.state as keyof typeof ui.tree.states] ?? head.state}` : line} title={head?.title ?? item.title} wrap={isFile} />
-      <div className="flex flex-col gap-5 px-3" data-block="tg-node-body">
+      <div className="flex flex-col gap-5 px-3 has-[[data-tg-talk=ready]]:flex-1" data-block="tg-node-body">
         {isFile && head ? (
           <TgFile at={at} dialogUi={appDialogUi(lang)} href={`${item.href}/${id}`} lang={lang} path={[ui.title, section.title, group.title, item.title, ...head.path.map((p) => p.title)]} timeline={threadTimelineUi(lang)} toChat={ui.toChat} ui={ui.tree} />
         ) : (

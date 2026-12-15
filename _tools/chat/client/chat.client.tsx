@@ -8,23 +8,12 @@ import {
   ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
 import { Message, MessageContent } from "@/components/ai-elements/message";
-import {
-  PromptInput,
-  PromptInputActionAddAttachments,
-  PromptInputActionMenu,
-  PromptInputActionMenuContent,
-  PromptInputActionMenuTrigger,
-  PromptInputBody,
-  PromptInputFooter,
-  PromptInputSubmit,
-  PromptInputTextarea,
-  PromptInputTools,
-} from "@/components/ai-elements/prompt-input";
 import type { ReactNode } from "react";
 import { ChatAttachments } from "./chat-attachments.client";
 import { ChatBubbles } from "./chat-bubbles.client";
+import { ChatComposer } from "./chat-composer.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
-import type { ChatMessage, ChatSendPayload, ChatUi } from "../types/chat";
+import type { ChatMessage, ChatPicker, ChatSendPayload, ChatUi, ChatVoice } from "../types/chat";
 
 // ЧАТ — ЕДИНСТВЕННАЯ РЕАЛИЗАЦИЯ ПЕРЕПИСКИ В ПРОЕКТЕ (шаг 80-4).
 //
@@ -50,6 +39,9 @@ import type { ChatMessage, ChatSendPayload, ChatUi } from "../types/chat";
 // ступень `--fs-lead` (18 px вместо 14), подпись «кто · когда» на `--fs-small` (14 вместо 12); с `photos="large"` видео, звук и документ
 // тоже рисуются в полный рост (chat-photo). Без `size` лента прежняя. `look="bubbles"` — вид мессенджера (Рома 1225): обе стороны в
 // пузырях с хвостиком, время внутри пузыря, плашка дня (chat-bubbles); без него — прежний вид.
+// 1.3.0 (узел 968-B3; Рома 1265: «изучи ai-elements … переключения модели и усилия … микрофон»): поле ввода — свой файл
+// (chat-composer): прикреплённое видно до отправки, `voice` даёт микрофон на движке voice-input, `pickers` — выборы под строкой
+// (модель, усилие), `composerClassName` — место поля у потребителя (прилипает к низу экрана). Без них поле прежнее.
 
 export default function Chat({
   messages,
@@ -63,6 +55,9 @@ export default function Chat({
   userClassName,
   size = "base",
   look = "plain",
+  voice,
+  pickers,
+  composerClassName,
 }: {
   messages: ChatMessage[];
   ui: ChatUi;
@@ -83,6 +78,12 @@ export default function Chat({
   size?: "base" | "large";
   /** «bubbles» — вид мессенджера: обе стороны в пузырях, хвостик, время внутри, плашка дня; «plain» — как было. */
   look?: "plain" | "bubbles";
+  /** 1.3.0: микрофон поля и адрес двери расшифровки потребителя. */
+  voice?: ChatVoice;
+  /** 1.3.0: выборы под строкой ввода — модель, усилие… */
+  pickers?: ChatPicker[];
+  /** 1.3.0: место поля у потребителя (например, прилипает к низу экрана). */
+  composerClassName?: string;
 }) {
   const large = size === "large";
   const bubbles = look === "bubbles";
@@ -129,7 +130,7 @@ export default function Chat({
         <ConversationScrollButton />
       </Conversation>
 
-      {withComposer ? <ChatComposer onSend={onSend} status={status} ui={ui} /> : null}
+      {withComposer ? <ChatComposer className={composerClassName} onSend={onSend} pickers={pickers} status={status} ui={ui} voice={voice} /> : null}
     </div>
   );
 }
@@ -147,50 +148,5 @@ function ChatMeta({ message, ui, large }: { message: ChatMessage; ui: Pick<ChatU
     <div className={large ? "text-muted-foreground text-[length:var(--fs-small)]" : "text-muted-foreground text-xs"} data-chat-meta="">
       {parts.join(" · ")}
     </div>
-  );
-}
-
-/** Поле ввода — целиком из готовых частей библиотеки, включая прикрепление файла. */
-function ChatComposer({
-  onSend,
-  status,
-  ui,
-}: {
-  onSend: (payload: ChatSendPayload) => void | Promise<void>;
-  status?: ChatStatus;
-  ui: ChatUi;
-}) {
-  return (
-    <PromptInput
-      multiple
-      data-chat-input=""
-      onSubmit={message => {
-        const text = message.text.trim();
-        if (!text && message.files.length === 0) return;
-        void onSend({
-          text,
-          files: message.files.map(file => ({
-            url: file.url,
-            mediaType: file.mediaType,
-            filename: file.filename,
-          })),
-        });
-      }}
-    >
-      <PromptInputBody>
-        <PromptInputTextarea placeholder={ui.placeholder} />
-      </PromptInputBody>
-      <PromptInputFooter>
-        <PromptInputTools>
-          <PromptInputActionMenu>
-            <PromptInputActionMenuTrigger />
-            <PromptInputActionMenuContent>
-              <PromptInputActionAddAttachments label={ui.attach} />
-            </PromptInputActionMenuContent>
-          </PromptInputActionMenu>
-        </PromptInputTools>
-        <PromptInputSubmit aria-label={ui.send} status={status} />
-      </PromptInputFooter>
-    </PromptInput>
   );
 }

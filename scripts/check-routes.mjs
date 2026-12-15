@@ -105,6 +105,7 @@ const ALLOWED = new Map([
   ['app/[lang]/(protectedLayer)/tg/api/items/route.ts', 'дверь «＋ Добавить» Mini App: человек дописывает пункт в items.json направления, без сборки (узел, шаг 826)'],
   ['app/[lang]/(protectedLayer)/tg/api/chat/route.ts', 'the Mini App\'s matter chat: a page of the conversation and the person\'s words into it, admin only (node step 968-A3)'],
   ['app/[lang]/(protectedLayer)/tg/api/chat/file/route.ts', 'a file of a matter\'s chat for the Mini App, only what the chat store holds, admin only (node step 968-A3)'],
+  ['app/[lang]/(protectedLayer)/tg/api/transcribe/route.ts', 'the microphone of a matter\'s field: the person\'s recorded voice to the core\'s transcription with the node\'s key on this element\'s account, nothing kept, admin only (node step 968-B3; Roma, Telegram 1265)'],
   ['app/[lang]/(protectedLayer)/tg/api/artifact/route.ts', 'дверь картинок артефактов Mini App: только картинка, которую держит артефакт, только администратору элемента и архитектору (ядро, шаг 912-7; Рома, Telegram 3614)'],
   ['app/[lang]/(protectedLayer)/tg/api/level/route.ts', 'дверь дерева Проектов Mini App: уровень любой глубины (три цифры, страница по 10), файл с шагами, «＋ Добавить» папку или чат (ядро, шаг 912-2; Рома, Telegram 3614, 3630, 3635)'],
   ['app/[lang]/(protectedLayer)/tg/api/place/route.ts', 'дверь мест Mini App: точка человека из LocationManager, место шага, режим «где я был», место в чат через свой бот — только администратору элемента и архитектору (ядро, шаг 917; Рома, Telegram 4026, 4030, 4034, «В работу» 4043)'],

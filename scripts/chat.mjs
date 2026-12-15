@@ -18,11 +18,14 @@
 //   npm run chat -- branch reopen --chat <id> --branch <id> [--text "<what you say>"]
 //   npm run chat -- branches --chat <id> [--parent <branch>]   → the tiles of one level: state, date, reason, last moment, last line
 //   npm run chat -- load … --branch <id> --subtree               → the branch and every sub-branch under it
-import { readFileSync } from 'node:fs'
-import { basename, extname, resolve } from 'node:path'
+//   npm run chat -- file --message <id> [--idx <n>]               → a file of that message saved into your data folder (tmp/): prints its path
+//      (968-C2: a matter's executor looks at the person's photo or document itself — open the printed path)
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { elementEnv, sqlFor, storageFor } from '../lib/projects/store.mjs'
-import { branchesOf, chatOfTelegram, ensureChatTables, getBranch, loadChat, newMessageId, saveMessage, storageUrl } from '../lib/chat/store.mjs'
+import { branchesOf, chatOfTelegram, ensureChatTables, getBranch, getMessage, loadChat, newMessageId, saveMessage, storageUrl } from '../lib/chat/store.mjs'
+import { storeHeaders } from '../lib/fractera/store-key.mjs'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const TYPES = {
@@ -106,6 +109,29 @@ async function branchMessage(sql, act) {
   return { branch: b.id, state, message: saved.id }
 }
 
+/** A file part of a kept message from «Хранилище» into the element's data folder (tmp/) — its path; the first file part when no index is named. */
+async function fileToDisk(sql, env) {
+  const message = String(flags.message ?? '')
+  const m = await getMessage(sql, message)
+  if (!m) die(`no message «${message}»`)
+  const files = m.parts.map((p, idx) => ({ ...p, idx })).filter((p) => p.type === 'file')
+  const part = flags.idx === undefined ? files[0] : files.find((p) => p.idx === Number(flags.idx))
+  if (!part) die(files.length ? `message ${message} has files at idx ${files.map((p) => p.idx).join(', ')}` : `message ${message} has no file`)
+  if (!String(part.url ?? '').startsWith('storage:')) die(`the file is at ${part.url}`)
+  const url = String(env.REMOTE_DATA_URL ?? '').trim().replace(/\/+$/, '')
+  if (!url) die('no data layer here (REMOTE_DATA_URL)')
+  const r = await fetch(`${url}/media/${encodeURIComponent(part.url.slice('storage:'.length))}/file`, { headers: storeHeaders(env), signal: AbortSignal.timeout(60_000) })
+  if (!r.ok) die(`«Хранилище» answered ${r.status}`)
+  // inside the element's own data folder: the node's guard lets its agent read there, a system temp folder is outside its boundary
+  const home = join(env.SERVICE_DATA_DIR || join(ROOT, 'data'), 'tmp')
+  mkdirSync(home, { recursive: true })
+  const dir = mkdtempSync(join(home, 'chat-file-'))
+  const name = basename(String(part.filename ?? '').trim() || `file${Object.entries(TYPES).find(([, t]) => t === part.mediaType)?.[0] ?? ''}`)
+  const path = join(dir, name)
+  writeFileSync(path, Buffer.from(await r.arrayBuffer()))
+  return path
+}
+
 try {
   const env = elementEnv(ROOT)
   const { sql } = sqlFor(ROOT, env)
@@ -126,7 +152,8 @@ try {
     const found = await chatOfTelegram(sql, Number(plain[0]), Number(plain[1]))
     console.log(JSON.stringify(found))
     if (!found) process.exitCode = 1
-  } else die('usage: npm run chat -- save | load | branch | branches | of-telegram … (the head of scripts/chat.mjs)')
+  } else if (cmd === 'file') console.log(await fileToDisk(sql, env))
+  else die('usage: npm run chat -- save | load | branch | branches | of-telegram | file … (the head of scripts/chat.mjs)')
 } catch (e) {
   die(String(e?.message ?? e).replace(/^chat store: /, ''), 1)
 }

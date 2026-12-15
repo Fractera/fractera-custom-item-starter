@@ -19,6 +19,7 @@
 // 968-B4 (Roma 1209, the mock round 3 approved 23:54; 1225 — Telegram's look): the fold goes — a strip «Шаги N | Артефакты N» sticks on
 // top of the talk and opens each as a sheet from below (matter-strip); the screen under a talk wears the chat's wallpaper
 // (`data-tg-wallpaper`, globals.css). Inside a branch — its talk alone, no strip.
+// 968-B3: every matter opens as its talk with the field, an empty one too — its steps stand in the strip's sheet.
 
 import Link from "next/link"
 import { ChevronDown, ChevronRight, FileText } from "lucide-react"
@@ -156,7 +157,7 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
   const title = data?.file.title ?? ""
 
   return (
-    <div className={chat ? "flex flex-col gap-2" : "flex flex-col gap-5"} data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"} data-tg-talk={talk} data-tg-wallpaper={chat ? "" : undefined}>
+    <div className={chat ? "flex flex-1 flex-col gap-2" : "flex flex-col gap-5"} data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"} data-tg-talk={talk} data-tg-wallpaper={chat ? "" : undefined}>
       {chat && !inBranch ? (
         <TgMatterStrip artifacts={data ? data.artifacts.length : null} next={next} onOpen={setSheet} steps={data ? data.steps.length : null} ui={{ ...ui.chat.strip, steps: ui.chat.steps, artifacts: ui.artifacts }} />
       ) : null}

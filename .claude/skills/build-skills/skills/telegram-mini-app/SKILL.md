@@ -26,6 +26,11 @@ Node step 778. The owner of the node, 2026-11-17:
   Claude for the second person runs on their own Claude subscription only (Anthropic's terms) — ask your person and the core, never
   share one account.
 
+- **A matter's field is not yours** (968-B3; the owner of the node, Telegram 1121, 1265): what your person writes, sends or dictates in a
+  matter's screen — and that matter's clock — goes to the matter's OWN executor (a headless run with that matter's conversation,
+  `lib/matters/dispatch.mjs`), which answers in the same talk and in Telegram. You never answer it, repeat it or do it twice; asked in
+  Telegram about that matter, read its talk first: `npm run chat -- load --chat <file id> --limit 30`.
+
 ## 1. What it is, and what it is not
 
 - **The element's face inside Telegram, for its administrator.** The bot's menu button opens `https://<this element's address>/tg`;

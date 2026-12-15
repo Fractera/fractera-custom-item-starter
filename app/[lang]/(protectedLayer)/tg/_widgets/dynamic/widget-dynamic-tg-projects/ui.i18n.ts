@@ -64,6 +64,17 @@ export type TreeUi = {
     emptyTitle: string; emptyNote: string; placeholder: string; send: string; attach: string; place: string; event: string; forwarded: string
     earlier: string; loading: string; failed: string; steps: string
     who: { you: string; agent: string; executor: string; clock: string; node: string; party: string }
+    /** 968-B3 — the field (Roma 1265): the × of an attached file; the model and effort of this matter's agent; what its run is doing */
+    remove: string
+    field: {
+      model: string; effort: string; effortShort: string
+      models: { opus: string; sonnet: string; haiku: string }
+      efforts: { low: string; medium: string; high: string; xhigh: string; max: string }
+      /** `{n}` — how many matters wait before this one */
+      working: string; queued: string
+      /** `{why}` — the reason in the node's words; the words themselves stay in the chat */
+      notSent: string; notHanded: string
+    }
     /** 968-B4 — the strip «Шаги | Артефакты» and its sheets (Roma 1209, the mock round 3) */
     strip: { label: string; planned: string; late: string; none: string }
     /** 968-D2 — branches (Roma 1151, the mock round 2) */
@@ -233,7 +244,15 @@ const en: ProjectsUi = {
     artifacts: "Artifacts",
     noArtifacts: "No artifacts yet — the dialog is below.",
     chat: {
-      emptyTitle: "No talk kept yet", emptyNote: "", placeholder: "", send: "Send", attach: "Photo or file", place: "Place", event: "Event",
+      emptyTitle: "No talk kept yet", emptyNote: "Write here — this matter's own agent answers.", placeholder: "Message to this matter…", send: "Send", attach: "Photo, video or file", place: "Place", event: "Event",
+      remove: "Remove",
+      field: {
+        model: "Model", effort: "Effort", effortShort: "effort {e}",
+        models: { opus: "hard work and code — the strongest, costs more", sonnet: "texts and talk", haiku: "simple things — fast and cheap" },
+        efforts: { low: "faster and cheaper", medium: "as usual", high: "deeper", xhigh: "deeper still", max: "to the limit — longer and dearer" },
+        working: "The matter's agent is working…", queued: "Waiting in the queue: {n} before this matter",
+        notSent: "Not sent: {why}", notHanded: "Kept in the chat, but not handed to the agent: {why}",
+      },
       forwarded: "Forwarded from", earlier: "Show earlier", loading: "Loading…", failed: "The talk did not load. Pull down to try again.",
       steps: "Steps",
       who: { you: "You", agent: "Agent", executor: "Executor", clock: "Reminder", node: "Node", party: "{name} · via the agent" },
@@ -373,7 +392,15 @@ const ru: ProjectsUi = {
     artifacts: "Артефакты",
     noArtifacts: "Артефактов пока нет — ниже диалог.",
     chat: {
-      emptyTitle: "Переписки пока нет", emptyNote: "", placeholder: "", send: "Отправить", attach: "Фото или файл", place: "Место", event: "Событие",
+      emptyTitle: "Переписки пока нет", emptyNote: "Напишите сюда — ответит агент этого дела.", placeholder: "Сообщение в дело…", send: "Отправить", attach: "Фото, видео или файл", place: "Место", event: "Событие",
+      remove: "Убрать",
+      field: {
+        model: "Модель", effort: "Усилие", effortShort: "усилие {e}",
+        models: { opus: "сложное и код — сильнее всех, дороже", sonnet: "тексты и разговор", haiku: "простые дела — быстро и дёшево" },
+        efforts: { low: "быстрее и дешевле", medium: "обычно", high: "глубже", xhigh: "ещё глубже", max: "до предела — дольше и дороже" },
+        working: "Агент дела работает…", queued: "В очереди: перед этим делом ещё {n}",
+        notSent: "Не отправлено: {why}", notHanded: "Сохранено в деле, но агенту не передано: {why}",
+      },
       forwarded: "Переслано от", earlier: "Показать раньше", loading: "Загружаю…", failed: "Переписка не загрузилась. Потяните вниз, чтобы повторить.",
       steps: "Шаги",
       who: { you: "Вы", agent: "Агент", executor: "Исполнитель", clock: "Напоминание", node: "Узел", party: "{name} · через агента" },

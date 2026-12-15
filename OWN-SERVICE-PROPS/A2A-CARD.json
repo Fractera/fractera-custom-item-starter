@@ -346,6 +346,7 @@
             "/[lang]/tg/api/place",
             "/[lang]/tg/api/quiz",
             "/[lang]/tg/api/search",
+            "/[lang]/tg/api/transcribe",
             "/[lang]/design/api/studio"
           ],
           "a2aEndpoint": "/api/a2a",

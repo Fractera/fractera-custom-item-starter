@@ -4,7 +4,7 @@ import { AGENT_TASK, NODE_NOTICE, TELEGRAM_MESSAGE, dueAt, elementDir, hm, readP
 import dailyProjectReminder from "./events/daily-project-reminder"
 import starterPageLetter from "./events/starter-page-letter"
 import { sendToOwner } from "./telegram"
-import { wakeOwnAgent } from "./wake"
+import { runMatterClock, wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
 import { ownSiteUrl } from "../own-site"
 import { keepEveryTime, nudgeTogether, runBound, type Bound } from "./events/thread-bound"
@@ -34,7 +34,8 @@ const EVENTS: Record<string, (s: CronSchedule, bound?: Bound) => Promise<Result>
   [TELEGRAM_MESSAGE]: async (s) => (s.message?.trim()
     ? sendToOwner(s.message.trim().replaceAll("{address}", ownSiteUrl() ?? `http://localhost:${process.env.PORT ?? ""}`))
     : { ok: false, detail: "no message text" }),
-  [AGENT_TASK]: wakeOwnAgent,
+  // 968-C2: a matter's alarm — its own executor (never pasted into the face); an entry of no file — the face, after its turn
+  [AGENT_TASK]: (s, bound) => (bound ? runMatterClock(s, bound) : wakeOwnAgent(s)),
   [NODE_NOTICE]: noticeMainChat,
   "daily-project-reminder": dailyProjectReminder,
   // 923 (the owner of the node, Telegram 4398): the starter-page letter 15 minutes after the first start, then only proactivity.

@@ -11,21 +11,27 @@
 // both sides in bubbles with a tail, the time inside, a day line between days; the Mini App's own colours (`--chat-*`, globals.css). The
 // Telegram plugin's words for a message with no caption («(photo)» …) are not shown beside its file — talk kept before the writer
 // dropped them (core 968-B4-a) still holds them.
+// 968-B3 (Roma 1209, 1265): the field — the chat tool 1.3.0's own (files before sending, the microphone, model and effort), stuck to the
+// bottom of the screen; its words go to this matter's executor (matter-field). A matter with no talk yet opens as an empty talk with the
+// field — the person starts it here (B1 kept the old screen for it only because nobody could write there). A closed branch has no field.
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
 import type { ChatAttachment, ChatMessage } from "@/_tools/chat/types/chat"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Button } from "@/components/ui/button"
 import { TgBranchHead, TgBranchTiles, TgClosedNotice, useBranchHash, useBranchState, type Here, type Tile } from "./matter-branches.client"
+import { useMatterField, useStayAtEnd } from "./matter-field.client"
 import type { TreeUi } from "./ui.i18n"
 
 type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string }
-type Stored = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string } }
+type Stored = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string } }
 type Page = { ok?: boolean; messages?: Stored[]; before?: boolean }
 export type MatterChatState = "loading" | "empty" | "ready" | "failed"
 
 const PAGE = 10
+/** The field at the bottom of the screen, full width over the page's padding, above the phone's home line (Telegram's and the browser's). */
+const FIELD = "sticky bottom-0 z-10 -mx-3 mt-auto w-auto border-t border-border bg-[var(--tg-card)] px-3 pt-2.5 pb-[max(var(--tg-safe-area-inset-bottom,0px),env(safe-area-inset-bottom),0.875rem)]"
 /** The Telegram plugin's words for a message with no caption (telegram 0.0.7, server.ts 799–885) — the same list as the core's writer. */
 const PLACEHOLDER = /^\((?:photo|video|video note|voice message|document: [^)\n]*|audio: [^)\n]*|sticker[^)\n]*)\)$/
 const KIND = (mediaType = ""): "image" | "video" | "audio" | "document" =>
@@ -74,6 +80,14 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState }: {
   const [tiles, setTiles] = useState<Tile[]>([])
   const [here, setHere] = useState<Here | null>(null)
   const [tick, setTick] = useState(0)
+  // loaded once, the talk stays on the screen while it is read again — the field keeps what is being written
+  const [loaded, setLoaded] = useState(false)
+  const ever = useRef(false)
+  const shown = useCallback((s: MatterChatState) => {
+    if (s === "ready") { ever.current = true; setLoaded(true) }
+    // a second reading is silent: the strip and the wallpaper around the talk do not blink
+    if (s !== "loading" || !ever.current) onState(s)
+  }, [onState])
 
   // 968-D2: the trunk's own talk on the matter's level, a branch's own talk inside it (its sub-branches are tiles, never mixed in)
   const page = useCallback(async (before?: string): Promise<Page | null> => {
@@ -89,23 +103,24 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState }: {
 
   useEffect(() => {
     let live = true
-    onState("loading")
+    shown("loading")
     const q = new URLSearchParams({ chat, tiles: "1", parent: branch ?? "" })
     void Promise.all([
       page(),
       fetch(`/${lang}/tg/api/chat?${q}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as Promise<{ tiles?: Tile[]; here?: Here | null } | null>,
     ]).then(([p, t]) => {
       if (!live) return
-      if (!p?.ok) { onState("failed"); return }
+      if (!p?.ok) { shown("failed"); return }
       const list = p.messages ?? []
       setRows(list)
       setMore(Boolean(p.before))
       setTiles(t?.tiles ?? [])
       setHere(t?.here ?? null)
-      onState(list.length || t?.tiles?.length || t?.here ? "ready" : "empty")
+      // 968-B3: an empty talk is a talk — its field is where it starts
+      shown("ready")
     })
     return () => { live = false }
-  }, [page, onState, lang, chat, branch, tick])
+  }, [page, shown, lang, chat, branch, tick])
 
   const earlier = useCallback(async () => {
     if (!rows.length) return
@@ -117,17 +132,38 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState }: {
     setMore(Boolean(p.before))
   }, [rows, page])
 
+  // the newest page again — after the person's words and while the executor works; what was opened above stays
+  const reload = useCallback(async (): Promise<Stored[] | null> => {
+    const p = await page()
+    if (!p?.ok) return null
+    const list = p.messages ?? []
+    setRows((now) => {
+      const from = list[0]?.metadata?.at ?? 0
+      return [...now.filter((m) => (m.metadata?.at ?? 0) < from && !list.some((l) => l.id === m.id)), ...list]
+    })
+    return list
+  }, [page])
+
   const state = useBranchState({ lang, chat, ui: ui.branch, dialogUi, onDone: () => setTick((n) => n + 1) })
-  if (!rows.length && !tiles.length && !here) return null
+  const field = useMatterField({ lang, chat, matter, branch, ui, rows, reload })
+  const box = useRef<HTMLDivElement>(null)
+  useStayAtEnd(box, loaded)
+  const writable = here?.state !== "closed"
+  if (!loaded) return null
   return (
-    <div className="flex flex-col gap-4" data-block="tg-matter-chat" data-tg-branch={branch ?? ""}>
+    <div className="flex flex-1 flex-col gap-4" data-block="tg-matter-chat" data-tg-branch={branch ?? ""} ref={box}>
       {here ? <TgBranchHead here={here} lang={lang} matter={matter} onClose={() => state.ask(here)} ui={ui.branch} /> : null}
       {here?.state === "closed" ? <TgClosedNotice busy={state.busy} here={here} lang={lang} onReopen={() => void state.reopen(here)} ui={ui.branch} /> : null}
       {state.error && here?.state === "closed" ? <p className="text-[length:var(--fs-small)] text-destructive" data-block="tg-branch-failed">{state.error}</p> : null}
       {/* the page scrolls, not a box inside it (the mock r1): ten messages read top to bottom, the newest last, the tiles under them */}
       <Chat
-        bottom={<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />}
+        bottom={<>{field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} /></>}
+        className="flex-1"
+        composerClassName={FIELD}
         messages={rows.map((m) => toChatMessage(m, lang, ui))}
+        onSend={writable ? field.onSend : undefined}
+        pickers={field.pickers}
+        voice={field.voice}
         photos="large"
         top={more ? (
           <Button className="self-center" data-block="tg-matter-chat-earlier" disabled={busy} onClick={() => void earlier()} size="sm" type="button" variant="outline">

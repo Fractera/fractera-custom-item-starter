@@ -1,7 +1,7 @@
 {
  "_": "Starting tree of a Fractera element (node step 462). Written by scripts/tree-manifest.mjs in fractera-custom-item-starter; checked by scripts/check-tree.mjs. Never edit by hand.",
  "template": "fractera-custom-item-starter",
- "after": "after v0.3.294",
+ "after": "after v0.3.295",
  "files": [
   "app/.well-known/agent-card.json/route.ts",
   "app/[lang]/(architectLayer)/_components/live-log.client.tsx",
@@ -601,6 +601,7 @@
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/marks.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-chat.client.tsx",
+  "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-field.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-strip.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx",
@@ -636,6 +637,7 @@
   "app/[lang]/(protectedLayer)/tg/api/place/route.ts",
   "app/[lang]/(protectedLayer)/tg/api/quiz/route.ts",
   "app/[lang]/(protectedLayer)/tg/api/search/route.ts",
+  "app/[lang]/(protectedLayer)/tg/api/transcribe/route.ts",
   "app/[lang]/(protectedLayer)/tg/layout.tsx",
   "app/[lang]/(protectedLayer)/tg/page.tsx",
   "app/[lang]/(publicLayer)/CLAUDE.md",
@@ -803,6 +805,7 @@
   "lib/domain",
   "lib/fractera",
   "lib/i18n",
+  "lib/matters",
   "lib/media",
   "lib/memory",
   "lib/menu",

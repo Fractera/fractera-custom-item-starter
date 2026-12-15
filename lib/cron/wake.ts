@@ -4,6 +4,7 @@ import { coreUrl } from "../a2a/log"
 import { ownId } from "../own-id"
 import { elementDir, type CronSchedule } from "./due"
 import type { Bound } from "./events/thread-bound"
+import { personChat, runMatter } from "../matters/dispatch.mjs"
 
 // БУДИЛЬНИК: ЧАСЫ БУДЯТ СВОЕГО АГЕНТА (шаг узла 636). Владелец узла 2026-11-03: «Нашей архитектуре никто не может взаимодействовать
 // с какими-либо агентами кроме самих агентов … Если тебе что-то нужно сделать внутри элемента то это взаимодействие где это что-то
@@ -39,6 +40,28 @@ function fileWords(s: CronSchedule, bound: Bound): string {
   const close = s.step ? `npm run projects -- step ${s.step} done --result "<what came of it>"` : `npm run projects -- event ${s.thread} found "<what came of it>"`
   return `This entry is ${where} (Mini App ${bound.href}); its brief at this minute: ${bound.brief ?? "npm run projects -- brief " + s.thread}. ` +
     `When it is done: ${close}; a new time — npm run projects -- next|event … --at. `
+}
+
+/**
+ * 968-C2 (Roma 1121: «a matter's work runs in that matter's own session»): an alarm of a file — a matter — goes to THAT MATTER'S
+ * executor (a headless run of this agent with the matter's conversation, started by the core), never pasted into the face. The text is
+ * for the executor: the entry and its words, the file at this minute, how to keep the step and where to answer; the skill is
+ * `matter-executor`. An entry of no file still wakes the face (`wakeOwnAgent`), after its turn (the core, 968-C3).
+ */
+export async function runMatterClock(s: CronSchedule, bound: Bound): Promise<{ ok: boolean; detail: string }> {
+  if (!s.thread || !s.message?.trim()) return { ok: false, detail: "no matter or no message text" }
+  const { chatSql } = await import("../chat/server")
+  const tg = personChat(process.env)
+  const step = s.step ? `npm run projects -- step ${s.step} done --result "<what came of it>"` : `npm run projects -- event ${s.thread} found "<what came of it>"`
+  const text = `Your matter's clock fell due: the calendar entry «${s.name ?? s.id}» (id ${s.id}; ${s.start} ${s.time}, repeat ${s.repeat}). ` +
+    `Its words: «${s.message.trim()}». The file at this minute: ${bound.brief ?? `npm run projects -- brief ${s.thread}`}. Do what the entry asks. ` +
+    `When it is done: ${step}; the next time — npm run projects -- next ${s.thread} "<the step>" --at …. ` +
+    (tg ? `Words for the person: npm run projects -- reply "<your words>" --chat ${tg} --open ${s.thread}.` : `Their bot is not connected — keep your words with npm run chat -- save --chat ${s.thread} --via node --author executor --role assistant --text "<your words>".`)
+  const r = (await runMatter(chatSql, { chat: s.thread, title: bound.title, text, why: "clock" })) as { ok: boolean; started?: boolean; queued?: number; reason?: string; noDoor?: boolean }
+  // an older core: the alarm goes its old road into the face — late and mid-dialogue, but never lost
+  if (r.noDoor) return wakeOwnAgent(s, bound)
+  if (!r.ok) return { ok: false, detail: `the matter's executor: ${r.reason}` }
+  return { ok: true, detail: r.started ? "the matter's executor started" : `the matter's executor: queued (${r.queued})` }
 }
 
 /** Разбудить своего агента. Ответ — для журнала запусков (`data/cron-runs.jsonl`): календарь ядра покажет его. */
