@@ -12,7 +12,7 @@ import { addFolder, addThread, briefOf, children, eventMediaType, fileNumbers, f
 import { SUPPORTED_LANGUAGES } from "@/config/translations/translations.config"
 import { artifactOfMedia, getArtifact, listArtifacts, setPublic } from "@/lib/projects/artifacts.mjs"
 import { isCoverMedia } from "@/lib/projects/covers.mjs"
-import { matterChoice } from "@/lib/projects/choices.mjs"
+import { choiceOf } from "@/lib/projects/choices.mjs"
 import { fileMarks, sumMarks } from "@/lib/projects/marks.mjs"
 import { distanceM, placeOfMatter, placesOfEvents } from "@/lib/projects/places.mjs"
 import { placeNextOf } from "@/lib/projects/near.mjs"
@@ -167,12 +167,7 @@ const nearestOf = (ids: string[], d: Map<string, number>) => { const xs = ids.ma
  *  the person's press if made. null — no such file, or no choice was ever asked for it. */
 export type ChoiceView = { id: string; project: string; title: string; state: string; retold: string; recommend: "work" | "later" | "talk"; chosen: string | null }
 export async function choiceFor(id: string): Promise<ChoiceView | null> {
-  if (!isId(id)) return null
-  const node = await getNode(sql, id)
-  if (!node || node.kind !== "file") return null
-  const c = await matterChoice(sql, id)
-  if (!c) return null
-  return { id: node.id, project: node.project, title: node.title, state: node.state, retold: c.retold, recommend: c.recommend, chosen: c.chosen ?? null }
+  return (await choiceOf(sql, id)) as ChoiceView | null
 }
 
 export async function nodeHead(project: string, id: string): Promise<NodeHead | null> {

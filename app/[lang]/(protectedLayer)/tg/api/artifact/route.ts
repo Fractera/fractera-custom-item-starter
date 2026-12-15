@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { refreshArtifact } from "@/lib/artifacts/public"
 import { dataServiceReady, dataFetch } from "@/lib/fractera/data-service"
 import { isId } from "@/lib/projects/threads.mjs"
-import { adminOfMiniApp } from "../../_libs/admin-only"
+import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
 import { artifactMedia, coverMedia, ownArtifact, publishArtifact, stepMedia } from "../../_libs/threads"
 
 // THE PICTURES OF AN ARTIFACT (node step 912-7; Roma, Telegram 3614: «в комплекте ты сделаешь Марк Даун артефакт с возможностью установки
@@ -28,13 +28,6 @@ const VIDEO = /^video\/(mp4|quicktime|webm)$/
 
 const json = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } })
 
-/** The press came from a page of this very site: its `Origin` names the address the page was asked at. */
-function fromOwnPage(req: NextRequest): boolean {
-  const origin = req.headers.get("origin")
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host")
-  if (!origin || !host) return false
-  try { return new URL(origin).host === host } catch { return false }
-}
 
 export async function GET(req: NextRequest) {
   const who = await adminOfMiniApp(req)

@@ -23,3 +23,12 @@ export async function viewerOfMiniApp(req: NextRequest): Promise<"architect" | "
   if (!s) return null
   return (s.roles ?? []).includes("architect") ? "architect" : "admin"
 }
+
+/** 972-3: a press came from a page of this very site — its `Origin` names the address the page was asked at (an agent's command or
+ *  another site never carries it). The same rule as the artifact's door (912-7). */
+export function fromOwnPage(req: NextRequest): boolean {
+  const origin = req.headers.get("origin")
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host")
+  if (!origin || !host) return false
+  try { return new URL(origin).host === host } catch { return false }
+}
