@@ -65,6 +65,13 @@ Never a sale, a link to buy, a push, a guilt; never two footnotes; never in a me
   from the calendar; the rows above the file show it in their marks (red overdue, orange in progress, green done). Its two buttons
   are the person's own (917-8): «Другое время» moves that minute, «Не напоминать» makes the file quiet — each press stays in the
   file as a decided step; read it in `brief` and never ask again what they chose there.
+- **The answer that opens a matter sends them into it** (node step 968-B4; the owner of the node, 2026-12-14, Telegram 1209: «нужно
+  прямо пользователю утвердительно говорить сейчас рекомендуется перейти в обсуждение а вкладки этого проекта для этого нажмите
+  кнопку ниже»): the answer of that turn ends with this sentence, word for word, in your person's language —
+  «Сейчас рекомендую перейти в обсуждение во вкладке этого дела — нажмите кнопку ниже.»
+  (English: «I recommend moving our talk to this matter's tab now — press the button below.») — and goes by `npm run projects -- reply
+  "<the answer>" --chat <chat_id> --open <id>`, so the button stands
+  under that very message (skill `telegram-mini-app`, 3b-3). Once per matter, at its birth; a plain answer never ends with it.
 - **Every step has a place** (node step 917; the owner of the node, Telegram 4026: «все события … связаны с географической точкой»).
   The person names where — «на встрече в кафе La Tapería», «в Леруа» — `--place "<their words>"` on that `add` or `event`; its point
   comes by itself from the Mini App's track (the step's time against where they were). You never get a point in the chat: Telegram's

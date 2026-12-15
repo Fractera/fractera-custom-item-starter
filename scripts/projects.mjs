@@ -68,7 +68,7 @@ import { addEvent, addEventMedia, addFolder, addThread, children, ensureTables, 
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
-import { BUTTONS_MAX, keepReply, sendWithButtons } from '../lib/projects/telegram.mjs'
+import { BUTTONS_MAX, keepReply, linkLang, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
 import { artifactKinds } from './artifact-kinds.mjs'
@@ -117,7 +117,7 @@ const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--h
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
-const LANG = one('lang') ?? (String(env.NEXT_PUBLIC_SUPPORTED_LANGUAGES ?? 'en').split(',')[0].trim() || 'en')
+const LANG = linkLang(env, one('lang'))
 
 // ── the catalog: places in words, the tree for the mirror, the calendar for the numbers ──
 const catalog = JSON.parse(readFileSync(join(ROOT, 'app', '[lang]', '(protectedLayer)', 'tg', '_data', 'projects.json'), 'utf8'))

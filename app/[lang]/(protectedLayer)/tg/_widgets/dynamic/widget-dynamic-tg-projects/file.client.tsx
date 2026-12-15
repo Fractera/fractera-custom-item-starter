@@ -16,6 +16,9 @@
 // 968-B1 (Roma 1151, the mock 1156): the matter's screen IS its chat — the talk kept in the element's chat store stands on top; the
 // numbers, «Артефакты» and the timeline fold under «Шаги · N» until 968-G3 puts the steps into the chat itself. A matter with no kept
 // talk shows this screen as before, never an empty chat.
+// 968-B4 (Roma 1209, the mock round 3 approved 23:54; 1225 — Telegram's look): the fold goes — a strip «Шаги N | Артефакты N» sticks on
+// top of the talk and opens each as a sheet from below (matter-strip); the screen under a talk wears the chat's wallpaper
+// (`data-tg-wallpaper`, globals.css). Inside a branch — its talk alone, no strip.
 
 import Link from "next/link"
 import { ChevronDown, ChevronRight, FileText } from "lucide-react"
@@ -37,6 +40,7 @@ import { TgNumbers } from "./numbers.client"
 import { TgMarkPlace, TgStepMap } from "./step-place.client"
 import { TgMatterChat, type MatterChatState } from "./matter-chat.client"
 import { useBranchHash } from "./matter-branches.client"
+import { TgMatterSheet, TgMatterStrip, type StripSide } from "./matter-strip.client"
 import type { TreeUi } from "./ui.i18n"
 
 type Data = { numbers: Numbers; file: TreeFile; artifacts: TreeArtifact[]; steps: TreeStep[] }
@@ -123,44 +127,55 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
   // 968-D2: inside a branch the screen is that branch's talk alone — the matter's steps belong to the matter's own level
   const inBranch = useBranchHash() !== null
 
+  const [sheet, setSheet] = useState<StripSide | null>(null)
+  const chronology = failed ? <Alert data-block="tg-file-failed"><AlertDescription>{ui.failed}</AlertDescription></Alert> : (
+    <ThreadTimeline
+      action={toStep}
+      className="bg-[var(--tg-card)]"
+      lang={lang}
+      mediaSrc={mediaSrc}
+      placeAction={placeAction}
+      next={data?.file.nextPlace ? { at: null, text: data.file.nextStep, place: { name: data.file.nextPlace.name, radius: far(data.file.nextPlace.radius, lang) } }
+        : data?.file.late ? { at: data.file.late, text: data.file.nextStep, late: true, again: data.file.soon } : data?.file.soon ? { at: data.file.soon, text: data.file.nextStep } : null}
+      nextAction={contact.error ? <Alert data-block="tg-file-next-failed" variant="destructive"><AlertDescription>{contact.error}</AlertDescription></Alert> : undefined}
+      nextActions={contact.actions}
+      steps={data?.steps ?? null}
+      ui={timeline}
+    />
+  )
+  // no kept talk — the screen as before: the numbers, «Артефакты» and the timeline in the page itself
   const steps = (
     <>
       <TgNumbers numbers={data?.numbers ?? null} ui={ui.numbers} />
       <Artifacts href={href} lang={lang} list={data ? data.artifacts : null} ui={ui} />
-      {failed ? <Alert data-block="tg-file-failed"><AlertDescription>{ui.failed}</AlertDescription></Alert> : null}
-      {failed ? null : (
-        <ThreadTimeline
-          action={toStep}
-          className="bg-[var(--tg-card)]"
-          lang={lang}
-          mediaSrc={mediaSrc}
-          placeAction={placeAction}
-          next={data?.file.nextPlace ? { at: null, text: data.file.nextStep, place: { name: data.file.nextPlace.name, radius: far(data.file.nextPlace.radius, lang) } }
-            : data?.file.late ? { at: data.file.late, text: data.file.nextStep, late: true, again: data.file.soon } : data?.file.soon ? { at: data.file.soon, text: data.file.nextStep } : null}
-          nextAction={contact.error ? <Alert data-block="tg-file-next-failed" variant="destructive"><AlertDescription>{contact.error}</AlertDescription></Alert> : undefined}
-          nextActions={contact.actions}
-          steps={data?.steps ?? null}
-          ui={timeline}
-        />
-      )}
+      {chronology}
     </>
   )
+  const chat = talk === "ready"
+  const next = data?.file.late ? "late" : data?.file.soon || data?.file.nextPlace ? "planned" : null
+  const title = data?.file.title ?? ""
 
   return (
-    <div className="flex flex-col gap-5" data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"} data-tg-talk={talk}>
-      <TgMatterChat chat={thread} dialogUi={dialogUi} lang={lang} matter={data?.file.title ?? ""} onState={setTalk} ui={ui.chat} />
-      {inBranch ? null : talk === "ready" ? (
-        <Collapsible className="flex flex-col gap-3" data-block="tg-file-steps">
-          <CollapsibleTrigger asChild>
-            <Button className={`${BIG} group`} data-tg-steps={String(data?.steps.length ?? 0)} variant="secondary">
-              {ui.chat.steps}
-              <Badge className="ml-auto tabular-nums" data-block="tg-file-steps-count" variant="outline">{data?.steps.length ?? "…"}</Badge>
-              <ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
-            </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="flex flex-col gap-5" data-block="tg-file-steps-body">{steps}</CollapsibleContent>
-        </Collapsible>
-      ) : talk === "loading" ? null : steps}
+    <div className={chat ? "flex flex-col gap-2" : "flex flex-col gap-5"} data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"} data-tg-talk={talk} data-tg-wallpaper={chat ? "" : undefined}>
+      {chat && !inBranch ? (
+        <TgMatterStrip artifacts={data ? data.artifacts.length : null} next={next} onOpen={setSheet} steps={data ? data.steps.length : null} ui={{ ...ui.chat.strip, steps: ui.chat.steps, artifacts: ui.artifacts }} />
+      ) : null}
+      <TgMatterChat chat={thread} dialogUi={dialogUi} lang={lang} matter={title} onState={setTalk} ui={ui.chat} />
+      {inBranch || chat || talk === "loading" ? null : steps}
+      <TgMatterSheet count={data ? data.steps.length : null} matter={title} onClose={() => setSheet(null)} open={sheet === "steps"} title={ui.chat.steps}>
+        {chronology}
+      </TgMatterSheet>
+      <TgMatterSheet count={data ? data.artifacts.length : null} matter={title} onClose={() => setSheet(null)} open={sheet === "artifacts"} title={ui.artifacts}>
+        {data?.artifacts.length ? (
+          <nav aria-label={ui.artifact.list} className="overflow-hidden rounded-xl bg-[var(--tg-card)]" data-block="tg-file-sheet-artifacts">
+            {data.artifacts.map((a, i) => (
+              <TgRowView divided={i > 0} href={`${href}/${a.id}`} key={a.id} media={<FileText aria-hidden className="size-[18px]" />} stamp={whenOf(a.updatedAt, lang, ui.yesterday)} title={a.title} />
+            ))}
+          </nav>
+        ) : (
+          <p className="px-1 text-[length:var(--fs-small)] text-muted-foreground" data-block="tg-file-sheet-none">{ui.chat.strip.none}</p>
+        )}
+      </TgMatterSheet>
       {contact.dialog}
     </div>
   )

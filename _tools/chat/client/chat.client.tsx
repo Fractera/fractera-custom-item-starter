@@ -22,6 +22,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import type { ReactNode } from "react";
 import { ChatAttachments } from "./chat-attachments.client";
+import { ChatBubbles } from "./chat-bubbles.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
 import type { ChatMessage, ChatSendPayload, ChatUi } from "../types/chat";
 
@@ -45,6 +46,10 @@ import type { ChatMessage, ChatSendPayload, ChatUi } from "../types/chat";
 // 1.1.0 (узел 968-B1, лента дела в Mini App): `photos="large"` рисует картинки с адресом во всю ширину пузыря (chat-photo);
 // `top` и `bottom` — места внутри ленты для того, что принадлежит потребителю (кнопка «Показать раньше» сверху, ряды веток снизу);
 // `userClassName` — поверхность пузыря человека, когда фон страницы с ним сливается. Без этих свойств лента та же, что была.
+// 1.2.0 (узел 968-B4; Рома 1209: «слишком мелкий шрифт увеличиваем его на четыре пикселя»): `size="large"` — текст сообщения на
+// ступень `--fs-lead` (18 px вместо 14), подпись «кто · когда» на `--fs-small` (14 вместо 12); с `photos="large"` видео, звук и документ
+// тоже рисуются в полный рост (chat-photo). Без `size` лента прежняя. `look="bubbles"` — вид мессенджера (Рома 1225): обе стороны в
+// пузырях с хвостиком, время внутри пузыря, плашка дня (chat-bubbles); без него — прежний вид.
 
 export default function Chat({
   messages,
@@ -56,6 +61,8 @@ export default function Chat({
   top,
   bottom,
   userClassName,
+  size = "base",
+  look = "plain",
 }: {
   messages: ChatMessage[];
   ui: ChatUi;
@@ -72,7 +79,13 @@ export default function Chat({
   bottom?: ReactNode;
   /** Поверхность пузыря человека (токеном потребителя). */
   userClassName?: string;
+  /** «large» — текст на ступень крупнее (`--fs-lead`), подпись `--fs-small`; «base» — как было. */
+  size?: "base" | "large";
+  /** «bubbles» — вид мессенджера: обе стороны в пузырях, хвостик, время внутри, плашка дня; «plain» — как было. */
+  look?: "plain" | "bubbles";
 }) {
+  const large = size === "large";
+  const bubbles = look === "bubbles";
   const withComposer = typeof onSend === "function";
 
   return (
@@ -81,9 +94,10 @@ export default function Chat({
       data-chat=""
       data-chat-composer={withComposer ? "on" : "off"}
       data-chat-rows={messages.length}
+      data-chat-look={look}
     >
       <Conversation className="min-h-0 flex-1">
-        <ConversationContent>
+        <ConversationContent className={bubbles ? "gap-1 px-2.5 py-3" : undefined}>
           {top}
           {messages.length === 0 ? (
             <ConversationEmptyState
@@ -91,16 +105,18 @@ export default function Chat({
               description={ui.emptyNote || undefined}
               data-chat-empty=""
             />
+          ) : bubbles ? (
+            <ChatBubbles large={large} messages={messages} photos={photos} ui={ui} />
           ) : (
             messages.map(message => {
               const split = photos === "large" ? splitPhotos(message.attachments) : { photos: [], rest: message.attachments ?? [] };
               return (
                 <Message from={message.from} key={message.id} data-chat-row="">
                   <MessageContent className={message.from === "user" ? userClassName : undefined}>
-                    <ChatMeta message={message} ui={ui} />
+                    <ChatMeta large={large} message={message} ui={ui} />
                     <ChatPhotos photos={split.photos} />
                     {message.text ? (
-                      <p className="whitespace-pre-wrap break-words">{message.text}</p>
+                      <p className={large ? "whitespace-pre-wrap break-words text-[length:var(--fs-lead)] leading-normal" : "whitespace-pre-wrap break-words"}>{message.text}</p>
                     ) : null}
                     {split.rest.length ? <ChatAttachments items={split.rest} ui={ui} /> : null}
                   </MessageContent>
@@ -119,7 +135,7 @@ export default function Chat({
 }
 
 /** Кто, когда, откуда и не переслано ли — одной строкой над текстом. */
-function ChatMeta({ message, ui }: { message: ChatMessage; ui: Pick<ChatUi, "forwarded"> }) {
+function ChatMeta({ message, ui, large }: { message: ChatMessage; ui: Pick<ChatUi, "forwarded">; large?: boolean }) {
   const parts: string[] = [];
   if (message.who) parts.push(message.who);
   if (message.at) parts.push(message.at);
@@ -128,7 +144,7 @@ function ChatMeta({ message, ui }: { message: ChatMessage; ui: Pick<ChatUi, "for
   if (parts.length === 0) return null;
 
   return (
-    <div className="text-muted-foreground text-xs" data-chat-meta="">
+    <div className={large ? "text-muted-foreground text-[length:var(--fs-small)]" : "text-muted-foreground text-xs"} data-chat-meta="">
       {parts.join(" · ")}
     </div>
   );

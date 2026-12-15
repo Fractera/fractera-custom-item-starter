@@ -7,6 +7,10 @@
 // comes with the matter's executor (968-B3); until then the person writes through «Перейти в чат».
 // 968-D2: the branches — the trunk's own talk with its tiles, a branch's own talk with its head and its sub-branches (matter-branches).
 // 🔒 A file part's `storage:<id>` never reaches the browser: its picture is read at the part's address through `tg/api/chat/file`.
+// 968-B4 (Roma 1209 and 1225, the mock round 3): the talk is a messenger — the chat tool 1.2.0 `look="bubbles"` at `size="large"` (18 px),
+// both sides in bubbles with a tail, the time inside, a day line between days; the Mini App's own colours (`--chat-*`, globals.css). The
+// Telegram plugin's words for a message with no caption («(photo)» …) are not shown beside its file — talk kept before the writer
+// dropped them (core 968-B4-a) still holds them.
 
 import { useCallback, useEffect, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
@@ -22,6 +26,8 @@ type Page = { ok?: boolean; messages?: Stored[]; before?: boolean }
 export type MatterChatState = "loading" | "empty" | "ready" | "failed"
 
 const PAGE = 10
+/** The Telegram plugin's words for a message with no caption (telegram 0.0.7, server.ts 799–885) — the same list as the core's writer. */
+const PLACEHOLDER = /^\((?:photo|video|video note|voice message|document: [^)\n]*|audio: [^)\n]*|sticker[^)\n]*)\)$/
 const KIND = (mediaType = ""): "image" | "video" | "audio" | "document" =>
   mediaType.startsWith("image/") ? "image" : mediaType.startsWith("video/") ? "video" : mediaType.startsWith("audio/") ? "audio" : "document"
 
@@ -42,13 +48,18 @@ export function toChatMessage(m: Stored, lang: string, ui: TreeUi["chat"]): Chat
     name: p.filename,
   }])
   const at = m.metadata?.at
+  const said = m.parts.filter((p) => p.type === "text" && p.text).map((p) => p.text).join("\n")
+  const when = at ? new Date(at) : null
   return {
     id: m.id,
     // the person on the right; every other voice — the agent, a party relayed by it (Вася), the clock — on the left (the mock r2)
     from: m.metadata?.author?.startsWith("person:") ? "user" : "assistant",
-    text: m.parts.filter((p) => p.type === "text" && p.text).map((p) => p.text).join("\n") || null,
+    text: (files.length && PLACEHOLDER.test(said.trim()) ? "" : said) || null,
     who: whoOf(m.metadata?.author, ui.who) || null,
-    at: at ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(at)) : null,
+    at: when ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(when) : null,
+    // 968-B4: the bubbles' day line and the time inside a bubble
+    day: when ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(when) : null,
+    time: when ? new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(when) : null,
     attachments: files,
   }
 }
@@ -123,8 +134,9 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState }: {
             {busy ? ui.loading : ui.earlier}
           </Button>
         ) : null}
+        look="bubbles"
+        size="large"
         ui={ui}
-        userClassName="group-[.is-user]:bg-[var(--tg-card)]"
       />
       {state.dialog}
     </div>

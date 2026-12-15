@@ -49,6 +49,12 @@ function applyTheme(theme: unknown) {
   const root = document.documentElement
   for (const [k, v] of Object.entries(theme)) if (typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v)) root.style.setProperty(`--tg-theme-${k.replace(/_/g, "-")}`, v)
   root.setAttribute("data-tg-theme", "")
+  // 968-B4: Telegram's light or dark — by its background's luminance — for the colours with no theme parameter (the chat's bubbles)
+  const bg = (theme as Record<string, unknown>).bg_color
+  if (typeof bg === "string" && /^#[0-9a-f]{6}$/i.test(bg)) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16) / 255)
+    root.setAttribute("data-tg-scheme", 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5 ? "dark" : "light")
+  }
 }
 
 /** Telegram's launch parameters (the hash of the first address: tgWebAppThemeParams …) outlive the Mini App's own navigation. */

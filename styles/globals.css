@@ -1170,6 +1170,45 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --tg-page: var(--background);
   --tg-card: var(--card);
 }
+/* 968-B4 (Roma 1225, a screenshot of a plain Telegram chat: «стилизовать наш дизайн под Telegram … какой у них дизайн закругления и какой
+   background … Включая хвостики на углах окошек чатов»): the matter's talk as a messenger. The chat tool (1.2.0, look="bubbles") names
+   roles; the Mini App gives them Telegram's light look — the others' bubbles white, the person's light green with a green time, a blue
+   name, a dark translucent day line — over a soft green wallpaper of our own (Telegram's pattern is its artwork and is not copied).
+   Dark — the element's own dark theme and Telegram's dark one (the bridge marks it `data-tg-scheme="dark"` by its background). */
+:root:has([data-tg-app]) {
+  --chat-wallpaper: linear-gradient(160deg, #d3e6ae 0%, #b2d597 48%, #8fc08c 100%);
+  --chat-in: var(--tg-card);
+  --chat-in-fg: var(--foreground);
+  --chat-in-meta: var(--muted-foreground);
+  --chat-out: #e2fbcb;
+  --chat-out-fg: var(--foreground);
+  --chat-out-meta: #3f9a3c;
+  --chat-name: var(--tg-tile-blue);
+  --chat-day: rgb(0 0 0 / 0.24);
+  --chat-day-fg: #ffffff;
+}
+.dark:has([data-tg-app]),
+:root[data-tg-scheme="dark"]:has([data-tg-app]) {
+  --chat-wallpaper: linear-gradient(160deg, #1f2c21 0%, #16221a 50%, #0f1913 100%);
+  --chat-out: #2b4f33;
+  --chat-out-meta: #8fd18a;
+  --chat-day: rgb(0 0 0 / 0.38);
+}
+/* The screen under a talk wears the wallpaper (TgFile marks itself `data-tg-wallpaper`): a fixed layer of the Mini App's wrapper — iOS
+   ignores `background-attachment: fixed`, a fixed box it keeps — with the wrapper's children above it. */
+:root:has([data-tg-wallpaper]) [data-tg-app] {
+  background: transparent;
+}
+:root:has([data-tg-wallpaper]) [data-tg-app]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--chat-wallpaper);
+  pointer-events: none;
+}
+:root:has([data-tg-wallpaper]) [data-tg-app] > * {
+  position: relative;
+}
 :root[data-tg-theme]:has([data-tg-app]) {
   --tg-page: var(--tg-theme-secondary-bg-color);
   --tg-card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color));

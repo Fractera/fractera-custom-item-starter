@@ -64,6 +64,8 @@ export type TreeUi = {
     emptyTitle: string; emptyNote: string; placeholder: string; send: string; attach: string; place: string; event: string; forwarded: string
     earlier: string; loading: string; failed: string; steps: string
     who: { you: string; agent: string; executor: string; clock: string; node: string; party: string }
+    /** 968-B4 — the strip «Шаги | Артефакты» and its sheets (Roma 1209, the mock round 3) */
+    strip: { label: string; planned: string; late: string; none: string }
     /** 968-D2 — branches (Roma 1151, the mock round 2) */
     branch: {
       tiles: string; variants: string; active: string; closedOn: string; closedHint: string; closedPlain: string; trunk: string
@@ -235,6 +237,7 @@ const en: ProjectsUi = {
       forwarded: "Forwarded from", earlier: "Show earlier", loading: "Loading…", failed: "The talk did not load. Pull down to try again.",
       steps: "Steps",
       who: { you: "You", agent: "Agent", executor: "Executor", clock: "Reminder", node: "Node", party: "{name} · via the agent" },
+      strip: { label: "Steps and artifacts of the matter", planned: "the next contact is planned", late: "the next contact is late", none: "No artifacts yet — the matter's results will appear here." },
       branch: {
         tiles: "Branches · {n}", variants: "Options · {n}", active: "active · {at}", closedOn: "closed {at}", closedHint: "Closed: {reason}",
         closedPlain: "Closed", trunk: "the matter", close: "Close", reopen: "Open again",
@@ -374,6 +377,7 @@ const ru: ProjectsUi = {
       forwarded: "Переслано от", earlier: "Показать раньше", loading: "Загружаю…", failed: "Переписка не загрузилась. Потяните вниз, чтобы повторить.",
       steps: "Шаги",
       who: { you: "Вы", agent: "Агент", executor: "Исполнитель", clock: "Напоминание", node: "Узел", party: "{name} · через агента" },
+      strip: { label: "Шаги и артефакты дела", planned: "следующий контакт запланирован", late: "следующий контакт просрочен", none: "Артефактов пока нет — итоги дела появятся здесь." },
       branch: {
         tiles: "Ветки · {n}", variants: "Варианты · {n}", active: "активна · {at}", closedOn: "закрыта {at}", closedHint: "Закрыта: {reason}",
         closedPlain: "Закрыта", trunk: "дело", close: "Закрыть", reopen: "Открыть снова",

@@ -216,7 +216,9 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   <chat_id> --open <id> [--open <id> …]` — your own bot sends your words with a button per file (a folder opens its level, `group/item`
   the item where «＋ Добавить» starts one; one clearly → one, close → two or three, none → the place that fits). That message IS your
   answer of the turn — no `reply` tool after it (the node keeps a turn's last reply only). `===PROJECTS_FAIL===` (no bot, an id the bot
-  never admitted, no HTTPS address) → the `reply` tool in plain words. In the terminal — plain words.
+  never admitted, no HTTPS address) → the `reply` tool in plain words. In the terminal — plain words. The answer that opens a NEW matter
+  ends with «Сейчас рекомендую перейти в обсуждение во вкладке этого дела — нажмите кнопку ниже.» in the person's language and its one
+  button (968-B4, Roma 1209; skill `proactivity`) — the matter's screen is where the talk goes on.
 - **Cards are found because the mirror writes them:** every run of `projects` and every write of the Mini App's door puts each changed
   file's card into your vector collection `threads` — the title with its place, the first words, the newest step, the gist, the next
   step. Titles and summaries in the person's words: «Задача 1» is found by nobody.

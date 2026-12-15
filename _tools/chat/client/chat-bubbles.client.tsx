@@ -1,0 +1,108 @@
+"use client";
+// @local — a file of the tool chat, not a part of its own: the messenger's look of its feed (1.2.0, node step 968-B4)
+
+import { Message, MessageContent } from "@/components/ai-elements/message";
+import { cn } from "@/lib/utils";
+import { ChatAttachments } from "./chat-attachments.client";
+import { ChatPhotos, splitPhotos } from "./chat-photo.client";
+import type { ChatMessage, ChatUi } from "../types/chat";
+
+// ВИД МЕССЕНДЖЕРА (узел 968-B4; Рома 1225 со снимком обычного чата Telegram: «стилизовать наш дизайн под Telegram … сообщения одного
+// собеседника сообщения другого собеседника … закругления и какой background … Включая хвостики на углах окошек чатов»).
+// Обе стороны в пузырях: человек справа, все остальные голоса слева; хвостик — у последнего пузыря подряд одного голоса; время внутри
+// пузыря внизу справа (плавает на последней строке, а не помещается — уходит строкой ниже, как в Telegram); имя голоса слева — над
+// первым пузырём подряд; между днями — плашка с датой.
+// 🔒 Цвета — только роли: `--chat-in`, `--chat-out`, их `-fg` и `-meta`, `--chat-name`, `--chat-day`; без них — токены темы. Свою
+// окраску (и фон под лентой) задаёт место, где лента стоит: инструмент не знает, что он в Telegram.
+// 🔒 Хвостик — наш собственный рисунок (кривая в 11×17), не картинка Telegram.
+
+const IN = "group-[.is-assistant]:bg-[var(--chat-in,var(--card))] group-[.is-assistant]:text-[var(--chat-in-fg,var(--card-foreground))]";
+const OUT =
+  "group-[.is-user]:rounded-2xl group-[.is-user]:px-3 group-[.is-user]:py-1.5 group-[.is-user]:bg-[var(--chat-out,var(--secondary))] group-[.is-user]:text-[var(--chat-out-fg,var(--secondary-foreground))]";
+
+/** Хвостик пузыря: справа у человека, слева у остальных; заливка — цвет своего пузыря. */
+function Tail({ out }: { out: boolean }) {
+  return (
+    <svg
+      aria-hidden
+      className={cn(
+        "absolute bottom-0 h-[17px] w-[11px]",
+        out ? "-right-[10px] text-[var(--chat-out,var(--secondary))]" : "-left-[10px] text-[var(--chat-in,var(--card))]",
+      )}
+      data-chat-tail={out ? "out" : "in"}
+      viewBox="0 0 11 17"
+    >
+      <path d={out ? "M0 0C1 9 5 15 11 17H0Z" : "M11 0C10 9 6 15 0 17H11Z"} fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Где кончается и начинается череда одного голоса: другой голос или другой день её рвут. */
+function runOf(list: ChatMessage[], i: number) {
+  const m = list[i];
+  const prev = list[i - 1];
+  const next = list[i + 1];
+  const same = (a: ChatMessage | undefined) => Boolean(a) && a!.from === m.from && (a!.who ?? "") === (m.who ?? "") && (a!.day ?? "") === (m.day ?? "");
+  return { newDay: Boolean(m.day) && m.day !== prev?.day, first: !same(prev), last: !same(next) };
+}
+
+export function ChatBubbles({ messages, ui, photos, large }: {
+  messages: ChatMessage[];
+  ui: ChatUi;
+  photos: "tiles" | "large";
+  large: boolean;
+}) {
+  return (
+    <>
+      {messages.map((m, i) => {
+        const { newDay, first, last } = runOf(messages, i);
+        const out = m.from === "user";
+        const split = photos === "large" ? splitPhotos(m.attachments) : { photos: [], rest: m.attachments ?? [] };
+        const time = m.time ?? m.at ?? null;
+        const meta = out ? "text-[var(--chat-out-meta,var(--muted-foreground))]" : "text-[var(--chat-in-meta,var(--muted-foreground))]";
+        const stamp = time ? (
+          <time className={cn("float-right mt-2 ml-2.5 text-[length:var(--fs-eyebrow)] leading-none tabular-nums", meta)} data-chat-time="">{time}</time>
+        ) : null;
+        return (
+          <div className="contents" key={m.id}>
+            {newDay ? (
+              <div
+                className="my-2 self-center rounded-full bg-[var(--chat-day,color-mix(in_oklab,var(--foreground)_30%,transparent))] px-2.5 py-0.5 text-[length:var(--fs-small)] font-medium text-[var(--chat-day-fg,var(--background))]"
+                data-chat-day=""
+              >
+                {m.day}
+              </div>
+            ) : null}
+            <Message className={cn("max-w-[85%] gap-0", first && "mt-2")} data-chat-row="" from={m.from}>
+              <MessageContent
+                className={cn(
+                  "relative gap-1 overflow-visible rounded-2xl px-3 py-1.5",
+                  out ? OUT : IN,
+                  last && (out ? "group-[.is-user]:rounded-br-[4px]" : "rounded-bl-[4px]"),
+                )}
+              >
+                {!out && first && (m.who || m.forwardedFrom) ? (
+                  <div className="font-semibold text-[length:var(--fs-small)] text-[var(--chat-name,var(--primary))]" data-chat-meta="">
+                    {m.who}
+                    {m.forwardedFrom ? <span className="block font-normal">{`${ui.forwarded} ${m.forwardedFrom}`}</span> : null}
+                  </div>
+                ) : null}
+                <ChatPhotos photos={split.photos} />
+                {split.rest.length ? <ChatAttachments items={split.rest} ui={ui} /> : null}
+                {m.text ? (
+                  <p className={cn("whitespace-pre-wrap break-words", large ? "text-[length:var(--fs-lead)] leading-normal" : "text-sm")}>
+                    {m.text}
+                    {stamp}
+                  </p>
+                ) : stamp ? (
+                  <div className="self-end" data-block="chat-time-alone">{stamp}</div>
+                ) : null}
+                {last ? <Tail out={out} /> : null}
+              </MessageContent>
+            </Message>
+          </div>
+        );
+      })}
+    </>
+  );
+}
