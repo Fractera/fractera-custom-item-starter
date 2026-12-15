@@ -3,17 +3,29 @@ export type ArtifactPageUi = {
   kind: string; updated: string; copy: string; copied: string; copyFailed: string; unknown: string
   /** the page of a private artifact: its owner sees it after the sign-in, nobody else */
   closed: string; loading: string; gone: string; failed: string
+  /** 975: the article's skeleton — `{n}` minutes, `{title}` in the cover's words; the contents and the questions of the private page */
+  minutes: string; cover: string; contents: string; questions: string
+  /** 975: the list of the public artifacts — the crumb above an artifact and the page it leads to */
+  list: string; listLead: string; listEmpty: string
+  /** 976: the PDF of the page — the press opposite the crumbs and what its address answers when no sheet comes */
+  pdf: string; pdfFailed: string; pdfOld: string
 }
 
 const en: ArtifactPageUi = {
   kind: "Artifact", updated: "updated {when}", copy: "Copy", copied: "Copied", copyFailed: "The text was not copied. Select it and copy it by hand.",
   unknown: "This artifact is drawn by the tool «{tool}», which this site does not have.",
   closed: "Private · only you see it", loading: "Loading the artifact", gone: "This artifact is gone.", failed: "The artifact did not load. Refresh the page.",
+  minutes: "{n} min read", cover: "Drawing for «{title}»", contents: "On this page", questions: "Frequently asked questions",
+  pdf: "Download PDF", pdfFailed: "The PDF did not come out now. Try again in a minute.", pdfOld: "This node cannot print PDF yet: it needs an update.",
+  list: "Artifacts", listLead: "Plans, instructions and comparisons made here and opened to everybody.", listEmpty: "Nothing has been opened to everybody yet.",
 }
 const ru: ArtifactPageUi = {
   kind: "Артефакт", updated: "обновлён {when}", copy: "Скопировать", copied: "Скопировано", copyFailed: "Текст не скопировался. Выделите его и скопируйте сами.",
   unknown: "Этот артефакт рисует инструмент «{tool}», которого на этом сайте нет.",
   closed: "Приватный · видите только вы", loading: "Загружаю артефакт", gone: "Этого артефакта больше нет.", failed: "Артефакт не загрузился. Обновите страницу.",
+  minutes: "{n} мин чтения", cover: "Рисунок к «{title}»", contents: "На этой странице", questions: "Частые вопросы",
+  pdf: "Скачать PDF", pdfFailed: "PDF сейчас не получился. Попробуйте через минуту.", pdfOld: "Этот узел ещё не умеет печатать PDF: нужно его обновление.",
+  list: "Артефакты", listLead: "Планы, инструкции и сравнения, сделанные здесь и открытые для всех.", listEmpty: "Пока ничего не открыто для всех.",
 }
 
 const DICT: Record<string, ArtifactPageUi> = { en, ru }

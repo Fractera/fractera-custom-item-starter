@@ -68,6 +68,11 @@ export type PageHeaderProps = {
    * Убирать её стоит там, где ниже сразу идёт своя рамка или сетка.
    */
   divider?: boolean
+  /**
+   * Напротив крошек, справа (976; Рома, Telegram 1538: «напротив хлебных крошек справа должна быть надпись скачать PDF»): действия
+   * материала. Не задано — строка крошек та же, что была, разметка не меняется ни на одной странице.
+   */
+  aside?: ReactNode
 }
 
 export function PageHeader({
@@ -80,6 +85,7 @@ export function PageHeader({
   metaItems,
   author,
   divider = true,
+  aside,
 }: PageHeaderProps) {
   // Части строки сведений: либо их дали, либо шапка строит их из автора.
   // Роль без имени не бывает, поэтому проверяется имя.
@@ -102,7 +108,14 @@ export function PageHeader({
           проверка браузером нашла на /privacy и `nav[aria-label="Breadcrumb"]`, и разметку
           `BreadcrumbList`. Гейт стоит здесь, потому что разметка для поисковика живёт ВНУТРИ
           компонента крошек — гасится и она, одним условием. */}
-      {featureOn("breadcrumbs") && breadcrumbs && breadcrumbs.length > 0 && (
+      {aside ? (
+        <div data-block="page-header-top" className="flex min-w-0 items-center justify-between gap-3">
+          <div data-block="page-header-crumbs" className="min-w-0 flex-1">
+            {featureOn("breadcrumbs") && breadcrumbs && breadcrumbs.length > 0 ? <Breadcrumbs lang={lang} trail={breadcrumbs} /> : null}
+          </div>
+          <div data-block="page-header-aside" className="shrink-0">{aside}</div>
+        </div>
+      ) : featureOn("breadcrumbs") && breadcrumbs && breadcrumbs.length > 0 && (
         <Breadcrumbs lang={lang} trail={breadcrumbs} />
       )}
 

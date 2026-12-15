@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import type { PageItem, FaqPair } from '@/lib/content/page-items'
+import type { PageItem, FaqPair, TocItem } from '@/lib/content/page-items'
 // Импортируется под другим именем НАМЕРЕННО: у компонента есть проп `author`,
 // и одноимённая функция была бы перекрыта им внутри тела — значение по умолчанию
 // ссылалось бы само на себя.
@@ -119,6 +119,13 @@ export type StandardContentPageProps = {
   /** 717-3: sections this page draws besides the element's set — a design prototype's own, until the pin. */
   moreSections?: KindSet
   faq?: FaqPair[]
+  /**
+   * Оглавление текста, который рисует НЕ лента (975): у артефакта текст приходит слотом `sections` — его печатает инструмент артефакта, и
+   * адреса заголовков знает он. Не задано — оглавление по-прежнему считается из заголовков ленты.
+   */
+  contents?: TocItem[]
+  /** Действия материала напротив крошек (976) — слот `aside` шапки. */
+  crumbsAside?: ReactNode
   /** Ссылка «назад» — на уровень выше. Нет уровня выше — нет и ссылки. */
   backHref?: string
   backLabel?: string
@@ -152,6 +159,8 @@ export function StandardContentPage({
   widgets,
   moreSections,
   faq,
+  contents,
+  crumbsAside,
   backHref,
   backLabel,
   next,
@@ -191,7 +200,7 @@ export function StandardContentPage({
   const heroItem = body.find(b => b.kind.startsWith('section-hero'))
   // 458-8: у заголовков ленты — адреса, по ним строится оглавление (оглавление `toc.tsx`, список считает шаблон, а не автор).
   const bodyItems = withHeadingIds(body.filter(b => b !== heroItem))
-  const toc = tocOf(bodyItems)
+  const toc = contents ?? tocOf(bodyItems)
 
   return (
     /* 🔒 ОБОЛОЧКА — ОБЩАЯ, А НЕ СВОЯ (2026-08-19). Здесь стоял собственный
@@ -237,6 +246,7 @@ export function StandardContentPage({
             subtitle={subtitle}
             metaItems={metaItems}
             author={author}
+            aside={crumbsAside}
           />
         )}
 

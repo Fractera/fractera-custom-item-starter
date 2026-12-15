@@ -12,13 +12,13 @@ import { addFolder, addThread, briefOf, children, eventMediaType, fileNumbers, f
 import { SUPPORTED_LANGUAGES } from "@/config/translations/translations.config"
 import { artifactOfMedia, getArtifact, listArtifacts, setPublic } from "@/lib/projects/artifacts.mjs"
 import { coverStep } from "@/lib/covers/step.mjs"
-import { isCoverMedia } from "@/lib/projects/covers.mjs"
+import { isCoverMedia, matterCover } from "@/lib/projects/covers.mjs"
 import { choiceOf } from "@/lib/projects/choices.mjs"
 import { fileMarks, sumMarks } from "@/lib/projects/marks.mjs"
 import { distanceM, placeOfMatter, placesOfEvents } from "@/lib/projects/places.mjs"
 import { placeNextOf } from "@/lib/projects/near.mjs"
 import { shownBody } from "@/lib/artifacts/text.mjs"
-import type { ArtifactView } from "@/lib/artifacts/types"
+import type { ArtifactArticleView } from "@/lib/artifacts/types"
 import raw from "../_data/projects.json"
 import { DEFAULT_SORT, orderKeys, type RowStats, SORT_KEYS, type SortKey } from "./sort-order"
 import { readItems, treeDir } from "./projects-catalog.mjs"
@@ -262,10 +262,11 @@ export async function fileOf(project: string, id: string): Promise<{ numbers: Nu
   }
 }
 
-/** 968-G1a-1: an artifact as its owner's screens draw it — with its page on the site: public or not, and the language of its words. */
-export type OwnArtifact = ArtifactView & { description: string; isPublic: boolean; lang: string | null }
-const ownOf = (a: Row): OwnArtifact => ({ id: a.id, tool: a.tool, version: a.version, title: a.title, body: shownBody(a), updatedAt: a.updated_at, description: a.description, isPublic: Boolean(a.public_at),
-  lang: (SUPPORTED_LANGUAGES as readonly string[]).includes(a.lang) ? a.lang : null })
+/** 968-G1a-1: an artifact as its owner's screens draw it — with its page on the site: public or not, and the language of its words. 975:
+ *  with its questions and its matter's drawn cover — the owner sees the whole article before opening it to everybody. */
+export type OwnArtifact = ArtifactArticleView & { description: string; isPublic: boolean; lang: string | null }
+const ownOf = async (a: Row): Promise<OwnArtifact> => ({ id: a.id, tool: a.tool, version: a.version, title: a.title, body: shownBody(a), updatedAt: a.updated_at, description: a.description, isPublic: Boolean(a.public_at),
+  lang: (SUPPORTED_LANGUAGES as readonly string[]).includes(a.lang) ? a.lang : null, faq: a.faq ?? [], cover: ((await matterCover(sql, a.thread)) as Row | null)?.media ?? null })
 
 /** 912-7: an artifact of a file under this item, with its body — what its screen draws; null — no such artifact of that file. */
 export async function artifactFor(project: string, file: string, id: string): Promise<OwnArtifact | null> {

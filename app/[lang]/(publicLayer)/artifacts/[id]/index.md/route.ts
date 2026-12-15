@@ -7,7 +7,8 @@ export function generateStaticParams() {
   return []
 }
 export async function GET(_req: Request, ctx: { params: Promise<{ lang: string; id: string }> }) {
-  const page = await artifactPage((await ctx.params).id)
+  const { id, lang } = await ctx.params
+  const page = await artifactPage(id)
   if (!page?.open) return new Response('Not found', { status: 404 })
-  return new Response(machineText(page.artifact), { headers: { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'private, no-cache' } })
+  return new Response(machineText(page.artifact, page.artifact.lang ?? lang), { headers: { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'private, no-cache' } })
 }

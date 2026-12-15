@@ -34,6 +34,40 @@
         "ru": ["кнопка скопировать", "буфер обмена", "скопировать текст"]
       },
       "replaces": []
+    },
+    {
+      "id": "artifact-cover",
+      "kind": "composite",
+      "title": { "en": "Cover of an artifact", "ru": "Обложка артефакта" },
+      "path": "components/artifacts/artifact-cover.tsx",
+      "export": "ArtifactCover",
+      "what": {
+        "en": "The drawn picture of a matter as the cover of its artifact's article, two to one, in a rounded frame; its size is named, so the page never jumps. Used by the artifact's page, the list of artifacts and the owner's screens.",
+        "ru": "Нарисованная картинка дела как обложка статьи-артефакта, два к одному, в скруглённой рамке; размер назван заранее, страница не прыгает. Ею пользуются страница артефакта, список артефактов и экраны владельца."
+      },
+      "how": "<ArtifactCover src={`/${lang}/artifacts/${id}/cover.png`} alt={words} className=\"my-8\" /> — for the owner's screens the locked door with &wide=1.",
+      "words": {
+        "en": ["artifact cover", "cover two to one", "article picture"],
+        "ru": ["обложка артефакта", "обложка два к одному", "картинка статьи"]
+      },
+      "replaces": []
+    },
+    {
+      "id": "artifact-article",
+      "kind": "composite",
+      "title": { "en": "Artifact as an article", "ru": "Артефакт статьёй" },
+      "path": "components/artifacts/artifact-article.client.tsx",
+      "export": "ArtifactArticle",
+      "what": {
+        "en": "An artifact with everything an article has — cover, contents, text, questions — for its owner's screens; the public page has the same parts from the site's article template.",
+        "ru": "Артефакт со всем, что есть у статьи, — обложка, оглавление, текст, вопросы — для экранов владельца; у публичной страницы те же части даёт шаблон статьи сайта."
+      },
+      "how": "<ArtifactArticle artifact={artifact} lang={lang} media={`/${lang}/tg/api/artifact?media={id}`} words={{ cover, contents, questions, unknown }} /> — artifact is ArtifactArticleView (lib/artifacts/types.ts).",
+      "words": {
+        "en": ["artifact article", "contents and questions", "article skeleton"],
+        "ru": ["артефакт статьёй", "оглавление и вопросы", "скелет статьи"]
+      },
+      "replaces": []
     }
   ]
 }

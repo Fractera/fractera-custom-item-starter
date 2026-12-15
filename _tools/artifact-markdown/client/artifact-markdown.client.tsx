@@ -5,6 +5,8 @@
 // knows nothing of where it stands — the artifact (its body) and the door for its pictures come in as props, the same props every
 // artifact tool takes (types/artifact-markdown.ts). Raw HTML is dropped, a `javascript:` link opens nothing, a picture of another site is
 // never loaded (its words stay). Code is shown plain on purpose: a highlighted code artifact is a kind of its own (the core's code-view).
+// 1.1.0 (node step 975; Roma, Telegram 1536: «чтобы артефакт был устроен также как у нас устроен блог»): `article` — the text of a page of
+// its own: its sections are h2 with the addresses the page's contents lead to, its lines and lists breathe as the site's articles do.
 
 import Markdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
@@ -14,7 +16,7 @@ import { Separator } from "@/components/ui/separator"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { H2, H3, H4, P, Small } from "@/components/ui/typography"
 import { cn } from "@/lib/utils"
-import { keepUrl, pictureSrc, type ArtifactProps } from "../types/artifact-markdown"
+import { headingsOf, keepUrl, pictureSrc, type ArtifactProps, type Heading } from "../types/artifact-markdown"
 
 const TEXT = "text-[length:var(--fs-body)] leading-[var(--type-leading)] text-muted-foreground md:text-[length:var(--fs-body-md)]"
 const MONO = "font-mono text-[length:var(--fs-small)]"
@@ -41,23 +43,37 @@ function Picture({ src, alt, mediaUrl }: { src: unknown; alt?: string; mediaUrl?
   )
 }
 
-function components(mediaUrl?: (id: string) => string): Components {
+/** The headings of an article: what they are is read from the same list as the contents, by the line they stand on; one the list does
+ *  not name (written with a line under it) keeps its own level. */
+function articleHeadings(heads: Heading[]): Components {
+  const at = new Map(heads.map((h) => [h.line, h]))
+  const draw = (mark: string, own: 2 | 3): Components["h2"] => function ArticleHeading({ children, node }) {
+    const head = at.get(node?.position?.start.line ?? 0)
+    const Tag = (head?.level ?? own) === 2 ? H2 : H3
+    return <Tag className="mt-4 scroll-mt-24 first:mt-0" data-block={mark} id={head?.id}>{children}</Tag>
+  }
+  return { h1: draw("artifact-markdown-h1", 2), h2: draw("artifact-markdown-h2", 2), h3: draw("artifact-markdown-h3", 3) }
+}
+
+function components(mediaUrl?: (id: string) => string, heads: Heading[] | null = null): Components {
+  const line = heads ? "leading-8 text-foreground" : ""
   return {
     h1: ({ children }) => <H2 data-block="artifact-markdown-h1">{children}</H2>,
     h2: ({ children }) => <H3 data-block="artifact-markdown-h2">{children}</H3>,
     h3: ({ children }) => <H4 data-block="artifact-markdown-h3">{children}</H4>,
+    ...(heads ? articleHeadings(heads) : {}),
     h4: ({ children }) => <H4 data-block="artifact-markdown-h4">{children}</H4>,
     h5: ({ children }) => <H4 data-block="artifact-markdown-h5">{children}</H4>,
     h6: ({ children }) => <H4 data-block="artifact-markdown-h6">{children}</H4>,
-    p: ({ children }) => <P data-block="artifact-markdown-p">{children}</P>,
+    p: ({ children }) => <P className={heads ? "leading-8" : undefined} data-block="artifact-markdown-p">{children}</P>,
     ul: ({ children, className }) => (
-      <ul className={cn("flex flex-col gap-1.5", className?.includes("contains-task-list") ? "pl-1" : "list-disc pl-5")} data-block="artifact-markdown-ul">{children}</ul>
+      <ul className={cn("flex flex-col gap-1.5", className?.includes("contains-task-list") ? "pl-1" : "list-disc pl-5", heads && "gap-2")} data-block="artifact-markdown-ul">{children}</ul>
     ),
-    ol: ({ children, start }) => <ol className="flex list-decimal flex-col gap-1.5 pl-5" data-block="artifact-markdown-ol" start={start}>{children}</ol>,
+    ol: ({ children, start }) => <ol className={cn("flex list-decimal flex-col gap-1.5 pl-5", heads && "gap-2 pl-6")} data-block="artifact-markdown-ol" start={start}>{children}</ol>,
     li: ({ children, className }) => (
-      <li className={cn(TEXT, className?.includes("task-list-item") && "flex list-none items-start gap-2")} data-block="artifact-markdown-li">{children}</li>
+      <li className={cn(TEXT, className?.includes("task-list-item") && "flex list-none items-start gap-2", line)} data-block="artifact-markdown-li">{children}</li>
     ),
-    input: ({ checked }) => <Checkbox aria-hidden checked={Boolean(checked)} className="mt-1 shrink-0" disabled tabIndex={-1} />,
+    input: ({ checked }) => <Checkbox aria-hidden checked={Boolean(checked)} className={cn("mt-1 shrink-0", heads && "mt-2")} disabled tabIndex={-1} />,
     blockquote: ({ children }) => <blockquote className="flex flex-col gap-2 border-l-2 border-border pl-3" data-block="artifact-markdown-quote">{children}</blockquote>,
     hr: () => <Separator className="my-1" />,
     a: ({ children, href }) => {
@@ -82,12 +98,12 @@ function components(mediaUrl?: (id: string) => string): Components {
 }
 
 /** The kit's Markdown artifact. The default export is the contract every artifact tool keeps: the element's screen draws by it. */
-export default function ArtifactMarkdown({ artifact, mediaUrl, className }: ArtifactProps) {
+export default function ArtifactMarkdown({ artifact, mediaUrl, className, article = false }: ArtifactProps) {
   const body = artifact.body.trim()
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3 break-words", className)} data-artifact-kind="artifact-markdown" data-block="artifact-markdown">
+    <div className={cn("flex min-w-0 flex-col gap-3 break-words", article && "gap-6", className)} data-artifact-kind="artifact-markdown" data-block="artifact-markdown">
       {body ? (
-        <Markdown components={components(mediaUrl)} remarkPlugins={[remarkGfm]} skipHtml urlTransform={keepUrl}>{body}</Markdown>
+        <Markdown components={components(mediaUrl, article ? headingsOf(body) : null)} remarkPlugins={[remarkGfm]} skipHtml urlTransform={keepUrl}>{body}</Markdown>
       ) : (
         <Small data-block="artifact-markdown-empty">—</Small>
       )}

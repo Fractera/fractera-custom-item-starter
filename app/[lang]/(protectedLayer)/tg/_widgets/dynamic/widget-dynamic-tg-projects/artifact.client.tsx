@@ -5,12 +5,14 @@
 // отдельном окне … В одном уровне должна быть кнопка скопировать … в этой же панели управления должно быть кнопка сделать публичным»):
 // the panel of three — open its own page on the site, copy, make it public — the line with its address (a private one: «Видите только вы»),
 // and the artifact in its frame. What it is now stands in colour beside the title (972-6, `artifact-mode.client.tsx`). The big title, the matter's name and the way back stand in `screens.tsx`. The artifact comes from the tree's door; the press
-// goes to `tg/api/artifact`, which takes it only from a page of this site.
+// goes to `tg/api/artifact`, which takes it only from a page of this site. 975: the cover above and the questions below — the owner sees the
+// whole article before opening it to everybody.
 
 import { Check, Copy, ExternalLink, FileText, Globe, Link2, Lock } from "lucide-react"
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
 import { stampOf } from "@/_tools/thread-timeline/types/when"
 import { ArtifactCard } from "@/components/artifacts/artifact-card.client"
+import { ArtifactCover } from "@/components/artifacts/artifact-cover"
 import { textOf, useCopy } from "@/components/artifacts/use-copy.client"
 import { AppDialog } from "@/components/dialog/app-dialog.client"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
@@ -19,6 +21,8 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { H2, P } from "@/components/ui/typography"
+import { inline } from "@/lib/content/inline"
 import { openOutside } from "../../../_components/tg-location.client"
 import type { OwnArtifact } from "../../../_libs/threads"
 import { fill } from "../../../_libs/words"
@@ -141,10 +145,25 @@ export function TgArtifact({ lang, at, dialogUi, ui }: { lang: string; at: strin
     )
   }
   const { artifact, search } = state
+  const media = `/${lang}/tg/api/artifact?media={id}`
   return (
     <div className="flex flex-col gap-4" data-block="tg-artifact" data-tg-artifact="ready">
       <Panel artifact={artifact} dialogUi={dialogUi} lang={lang} onChange={(a) => { setState({ kind: "ready", artifact: a, search }); say(a.isPublic) }} search={search} ui={ui.artifact} />
-      <ArtifactCard artifact={artifact} lang={lang} line={fill(ui.artifact.updated, { when: stampOf(artifact.updatedAt, lang, ui.yesterday) })} media={`/${lang}/tg/api/artifact?media={id}`} unknown={ui.artifact.unknown} />
+      {artifact.cover ? <ArtifactCover alt="" className="rounded-xl border-0" src={`${media.replace("{id}", encodeURIComponent(artifact.cover))}&wide=1`} /> : null}
+      <ArtifactCard artifact={artifact} lang={lang} line={fill(ui.artifact.updated, { when: stampOf(artifact.updatedAt, lang, ui.yesterday) })} media={media} unknown={ui.artifact.unknown} />
+      {artifact.faq.length ? (
+        <section className="flex flex-col gap-4 rounded-xl bg-[var(--tg-card)] p-4" data-block="tg-artifact-questions">
+          <H2 data-block="fup22" variant="ui">{ui.artifact.questions}</H2>
+          <dl className="flex flex-col gap-4" data-block="tg-artifact-questions-list">
+            {artifact.faq.map((f) => (
+              <div className="flex flex-col gap-1" data-block="tg-artifact-question" key={f.q}>
+                <dt data-block="s2xof" className="text-[length:var(--fs-body)] font-semibold text-balance break-words">{f.q}</dt>
+                <dd data-block="tg-artifact-answer"><P data-block="rrmfo" className="break-words">{inline(f.a, f.q)}</P></dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
     </div>
   )
 }

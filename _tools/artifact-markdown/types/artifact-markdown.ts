@@ -8,8 +8,9 @@
 export type ArtifactView = { id: string; tool: string; version: string; title: string; body: string; updatedAt: number }
 
 /** The props of every artifact tool. `mediaUrl` — the element's own (locked) door for a picture of its storage; without it a picture
- *  shows only its words. */
-export type ArtifactProps = { artifact: ArtifactView; lang: string; mediaUrl?: (id: string) => string; className?: string }
+ *  shows only its words. `article` (1.1.0) — the artifact is the text of a page of its own: its sections are the page's h2, their parts h3,
+ *  each with the address a table of contents leads to (`headingsOf`); without it — a document inside another screen, as before. */
+export type ArtifactProps = { artifact: ArtifactView; lang: string; mediaUrl?: (id: string) => string; className?: string; article?: boolean }
 
 /** A picture of the element's own storage is written into the body as `media:<the storage's id>`. */
 export const MEDIA = "media:"
@@ -39,4 +40,39 @@ export function pictureSrc(src: unknown, mediaUrl?: (id: string) => string): str
   const id = mediaIdOf(src)
   if (id) return mediaUrl ? mediaUrl(id) : null
   return typeof src === "string" && src.startsWith("/") && !src.startsWith("//") ? src : null
+}
+
+/** A heading of the body as a page's contents name it: 2 — a section, 3 — its part; its words without Markdown, its address on the page
+ *  and the line of the (trimmed) body it stands on. */
+export type Heading = { level: 2 | 3; text: string; id: string; line: number }
+
+const headingWords = (s: string) =>
+  s.replace(/[ \t]+#+[ \t]*$/, "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").trim()
+const headingSlug = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "")
+
+/** The headings of a body in their order — one list for the contents and for the headings themselves, so an address never misses its
+ *  heading. A body that has `#` sections counts from it (`#` is a section, `##` its part), any other — from `##`. A line inside a code
+ *  listing is never a heading; two headings of the same words get different addresses. Pure. */
+export function headingsOf(body: string): Heading[] {
+  const found: { hashes: number; text: string; line: number }[] = []
+  let fence = ""
+  String(body ?? "").trim().split(/\r?\n/).forEach((raw, i) => {
+    const mark = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(raw)
+    if (mark) {
+      if (!fence) fence = mark[1]
+      else if (mark[1][0] === fence[0] && mark[1].length >= fence.length && !mark[2].trim()) fence = ""
+      return
+    }
+    const m = fence ? null : /^ {0,3}(#{1,3})[ \t]+(\S.*)$/.exec(raw)
+    const text = m ? headingWords(m[2]) : ""
+    if (m && text) found.push({ hashes: m[1].length, text, line: i + 1 })
+  })
+  const top = found.some((h) => h.hashes === 1) ? 1 : 2
+  const seen = new Map<string, number>()
+  return found.filter((h) => h.hashes - top <= 1).map((h) => {
+    const base = headingSlug(h.text) || "section"
+    const n = (seen.get(base) ?? 0) + 1
+    seen.set(base, n)
+    return { level: h.hashes === top ? 2 : 3, text: h.text, id: n > 1 ? `${base}-${n}` : base, line: h.line }
+  })
 }

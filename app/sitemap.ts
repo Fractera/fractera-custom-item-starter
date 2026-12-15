@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next"
 import { brand } from "@/lib/brand"
 import { INDEXED_LANGUAGES } from "@/config/translations/translations.config"
-import { artifactPath, publicArtifacts } from "@/lib/artifacts/public"
+import { ARTIFACTS_PATH, artifactPath, publicArtifacts } from "@/lib/artifacts/public"
 import { urlFor } from "@/lib/seo/alternates"
 import { indexableLanguages } from "@/lib/seo/translation-state"
 import { branchRoot, branchChildren } from "@/lib/page-tree"
@@ -82,7 +82,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 968-G1a-1: the public artifacts — records of the database, each in the one language of its words; a private one is never here.
   for (const lang of INDEXED_LANGUAGES) {
-    for (const a of await publicArtifacts(lang)) {
+    const artifacts = await publicArtifacts(lang)
+    // 975: their list — only while there is something on it
+    if (artifacts.length) out.push({ url: urlFor(lang, ARTIFACTS_PATH), lastModified: new Date(artifacts[0].updated_at * 1000), changeFrequency: "weekly", priority: 0.5 })
+    for (const a of artifacts) {
       out.push({ url: urlFor(lang, artifactPath(a.id)), lastModified: new Date(a.updated_at * 1000), changeFrequency: "weekly", priority: 0.6 })
     }
   }

@@ -83,7 +83,7 @@ export async function doneFilePrototype(id, { dry = false } = {}) {
   write(bodyFile, body)
   if (dry) return { dry: bodyFile }
   const title = record.title || `${record.skill.split(/[@:/]/).pop()} · ${id}`
-  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'projects.mjs'), 'artifact', record.file, title, '--body-file', bodyFile, '--tool', 'artifact-design', '--description', describeDesign(title), ...(record.artifact ? ['--id', record.artifact] : [])], { cwd: ROOT, encoding: 'utf8', env: process.env })
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'projects.mjs'), 'artifact', record.file, title, '--body-file', bodyFile, '--tool', 'artifact-design', '--faq', 'none', '--description', describeDesign(title), ...(record.artifact ? ['--id', record.artifact] : [])], { cwd: ROOT, encoding: 'utf8', env: process.env })
   const said = String(r.stdout ?? '') + String(r.stderr ?? '')
   const m = /===PROJECTS_ARTIFACT=== (\S+) .*· page (\S+)/.exec(said)
   if (r.status !== 0 || !m) return { fail: `the artifact was not written:\n${said.trim().slice(0, 600)}` }

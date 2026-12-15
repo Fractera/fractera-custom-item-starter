@@ -3,11 +3,13 @@ import { inline } from '@/lib/content/inline'
 
 // ВОПРОСЫ И ОТВЕТЫ + разметка FAQPage — один источник для видимой секции и для машины: закрыть одно, оставив другое,
 // значит пообещать поисковику то, чего на странице нет. Ответ проходит через `inline` (ссылка внутри фразы), вопрос — нет.
-export type FaqProps = { itemKey?: string; title: string; items: { q: string; a: string }[] }
+// 975: слова артефакта приходят из разговора — `<` экранирован, и ни одно слово ответа не закроет этот тег. `schema: false` — показать вопросы
+// там, где поисковика нет (экран владельца), без разметки.
+export type FaqProps = { itemKey?: string; title: string; items: { q: string; a: string }[]; schema?: boolean }
 
 const plain = (s: string) => s.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
 
-export function Faq({ itemKey: k = 'faq', title, items }: FaqProps) {
+export function Faq({ itemKey: k = 'faq', title, items, schema: marked = true }: FaqProps) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -15,7 +17,7 @@ export function Faq({ itemKey: k = 'faq', title, items }: FaqProps) {
   }
   return (
     <section data-block="b0yst" aria-labelledby="faq-heading" className="mt-12 border-t border-border pt-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      {marked ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} /> : null}
       <H2 data-block="g2kk3" id="faq-heading">{title}</H2>
       <dl data-block="apn7t" className="mt-6 flex flex-col gap-4">
         {items.map((f, i) => (

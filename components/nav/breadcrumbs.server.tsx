@@ -44,7 +44,7 @@ export function Breadcrumbs({ lang, trail }: { lang: string; trail: Crumb[] }) {
 
   return (
     <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <ol className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
         {items.map((c, i) => {
           const last = i === items.length - 1

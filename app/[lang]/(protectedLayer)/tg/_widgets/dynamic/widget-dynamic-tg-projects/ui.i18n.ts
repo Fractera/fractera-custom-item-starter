@@ -93,6 +93,8 @@ export type TreeUi = {
     unknown: string
     /** `{when}` — when it was written last */
     updated: string
+    /** 975 — the head of the questions under the artifact */
+    questions: string
     /** the list of a file's artifacts, for a screen reader */
     list: string
     /** 968-G1a-1 (Roma, Telegram 1288): the screen's own big title, the way back into the matter's chat, the panel */
@@ -294,6 +296,7 @@ const en: ProjectsUi = {
       gone: "This artifact is gone. Its file is still here.",
       unknown: "This artifact is drawn by the tool «{tool}», which this element does not have. Ask the agent in the chat: it says whether a build is needed.",
       updated: "updated {when}",
+      questions: "Frequently asked questions",
       list: "The file's artifacts",
       title: "Artifact",
       back: "Back to the chat",
@@ -460,6 +463,7 @@ const ru: ProjectsUi = {
       gone: "Этого артефакта больше нет. Его файл на месте.",
       unknown: "Этот артефакт рисует инструмент «{tool}», которого в этом элементе нет. Спросите агента в чате: он скажет, нужна ли сборка.",
       updated: "обновлён {when}",
+      questions: "Частые вопросы",
       list: "Артефакты файла",
       title: "Артефакт",
       back: "Вернуться в чат",

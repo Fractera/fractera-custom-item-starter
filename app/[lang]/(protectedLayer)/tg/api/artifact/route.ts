@@ -14,7 +14,8 @@ import { artifactMedia, coverForArtifact, coverMedia, ownArtifact, publishArtifa
 // route `/api/media/<id>/file` refuses exactly these. Kept by the person's browser only (private), never by a shared cache.
 // 916 (Roma, Telegram 3994): a step's photo or video (`tg_event_media`) the same way; a video is served by byte ranges — the phone's
 // WebView (iOS above all) plays only what answers `Range` with 206. 971-6: a matter's drawn cover (`tg_node_covers`) the same way — its
-// picture at the row's start in the list of matters; the open media route refuses it too.
+// picture at the row's start in the list of matters; the open media route refuses it too. 975: `&wide=1` with a cover's id — the same drawing
+// two to one, the cover of the artifact's article on its owner's screens.
 // 968-G1a-1 (Roma, Telegram 1288: «кнопка сделать публичным»): GET ?id=<artifact> → the artifact with its body, for its private page on the
 // site; POST { id, public } → its page opened to everybody or closed again. 🔒 A PUBLICATION IS THE PERSON'S PRESS: the POST answers only
 // a page of this very site (its `Origin`), never a command line — the agent may offer it, it never does it — and the same check keeps a
@@ -54,6 +55,10 @@ export async function GET(req: NextRequest) {
     const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase()
     const allowed = PICTURE.test(type) || (Boolean(step) && VIDEO.test(type))
     if (!res.ok || !allowed) return new NextResponse(null, { status: res.ok ? 415 : res.status, headers: { "Cache-Control": "no-store" } })
+    if (req.nextUrl.searchParams.has("wide") && (await coverMedia(media))) {
+      const { widePng } = await import("@/lib/covers/wide.mjs")
+      return new NextResponse(new Uint8Array(await widePng(Buffer.from(await res.arrayBuffer()))), { headers: { "Content-Type": "image/png", "Cache-Control": "private, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" } })
+    }
     const headers: Record<string, string> = { "Content-Type": type, "Cache-Control": "private, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" }
     for (const h of ["content-range", "accept-ranges", "content-length"]) { const v = res.headers.get(h); if (v) headers[h] = v }
     return new NextResponse(res.body, { status: res.status, headers })

@@ -30,6 +30,9 @@ the model by the weekly remainder of the subscription — more than 50 % left Op
   stayed without a picture after the limit came back.
 - **A link's picture follows its drawing**: `snippet.png?v=` carries the newer of the two stamps — the words or the cover — and a cover
   kept for a matter with a public artifact draws its page anew (`refreshSite`).
+- **The cover of an article is the same drawing two to one** (975, `wide.mjs`): the wall and the floor reach the edges by the standard, so the
+  first and the last column are drawn out to both sides — 1260×630, no seam, no model. The public page takes it from `artifacts/<id>/cover.png`,
+  the owner's screens from the Mini App's locked door with `&wide=1`.
 - An older core without the cover run refuses `why: 'cover'` — the card goes on with its title alone.
 
 ## Files

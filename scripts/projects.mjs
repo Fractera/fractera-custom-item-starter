@@ -99,7 +99,7 @@ import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
 import { artifactKinds } from './artifact-kinds.mjs'
-import { wordsLang } from '../lib/artifacts/text.mjs'
+import { keywordsOf, questionsOf, wordsLang } from '../lib/artifacts/text.mjs'
 import { DESCRIPTION_MAX, dropArtifact, getArtifact, listArtifacts, mediaIdOf, mediaOf, PICTURE_MAX, PICTURE_TYPES, pictureKind, picturesOf, rewritePictures, stepMediaType, VIDEO_MAX, writeArtifact } from '../lib/projects/artifacts.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -141,7 +141,7 @@ async function attachMedia(event, files) {
     console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
   }
 }
-const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg', '--gist', '--choice', '--recommend'])
+const FLAGS = new Set(['--faq', '--faq-file', '--keywords', '--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg', '--gist', '--choice', '--recommend'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
@@ -497,7 +497,7 @@ if (cmd === 'artifact-drop') {
 }
 
 if (cmd === 'artifact') {
-  const usage = 'artifact <file id> "<title>" --description "<…>" (--body-file <path> | --body "<…>") [--lang <code>] [--tool <artifact kind>] [--id <artifact id>]'
+  const usage = 'artifact <file id> "<title>" --description "<…>" (--body-file <path> | --body "<…>") (--faq-file <path> | --faq none) [--keywords "<a, b, c>"] [--lang <code>] [--tool <artifact kind>] [--id <artifact id>]'
   const file = await fileOrFail(plain[0], usage)
   const title = plain.slice(1).join(' ').trim()
   const kinds = artifactKinds(ROOT)
@@ -516,6 +516,22 @@ if (cmd === 'artifact') {
   const description = String(one('description') ?? '').replace(/\s+/g, ' ').trim()
   if (!description && !prior?.description) fail(`${usage} — no description: one or two sentences, at most ${DESCRIPTION_MAX} characters, for a person who knows nothing of the matter — what this is and what it gives them. It stands under the title in a messenger's card and in a search answer; write the title for that stranger too («Как починить фасад ящика комода за вечер», never «Схема» or «План v2»)`, 2)
   if ([...description].length > DESCRIPTION_MAX) fail(`the description is ${[...description].length} characters — at most ${DESCRIPTION_MAX}`, 2)
+  // 975 (Roma 1536: «заканчиваться это все должно … вопрос ответ это стандартный скелет для артефакта»): an article closes with questions —
+  // asked of every new artifact; «none» is an honest answer (a letter to send has none), silence is not
+  const faqFile = one('faq-file')
+  const noFaq = one('faq') === 'none'
+  if (one('faq') !== null && !noFaq) fail(`${usage} — --faq takes one word, none; the questions themselves come in a file: --faq-file <path>`, 2)
+  if (!faqFile && !noFaq && !prior) fail(`${usage} — no answer about questions: an artifact is an article and closes with 2–8 questions its reader will really ask, answered from what you know — a .md file, every question a heading (## …), its answer the text under it → --faq-file <path>. A text to send, a drawing, a short list has none: --faq none`, 2)
+  let faq
+  if (noFaq) faq = []
+  else if (faqFile) {
+    let raw = ''
+    try { raw = readFileSync(faqFile, 'utf8') } catch (e) { fail(`--faq-file: ${e.message}`, 2) }
+    const read = questionsOf(raw)
+    if (read.error) fail(`--faq-file: ${read.error}`, 2)
+    faq = read.items
+  }
+  const keywords = one('keywords') === null ? undefined : keywordsOf(one('keywords'))
   const speaks = String(env.NEXT_PUBLIC_SUPPORTED_LANGUAGES ?? 'en').split(',').map((l) => l.trim()).filter(Boolean)
   const artLang = wordsLang(`${title}\n${body}`, { asked: one('lang'), kept: prior?.lang || null, person: LANG, speaks }) ?? LANG
   const held = prior ? await mediaOf(sql, prior.id) : []
@@ -558,14 +574,14 @@ if (cmd === 'artifact') {
   }
   let r
   try {
-    r = await writeArtifact(sql, { id: prior?.id, thread: file.id, tool: kind.id, version: kind.version, title, body: map.size ? rewritePictures(body, map) : body, media: [...keep, ...put], description, lang: artLang })
+    r = await writeArtifact(sql, { id: prior?.id, thread: file.id, tool: kind.id, version: kind.version, title, body: map.size ? rewritePictures(body, map) : body, media: [...keep, ...put], description, lang: artLang, faq, keywords })
   } catch (e) {
     for (const m of put) await storage?.drop(m).catch(() => false)
     fail(e.message, 2)
   }
   let gone = 0
   for (const m of r.dropped) if (await storage?.drop(m).catch(() => false)) gone++
-  console.log(`===PROJECTS_ARTIFACT=== ${r.id} · ${prior ? 'rewritten' : 'new'} · «${clip(title, 80)}» · ${kind.id} v${kind.version} · file «${clip(file.title, 60)}» · ${put.length} picture(s) stored${r.dropped.length ? ` · ${gone}/${r.dropped.length} old picture(s) removed` : ''} · page ${pageOf(file, r.id)}`)
+  console.log(`===PROJECTS_ARTIFACT=== ${r.id} · ${prior ? 'rewritten' : 'new'} · «${clip(title, 80)}» · ${kind.id} v${kind.version} · file «${clip(file.title, 60)}» · ${put.length} picture(s) stored${r.dropped.length ? ` · ${gone}/${r.dropped.length} old picture(s) removed` : ''} · ${(faq ?? prior?.faq ?? []).length} question(s) · page ${pageOf(file, r.id)}`)
   if (r.isPublic) console.log(`this artifact is PUBLIC: everybody reads the new words at ${siteOfArtifact({ id: r.id, lang: artLang })} — ${refreshSite()}`)
   else console.log(`its own page on the site is ${siteOfArtifact({ id: r.id, lang: artLang })}, private: the person opens it to everybody with «Сделать публичным» on its screen — you may offer it, never do it`)
   console.log(`give it to the person with its button: npm run projects -- reply "<one line about it>" --chat <chat id> --open ${r.id}`)
