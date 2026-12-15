@@ -12,7 +12,8 @@ import type { Surface } from "@/lib/aio/surfaces"
 import { chatSql as sql } from "@/lib/chat/server"
 import { dataServiceReady, storeHeaders } from "@/lib/fractera/data-service"
 import { dataUrl } from "@/lib/microservices/urls"
-import { artifactForPage, coverOf, listPublic, plainText } from "@/lib/projects/artifacts.mjs"
+import { artifactForPage, listPublic, plainText } from "@/lib/projects/artifacts.mjs"
+import { artifactCover } from "@/lib/projects/covers.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { shownBody } from "./text.mjs"
 import type { ArtifactView } from "./types"
@@ -38,13 +39,16 @@ export const artifactPage = cache(async (id: string): Promise<ArtifactPage | nul
   }
 })
 
-/** The first picture of a public artifact — the face of its card in a messenger — or null: none, or the storage does not give it. */
-export async function coverPicture(body: string): Promise<Buffer | null> {
-  const media = coverOf(body)
-  if (!media || !dataServiceReady()) return null
+/** 971-5 (Roma 1325: «единый стандарт для сниппета … гораздо интереснее чем вставлять картинки пользователей»): the face of a public
+ *  artifact's card in a messenger is its MATTER's drawn cover (`artifactCover`), never a person's photo from its body; null — no cover
+ *  yet (the words alone), or the storage does not give it. */
+export async function coverPicture(artifactId: string): Promise<Buffer | null> {
+  if (!dataServiceReady()) return null
   try {
-    const r = await fetch(`${dataUrl() ?? ""}/media/${encodeURIComponent(media)}/file`, { headers: storeHeaders() })
-    return r.ok && /^image\/(png|jpeg|webp|gif)/.test(r.headers.get("content-type") ?? "") ? Buffer.from(await r.arrayBuffer()) : null
+    return await artifactCover(sql, artifactId, async (media: string) => {
+      const r = await fetch(`${dataUrl() ?? ""}/media/${encodeURIComponent(media)}/file`, { headers: storeHeaders() })
+      return r.ok && /^image\/(png|jpeg|webp|gif)/.test(r.headers.get("content-type") ?? "") ? Buffer.from(await r.arrayBuffer()) : null
+    })
   } catch {
     return null
   }
