@@ -43,10 +43,12 @@
 //   npm run projects -- reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id> [--open …]
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
 //                          950-6: --open design | design:site | design:<file id> — a design answer opens its canvas, the studio
-//   npm run projects -- artifact <file id> "<title>" --description "<…>" (--body-file <path> | --body "<…>") [--tool <artifact kind>] [--id <artifact id>]
+//   npm run projects -- artifact <file id> "<title>" --description "<…>" (--body-file <path> | --body "<…>") [--lang <code>] [--tool <artifact kind>] [--id <artifact id>]
 //                          968-G1a-1: it has a page of its own on your site, /<lang>/artifacts/<id> — PRIVATE until the person presses
 //                          «Сделать публичным» on its screen (never a command of yours: you may offer it); the title and the description
-//                          (≤ 160 characters) are written for a stranger — they are what a messenger's card and a search engine show
+//                          (≤ 160 characters) are written for a stranger — they are what a messenger's card and a search engine show;
+//                          the page draws the title itself, the body starts with the text; --lang — the language of its WORDS when it
+//                          is not your person's (left out — read from the letters): its address and the search engines go by it
 //                          912-7: the file's RESULT at its own address, drawn by an artifact tool of this element (default the kit's
 //                          artifact-markdown); a picture written ![words](<a file path>) is put into your storage and becomes
 //                          media:<id>; --id writes a new body of that artifact. Data: no build. A kind you do not have is a TOOL — a build
@@ -76,6 +78,7 @@ import { BUTTONS_MAX, keepReply, linkLang, sendWithButtons } from '../lib/projec
 import { studioOpenOf } from '../lib/design/pages.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
 import { artifactKinds } from './artifact-kinds.mjs'
+import { wordsLang } from '../lib/artifacts/text.mjs'
 import { DESCRIPTION_MAX, dropArtifact, getArtifact, listArtifacts, mediaIdOf, mediaOf, PICTURE_MAX, PICTURE_TYPES, pictureKind, picturesOf, rewritePictures, stepMediaType, VIDEO_MAX, writeArtifact } from '../lib/projects/artifacts.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -363,7 +366,7 @@ if (cmd === 'artifact-drop') {
 }
 
 if (cmd === 'artifact') {
-  const usage = 'artifact <file id> "<title>" --description "<…>" (--body-file <path> | --body "<…>") [--tool <artifact kind>] [--id <artifact id>]'
+  const usage = 'artifact <file id> "<title>" --description "<…>" (--body-file <path> | --body "<…>") [--lang <code>] [--tool <artifact kind>] [--id <artifact id>]'
   const file = await fileOrFail(plain[0], usage)
   const title = plain.slice(1).join(' ').trim()
   const kinds = artifactKinds(ROOT)
@@ -382,6 +385,8 @@ if (cmd === 'artifact') {
   const description = String(one('description') ?? '').replace(/\s+/g, ' ').trim()
   if (!description && !prior?.description) fail(`${usage} — no description: one or two sentences, at most ${DESCRIPTION_MAX} characters, for a person who knows nothing of the matter — what this is and what it gives them. It stands under the title in a messenger's card and in a search answer; write the title for that stranger too («Как починить фасад ящика комода за вечер», never «Схема» or «План v2»)`, 2)
   if ([...description].length > DESCRIPTION_MAX) fail(`the description is ${[...description].length} characters — at most ${DESCRIPTION_MAX}`, 2)
+  const speaks = String(env.NEXT_PUBLIC_SUPPORTED_LANGUAGES ?? 'en').split(',').map((l) => l.trim()).filter(Boolean)
+  const artLang = wordsLang(`${title}\n${body}`, { asked: one('lang'), kept: prior?.lang || null, person: LANG, speaks }) ?? LANG
   const held = prior ? await mediaOf(sql, prior.id) : []
   // the pictures: media:<id> of this artifact stay, a file path goes into the storage, another site's picture is refused
   const base = bodyFile ? dirname(resolve(bodyFile)) : process.cwd()
@@ -422,7 +427,7 @@ if (cmd === 'artifact') {
   }
   let r
   try {
-    r = await writeArtifact(sql, { id: prior?.id, thread: file.id, tool: kind.id, version: kind.version, title, body: map.size ? rewritePictures(body, map) : body, media: [...keep, ...put], description, lang: LANG })
+    r = await writeArtifact(sql, { id: prior?.id, thread: file.id, tool: kind.id, version: kind.version, title, body: map.size ? rewritePictures(body, map) : body, media: [...keep, ...put], description, lang: artLang })
   } catch (e) {
     for (const m of put) await storage?.drop(m).catch(() => false)
     fail(e.message, 2)
@@ -430,8 +435,8 @@ if (cmd === 'artifact') {
   let gone = 0
   for (const m of r.dropped) if (await storage?.drop(m).catch(() => false)) gone++
   console.log(`===PROJECTS_ARTIFACT=== ${r.id} · ${prior ? 'rewritten' : 'new'} · «${clip(title, 80)}» · ${kind.id} v${kind.version} · file «${clip(file.title, 60)}» · ${put.length} picture(s) stored${r.dropped.length ? ` · ${gone}/${r.dropped.length} old picture(s) removed` : ''} · page ${pageOf(file, r.id)}`)
-  if (r.isPublic) console.log(`this artifact is PUBLIC: everybody reads the new words at ${siteOfArtifact({ id: r.id, lang: prior?.lang })} — ${refreshSite()}`)
-  else console.log(`its own page on the site is ${siteOfArtifact({ id: r.id, lang: LANG })}, private: the person opens it to everybody with «Сделать публичным» on its screen — you may offer it, never do it`)
+  if (r.isPublic) console.log(`this artifact is PUBLIC: everybody reads the new words at ${siteOfArtifact({ id: r.id, lang: artLang })} — ${refreshSite()}`)
+  else console.log(`its own page on the site is ${siteOfArtifact({ id: r.id, lang: artLang })}, private: the person opens it to everybody with «Сделать публичным» on its screen — you may offer it, never do it`)
   console.log(`give it to the person with its button: npm run projects -- reply "<one line about it>" --chat <chat id> --open ${r.id}`)
   process.exit(0)
 }

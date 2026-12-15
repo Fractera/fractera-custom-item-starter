@@ -35,6 +35,10 @@ never a folder of `_pages/`.
 The title and the description (at most 160 characters) are written for a person who knows nothing of the matter: they are the card in a
 messenger and the line in a search answer. «Как починить фасад ящика комода за вечер», never «Схема» or «План v2».
 
+The page draws the title and the description itself: the body starts with its text, not with the title again (a first heading of the same
+words is left out when drawn, `shownBody`). An artifact has ONE language, that of its words: `--lang <code>`, or read from its letters
+when nobody named it (`wordsLang`) — its address, `lang` and what search engines are told go by it.
+
 ## Files
 
 | Path | Role |

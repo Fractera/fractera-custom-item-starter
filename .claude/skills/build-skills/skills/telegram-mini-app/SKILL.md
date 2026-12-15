@@ -251,7 +251,8 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   → its page; several → their list. Make one when the person will come back to the result; a passing answer stays an answer.
 - **The kit's kind is Markdown with pictures** — the core's tool `artifact-markdown`: headings, lists, task boxes, tables, quotes,
   links, plain code listings, pictures. `npm run projects -- artifact <file id> "<title>" --description "<≤160 characters>" --body "<the Markdown>"` (default kind; a long
-  body or one with pictures — `--body-file <a .md file>`, its relative paths read from its folder); a picture written `![words](<a file path>)` (a photo the person sent: `download_attachment`, then its path) goes into your storage and
+  body or one with pictures — `--body-file <a .md file>`, its relative paths read from its folder; `--lang <code>` — the language of its words when it is not your person's, left out it is read
+  from the letters); a picture written `![words](<a file path>)` (a photo the person sent: `download_attachment`, then its path) goes into your storage and
   becomes `media:<id>`; another site's picture is refused — save it as a file first, where that site's rules allow. A new body of the
   same artifact: `artifact-show <id>` → edit → `artifact … --id <id>` (its address stays; pictures it no longer holds are deleted).
   `artifacts <file id>` lists them, `artifact-drop <id>` removes one. Then the person gets it: `reply "<one line>" --chat <chat_id>

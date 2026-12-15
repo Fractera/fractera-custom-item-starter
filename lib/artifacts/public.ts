@@ -14,6 +14,7 @@ import { dataServiceReady, storeHeaders } from "@/lib/fractera/data-service"
 import { dataUrl } from "@/lib/microservices/urls"
 import { artifactForPage, coverOf, listPublic, plainText } from "@/lib/projects/artifacts.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
+import { shownBody } from "./text.mjs"
 import type { ArtifactView } from "./types"
 
 /** The address of an artifact's page without the language. */
@@ -33,7 +34,7 @@ export const artifactPage = cache(async (id: string): Promise<ArtifactPage | nul
   if (!("body" in a) || !a.public_at) return { open: false }
   return {
     open: true,
-    artifact: { id: a.id, tool: a.tool, version: a.version, title: a.title, body: a.body, updatedAt: a.updated_at, createdAt: a.created_at, description: a.description, lang: spoken(a.lang), publicAt: a.public_at },
+    artifact: { id: a.id, tool: a.tool, version: a.version, title: a.title, body: shownBody(a), updatedAt: a.updated_at, createdAt: a.created_at, description: a.description, lang: spoken(a.lang), publicAt: a.public_at },
   }
 })
 
@@ -51,7 +52,7 @@ export async function coverPicture(body: string): Promise<Buffer | null> {
 
 /** A public artifact as Markdown for a machine: its title, its description, its text (pictures by their words). */
 export const machineText = (a: { tool: string; title: string; description: string; body: string }) =>
-  [`# ${a.title}`, "", ...(a.description ? [`> ${a.description}`, ""] : []), a.tool === "artifact-markdown" ? a.body.replace(/!\[([^\]]*)\]\(\s*media:[^)]*\)/g, "$1") : plainText(a.body)].join("\n")
+  [`# ${a.title}`, "", ...(a.description ? [`> ${a.description}`, ""] : []), a.tool === "artifact-markdown" ? shownBody(a).replace(/!\[([^\]]*)\]\(\s*media:[^)]*\)/g, "$1") : plainText(a.body)].join("\n")
 
 type Row = { id: string; tool: string; title: string; body: string; description: string; lang: string; updated_at: number }
 
