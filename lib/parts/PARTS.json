@@ -1076,6 +1076,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-to-chat.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/open-browser.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/repo-row.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-choice/choice.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-domain/domain.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-github/github.client.tsx",
         "app/[lang]/(protectedLayer)/tg/layout.tsx"
@@ -1429,6 +1430,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/dials.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/open-browser.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-choice/choice.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-deploy/deploy.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-domain/domain.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-geo/geo.client.tsx",
@@ -2488,6 +2490,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/product-screen.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/quiz-tab.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/screens.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-choice/choice.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-domain/domain.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/screens.tsx",

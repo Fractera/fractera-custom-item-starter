@@ -8,6 +8,7 @@ import { Widget as Github } from './dynamic/widget-dynamic-tg-github'
 import { Widget as Deploy } from './dynamic/widget-dynamic-tg-deploy'
 import { Widget as Domain } from './dynamic/widget-dynamic-tg-domain'
 import { quizScreen } from './dynamic/widget-dynamic-tg-build/screens'
+import { choiceScreen } from './dynamic/widget-dynamic-tg-choice/screens'
 import { Widget as Cron } from './static/widget-static-tg-cron'
 import { Widget as Bots } from './static/widget-static-tg-bots'
 import { Widget as Apps } from './static/widget-static-tg-apps'
@@ -49,4 +50,5 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
 
 /** 821: экраны каталога без своей папки — раздел, направление, пункт (`/tg/projects/<…>`); настоящая папка сильнее.
  *  852-6: узлы квиза `/tg/quiz/1/2` и его версии `/tg/quiz/v3` — адреса делает само дерево; сам квиз — вкладка «Строительства» (910-7). */
-export const VIRTUAL = (slug: string, lang: string) => quizScreen(slug, lang) ?? projectScreen(slug, lang)
+/** 972-2: a matter's start choice `/tg/choice/<id>` — the one-message window its «— уточнить» button opens. */
+export const VIRTUAL = (slug: string, lang: string) => quizScreen(slug, lang) ?? choiceScreen(slug, lang) ?? projectScreen(slug, lang)

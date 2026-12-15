@@ -1,0 +1,170 @@
+"use client"
+// @local — a matter's start choice, the one-message window of the Mini App (node step 972-2; Roma, Telegram 1446: «вывести Telegram
+// приложение в котором нет ничего кроме этого одного единственного сообщения»; 1456: «…переработанный … этого вопроса и три варианта
+// ответа если пользователь выбирает позже то добавляются ещё эти ответы»). The matter retold at the bottom of the screen like a sheet;
+// «В работу / Позже / Обсудить», the agent's pick filled; «Позже» turns the same place into six times; a choice says what happens and
+// closes the window by itself. Bound to this screen only: its door is `tg/api/choice`.
+
+import { useRouter } from "next/navigation"
+import { X } from "lucide-react"
+import { type ReactNode, useCallback, useEffect, useState } from "react"
+import { Button } from "@/components/ui/button"
+import { H2, Small } from "@/components/ui/typography"
+import { tgPost } from "@/components/tg/tg-bridge.client"
+import { fill } from "../../../_libs/words"
+import type { ChoiceUi, LaterId } from "./ui.i18n"
+
+type Pick = "work" | "later" | "talk"
+type Matter = { id: string; title: string; place: string; href: string; retold: string; recommend: Pick; chosen: Pick | null }
+type Done = { title: string; line: string }
+const PICKS: Pick[] = ["work", "later", "talk"]
+const LATER: LaterId[] = ["m30", "h1", "h4", "tomorrow", "week", "month"]
+
+/** The minute each «later» stands for, on the person's own clock. */
+export function laterAt(id: LaterId, now = new Date()): Date {
+  const d = new Date(now)
+  d.setSeconds(0, 0)
+  if (id === "m30") d.setMinutes(d.getMinutes() + 30)
+  else if (id === "h1") d.setHours(d.getHours() + 1)
+  else if (id === "h4") d.setHours(d.getHours() + 4)
+  else if (id === "tomorrow") d.setDate(d.getDate() + 1)
+  else if (id === "week") d.setDate(d.getDate() + 7)
+  else d.setMonth(d.getMonth() + 1)
+  return d
+}
+const wordsOf = (d: Date, lang: string) => new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d)
+
+async function press(lang: string, body: object): Promise<{ ok?: boolean; error?: string; queued?: number }> {
+  try {
+    const r = await fetch(`/${lang}/tg/api/choice`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+    return (await r.json().catch(() => ({ ok: false, error: String(r.status) }))) as { ok?: boolean; error?: string; queued?: number }
+  } catch {
+    return { ok: false, error: "offline" }
+  }
+}
+
+export function TgChoice({ file, lang, ui }: { file: string; lang: string; ui: ChoiceUi }) {
+  const router = useRouter()
+  const [matter, setMatter] = useState<Matter | null>(null)
+  const [missing, setMissing] = useState(false)
+  const [later, setLater] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [done, setDone] = useState<Done | null>(null)
+
+  const load = useCallback(async () => {
+    setError(null)
+    const r = await fetch(`/${lang}/tg/api/choice?file=${encodeURIComponent(file)}`, { cache: "no-store" }).catch(() => null)
+    const j = r ? ((await r.json().catch(() => null)) as { ok?: boolean; matter?: Matter; error?: string } | null) : null
+    if (j?.ok && j.matter) setMatter(j.matter)
+    else if (r && (r.status === 404 || r.status === 400)) setMissing(true)
+    else setError(fill(ui.failed, { reason: j?.error ?? (r ? String(r.status) : "offline") }))
+  }, [file, lang, ui])
+  useEffect(() => { void load() }, [load])
+  // a choice made — the window says it and closes itself (outside Telegram nothing closes; the words stay)
+  useEffect(() => { if (!done) return; const t = setTimeout(() => tgPost("web_app_close"), 1800); return () => clearTimeout(t) }, [done])
+
+  const choose = async (pick: Pick, at?: Date) => {
+    if (!matter) return
+    setBusy(at ? at.toISOString() : pick)
+    setError(null)
+    const r = await press(lang, { file: matter.id, do: pick, ...(at ? { when: Math.floor(at.getTime() / 1000) } : {}) })
+    setBusy(null)
+    if (!r.ok) { setError(fill(ui.failed, { reason: r.error ?? "?" })); return }
+    if (pick === "talk") { router.push(matter.href); return }
+    if (pick === "later" && at) setDone({ title: fill(ui.planned, { when: wordsOf(at, lang) }), line: ui.plannedLine })
+    else setDone(r.queued ? { title: ui.queued, line: ui.queuedLine } : { title: ui.started, line: ui.startedLine })
+  }
+
+  const closeButton = (
+    <Button aria-label={ui.close} className="-mr-2 shrink-0" onClick={() => tgPost("web_app_close")} size="icon" type="button" variant="ghost"><X /></Button>
+  )
+  const sheet = (body: ReactNode) => (
+    <div className="flex min-h-dvh flex-col justify-end" data-block="tg-choice-screen" data-app-column="">
+      <div className="flex flex-col gap-4 rounded-t-2xl bg-[var(--tg-card)] px-4 pt-3 pb-8 shadow-[0_-1px_0_var(--border)]" data-block="tg-choice-sheet">{body}</div>
+    </div>
+  )
+
+  if (done) {
+    return sheet(
+      <div className="flex flex-col items-center gap-2 py-6 text-center" data-block="tg-choice-done" data-tg-choice-done="">
+        <span aria-hidden className="text-5xl leading-none">✅</span>
+        <H2 variant="ui" className="text-balance">{done.title}</H2>
+        <Small className="text-pretty">{done.line}</Small>
+      </div>,
+    )
+  }
+  if (missing) {
+    return sheet(
+      <div className="flex flex-col gap-3" data-block="tg-choice-none" data-tg-choice-none="">
+        <div className="flex items-start justify-between gap-3" data-block="tg-choice-none-head"><H2 variant="ui">{ui.none}</H2>{closeButton}</div>
+        <Small>{ui.noneLine}</Small>
+      </div>,
+    )
+  }
+  if (!matter) {
+    return sheet(
+      <div className="flex flex-col gap-3" data-block="tg-choice-wait">
+        <Small>{error ?? ui.loading}</Small>
+        {error ? <Button onClick={() => { void load() }} type="button" variant="secondary">{ui.again}</Button> : null}
+      </div>,
+    )
+  }
+  if (matter.chosen) {
+    return sheet(
+      <div className="flex flex-col gap-3" data-block="tg-choice-decided" data-tg-choice-decided="">
+        <div className="flex items-start justify-between gap-3" data-block="tg-choice-decided-head"><H2 variant="ui">{ui.decided}</H2>{closeButton}</div>
+        <Small>{fill(ui.decidedLine, { choice: ui.chosenWords[matter.chosen] })}</Small>
+        <Button onClick={() => router.push(matter.href)} type="button" variant="secondary">{ui.talk}</Button>
+      </div>,
+    )
+  }
+
+  const big = "h-12 w-full rounded-xl text-[length:var(--fs-body)]"
+  return sheet(
+    <>
+      <div className="flex items-start justify-between gap-3" data-block="tg-choice-head">
+        {later ? (
+          <Button className="-ml-3" onClick={() => setLater(false)} type="button" variant="ghost">‹ {ui.back}</Button>
+        ) : (
+          <Small className="truncate pt-2">{matter.place}</Small>
+        )}
+        {closeButton}
+      </div>
+      <div className="flex flex-col gap-1.5" data-block="tg-choice-words">
+        <H2 variant="ui" className="text-balance">{later ? ui.when : matter.title}</H2>
+        <Small className="text-pretty text-foreground/80">{later ? matter.title : matter.retold}</Small>
+      </div>
+      {later ? (
+        <div className="grid grid-cols-2 gap-2" data-block="tg-choice-times" data-tg-choice-times="">
+          {LATER.map((id) => {
+            const at = laterAt(id)
+            return (
+              <Button className="h-12 rounded-xl" disabled={busy !== null} key={id} onClick={() => { void choose("later", at) }} type="button" variant="secondary">
+                {ui.times[id]}
+              </Button>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2" data-block="tg-choice-picks">
+          {PICKS.map((pick) => (
+            <Button
+              className={big}
+              data-tg-choice={pick}
+              data-tg-recommended={pick === matter.recommend ? "" : undefined}
+              disabled={busy !== null}
+              key={pick}
+              onClick={() => { if (pick === "later") setLater(true); else void choose(pick) }}
+              type="button"
+              variant={pick === matter.recommend ? "default" : "secondary"}
+            >
+              {ui[pick]}
+            </Button>
+          ))}
+        </div>
+      )}
+      {error ? <Small className="text-destructive" role="alert">{error}</Small> : null}
+    </>,
+  )
+}
