@@ -40,6 +40,18 @@ const nextConfig: NextConfig = {
     ]
   },
 
+  // A page is never shown from a browser's old copy without asking the server (Roma, 2026-12-15 01:42, a screenshot of a naked
+  // matter page: «А у меня такой ужас»). Next sends a page its CDN header — `s-maxage=…, stale-while-revalidate=<a year>` — and the
+  // browser obeys it too: his phone showed its own copy from before a deploy, whose CSS and JS that deploy had deleted. So every HTML
+  // document goes out `private, no-cache`: the browser asks first (an unchanged page answers 304, cheap), no shared cache keeps it (a
+  // Mini App page names a person's matter). Only documents — a request that accepts text/html; the build's files keep Next's own
+  // `immutable`. Next writes its header only when none is set (next/dist/server/send-payload.js), so this one stands.
+  async headers() {
+    return [
+      { source: "/:path*", has: [{ type: "header", key: "accept", value: ".*text/html.*" }], headers: [{ key: "Cache-Control", value: "private, no-cache" }] },
+    ]
+  },
+
   // The build moment is computed once, here: `/api/health` reports when the site
   // was BUILT, not when the process started.
   env: {
