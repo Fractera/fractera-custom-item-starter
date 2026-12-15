@@ -6,15 +6,17 @@
 import Link from "next/link"
 import { ChevronLeft, Menu, RotateCw } from "lucide-react"
 import { useRouter } from "next/navigation"
+import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { H1, Small } from "@/components/ui/typography"
 import { useTgMenu } from "./tg-shell.client"
 
-/** 840-4: `refresh` — the label of ↻ on the right (the Pult's head): the page asks the server again and its islands ask their doors. */
-type Props = { title: string; line?: string | null; back?: { href: string; label: string } | null; refresh?: string | null; wrap?: boolean }
+/** 840-4: `refresh` — the label of ↻ on the right (the Pult's head): the page asks the server again and its islands ask their doors.
+ *  972-6: `badge` — what the thing on this screen is now, on the title's own line (an artifact: public or private). */
+type Props = { title: string; line?: string | null; back?: { href: string; label: string } | null; refresh?: string | null; wrap?: boolean; badge?: ReactNode }
 
 /** 912-2: `wrap` — a long title (a chat's) goes on two lines instead of an ellipsis, ☰ stays at its first line. */
-export function TgHead({ title, line, back, refresh, wrap }: Props) {
+export function TgHead({ title, line, back, refresh, wrap, badge }: Props) {
   const menu = useTgMenu()
   const router = useRouter()
   return (
@@ -30,6 +32,7 @@ export function TgHead({ title, line, back, refresh, wrap }: Props) {
           <Menu aria-hidden className="size-5" />
         </Button>
         <H1 data-block="k2z11" className={wrap ? "min-w-0 flex-1 py-0.5 text-[length:var(--fs-h2)] text-balance break-words md:text-[length:var(--fs-h2)] lg:text-[length:var(--fs-h2)]" : "min-w-0 flex-1 truncate py-0.5"}>{title}</H1>
+        {badge}
         {refresh ? (
           <Button aria-label={refresh} className="size-10 shrink-0 rounded-full bg-[var(--tg-card)] text-primary" onClick={() => { router.refresh(); window.dispatchEvent(new Event("tg-refresh")) }} size="icon" variant="ghost">
             <RotateCw aria-hidden className="size-5" />

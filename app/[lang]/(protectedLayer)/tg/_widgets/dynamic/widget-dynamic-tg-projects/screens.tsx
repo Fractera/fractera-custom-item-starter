@@ -18,6 +18,7 @@ import { TgGroup, TgRow } from "@/components/tg/tg-list"
 import { type ProjectGroup, type ProjectItem, type ProjectSection, projectPlace } from "../../../_libs/projects"
 import { artifactFor, nodeHead } from "../../../_libs/threads"
 import { TgArtifact } from "./artifact.client"
+import { TgArtifactBadge, TgArtifactMode } from "./artifact-mode.client"
 import { TgFile } from "./file.client"
 import { TgLevel } from "./level.client"
 import { TgPlaceData, TgRowMarks } from "./marks.client"
@@ -149,7 +150,8 @@ async function NodeScreen({ section, group, item, id, ui, lang }: { section: Pro
 
 /** 912-7: an artifact of a file — the file's result (Roma, Telegram 3569, 3614). 968-G1a-1 (Roma, Telegram 1288: «На странице артефакта нет
  *  никакого признака что этой страницы артефакта»): the word «Артефакт» is the big title, the matter's name a quiet line under it, the way
- *  back says «Вернуться в чат». The head is read here; the artifact and its panel — by the island from the tree's door. */
+ *  back says «Вернуться в чат». The head is read here; the artifact and its panel — by the island from the tree's door. 972-6 (Roma, Telegram
+ *  1509): a coloured badge on the title's line says what it is now — public green, private orange — and follows the panel's press. */
 async function ArtifactScreen({ group, item, id, artifact, ui, lang }: { group: ProjectGroup; item: ProjectItem; id: string; artifact: string; ui: ProjectsUi; lang: string }) {
   const project = `${group.slug}/${item.slug}`
   let head: Awaited<ReturnType<typeof nodeHead>> | undefined
@@ -157,11 +159,13 @@ async function ArtifactScreen({ group, item, id, artifact, ui, lang }: { group: 
   try { [head, art] = await Promise.all([nodeHead(project, id), artifactFor(project, id, artifact)]) } catch (err) { console.error("[tg] the artifact", artifact, "is not read:", err) }
   if (head === null || head?.kind === "folder" || art === null) notFound()
   return (
-    <div className="flex flex-col gap-4 pb-10" data-block="tg-artifact-screen" data-app-column="">
-      <TgHead back={{ href: `${item.href}/${id}`, label: ui.tree.artifact.back }} line={head?.title ?? item.title} title={ui.tree.artifact.title} />
-      <div className="px-3" data-block="tg-artifact-body-wrap">
-        <TgArtifact at={`${project}/${id}/${artifact}`} dialogUi={appDialogUi(lang)} lang={lang} ui={ui.tree} />
+    <TgArtifactMode initial={art?.isPublic ?? null}>
+      <div className="flex flex-col gap-4 pb-10" data-block="tg-artifact-screen" data-app-column="">
+        <TgHead back={{ href: `${item.href}/${id}`, label: ui.tree.artifact.back }} badge={<TgArtifactBadge ui={ui.tree.artifact} />} line={head?.title ?? item.title} title={ui.tree.artifact.title} />
+        <div className="px-3" data-block="tg-artifact-body-wrap">
+          <TgArtifact at={`${project}/${id}/${artifact}`} dialogUi={appDialogUi(lang)} lang={lang} ui={ui.tree} />
+        </div>
       </div>
-    </div>
+    </TgArtifactMode>
   )
 }

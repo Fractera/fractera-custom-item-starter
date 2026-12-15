@@ -13,7 +13,7 @@ import { chatSql as sql } from "@/lib/chat/server"
 import { dataServiceReady, storeHeaders } from "@/lib/fractera/data-service"
 import { dataUrl } from "@/lib/microservices/urls"
 import { artifactForPage, listPublic, plainText } from "@/lib/projects/artifacts.mjs"
-import { artifactCover } from "@/lib/projects/covers.mjs"
+import { artifactCover, artifactCoverAt } from "@/lib/projects/covers.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { shownBody } from "./text.mjs"
 import type { ArtifactView } from "./types"
@@ -21,8 +21,9 @@ import type { ArtifactView } from "./types"
 /** The address of an artifact's page without the language. */
 export const artifactPath = (id: string) => `/artifacts/${id}`
 
-/** An artifact as its page draws it. `lang` — the language of its words when the site speaks it, else null. */
-export type PublicArtifact = ArtifactView & { description: string; lang: string | null; publicAt: number; createdAt: number }
+/** An artifact as its page draws it. `lang` — the language of its words when the site speaks it, else null; `cardAt` (972-7) — when its card
+ *  in a messenger changed last: its words, or its matter's picture drawn after them. */
+export type PublicArtifact = ArtifactView & { description: string; lang: string | null; publicAt: number; createdAt: number; cardAt: number }
 export type ArtifactPage = { open: true; artifact: PublicArtifact } | { open: false }
 
 const spoken = (lang: unknown) => (typeof lang === "string" && (SUPPORTED_LANGUAGES as readonly string[]).includes(lang) ? lang : null)
@@ -33,9 +34,10 @@ export const artifactPage = cache(async (id: string): Promise<ArtifactPage | nul
   const a = await artifactForPage(sql, id)
   if (!a) return null
   if (!("body" in a) || !a.public_at) return { open: false }
+  const coverAt = await artifactCoverAt(sql, a.id)
   return {
     open: true,
-    artifact: { id: a.id, tool: a.tool, version: a.version, title: a.title, body: shownBody(a), updatedAt: a.updated_at, createdAt: a.created_at, description: a.description, lang: spoken(a.lang), publicAt: a.public_at },
+    artifact: { id: a.id, tool: a.tool, version: a.version, title: a.title, body: shownBody(a), updatedAt: a.updated_at, createdAt: a.created_at, description: a.description, lang: spoken(a.lang), publicAt: a.public_at, cardAt: Math.max(Number(a.updated_at), coverAt) },
   }
 })
 

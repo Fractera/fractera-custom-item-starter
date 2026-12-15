@@ -4,7 +4,7 @@ import { refreshArtifact } from "@/lib/artifacts/public"
 import { dataServiceReady, dataFetch } from "@/lib/fractera/data-service"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
-import { artifactMedia, coverMedia, ownArtifact, publishArtifact, stepMedia } from "../../_libs/threads"
+import { artifactMedia, coverForArtifact, coverMedia, ownArtifact, publishArtifact, stepMedia } from "../../_libs/threads"
 
 // THE PICTURES OF AN ARTIFACT (node step 912-7; Roma, Telegram 3614: «в комплекте ты сделаешь Марк Даун артефакт с возможностью установки
 // изображения»). GET ?media=<the storage's id> → the picture. An artifact's picture is the person's own data (a photo of a broken drawer, a
@@ -75,6 +75,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ lan
     const artifact = await publishArtifact(id, body.public, (await params).lang)
     if (!artifact) return json({ ok: false, error: "no-artifact" }, 404)
     refreshArtifact(id)
+    // 972-7: the link's picture — asked after the press, never holding its answer
+    if (artifact.isPublic) void coverForArtifact(id).catch((err) => console.error("[tg] the cover for the artifact", id, "is not asked:", err))
     return json({ ok: true, isPublic: artifact.isPublic, lang: artifact.lang })
   } catch (err) {
     console.error("[tg] the artifact", id, "is not", body.public ? "opened:" : "closed:", err)

@@ -1150,6 +1150,8 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   /* 840-4 (the owner's mock A–D, Telegram 942, 968): the saturated tiles of Telegram's own settings — a white glyph on a colour per row.
      The palette of this branch lives here only; rows name a tone (tg/_components/tg-tone.ts), never a colour. */
   --tg-tile-fg: #ffffff;
+  /* 972-6: dark words on a vivid tile (the artifact's badge) — the same in both themes; white ones on this green and orange stay under 3:1 */
+  --tg-tile-ink: #1c1c1e;
   --tg-tile-blue: #2f80ed;
   --tg-tile-orange: #f59e0b;
   --tg-tile-purple: #a855f7;

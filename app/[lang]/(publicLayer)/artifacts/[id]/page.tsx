@@ -27,7 +27,8 @@ export function generateStaticParams() {
 
 type Params = { params: Promise<{ lang: string; id: string }> }
 
-/** The picture a messenger shows; `v` — the version of the words, so a changed artifact gets a new card where it is shared next. */
+/** The picture a messenger shows; `v` — the version of the card (`cardAt`: its words or, 972-7, its picture), so a changed one gets a new
+ *  card where it is shared next. */
 const snippetOf = (id: string, lang: string, at: number) => `${brand().siteUrl}/${lang}${artifactPath(id)}/snippet.png?v=${at}`
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const a = page.artifact
   // an artifact has ONE language — its words' own; under another language's address the page names that one as the original
   const home = a.lang ?? lang
-  const image = { url: snippetOf(a.id, home, a.updatedAt), width: 1200, height: 630, alt: a.title }
+  const image = { url: snippetOf(a.id, home, a.cardAt), width: 1200, height: 630, alt: a.title }
   return {
     title: { absolute: `${a.title} | ${brand().name}` },
     description: a.description,
@@ -68,7 +69,7 @@ export default async function Page({ params }: Params) {
   const a = page.artifact
   const home = a.lang ?? lang
   const jsonLd = {
-    '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, inLanguage: home, image: snippetOf(a.id, home, a.updatedAt),
+    '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, inLanguage: home, image: snippetOf(a.id, home, a.cardAt),
     datePublished: new Date(a.publicAt * 1000).toISOString(), dateModified: new Date(a.updatedAt * 1000).toISOString(),
     author: { '@type': 'Person', '@id': author().id, name: author().name, url: author().url },
     publisher: { '@type': 'Organization', name: brand().legalName, url: brand().siteUrl, logo: { '@type': 'ImageObject', url: brand().logoUrl } },

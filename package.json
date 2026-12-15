@@ -126,7 +126,7 @@
     "tg:projects": "node scripts/tg-projects.mjs",
     "memory": "node scripts/memory.mjs",
     "projects": "node scripts/projects.mjs",
-    "test:projects": "node lib/projects/projects.test.mjs && node lib/projects/covers.test.mjs && node lib/projects/choices.test.mjs && node lib/projects/choice-press.test.mjs && node lib/projects/clock.test.mjs && node lib/projects/marks.test.mjs && node lib/projects/places.test.mjs && node lib/projects/next.test.mjs && node lib/projects/near.test.mjs",
+    "test:projects": "node lib/projects/projects.test.mjs && node lib/projects/covers.test.mjs && node lib/projects/one-card.test.mjs && node lib/projects/choices.test.mjs && node lib/projects/choice-press.test.mjs && node lib/projects/clock.test.mjs && node lib/projects/marks.test.mjs && node lib/projects/places.test.mjs && node lib/projects/next.test.mjs && node lib/projects/near.test.mjs",
     "test:project-memory": "node lib/memory/project-memory.test.mjs",
     "test:pages": "node app/api/pages/pages.test.mjs",
     "check:tg-menu": "node scripts/check-tg-menu.mjs",

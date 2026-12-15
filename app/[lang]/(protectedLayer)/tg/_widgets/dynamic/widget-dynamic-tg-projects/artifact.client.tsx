@@ -3,8 +3,8 @@
 // результат»), redrawn in 968-G1a-1 on his words (Telegram 1288: «достаточно крупный иметь название слова артефакт как заголовок первого
 // уровня и уже потом шрифт гораздо меньше название проекта. А кнопка назад должна явно называться вернуться в чат … открыть страницу в
 // отдельном окне … В одном уровне должна быть кнопка скопировать … в этой же панели управления должно быть кнопка сделать публичным»):
-// the panel of three — open its own page on the site, copy, make it public — the line that says what it is now, and the artifact in its
-// frame. The big title, the matter's name and the way back stand in `screens.tsx`. The artifact comes from the tree's door; the press
+// the panel of three — open its own page on the site, copy, make it public — the line with its address (a private one: «Видите только вы»),
+// and the artifact in its frame. What it is now stands in colour beside the title (972-6, `artifact-mode.client.tsx`). The big title, the matter's name and the way back stand in `screens.tsx`. The artifact comes from the tree's door; the press
 // goes to `tg/api/artifact`, which takes it only from a page of this site.
 
 import { Check, Copy, ExternalLink, FileText, Globe, Link2, Lock } from "lucide-react"
@@ -22,6 +22,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { openOutside } from "../../../_components/tg-location.client"
 import type { OwnArtifact } from "../../../_libs/threads"
 import { fill } from "../../../_libs/words"
+import { useArtifactMode } from "./artifact-mode.client"
 import type { TreeUi } from "./ui.i18n"
 
 type State = { kind: "loading" } | { kind: "ready"; artifact: OwnArtifact; search: boolean } | { kind: "gone" } | { kind: "failed" }
@@ -84,7 +85,7 @@ function Panel({ artifact, search, lang, dialogUi, ui, onChange }: { artifact: O
       </div>
       <p className="flex min-w-0 items-center gap-1.5 px-1 text-[length:var(--fs-small)] text-muted-foreground" data-block="tg-artifact-state" data-tg-artifact-state="">
         {open ? <Globe aria-hidden className="size-4 shrink-0" /> : <Lock aria-hidden className="size-4 shrink-0" />}
-        <span className="min-w-0 truncate">{open ? <>{ui.isPublic} · <span className="text-foreground">{site.host}{path}</span></> : ui.isPrivate}</span>
+        <span className="min-w-0 truncate">{open ? <span className="text-foreground">{site.host}{path}</span> : ui.onlyYou}</span>
       </p>
       {copied === "failed" ? <Alert data-block="tg-artifact-copy-failed" role="status"><AlertDescription>{ui.copyFailed}</AlertDescription></Alert> : null}
       <AppDialog
@@ -109,6 +110,7 @@ function Panel({ artifact, search, lang, dialogUi, ui, onChange }: { artifact: O
 
 export function TgArtifact({ lang, at, dialogUi, ui }: { lang: string; at: string; dialogUi: AppDialogUi; ui: TreeUi }) {
   const [state, setState] = useState<State>({ kind: "loading" })
+  const { set: say } = useArtifactMode()
 
   useEffect(() => {
     let live = true
@@ -116,12 +118,12 @@ export function TgArtifact({ lang, at, dialogUi, ui }: { lang: string; at: strin
       .then(async (r) => ({ status: r.status, j: (await r.json().catch(() => ({}))) as { ok?: boolean; artifact?: OwnArtifact; search?: boolean } }))
       .then(({ status, j }) => {
         if (!live) return
-        if (j.ok && j.artifact) setState({ kind: "ready", artifact: j.artifact, search: Boolean(j.search) })
+        if (j.ok && j.artifact) { setState({ kind: "ready", artifact: j.artifact, search: Boolean(j.search) }); say(j.artifact.isPublic) }
         else setState({ kind: status === 404 ? "gone" : "failed" })
       })
       .catch(() => { if (live) setState({ kind: "failed" }) })
     return () => { live = false }
-  }, [lang, at])
+  }, [lang, at, say])
 
   if (state.kind === "loading") {
     return (
@@ -141,7 +143,7 @@ export function TgArtifact({ lang, at, dialogUi, ui }: { lang: string; at: strin
   const { artifact, search } = state
   return (
     <div className="flex flex-col gap-4" data-block="tg-artifact" data-tg-artifact="ready">
-      <Panel artifact={artifact} dialogUi={dialogUi} lang={lang} onChange={(a) => setState({ kind: "ready", artifact: a, search })} search={search} ui={ui.artifact} />
+      <Panel artifact={artifact} dialogUi={dialogUi} lang={lang} onChange={(a) => { setState({ kind: "ready", artifact: a, search }); say(a.isPublic) }} search={search} ui={ui.artifact} />
       <ArtifactCard artifact={artifact} lang={lang} line={fill(ui.artifact.updated, { when: stampOf(artifact.updatedAt, lang, ui.yesterday) })} media={`/${lang}/tg/api/artifact?media={id}`} unknown={ui.artifact.unknown} />
     </div>
   )

@@ -107,9 +107,11 @@ export type TreeUi = {
     copyText: string
     publish: string
     close: string
-    /** what the page is now: private, or public with its address after the words */
+    /** 972-6 — what the page is now: the coloured badge beside the title; `onlyYou` — the line under the panel of a private one (a public
+     *  one shows its address there) */
     isPrivate: string
     isPublic: string
+    onlyYou: string
     /** `noSearch` — the same window on a site, or in a language, its owner keeps closed to search engines */
     askPublish: { title: string; text: string; noSearch: string }
     askClose: { title: string; text: string }
@@ -304,8 +306,9 @@ const en: ProjectsUi = {
       copyText: "Copy the text",
       publish: "Make public",
       close: "Make private",
-      isPrivate: "Private · only you see it",
+      isPrivate: "Private",
       isPublic: "Public",
+      onlyYou: "Only you see it",
       askPublish: { title: "Make the artifact public?", text: "Anyone will see this page, and search engines like Google may find it. The chat stays closed.", noSearch: "Anyone with the link will see this page. Search engines will not find it: the site's settings keep them out. The chat stays closed." },
       askClose: { title: "Make the artifact private?", text: "Only you will see the page again. A card already sent in a messenger stays there." },
       cancel: "Cancel",
@@ -469,8 +472,9 @@ const ru: ProjectsUi = {
       copyText: "Скопировать текст",
       publish: "Сделать публичным",
       close: "Сделать приватным",
-      isPrivate: "Приватный · видите только вы",
+      isPrivate: "Приватный",
       isPublic: "Публичный",
+      onlyYou: "Видите только вы",
       askPublish: { title: "Сделать артефакт публичным?", text: "Страницу увидит любой, её смогут найти Google и другие поисковики. Чат останется закрытым.", noSearch: "Страницу увидит любой, у кого есть ссылка. Поисковики её не найдут: сайт или этот язык закрыт для них в настройках. Чат останется закрытым." },
       askClose: { title: "Сделать артефакт приватным?", text: "Страницу снова будете видеть только вы. Карточка, уже отправленная в мессенджере, там останется." },
       cancel: "Отмена",

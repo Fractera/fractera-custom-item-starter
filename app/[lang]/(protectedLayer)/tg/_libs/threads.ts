@@ -11,6 +11,7 @@ import { flush, skeletonGraph } from "@/lib/projects/mirror.mjs"
 import { addFolder, addThread, briefOf, children, eventMediaType, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf } from "@/lib/projects/threads.mjs"
 import { SUPPORTED_LANGUAGES } from "@/config/translations/translations.config"
 import { artifactOfMedia, getArtifact, listArtifacts, setPublic } from "@/lib/projects/artifacts.mjs"
+import { coverStep } from "@/lib/covers/step.mjs"
 import { isCoverMedia } from "@/lib/projects/covers.mjs"
 import { choiceOf } from "@/lib/projects/choices.mjs"
 import { fileMarks, sumMarks } from "@/lib/projects/marks.mjs"
@@ -283,6 +284,14 @@ export async function ownArtifact(id: string): Promise<OwnArtifact | null> {
 export async function publishArtifact(id: string, on: boolean, lang: string): Promise<OwnArtifact | null> {
   if (!(await getArtifact(sql, id))) return null
   return ownOf((await setPublic(sql, id, { on, lang })) as Row)
+}
+
+/** 972-7 (Roma, Telegram 1512: «на любом следующем шаге проверить существуют или нет картинки а потом отрисовать»): an artifact opened to
+ *  everybody shows its matter's picture under its link — no picture and no run at work → the matter's cover run starts now. */
+export async function coverForArtifact(id: string): Promise<void> {
+  const art = await getArtifact(sql, id)
+  const matter = art ? await getNode(sql, art.thread) : null
+  if (matter) await coverStep(sql, { id: matter.id, title: matter.title })
 }
 
 /** 912-7: the artifact a picture of the storage belongs to — only such a picture is shown by the Mini App's door (and refused by the

@@ -8,7 +8,7 @@ the model by the weekly remainder of the subscription — more than 50 % left Op
 
 1. The first answer about a matter goes as its card (`npm run projects -- reply … --open <file id>`, `lib/projects/README.md`) with the
    matter's title alone in the snippet.
-2. The same command asks the core for the matter's **cover run** once (`askCover`, `lib/projects/covers.mjs`): `why: 'cover'` at the
+2. The same command asks the core for the matter's **cover run** (`coverStep`, `step.mjs`): `why: 'cover'` at the
    core's door `/api/agents/matter` (`lib/matters/dispatch.mjs`). The core starts this element's own agent with NO conversation
    (`--no-session-persistence`: it never resumes nor writes the matter's talk, the face never sees it) and picks the model by the
    weekly remainder of the Claude account this element runs on, on medium effort.
@@ -23,8 +23,13 @@ the model by the weekly remainder of the subscription — more than 50 % left Op
 - **Never SVG out of the element**: the storage keeps the PNG only; the SVG stays in the element's data folder.
 - **The person's data**: the open media route refuses a cover's id (`isCoverMedia`); the card, the snippet and the Mini App's locked
   doors show it.
-- **One run per matter**: the ask is marked before the run is submitted; a refused submit takes it back; an ask without a cover is
-  asked again only after an hour, at the matter's next answer — never in a batch, never by a clock.
+- **At every next step the picture is checked, and drawn when it is not there** (972-7; Roma, 2026-12-15, Telegram 1512: «карточки должны
+  на любом следующем шаге проверить существуют или нет картинки а потом отрисовать»): an answer's card, the press «Сделать публичным».
+  Drawn → nothing; its run works or waits right now (the core says, `coverBusy`) → nothing; otherwise → the run. So a run the Claude
+  limit refused is made up at the next step. Never in a batch, never by a clock. ✗ Before 972-7 — once an hour: two of his matters
+  stayed without a picture after the limit came back.
+- **A link's picture follows its drawing**: `snippet.png?v=` carries the newer of the two stamps — the words or the cover — and a cover
+  kept for a matter with a public artifact draws its page anew (`refreshSite`).
 - An older core without the cover run refuses `why: 'cover'` — the card goes on with its title alone.
 
 ## Files
@@ -33,7 +38,9 @@ the model by the weekly remainder of the subscription — more than 50 % left Op
 |---|---|
 | `rule.md` | the standard: the room, one subject, one detail, the palette, no words — read by the run |
 | `examples/*.svg` | three covers by the standard's author, matched by the run's hand |
-| `draw.mjs` | `svgRefusal`, `coverPng`, `coverTask` (the run's task) |
+| `draw.mjs` | `svgRefusal`, `coverPng` |
+| `task.mjs` | `coverTask` — the run's task, words only |
+| `step.mjs` | `coverStep` — the check at every next step |
 | `../projects/covers.mjs` | `tg_node_covers`'s only writer: `matterCover`, `needsCover`, `askCover`, `keepCover`, `isCoverMedia` |
 
 Proof: `node lib/projects/covers.test.mjs` (in the prebuild) — the trigger's negatives, the refused code, the kept row, the edited card.

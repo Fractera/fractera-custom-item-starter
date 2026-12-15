@@ -75,7 +75,7 @@
 // core's hook searches it before each message of the person and names the file a vague phrase means (`⟦threads · …⟧`). The three numbers count by the calendar's own rule (`lib/cron/occurs.mjs` over data/cron.json).
 // Lines start with ===PROJECTS_…=== for the agent; no key and no value is ever printed.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -87,11 +87,11 @@ import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
 import { BUTTONS_MAX, editCard, keepReply, linkLang, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
-import { askCover, keepCover, matterCover } from '../lib/projects/covers.mjs'
+import { keepCover, matterCover } from '../lib/projects/covers.mjs'
+import { leaveOneCard } from '../lib/projects/one-card.mjs'
 import { armCheck, bornFile } from '../lib/projects/birth.mjs'
 import { choiceButtonOf, draftOf, proposeMatter, recentDrafts } from '../lib/projects/choices.mjs'
-import { coverTask } from '../lib/covers/draw.mjs'
-import { runMatter } from '../lib/matters/dispatch.mjs'
+import { coverStep } from '../lib/covers/step.mjs'
 import { lastCard } from '../lib/chat/store.mjs'
 import { feedCardOf } from '../lib/projects/feed-card.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
@@ -213,14 +213,13 @@ async function coverPicture(id) {
   const storage = media ? storageFor(env) : null
   return storage ? storage.get(media).catch(() => null) : null
 }
-/** 971-4 (Roma 1322: «Пусть это происходит в момент создания дела»): a matter with no cover and no fresh ask gets its cover run — the
- *  core starts it with no conversation (`why: 'cover'`) and the model by the weekly remainder; → a few words for the command's line. */
+/** 971-4 (Roma 1322: «Пусть это происходит в момент создания дела»), 972-7 (1512: «на любом следующем шаге проверить существуют или нет
+ *  картинки»): a matter with no picture and no run at work gets its cover run — the core starts it with no conversation (`why: 'cover'`)
+ *  and the model by the weekly remainder; → a few words for the command's line. */
 async function coverAsk(id) {
-  const node = await getNode(sql, id)
-  const svg = join(String(env.SERVICE_DATA_DIR ?? '').trim() || join(ROOT, 'data'), 'covers', `${id}.svg`)
   try {
-    const r = await askCover(sql, id, () => { mkdirSync(dirname(svg), { recursive: true }); return runMatter(sql, { chat: id, title: node.title, text: coverTask({ id, title: node.title, svg }), why: 'cover' }, { env }) })
-    if (!r.asked) return ''
+    const r = await coverStep(sql, { id, title: (await getNode(sql, id)).title }, { env, root: ROOT })
+    if (!r.asked) return r.drawing ? ' · its cover is being drawn' : ''
     return r.ok ? ` · its cover is being drawn${r.queued ? ` (after ${r.queued} run(s))` : ''} — the card shows it when it is ready` : ` · no cover run (${clip(r.reason, 100)})`
   } catch (e) {
     return ` · no cover run (${clip(e?.message ?? e, 100)})`
@@ -345,8 +344,11 @@ if (cmd === 'reply') {
     const c = await sendCard(env, { chat, ...card })
     if (c.ok) {
       const k = await keepReply(sql, { files, chat, messageId: c.messageId, text, run, gist, card: true })
+      // 972-7 (Roma 1502): one matter — one card in the chat, this one; its earlier cards leave
+      const one = k.error ? null : await leaveOneCard(sql, env, { file: files[0], chat, keep: c.messageId, lang: LANG }).catch(() => null)
+      const left = one && one.deleted + one.folded ? ` · ${one.deleted + one.folded} earlier card(s) of it gone` : ''
       const drawing = await coverAsk(files[0])
-      console.log(`===PROJECTS_REPLY=== the matter's card · ${c.detail}${k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`}${drawing} — this message is your answer of the turn: send nothing after it`)
+      console.log(`===PROJECTS_REPLY=== the matter's card · ${c.detail}${k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`}${left}${drawing} — this message is your answer of the turn: send nothing after it`)
       process.exit(0)
     }
     note = ` · the card was refused (${clip(c.detail, 120)}), sent as a message`
@@ -404,6 +406,8 @@ if (cmd === 'cover') {
     const e = await editCard(env, { chat: String(last.metadata.tg.chat), messageId: last.metadata.tg.msg, ...card })
     shown = e.ok ? `its card ${last.metadata.tg.msg} shows it` : `its card was not edited (${clip(e.detail, 120)})`
   }
+  // 972-7: a PUBLIC artifact of this matter shows the same picture under its link — its page is drawn anew with the picture's new address
+  if ((await listArtifacts(sql, id)).some((a) => a.public_at)) shown += ` · ${refreshSite()}`
   console.log(`===PROJECTS_COVER=== kept (media ${kept.media}${model ? `, drawn by ${model}` : ''}) · ${shown} · look at it: ${look}`)
   process.exit(0)
 }
@@ -458,8 +462,9 @@ const fileOrFail = async (id, usage) => {
 }
 const pageOf = (file, artId) => `${href(file.project, file.id)}/${artId}`
 const siteOfArtifact = (a) => `/${a.lang || LANG}/artifacts/${a.id}`
-/** 968-G1a-1: the words of a PUBLIC artifact changed or went — its page on the site is drawn anew now, not in five minutes. */
-const refreshSite = () => { const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'refresh-pages.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 20_000 }); return r.status === 0 ? 'its page is drawn anew now' : 'its page follows within five minutes (the site did not answer)' }
+/** 968-G1a-1: the words of a PUBLIC artifact changed or went (972-7: or its picture came) — its page on the site is drawn anew now, not in
+ *  five minutes. A function, not a const: `cover` above calls it. */
+function refreshSite() { const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'refresh-pages.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 20_000 }); return r.status === 0 ? 'its page is drawn anew now' : 'its page follows within five minutes (the site did not answer)' }
 
 if (cmd === 'artifacts') {
   const file = await fileOrFail(plain[0], 'artifacts <file id>')
