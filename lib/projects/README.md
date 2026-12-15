@@ -14,7 +14,7 @@ talk (`keepReply`, with its model, effort and gist) — «💬 В Проекты
 ## The eight parts — one message, Bot API `sendPhoto`, the caption above the photo (`show_caption_above_media`, ≤ 1024)
 
 1. `<section emoji> <b>Раздел › Группа › Пункт › …</b>` — 💼 business, 📣 audience, 📚 knowledge, ❤️ life. **One line, never wrapped**
-   (1380): measured by the phone font's widths (`widths.json`, 210 px — a photo card is only as wide as its photo, measured on Roma's phone (1429)); a path that does not fit drops the section's
+   (1380): measured by the phone font's widths (`widths.mjs`, 210 px — a photo card is only as wide as its photo, measured on Roma's phone (1429)); a path that does not fit drops the section's
    NAME first — its emoji names it (1391 «Б») — then the last level keeps 40 %, the others share the rest, three letters at least, «›»
    with no spaces; when three letters each do not fit, the middle folds into «…».
 2. `📅 <i>Создан dd.mm.yy · шагов N</i>` (1375) — N is the matter strip's «Шаги»: its events.
