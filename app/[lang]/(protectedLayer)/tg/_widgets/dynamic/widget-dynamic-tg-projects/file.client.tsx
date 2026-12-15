@@ -129,7 +129,12 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
   const inBranch = useBranchHash() !== null
 
   const [sheet, setSheet] = useState<StripSide | null>(null)
-  const chronology = failed ? <Alert data-block="tg-file-failed"><AlertDescription>{ui.failed}</AlertDescription></Alert> : (
+  // 971-2 (Roma 1348): the card's «📄 В артефакты» of a matter with several artifacts opens their list — `?sheet=artifacts` in its address
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("sheet")
+    if (asked === "artifacts" || asked === "steps") setSheet(asked)
+  }, [])
+  const chronology =failed ? <Alert data-block="tg-file-failed"><AlertDescription>{ui.failed}</AlertDescription></Alert> : (
     <ThreadTimeline
       action={toStep}
       className="bg-[var(--tg-card)]"

@@ -40,7 +40,10 @@
 //                          912-5 (Roma 3630): the person's tasks by the calendar, no model — answer them with `reply --open`
 //   npm run projects -- summary <id> "<two sentences>"
 //   npm run projects -- mirror                                                  write what the graph and the cards' vectors owe now
-//   npm run projects -- reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id> [--open …]
+//   npm run projects -- reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id> [--open …] [--gist "<…>"]
+//                          971-2: an answer about ONE matter goes as its card (one photo message: its place, «Создан · шагов», the model,
+//                          --gist — ONE paragraph of the answer's gist, ≤ 90 characters, your person's language — its snippet, «В Проекты»,
+//                          «В артефакты»); the full answer is kept in the matter's talk
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
 //                          950-6: --open design | design:site | design:<file id> — a design answer opens its canvas, the studio
 //   npm run projects -- artifact <file id> "<title>" --description "<…>" (--body-file <path> | --body "<…>") [--lang <code>] [--tool <artifact kind>] [--id <artifact id>]
@@ -74,7 +77,9 @@ import { addEvent, addEventMedia, addFolder, addThread, children, ensureTables, 
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
-import { BUTTONS_MAX, keepReply, linkLang, sendWithButtons } from '../lib/projects/telegram.mjs'
+import { BUTTONS_MAX, keepReply, linkLang, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
+import { feedCardOf } from '../lib/projects/feed-card.mjs'
+import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
@@ -176,6 +181,23 @@ const dateOf = (unix) => (unix ? new Date(unix * 1000).toISOString().slice(0, 16
 const clip = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t }
 const numbers = (n) => `${n.records} record(s) · ${n.withTasks} with tasks · ${n.today} today`
 const at = async (id) => `${placeOf((await getNode(sql, id)).project)} › ${(await pathOf(sql, id)).map((p) => p.title).join(' › ')}`
+/** A catalog's title in the person's language (a plain string, or one per language). */
+const titleIn = (t) => (typeof t === 'string' ? t : t?.[LANG] ?? t?.en ?? Object.values(t ?? {}).find(Boolean) ?? '')
+/** 971-2: the matter's card — its place in words (section › group › item › folders), its numbers, the answer's gist and the run's model;
+ *  the photo is the matter's snippet (its title; its drawn cover comes with 971-4). */
+async function matterCard(id, { text, gist, run }) {
+  const node = await getNode(sql, id)
+  const [g, i] = String(node.project).split('/')
+  const section = SECTIONS.find((s) => (s.groups ?? []).some((x) => x.slug === g)) ?? null
+  const group = section?.groups.find((x) => x.slug === g) ?? null
+  const item = section ? itemsOf(section.slug, g).find((x) => x.slug === i) : null
+  const folders = (await pathOf(sql, id)).slice(0, -1).map((p) => p.title)
+  const levels = [titleIn(section?.title), titleIn(group?.title), item ? titleIn(item.title) : i, ...folders].filter(Boolean)
+  const { caption, buttons } = feedCardOf({ lang: LANG, section: section?.slug ?? '', levels, created: Number(node.created_at), steps: (await listEvents(sql, id)).length,
+    model: run.model ?? null, effort: run.effort ?? null, gist, answer: text, chatHref: href(node.project, node.id), artifacts: await listArtifacts(sql, id) })
+  const photo = await renderSnippet({ title: node.title, description: '', picture: null, root: ROOT })
+  return { photo, caption, buttons }
+}
 
 let store
 try { store = sqlFor(ROOT, env) } catch (e) { fail(e.message) }
@@ -249,10 +271,12 @@ if (cmd === 'reply') {
   const text = plain.join(' ').trim()
   const chat = one('chat')
   const opens = many('open')
-  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id | design | design:site | design:<file id>> [--open …]', 2)
+  const gist = one('gist')
+  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id | design | design:site | design:<file id>> [--open …] [--gist "<one paragraph>"]', 2)
   if (opens.length > BUTTONS_MAX) fail(`at most ${BUTTONS_MAX} buttons: one clearly nearer → one, close → two or three`, 2)
   const buttons = []
   const files = []
+  let other = false   // 971-2: a folder, an item or a design among the buttons — the answer stays a message
   for (const o of opens) {
     // 950-6: a design answer lands on its canvas — the studio's screen, never plain words about a design
     if (/^design(:|$)/.test(o)) {
@@ -260,10 +284,11 @@ if (cmd === 'reply') {
       const b = studioOpenOf(o, LANG, id && isId(id) ? await getNode(sql, id) : null)
       if (!b) fail(`no studio screen «${clip(o, 60)}» — design · design:site · design:<file id> (a file of the tree)`, 2)
       buttons.push(b)
+      other = true
       continue
     }
     const project = projectOf(o)
-    if (project) { buttons.push({ label: `＋ ${placeOf(project)}`, href: href(project) }); continue }
+    if (project) { buttons.push({ label: `＋ ${placeOf(project)}`, href: href(project) }); other = true; continue }
     const node = isId(o) ? await getNode(sql, o) : null
     // 912-7: an artifact opens its own page — the file's result straight from the chat
     const art = !node && isId(o) ? await getArtifact(sql, o) : null
@@ -272,14 +297,29 @@ if (cmd === 'reply') {
     if (art && owner) { buttons.push({ label: `📄 ${art.title}`, href: `${href(owner.project, owner.id)}/${art.id}` }); if (!files.includes(owner.id)) files.push(owner.id); continue }
     if (!node) fail(`no file, folder, item or artifact «${clip(o, 60)}»`, 2)
     if (node.kind === 'file' && !files.includes(node.id)) files.push(node.id)
+    if (node.kind !== 'file') other = true
     buttons.push({ label: `${node.kind === 'folder' ? '📁' : '💬'} ${node.title}`, href: href(node.project, node.id) })
+  }
+  const run = runModelOf(process.env)
+  // 971-2 (Roma 1348–1391): an answer about ONE matter is its card — one photo message of the eight blocks; the full answer is kept in
+  // the matter's talk, where «💬 В Проекты» leads. A card Telegram refused → the same answer as a message below: it is never lost.
+  let note = ''
+  if (!other && files.length === 1) {
+    const card = await matterCard(files[0], { text, gist, run })
+    const c = await sendCard(env, { chat, ...card })
+    if (c.ok) {
+      const k = await keepReply(sql, { files, chat, messageId: c.messageId, text, run, gist })
+      console.log(`===PROJECTS_REPLY=== the matter's card · ${c.detail}${k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`} — this message is your answer of the turn: send nothing after it`)
+      process.exit(0)
+    }
+    note = ` · the card was refused (${clip(c.detail, 120)}), sent as a message`
   }
   const r = await sendWithButtons(env, { chat, text, buttons })
   if (!r.ok) fail(`not sent — ${r.detail}; answer in plain words with the reply tool instead`)
   // 968-A4: the answer is talk — kept in this element's chat store, in the chat of the one file it opens (keepReply)
-  const k = await keepReply(sql, { files, chat, messageId: r.messageId, text, run: runModelOf(process.env) })
+  const k = await keepReply(sql, { files, chat, messageId: r.messageId, text, run, gist })
   const kept = k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`
-  console.log(`===PROJECTS_REPLY=== sent with ${buttons.length} button(s) · ${r.detail}${kept} — this message is your answer of the turn: send nothing after it`)
+  console.log(`===PROJECTS_REPLY=== sent with ${buttons.length} button(s) · ${r.detail}${kept}${note} — this message is your answer of the turn: send nothing after it`)
   process.exit(0)
 }
 

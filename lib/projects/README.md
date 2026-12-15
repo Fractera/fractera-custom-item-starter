@@ -1,0 +1,34 @@
+# lib/projects — the matter's card in the general feed (the standard)
+
+Node step 971, agreed with Roma (the owner of Fractera) on 2026-12-15, Telegram 1348–1391: «напиши мне из чего состоит карточка … я хочу
+окончательно быть уверенным в том что мы согласовали» (1369). No skill builds it — a script does, free and the same every time; a model
+writes only block 4 and draws block 6.
+
+## When
+
+Every answer of this element's agent about ONE matter — `npm run projects -- reply "<answer>" --gist "<one paragraph>" --chat <id> --open
+<the matter | one of its artifacts>`, from the face or the matter's own run. A reply about a folder, an item, a design or two matters stays
+a message with buttons. A card Telegram refuses is sent as that message: the answer is never lost. The full answer is kept in the matter's
+talk (`keepReply`, with its model, effort and gist) — «💬 В Проекты» leads there.
+
+## The eight blocks — one message, Bot API `sendPhoto`, the caption above the photo (`show_caption_above_media`, ≤ 1024)
+
+1. `<section emoji> <b>Раздел › Группа › Пункт › …</b>` — 💼 business, 📣 audience, 📚 knowledge, ❤️ life. **One line, never wrapped**
+   (1380): measured by the phone font's widths (`widths.json`, 265 px of a 375-px phone); a path that does not fit drops the section's
+   NAME first — its emoji names it (1391 «Б») — then the last level keeps 40 %, the others share the rest, three letters at least, «›»
+   with no spaces; when three letters each do not fit, the middle folds into «…».
+2. `📅 <i>Создан dd.mm.yy · шагов N</i>` (1375) — N is the matter strip's «Шаги»: its events.
+3. `✨ <b>Model</b> · effort` (1359) — of the session that wrote this answer (`FRACTERA_RUN_MODEL`/`EFFORT`, 971-1); unknown → no line.
+4. A quote (Telegram's stripe) with ONE paragraph — the gist the answering agent wrote in the same answer (`--gist`, 1365); none → the
+   answer's first words with «…», never a one- or two-letter word before it.
+5. The snippet's left 60 % — the matter's title.
+6. The snippet's right 40 % — the matter's drawn cover (971-4), never a person's photo; until it is drawn the title takes the whole card.
+7. «💬 В Проекты» — the matter's talk.
+8. «📄 В артефакты» — only with an artifact: one opens it, several open their list (`?sheet=artifacts`).
+
+All words go through `keepTogether` (`lib/snippet/typeset.mjs`): a number holds its word, a short word never hangs at a line's end.
+
+## Where
+
+`feed-card.mjs` — the caption, the path, the buttons, the Bot API form (pure); `telegram.mjs` — `sendCard`, `editCard`; `scripts/projects.mjs`
+`reply` — the decision and `matterCard`. Tests: `feed-card.test.mjs`. The router of the main feed (970) will reuse the same card.
