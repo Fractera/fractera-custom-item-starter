@@ -5,6 +5,7 @@ import { chatSql } from "@/lib/chat/server"
 import { withoutMetadata } from "@/lib/artifacts/picture.mjs"
 import { isChatFile } from "@/lib/chat/store.mjs"
 import { mediaAccess } from "@/lib/projects/artifacts.mjs"
+import { isCoverMedia } from "@/lib/projects/covers.mjs"
 import { NextRequest, NextResponse } from "next/server"
 
 const DATA_URL    = nodeDataUrl() ?? ""
@@ -32,7 +33,8 @@ export async function GET(
   try {
     const held = await mediaAccess(chatSql, id)
     // 968-A3: a file of a conversation is the person's too — only the chat's locked doors (`tg/api/chat/file`, `api/chat/file`) show it.
-    if (held === "private" || (held === null && (await isChatFile(chatSql, id)))) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } })
+    // 971-4: so is a matter's drawn cover — its card, its snippet and the Mini App's locked doors show it.
+    if (held === "private" || (held === null && ((await isChatFile(chatSql, id)) || (await isCoverMedia(chatSql, id))))) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } })
     open = held === "public"
   } catch {
     return new NextResponse(null, { status: 503, headers: { "Cache-Control": "no-store" } })

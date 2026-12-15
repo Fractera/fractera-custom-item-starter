@@ -46,6 +46,9 @@
 //                          «В артефакты»); the full answer is kept in the matter's talk
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
 //                          950-6: --open design | design:site | design:<file id> — a design answer opens its canvas, the studio
+//                          971-4: a matter with no cover gets its cover run once (the core starts it; its card is edited when it ends)
+//   npm run projects -- cover <file id> --svg <file>                           971-4: the matter's drawn cover — only its cover run calls it:
+//                          the drawing checked and kept, the matter's last card shows it, the card's picture printed to look at
 //   npm run projects -- artifact <file id> "<title>" --description "<…>" (--body-file <path> | --body "<…>") [--lang <code>] [--tool <artifact kind>] [--id <artifact id>]
 //                          968-G1a-1: it has a page of its own on your site, /<lang>/artifacts/<id> — PRIVATE until the person presses
 //                          «Сделать публичным» on its screen (never a command of yours: you may offer it); the title and the description
@@ -66,7 +69,7 @@
 // core's hook searches it before each message of the person and names the file a vague phrase means (`⟦threads · …⟧`). The three numbers count by the calendar's own rule (`lib/cron/occurs.mjs` over data/cron.json).
 // Lines start with ===PROJECTS_…=== for the agent; no key and no value is ever printed.
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -77,7 +80,11 @@ import { addEvent, addEventMedia, addFolder, addThread, children, ensureTables, 
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
-import { BUTTONS_MAX, keepReply, linkLang, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
+import { BUTTONS_MAX, editCard, keepReply, linkLang, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
+import { askCover, keepCover, matterCover } from '../lib/projects/covers.mjs'
+import { coverTask } from '../lib/covers/draw.mjs'
+import { runMatter } from '../lib/matters/dispatch.mjs'
+import { lastCard } from '../lib/chat/store.mjs'
 import { feedCardOf } from '../lib/projects/feed-card.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
@@ -126,7 +133,7 @@ async function attachMedia(event, files) {
     console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
   }
 }
-const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind'])
+const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
@@ -184,8 +191,8 @@ const at = async (id) => `${placeOf((await getNode(sql, id)).project)} › ${(aw
 /** A catalog's title in the person's language (a plain string, or one per language). */
 const titleIn = (t) => (typeof t === 'string' ? t : t?.[LANG] ?? t?.en ?? Object.values(t ?? {}).find(Boolean) ?? '')
 /** 971-2: the matter's card — its place in words (section › group › item › folders), its numbers, the answer's gist and the run's model;
- *  the photo is the matter's snippet (its title; its drawn cover comes with 971-4). */
-async function matterCard(id, { text, gist, run }) {
+ *  the photo is the matter's snippet: its title and (971-4) its drawn cover — `picture` given, or read from the storage. */
+async function matterCard(id, { text, gist, run, picture }) {
   const node = await getNode(sql, id)
   const [g, i] = String(node.project).split('/')
   const section = SECTIONS.find((s) => (s.groups ?? []).some((x) => x.slug === g)) ?? null
@@ -195,8 +202,27 @@ async function matterCard(id, { text, gist, run }) {
   const levels = [titleIn(section?.title), titleIn(group?.title), item ? titleIn(item.title) : i, ...folders].filter(Boolean)
   const { caption, buttons } = feedCardOf({ lang: LANG, section: section?.slug ?? '', levels, created: Number(node.created_at), steps: (await listEvents(sql, id)).length,
     model: run.model ?? null, effort: run.effort ?? null, gist, answer: text, chatHref: href(node.project, node.id), artifacts: await listArtifacts(sql, id) })
-  const photo = await renderSnippet({ title: node.title, description: '', picture: null, root: ROOT })
+  const photo = await renderSnippet({ title: node.title, description: '', picture: picture === undefined ? await coverPicture(id) : picture, root: ROOT })
   return { photo, caption, buttons }
+}
+/** 971-4: the matter's drawn cover from the storage, or null — no cover yet, no storage, or it did not answer (the card keeps its words). */
+async function coverPicture(id) {
+  const media = (await matterCover(sql, id).catch(() => null))?.media
+  const storage = media ? storageFor(env) : null
+  return storage ? storage.get(media).catch(() => null) : null
+}
+/** 971-4 (Roma 1322: «Пусть это происходит в момент создания дела»): a matter with no cover and no fresh ask gets its cover run — the
+ *  core starts it with no conversation (`why: 'cover'`) and the model by the weekly remainder; → a few words for the command's line. */
+async function coverAsk(id) {
+  const node = await getNode(sql, id)
+  const svg = join(String(env.SERVICE_DATA_DIR ?? '').trim() || join(ROOT, 'data'), 'covers', `${id}.svg`)
+  try {
+    const r = await askCover(sql, id, () => { mkdirSync(dirname(svg), { recursive: true }); return runMatter(sql, { chat: id, title: node.title, text: coverTask({ id, title: node.title, svg }), why: 'cover' }, { env }) })
+    if (!r.asked) return ''
+    return r.ok ? ` · its cover is being drawn${r.queued ? ` (after ${r.queued} run(s))` : ''} — the card shows it when it is ready` : ` · no cover run (${clip(r.reason, 100)})`
+  } catch (e) {
+    return ` · no cover run (${clip(e?.message ?? e, 100)})`
+  }
 }
 
 let store
@@ -308,8 +334,9 @@ if (cmd === 'reply') {
     const card = await matterCard(files[0], { text, gist, run })
     const c = await sendCard(env, { chat, ...card })
     if (c.ok) {
-      const k = await keepReply(sql, { files, chat, messageId: c.messageId, text, run, gist })
-      console.log(`===PROJECTS_REPLY=== the matter's card · ${c.detail}${k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`} — this message is your answer of the turn: send nothing after it`)
+      const k = await keepReply(sql, { files, chat, messageId: c.messageId, text, run, gist, card: true })
+      const drawing = await coverAsk(files[0])
+      console.log(`===PROJECTS_REPLY=== the matter's card · ${c.detail}${k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`}${drawing} — this message is your answer of the turn: send nothing after it`)
       process.exit(0)
     }
     note = ` · the card was refused (${clip(c.detail, 120)}), sent as a message`
@@ -320,6 +347,36 @@ if (cmd === 'reply') {
   const k = await keepReply(sql, { files, chat, messageId: r.messageId, text, run, gist })
   const kept = k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`
   console.log(`===PROJECTS_REPLY=== sent with ${buttons.length} button(s) · ${r.detail}${kept}${note} — this message is your answer of the turn: send nothing after it`)
+  process.exit(0)
+}
+
+// 971-4 (Roma 1322, 1340, 1344): the matter's drawn cover — the SVG its own cover run drew, checked, rendered and kept (the storage and
+// `tg_node_covers`); the matter's last card in Telegram shows it at once (`editMessageMedia`, the caption again); the card's picture is
+// printed for the run to look at before it leaves it.
+if (cmd === 'cover') {
+  const id = plain[0]
+  const file = one('svg')
+  if (!id || !file) fail('cover <file id> --svg <the drawing\'s file>', 2)
+  const node = isId(id) ? await getNode(sql, id) : null
+  if (!node || node.kind !== 'file') fail(`no file «${clip(id, 40)}» — a cover belongs to a matter of the tree`, 2)
+  let svg = ''
+  try { svg = readFileSync(resolve(file), 'utf8') } catch (e) { fail(`the drawing cannot be read: ${clip(e.message, 120)}`, 2) }
+  const storage = storageFor(env)
+  if (!storage) fail('no storage on this computer (REMOTE_DATA_URL) — the cover cannot be kept')
+  const model = runModelOf(process.env).model ?? null
+  let kept
+  try { kept = await keepCover(sql, storage, { node: id, svg, model }) } catch (e) { fail(e.message, 2) }
+  const look = join(dirname(resolve(file)), `${id}-card.png`)
+  writeFileSync(look, await renderSnippet({ title: node.title, description: '', picture: kept.png, root: ROOT }))
+  const last = await lastCard(sql, id)
+  let shown = 'no card of this matter in Telegram yet — its next card shows it'
+  if (last?.metadata?.tg) {
+    const text = last.parts.filter((p) => p.type === 'text').map((p) => p.text).join('\n')
+    const card = await matterCard(id, { text, gist: last.metadata.gist ?? null, run: { model: last.metadata.model ?? null, effort: last.metadata.effort ?? null }, picture: kept.png })
+    const e = await editCard(env, { chat: String(last.metadata.tg.chat), messageId: last.metadata.tg.msg, ...card })
+    shown = e.ok ? `its card ${last.metadata.tg.msg} shows it` : `its card was not edited (${clip(e.detail, 120)})`
+  }
+  console.log(`===PROJECTS_COVER=== kept (media ${kept.media}${model ? `, drawn by ${model}` : ''}) · ${shown} · look at it: ${look}`)
   process.exit(0)
 }
 
