@@ -75,6 +75,7 @@ import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
 import { BUTTONS_MAX, keepReply, linkLang, sendWithButtons } from '../lib/projects/telegram.mjs'
+import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
 import { artifactKinds } from './artifact-kinds.mjs'
@@ -276,7 +277,7 @@ if (cmd === 'reply') {
   const r = await sendWithButtons(env, { chat, text, buttons })
   if (!r.ok) fail(`not sent — ${r.detail}; answer in plain words with the reply tool instead`)
   // 968-A4: the answer is talk — kept in this element's chat store, in the chat of the one file it opens (keepReply)
-  const k = await keepReply(sql, { files, chat, messageId: r.messageId, text })
+  const k = await keepReply(sql, { files, chat, messageId: r.messageId, text, run: runModelOf(process.env) })
   const kept = k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`
   console.log(`===PROJECTS_REPLY=== sent with ${buttons.length} button(s) · ${r.detail}${kept} — this message is your answer of the turn: send nothing after it`)
   process.exit(0)

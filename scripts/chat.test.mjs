@@ -33,8 +33,9 @@ const dir = mkdtempSync(join(tmpdir(), 'chat-cmd-'))
 const photo = join(dir, 'шкаф.jpg')
 writeFileSync(photo, Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]))
 // The command runs in a child process: the fake data element answers from this one, so the child must never be awaited synchronously.
-const run = (...args) => new Promise((ok) => {
-  const env = { ...process.env, REMOTE_DATA_URL: `http://127.0.0.1:${server.address().port}`, ELEMENT_KEY: KEY }
+// 971-1: the run's model and effort start EMPTY in every child (a test run inside an agent session inherits its own), set only where a case names them
+const runWith = (extra, ...args) => new Promise((ok) => {
+  const env = { ...process.env, FRACTERA_RUN_MODEL: '', FRACTERA_RUN_EFFORT: '', REMOTE_DATA_URL: `http://127.0.0.1:${server.address().port}`, ELEMENT_KEY: KEY, ...extra }
   const p = spawn(process.execPath, [join(ROOT, 'scripts/chat.mjs'), ...args], { cwd: ROOT, env })
   let out = ''
   let err = ''
@@ -42,6 +43,7 @@ const run = (...args) => new Promise((ok) => {
   p.stderr.on('data', (d) => { err += d })
   p.on('close', (status) => ok({ status, out: out.trim(), err: err.trim() }))
 })
+const run = (...args) => runWith({}, ...args)
 let failed = 0
 const check = async (name, fn) => { try { await fn(); console.log(`  ✓ ${name}`) } catch (e) { failed++; console.error(`  ✗ ${name}: ${e.message}`) } }
 try {
@@ -94,6 +96,18 @@ try {
     assert.equal(tree.messages.length, 3, 'the variant\'s opening, Вася\'s words and the close')
     assert.equal((await run('branch', 'close', '--chat', 'k9shkaf', '--branch', v.branch)).status, 2, 'no reason')
     assert.equal((await run('branch', 'close', '--chat', 'k9other', '--branch', v.branch, '--reason', 'x')).status, 2, 'a foreign chat')
+  })
+  await check('971-1: an answer keeps the model and effort of its session; the person\'s message never does', async () => {
+    const env = { FRACTERA_RUN_MODEL: 'haiku', FRACTERA_RUN_EFFORT: 'medium' }
+    const a = await runWith(env, 'save', '--chat', 'k9model', '--via', 'clock', '--author', 'executor', '--role', 'assistant', '--text', 'Готово')
+    assert.equal(a.status, 0, a.err)
+    const p = await runWith(env, 'save', '--chat', 'k9model', '--via', 'telegram', '--author', 'person:42', '--text', 'спасибо')
+    assert.equal(p.status, 0, p.err)
+    const none = await run('save', '--chat', 'k9model', '--via', 'clock', '--author', 'executor', '--role', 'assistant', '--text', 'Без модели')
+    assert.equal(none.status, 0, none.err)
+    const kept = JSON.parse((await run('load', '--chat', 'k9model')).out).messages
+    assert.deepEqual(kept.map((m) => [m.metadata.author, m.metadata.model ?? null, m.metadata.effort ?? null]),
+      [['executor', 'haiku', 'medium'], ['person:42', null, null], ['executor', null, null]], 'negative: no model in the env — none kept, never a guess')
   })
 } finally {
   server.close()

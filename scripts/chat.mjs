@@ -25,6 +25,7 @@ import { basename, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { elementEnv, sqlFor, storageFor } from '../lib/projects/store.mjs'
 import { branchesOf, chatOfTelegram, ensureChatTables, getBranch, getMessage, loadChat, newMessageId, saveMessage, storageUrl } from '../lib/chat/store.mjs'
+import { runModelOf } from '../lib/chat/run-model.mjs'
 import { storeHeaders } from '../lib/fractera/store-key.mjs'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
@@ -66,6 +67,8 @@ async function save(sql, env) {
   if (tg) metadata.tg = { chat: tg[0], msg: tg[1] }
   if (flags.branch) metadata.branch = flags.branch
   if (flags['reply-to']) metadata.replyTo = flags['reply-to']
+  // 971-1: an answer of the agent keeps the model and effort of the session that wrote it — never the person's message (theirs is the choice)
+  if (flags.role === 'assistant' || flags.author === 'agent' || flags.author === 'executor') Object.assign(metadata, runModelOf(process.env))
   const parts = flags.text ? [{ type: 'text', text: String(flags.text) }] : []
   const storage = files.length ? storageFor(env) : null
   if (files.length && !storage) die('a file needs «Хранилище»: this computer has no data layer (REMOTE_DATA_URL) or this element no key')
