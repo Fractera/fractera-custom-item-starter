@@ -27,3 +27,6 @@ to an own `meta.ogImage`.
 
 Proof: the function — PNG read by eye (ru title, blue tint) and a green palette giving a green tint (control); the background
 script — a pattern file 1200×630 and a refusal to overwrite without `--force` (control). Routes on the site — node step 458-7.
+
+971 (Roma, Telegram 1323): a page's own picture takes the right 40 % of the card, the words the left 60 %; the words are typeset
+(`typeset.mjs`: a number keeps the word after it, a one- or two-letter word never hangs at a line's end). Proof: `npm run test:snippet`.
