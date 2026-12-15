@@ -2,7 +2,7 @@
 
 Node step 971, agreed with Roma (the owner of Fractera) on 2026-12-15, Telegram 1348–1391: «напиши мне из чего состоит карточка … я хочу
 окончательно быть уверенным в том что мы согласовали» (1369). No skill builds it — a script does, free and the same every time; a model
-writes only block 4 and draws block 6.
+writes only part 4 and draws part 6.
 
 ## When
 
@@ -11,7 +11,7 @@ Every answer of this element's agent about ONE matter — `npm run projects -- r
 a message with buttons. A card Telegram refuses is sent as that message: the answer is never lost. The full answer is kept in the matter's
 talk (`keepReply`, with its model, effort and gist) — «💬 В Проекты» leads there.
 
-## The eight blocks — one message, Bot API `sendPhoto`, the caption above the photo (`show_caption_above_media`, ≤ 1024)
+## The eight parts — one message, Bot API `sendPhoto`, the caption above the photo (`show_caption_above_media`, ≤ 1024)
 
 1. `<section emoji> <b>Раздел › Группа › Пункт › …</b>` — 💼 business, 📣 audience, 📚 knowledge, ❤️ life. **One line, never wrapped**
    (1380): measured by the phone font's widths (`widths.json`, 265 px of a 375-px phone); a path that does not fit drops the section's

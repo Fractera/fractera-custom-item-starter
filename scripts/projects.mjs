@@ -301,7 +301,7 @@ if (cmd === 'reply') {
     buttons.push({ label: `${node.kind === 'folder' ? '📁' : '💬'} ${node.title}`, href: href(node.project, node.id) })
   }
   const run = runModelOf(process.env)
-  // 971-2 (Roma 1348–1391): an answer about ONE matter is its card — one photo message of the eight blocks; the full answer is kept in
+  // 971-2 (Roma 1348–1391): an answer about ONE matter is its card — one photo message of the eight parts; the full answer is kept in
   // the matter's talk, where «💬 В Проекты» leads. A card Telegram refused → the same answer as a message below: it is never lost.
   let note = ''
   if (!other && files.length === 1) {
