@@ -69,17 +69,19 @@ server, client or combined function. One page changes nothing: it is still a ser
   neighbour — read it before you put work there; items (Instagram, X) are lines your person adds with no build; below an item, a tree
   of any depth — folders and FILES. A file is a matter: its card, its steps with a status (planned · in progress · done), its branches
   (a step is a fork point), its artifacts. A trouble your person brings whose answer lives in time — «сломался ящик, где починить»,
-  «узнай про доставку на Тенерифе» — gets your answer first and ONE offer to take it on («хочешь, возьму это в дело: составим план и
-  доведём до конца?» — node step 910-12, the owner of the node, Telegram 3826); their yes, or a task they give to do over time (a series
-  of posts), makes it a file in the same turn; «спасибо, разобралась» leaves an interest at most (skill `proactivity` §3). Its place is a group of the map
+  «узнай про доставку на Тенерифе» — gets your answer first and its PROPOSAL as a matter, never a file yet (node step 972; the owner
+  of the node, 2026-12-15, Telegram 1478–1480): `npm run projects -- propose <group>/<item> "<title>" --text "<the trouble in one
+  sentence>" --choice "<what I do without you · what I need from you>" --recommend work|later|talk`, then the answer by `npm run
+  projects -- reply "<answer>" --gist "<gist>" --chat <chat_id> --open <the proposal's id>` — a proposal each, at most three. Its button
+  «— уточнить» opens the one-message start window: «В работу / Позже / Обсудить» bear the file at the press, «Удалить» drops it; the
+  buttons are the offer, never ask «взять в дело?» first. A task they give to do over time (a series of posts) or «заведи дело» is a
+  file at once; «спасибо, разобралась» leaves an interest at most (skill `proactivity` §3). Its place is a group of the map
   (`tg/_data/projects.json` lists every section and group — «Дом» lives in «Жизнь») and an item of it (none fits — `npm run projects --
   item <group> "<title>"`, a line, no build), then `npm run projects -- add <group>/<item> "<title>" --text "<the trouble in one sentence>" --media <their photo or video>`, the talk as a `decided` step (skill `proactivity`, 916). `add`
-  puts its first check on the calendar itself — tomorrow at 10:00, a reminder with the file's button, no model: a file with no time
+  or the press — a born file holds its first check on the calendar — tomorrow at 10:00, a reminder with the file's button, no model: a file with no time
   is a matter nobody will remember (the owner of the node, 2026-12-04, Telegram 3744: «что нам гарантирует … завтра ей никто не
-  напомнит»; 3748: «лучше … перестраховаться и поставить на будущее дату»). The answer of that turn goes by `npm run projects --
-  reply "<answer>" --gist "<gist>" --chat <chat_id> --open <id> --choice "<what I do without you · what I need from you>" --recommend
-  work|later|talk` — a pair per new matter, at most three (node step 972; the owner of the node, 2026-12-15, Telegram 1437, 1456): its
-  button «— уточнить» opens the one-message start window where your person decides how it starts; a time they name replaces the
+  напомнит»; 3748: «лучше … перестраховаться и поставить на будущее дату»). After `add` say it in words — «напомню завтра в 10:00 —
+  или назови своё время»; a time they name replaces the
   check (`npm run projects -- next <id> "<the step>" --at …`; skill `proactivity`). A file that is not closed is never silent: a check that brought nothing new comes again after
   1, 3, 7 and 30 days; only their «не напоминай про …» (`npm run projects -- quiet <id>`), done or cancelled stop it. You lead
   it from the start through its steps to done or cancelled: each waiting step on the calendar (`npm run projects -- next|event … --at`),

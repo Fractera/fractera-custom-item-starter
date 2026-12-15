@@ -14,10 +14,10 @@ import { tgPost } from "@/components/tg/tg-bridge.client"
 import { fill } from "../../../_libs/words"
 import type { ChoiceUi, LaterId } from "./ui.i18n"
 
-type Pick = "work" | "later" | "talk"
-type Matter = { id: string; title: string; place: string; href: string; retold: string; recommend: Pick; chosen: Pick | null }
-type Done = { title: string; line: string }
-const PICKS: Pick[] = ["work", "later", "talk"]
+type Pick = "work" | "later" | "talk" | "drop"
+type Matter = { id: string; title: string; place: string; href: string | null; retold: string; recommend: Exclude<Pick, "drop">; chosen: Pick | null }
+type Done = { title: string; line: string; mark?: string }
+const PICKS: Exclude<Pick, "drop">[] = ["work", "later", "talk"]
 const LATER: LaterId[] = ["m30", "h1", "h4", "tomorrow", "week", "month"]
 
 /** The minute each «later» stands for, on the person's own clock. */
@@ -34,16 +34,17 @@ export function laterAt(id: LaterId, now = new Date()): Date {
 }
 const wordsOf = (d: Date, lang: string) => new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d)
 
-async function press(lang: string, body: object): Promise<{ ok?: boolean; error?: string; queued?: number }> {
+type Pressed = { ok?: boolean; error?: string; queued?: number; href?: string | null }
+async function press(lang: string, body: object): Promise<Pressed> {
   try {
     const r = await fetch(`/${lang}/tg/api/choice`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
-    return (await r.json().catch(() => ({ ok: false, error: String(r.status) }))) as { ok?: boolean; error?: string; queued?: number }
+    return (await r.json().catch(() => ({ ok: false, error: String(r.status) }))) as Pressed
   } catch {
     return { ok: false, error: "offline" }
   }
 }
 
-export function TgChoice({ file, lang, ui }: { file: string; lang: string; ui: ChoiceUi }) {
+export function TgChoice({ id, lang, ui }: { id: string; lang: string; ui: ChoiceUi }) {
   const router = useRouter()
   const [matter, setMatter] = useState<Matter | null>(null)
   const [missing, setMissing] = useState(false)
@@ -54,12 +55,12 @@ export function TgChoice({ file, lang, ui }: { file: string; lang: string; ui: C
 
   const load = useCallback(async () => {
     setError(null)
-    const r = await fetch(`/${lang}/tg/api/choice?file=${encodeURIComponent(file)}`, { cache: "no-store" }).catch(() => null)
+    const r = await fetch(`/${lang}/tg/api/choice?id=${encodeURIComponent(id)}`, { cache: "no-store" }).catch(() => null)
     const j = r ? ((await r.json().catch(() => null)) as { ok?: boolean; matter?: Matter; error?: string } | null) : null
     if (j?.ok && j.matter) setMatter(j.matter)
     else if (r && (r.status === 404 || r.status === 400)) setMissing(true)
     else setError(fill(ui.failed, { reason: j?.error ?? (r ? String(r.status) : "offline") }))
-  }, [file, lang, ui])
+  }, [id, lang, ui])
   useEffect(() => { void load() }, [load])
   // a choice made — the window says it and closes itself (outside Telegram nothing closes; the words stay)
   useEffect(() => { if (!done) return; const t = setTimeout(() => tgPost("web_app_close"), 1800); return () => clearTimeout(t) }, [done])
@@ -68,10 +69,11 @@ export function TgChoice({ file, lang, ui }: { file: string; lang: string; ui: C
     if (!matter) return
     setBusy(at ? at.toISOString() : pick)
     setError(null)
-    const r = await press(lang, { file: matter.id, do: pick, ...(at ? { when: Math.floor(at.getTime() / 1000) } : {}) })
+    const r = await press(lang, { id: matter.id, do: pick, ...(at ? { when: Math.floor(at.getTime() / 1000) } : {}) })
     setBusy(null)
     if (!r.ok) { setError(fill(ui.failed, { reason: r.error ?? "?" })); return }
-    if (pick === "talk") { router.push(matter.href); return }
+    if (pick === "talk") { if (r.href) router.push(r.href); return }
+    if (pick === "drop") { setDone({ title: ui.dropped, line: ui.droppedLine, mark: "🗑" }); return }
     if (pick === "later" && at) setDone({ title: fill(ui.planned, { when: wordsOf(at, lang) }), line: ui.plannedLine })
     else setDone(r.queued ? { title: ui.queued, line: ui.queuedLine } : { title: ui.started, line: ui.startedLine })
   }
@@ -88,7 +90,7 @@ export function TgChoice({ file, lang, ui }: { file: string; lang: string; ui: C
   if (done) {
     return sheet(
       <div className="flex flex-col items-center gap-2 py-6 text-center" data-block="tg-choice-done" data-tg-choice-done="">
-        <span aria-hidden className="text-5xl leading-none">✅</span>
+        <span aria-hidden className="text-5xl leading-none">{done.mark ?? "✅"}</span>
         <H2 variant="ui" className="text-balance">{done.title}</H2>
         <Small className="text-pretty">{done.line}</Small>
       </div>,
@@ -111,11 +113,12 @@ export function TgChoice({ file, lang, ui }: { file: string; lang: string; ui: C
     )
   }
   if (matter.chosen) {
+    const dropped = matter.chosen === "drop"
     return sheet(
       <div className="flex flex-col gap-3" data-block="tg-choice-decided" data-tg-choice-decided="">
-        <div className="flex items-start justify-between gap-3" data-block="tg-choice-decided-head"><H2 variant="ui">{ui.decided}</H2>{closeButton}</div>
-        <Small>{fill(ui.decidedLine, { choice: ui.chosenWords[matter.chosen] })}</Small>
-        <Button onClick={() => router.push(matter.href)} type="button" variant="secondary">{ui.talk}</Button>
+        <div className="flex items-start justify-between gap-3" data-block="tg-choice-decided-head"><H2 variant="ui">{dropped ? ui.dropped : ui.decided}</H2>{closeButton}</div>
+        <Small>{dropped ? ui.droppedLine : fill(ui.decidedLine, { choice: ui.chosenWords[matter.chosen] })}</Small>
+        {!dropped && matter.href ? <Button onClick={() => { if (matter.href) router.push(matter.href) }} type="button" variant="secondary">{ui.open}</Button> : null}
       </div>,
     )
   }
@@ -162,6 +165,9 @@ export function TgChoice({ file, lang, ui }: { file: string; lang: string; ui: C
               {ui[pick]}
             </Button>
           ))}
+          <Button className="h-11 w-full rounded-xl text-muted-foreground" data-tg-choice="drop" disabled={busy !== null} onClick={() => { void choose("drop") }} type="button" variant="ghost">
+            {ui.drop}
+          </Button>
         </div>
       )}
       {error ? <Small className="text-destructive" role="alert">{error}</Small> : null}

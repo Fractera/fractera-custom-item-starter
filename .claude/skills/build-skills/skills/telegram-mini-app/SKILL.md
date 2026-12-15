@@ -225,15 +225,17 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   the item where «＋ Добавить» starts one; one clearly → one, close → two or three, none → the place that fits). That message IS your
   answer of the turn — no `reply` tool after it (the node keeps a turn's last reply only). `===PROJECTS_FAIL===` (no bot, an id the bot
   never admitted, no HTTPS address) → the `reply` tool in plain words. In the terminal — plain words.
-- **The answer that opens a NEW matter gives the person its start** (node step 972; Roma, Telegram 1437, 1446, 1456; skill
-  `proactivity`): add `--choice "<what I do without you · what I need from you, ≤ 2 lines, their language>" --recommend work|later|talk`
-  — one pair per `--open`, in order. The button «<emoji> <title> — уточнить» opens the Mini App's one-message window (`/tg/choice/<id>`,
-  `lib/projects/choices.mjs`): your retelling and «В работу / Позже / Обсудить», your pick filled. Recommend `work` when you can act now
-  without them, `later` when it waits on a time or on someone else, `talk` when the matter is still unclear. The answer ends with «Нажмите
-  кнопку ниже — там решите, начать сейчас, позже или обсудить.» in their language. Their press is theirs: «В работу» wakes the matter's
-  own executor with your retelling as its plan (`runMatter`, why `step`), «Позже» puts that start on the clock in work mode, «Обсудить»
-  opens the matter's talk; it stays as a decided step («Выбрано: …») — read it in `brief`, never ask again. Several matters in one
-  phrase → one reply with a pair per matter, at most three; `--choice` on a matter already decided is refused.
+- **A new matter is PROPOSED, the person's press bears it** (node step 972; Roma, Telegram 1437, 1446, 1456, 1474–1480; skill
+  `proactivity`): `npm run projects -- propose <group>/<item> "<title>" --text "<the trouble in one sentence>" --choice "<what I do
+  without you · what I need from you, ≤ 2 lines, their language>" --recommend work|later|talk` keeps a DRAFT (`lib/projects/choices.mjs`,
+  nothing in Projects), and `reply … --open <the proposal's id>` gives its button «<emoji> <title> — уточнить» into the Mini App's
+  one-message start window (`/tg/choice/<id>`, the door `tg/api/choice`, the press `lib/projects/choice-press.mjs`): «В работу» bears
+  the file (its 10:00 check, `lib/projects/birth.mjs`) and wakes its executor (`runMatter`, why `step`) with your retelling as its
+  plan; «Позже» bears it with its start on the clock in work mode; «Обсудить» bears it, keeps «Хочу сначала обсудить…» as their words in
+  its talk and wakes the executor on them (why `words`); «Удалить» drops the proposal — no file, the decision kept in your talk
+  `general`. A press stays: the born file's decided step («Выбрано: …» — read it in `brief`), the proposal's outcome (`npm run projects
+  -- drafts`; `propose` prints the decided ones — a dropped one is never offered again unless they ask; `reply --open` refuses it).
+  Several matters in one phrase → one reply, a proposal each, at most three; a list of errands is one line, no button.
 - **Cards are found because the mirror writes them:** every run of `projects` and every write of the Mini App's door puts each changed
   file's card into your vector collection `threads` — the title with its place, the first words, the newest step, the gist, the next
   step. Titles and summaries in the person's words: «Задача 1» is found by nobody.

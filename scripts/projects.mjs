@@ -44,10 +44,12 @@
 //                          971-2: an answer about ONE matter goes as its card (one photo message: its place, «Создан · шагов», the model,
 //                          --gist — ONE paragraph of the answer's gist, ≤ 90 characters, your person's language — its snippet, «В Проекты»,
 //                          «В артефакты»); the full answer is kept in the matter's talk
-//                          972-1: at a matter's BIRTH add one --choice "<what I do without you · what I need from you>" and one
-//                          --recommend work|later|talk per --open, in order: each button becomes «<emoji> <title> — уточнить» and opens
-//                          the Mini App's one-message window «В работу / Позже / Обсудить» (`tg/choice/<id>`); the card keeps that
-//                          button in place of «В Проекты» until the person chose
+//                          972: --open <proposal id> (of `propose`) — «<emoji> <title> — уточнить» into the start window
+//   npm run projects -- propose <group>/<item> "<title>" --text "<the trouble in one sentence>" --choice "<what I do without you · what I
+//                          need from you>" --recommend work|later|talk      972 (Roma 1478–1480): a matter PROPOSED, not born — a draft;
+//                          give it with `reply --open <its id>`; the person's press in the start window bears the file (В работу /
+//                          Позже / Обсудить) or drops it (Удалить); the newest proposals and what became of them are printed
+//   npm run projects -- drafts                                                 the newest proposals: taken (and their files) or dropped
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
 //                          950-6: --open design | design:site | design:<file id> — a design answer opens its canvas, the studio
 //                          971-4: a matter with no cover gets its cover run once (the core starts it; its card is edited when it ends)
@@ -79,14 +81,15 @@ import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path
 import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
 import { catalogOf, elementDirOf, entryOf, parseAt, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
-import { CHECK_TIME, agenda, armChecks, bindExisting, defaultAt, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
-import { addEvent, addEventMedia, addFolder, addThread, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
+import { CHECK_TIME, agenda, bindExisting, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
+import { addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
 import { BUTTONS_MAX, editCard, keepReply, linkLang, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { askCover, keepCover, matterCover } from '../lib/projects/covers.mjs'
-import { choiceButtonOf, choiceOpen, choiceRefusal, keepChoice, matterChoice } from '../lib/projects/choices.mjs'
+import { armCheck, bornFile } from '../lib/projects/birth.mjs'
+import { choiceButtonOf, draftOf, proposeMatter, recentDrafts } from '../lib/projects/choices.mjs'
 import { coverTask } from '../lib/covers/draw.mjs'
 import { runMatter } from '../lib/matters/dispatch.mjs'
 import { lastCard } from '../lib/chat/store.mjs'
@@ -180,13 +183,7 @@ const rollback = (plan, entry, back = null) => {
 }
 /** 914: the file's check on the clock now — tomorrow at 10:00, the file's unfired next entry gives way; the calendar first, the file
  *  second, the calendar rolled back when the file refuses. Returns the entry. */
-async function armNow(file, step = file.next_step) {
-  const plan = readSchedule(CAL)
-  const [a] = armChecks(plan, [{ file, at: defaultAt(), check: 0 }], { events: catalogOf(CAL) })
-  saveSchedule(CAL, plan)
-  try { await setNext(sql, file.id, { step, entry: a.entry.id }) } catch (e) { rollback(plan, a.entry, a.dropped); throw e }
-  return a.entry
-}
+const armNow = (file, step = file.next_step) => armCheck(sql, CAL, file, new Date(), step)
 const CHECK_SAY = `say it in this same answer, the day and the hour in words — «напомню завтра в ${CHECK_TIME} — или назови своё время» — and the time they name replaces it`
 const href = (project, id) => `/${LANG}/tg/projects/${project}${id ? `/${id}` : ''}`
 const dateOf = (unix) => (unix ? new Date(unix * 1000).toISOString().slice(0, 16).replace('T', ' ') : '—')
@@ -206,9 +203,7 @@ async function matterCard(id, { text, gist, run, picture }) {
   const folders = (await pathOf(sql, id)).slice(0, -1).map((p) => p.title)
   const levels = [titleIn(section?.title), titleIn(group?.title), item ? titleIn(item.title) : i, ...folders].filter(Boolean)
   const { caption, buttons } = feedCardOf({ lang: LANG, section: section?.slug ?? '', levels, created: Number(node.created_at), steps: (await listEvents(sql, id)).length,
-    model: run.model ?? null, effort: run.effort ?? null, gist, answer: text, chatHref: href(node.project, node.id), artifacts: await listArtifacts(sql, id),
-    // 972-1: the start not chosen yet — the card (and its cover's edit) keeps «— уточнить» in place of «В Проекты»
-    choice: choiceOpen(await matterChoice(sql, id)) ? choiceButtonOf({ lang: LANG, section: section?.slug ?? null, title: node.title, id }) : null })
+    model: run.model ?? null, effort: run.effort ?? null, gist, answer: text, chatHref: href(node.project, node.id), artifacts: await listArtifacts(sql, id) })
   const photo = await renderSnippet({ title: node.title, description: '', picture: picture === undefined ? await coverPicture(id) : picture, root: ROOT })
   return { photo, caption, buttons }
 }
@@ -305,32 +300,12 @@ if (cmd === 'reply') {
   const chat = one('chat')
   const opens = many('open')
   const gist = one('gist')
-  // 972-1 (Roma 1437, 1456): at a matter's birth — one --choice "<retold>" and one --recommend per --open, in order: each new matter's
-  // button opens the choice window «В работу / Позже / Обсудить» instead of its chat
-  const choices = many('choice')
-  const recommends = many('recommend')
-  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id | design | design:site | design:<file id>> [--open …] [--gist "<one paragraph>"] [--choice "<what I do without you · what I need from you>" --recommend work|later|talk, one pair per --open]', 2)
+  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id | proposal id | design | design:site | design:<file id>> [--open …] [--gist "<one paragraph>"]', 2)
   if (opens.length > BUTTONS_MAX) fail(`at most ${BUTTONS_MAX} buttons: one clearly nearer → one, close → two or three`, 2)
-  if ((choices.length || recommends.length) && (choices.length !== opens.length || recommends.length !== opens.length)) {
-    fail(`one --choice and one --recommend for every --open, in order (${opens.length} --open, ${choices.length} --choice, ${recommends.length} --recommend)`, 2)
-  }
-  for (const [i, c] of choices.entries()) {
-    const why = choiceRefusal({ retold: c, recommend: recommends[i] })
-    if (why) fail(`--choice ${i + 1}: ${why}`, 2)
-  }
   const buttons = []
   const files = []
   let other = false   // 971-2: a folder, an item or a design among the buttons — the answer stays a message
-  for (const [n, o] of opens.entries()) {
-    if (choices.length) {
-      const node = isId(o) ? await getNode(sql, o) : null
-      if (node?.kind !== 'file') fail(`--choice is for a new matter: «${clip(o, 60)}» is no file of the tree`, 2)
-      const k = await keepChoice(sql, { node: node.id, retold: choices[n], recommend: recommends[n] })
-      if (!k.kept) fail(`«${clip(node.title, 60)}»: ${k.reason} — answer without --choice`, 2)
-      buttons.push(choiceButtonOf({ lang: LANG, section: sectionOf(String(node.project).split('/')[0]), title: node.title, id: node.id }))
-      if (!files.includes(node.id)) files.push(node.id)
-      continue
-    }
+  for (const o of opens) {
     // 950-6: a design answer lands on its canvas — the studio's screen, never plain words about a design
     if (/^design(:|$)/.test(o)) {
       const id = o.startsWith('design:') && o !== 'design:site' ? o.slice('design:'.length) : null
@@ -348,7 +323,15 @@ if (cmd === 'reply') {
     const owner = art ? await getNode(sql, art.thread) : null
     // 968-G1a-1: an answer that gives an artifact is talk of its matter — kept there, never in `general`
     if (art && owner) { buttons.push({ label: `📄 ${art.title}`, href: `${href(owner.project, owner.id)}/${art.id}` }); if (!files.includes(owner.id)) files.push(owner.id); continue }
-    if (!node) fail(`no file, folder, item or artifact «${clip(o, 60)}»`, 2)
+    // 972 (Roma 1478–1480): a PROPOSAL of `propose` — its button «<emoji> <title> — уточнить» opens the start window; no file yet
+    const draft = !node && !art ? await draftOf(sql, o) : null
+    if (draft) {
+      if (draft.chosen) fail(`the proposal «${clip(draft.title, 60)}» was decided already (${draft.chosen}${draft.file ? `, file ${draft.file}` : ''}) — never offer it again`, 2)
+      buttons.push(choiceButtonOf({ lang: LANG, section: sectionOf(String(draft.project).split('/')[0]), title: draft.title, id: draft.id }))
+      other = true
+      continue
+    }
+    if (!node) fail(`no file, folder, item, artifact or proposal «${clip(o, 60)}»`, 2)
     if (node.kind === 'file' && !files.includes(node.id)) files.push(node.id)
     if (node.kind !== 'file') other = true
     buttons.push({ label: `${node.kind === 'folder' ? '📁' : '💬'} ${node.title}`, href: href(node.project, node.id) })
@@ -374,6 +357,24 @@ if (cmd === 'reply') {
   const k = await keepReply(sql, { files, chat, messageId: r.messageId, text, run, gist })
   const kept = k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`
   console.log(`===PROJECTS_REPLY=== sent with ${buttons.length} button(s) · ${r.detail}${kept}${note} — this message is your answer of the turn: send nothing after it`)
+  process.exit(0)
+}
+
+// 972 (Roma 1478: «на этом этапе дело ещё не должно быть заведено»; 1480): a matter PROPOSED — a draft the start window decides. The
+// newest proposals are printed with it: one the person dropped is never offered again, one they took lives on as its file.
+if (cmd === 'propose' || cmd === 'drafts') {
+  const outcome = (d) => `${d.id} · «${clip(d.title, 60)}» · ${d.project} · ${d.chosen ? `${d.chosen === 'drop' ? 'DROPPED by the person' : `taken: ${d.chosen}`}${d.file ? ` → file ${d.file}` : ''}` : 'waits for the press'}`
+  if (cmd === 'propose') {
+    const project = projectOf(plain[0])
+    if (!project) fail('propose <group>/<item> "<title>" --text "<the trouble in one sentence>" --choice "<what I do without you · what I need from you>" --recommend work|later|talk', 2)
+    await itemMustExist(project)
+    const r = await proposeMatter(sql, { project, title: plain[1], text: one('text'), retold: one('choice'), recommend: one('recommend') })
+    if (r.error) fail(`the proposal is not kept: ${r.error}`, 2)
+    console.log(`===PROJECTS_PROPOSED=== ${r.id} · «${clip(plain[1], 60)}» · ${project} — nothing is in Projects yet; give it with its button: npm run projects -- reply "<your answer>" --gist "<its gist>" --chat <chat id> --open ${r.id} [--open <another proposal>] (at most ${BUTTONS_MAX})`)
+  }
+  const list = (await recentDrafts(sql, cmd === 'drafts' ? 20 : 6)).filter((d) => cmd === 'drafts' || d.chosen)
+  if (list.length) console.log(`${cmd === 'drafts' ? 'the newest proposals' : 'decided before'}:\n${list.map((d) => `  ${outcome(d)}`).join('\n')}`)
+  else if (cmd === 'drafts') console.log('no proposals yet')
   process.exit(0)
 }
 
@@ -593,18 +594,13 @@ try {
     const project = projectOf(plain[0])
     if (!project) fail('add <group>/<item> "<title>" --text "<what was said>" [--in <folder id>]', 2)
     await itemMustExist(project)
-    const r = await addThread(sql, { project, parent: one('in'), title: plain[1], text: one('text'), parties: many('with'), summary: one('summary'), source })
+    // 914 (Roma 3744, 3748): the code sets the first check, never the model — one road with the start window's press (lib/projects/birth.mjs)
+    const r = await bornFile(sql, CAL, { project, parent: one('in'), title: plain[1], text: one('text'), parties: many('with'), summary: one('summary'), source })
     console.log(`===PROJECTS_ADDED=== ${r.id} · ${await at(r.id)} · page ${href(project, r.id)}`)
     await attachMedia(r.event, media)
     await sayPlace(r.event)
-    // 914 (Roma 3744: «что нам гарантирует … завтра ей никто не напомнит»; 3748): the code sets the first check, never the model — a
-    // file with no time on the calendar is a matter nobody will remember (skill proactivity, §3)
-    try {
-      const check = await armNow(await getNode(sql, r.id))
-      console.log(`its first check is on the clock: ${whenOf(check)} (tomorrow), a nudge with its button — calendar entry ${check.id}; ${CHECK_SAY}: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
-    } catch (e) {
-      console.log(`===PROJECTS_CHECK_OWED=== the first check was not set (${clip(e.message, 160)}) — the element's minute sets it within the hour; or set a time yourself: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
-    }
+    if (r.check) console.log(`its first check is on the clock: ${whenOf(r.check)} (tomorrow), a nudge with its button — calendar entry ${r.check.id}; ${CHECK_SAY}: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
+    else console.log(`===PROJECTS_CHECK_OWED=== the first check was not set (${clip(r.checkError, 160)}) — the element's minute sets it within the hour; or set a time yourself: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
   } else if (cmd === 'item') {
     const g = String(plain[0] ?? '')
     const section = sectionOf(g)
@@ -805,7 +801,7 @@ try {
     const r = await setSummary(sql, id, words.join(' '))
     console.log(`===PROJECTS_SUMMARY=== ${r.id}`)
   } else if (cmd !== 'mirror') {
-    fail('the first word is find | show | brief | pull | folder | add | item | event | step | state | quiet | next | near | near-list | near-off | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
+    fail('the first word is find | show | brief | pull | folder | add | propose | drafts | item | event | step | state | quiet | next | near | near-list | near-off | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
   }
 } catch (e) {
   fail(e.message, 2)

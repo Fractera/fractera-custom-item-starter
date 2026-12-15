@@ -163,9 +163,9 @@ async function distancesOf(files: Row[], near: Near): Promise<Map<string, number
 const nearestOf = (ids: string[], d: Map<string, number>) => { const xs = ids.map((i) => d.get(i)).filter((x): x is number => x !== undefined); return xs.length ? Math.min(...xs) : null }
 
 /** A node's title, kind, state and the folders above it — the head a screen draws; null — no such node under that item. */
-/** 972-2: a matter's start choice for its one-message window — the file, its place in the tree, the agent's retelling and recommendation,
- *  the person's press if made. null — no such file, or no choice was ever asked for it. */
-export type ChoiceView = { id: string; project: string; title: string; state: string; retold: string; recommend: "work" | "later" | "talk"; chosen: string | null }
+/** 972: a proposed matter for its start window — the place, the title, the agent's retelling and recommendation, the person's press
+ *  and the file it bore. null — no such proposal. */
+export type ChoiceView = { id: string; project: string; title: string; retold: string; recommend: "work" | "later" | "talk"; chosen: "work" | "later" | "talk" | "drop" | null; file: string | null }
 export async function choiceFor(id: string): Promise<ChoiceView | null> {
   return (await choiceOf(sql, id)) as ChoiceView | null
 }
