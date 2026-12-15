@@ -13,7 +13,7 @@ const MODELS = [["opus", "Opus"], ["sonnet", "Sonnet"], ["haiku", "Haiku"]] as c
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const
 
 export function TgModelPick({ agent, lang, ui, onDone }: { agent: Agent; lang: string; ui: TgAgentUi; onDone: () => void }) {
-  const [model, setModel] = useState(agent.model && MODELS.some(([m]) => m === agent.model) ? agent.model : "opus")
+  const [model, setModel] = useState(agent.model && MODELS.some(([m]) => m === agent.model) ? agent.model : "sonnet")
   const [effort, setEffort] = useState(agent.model === "opus" && agent.effort ? agent.effort : "high")
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null)

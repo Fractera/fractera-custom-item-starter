@@ -30,7 +30,7 @@ Delete the branch folder and nothing else in the element breaks: then the compon
 - `tg-help.client.tsx` — «Справка» at the bottom of a direction's screen (826): a quiet button; its window holds what the server drew —
   what goes to a neighbour (`neighbours` of the direction's `meta.json`, each a link) and how the screen works.
 - `tg-agent.client.tsx` — the element's own agent (840-4): its card opens the model choice (`tg-model-pick.client.tsx`: Opus with its effort,
-  Sonnet, Haiku; the switch waits for the agent's turn) and «Топливо подписки» — the context window, 5 hours and 7 days of the account it
+  Sonnet, Haiku; the switch waits for the agent's turn; nothing chosen — Sonnet on medium, `.claude/launch-model.txt`, 972-8) and «Топливо подписки» — the context window, 5 hours and 7 days of the account it
   runs on; one answer of `../api/agent` feeds both home groups.
 - `tg-intro.client.tsx` — «Как начать» (840-4): the first text on the home screen until «Прочитано» (kept in this browser); the drawer's
   screen `start` shows the same text.

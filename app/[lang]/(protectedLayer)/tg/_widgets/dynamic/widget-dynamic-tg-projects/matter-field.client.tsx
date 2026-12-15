@@ -28,7 +28,8 @@ export function useMatterField({ lang, chat, matter, branch, ui, rows, reload }:
   lang: string; chat: string; matter: string; branch: string | null; ui: TreeUi["chat"]; rows: Stored[]; reload: () => Promise<Stored[] | null>
 }) {
   const f = ui.field
-  const [model, setModel] = useState<Model>("opus")
+  // 972-8 (Roma, 2026-12-15, Telegram 1529): an element stays on Sonnet · medium until the person chooses — the same as `.claude/launch-model.txt`
+  const [model, setModel] = useState<Model>("sonnet")
   const [effort, setEffort] = useState<Effort>("high")
   const [note, setNote] = useState("")
   const [waiting, setWaiting] = useState<{ since: number; queued: number } | null>(null)
