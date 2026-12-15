@@ -224,9 +224,16 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   `lib/projects/README.md`); otherwise your own bot sends your words with a button per file (a folder opens its level, `group/item`
   the item where «＋ Добавить» starts one; one clearly → one, close → two or three, none → the place that fits). That message IS your
   answer of the turn — no `reply` tool after it (the node keeps a turn's last reply only). `===PROJECTS_FAIL===` (no bot, an id the bot
-  never admitted, no HTTPS address) → the `reply` tool in plain words. In the terminal — plain words. The answer that opens a NEW matter
-  ends with «Сейчас рекомендую перейти в обсуждение во вкладке этого дела — нажмите кнопку ниже.» in the person's language and its one
-  button (968-B4, Roma 1209; skill `proactivity`) — the matter's screen is where the talk goes on.
+  never admitted, no HTTPS address) → the `reply` tool in plain words. In the terminal — plain words.
+- **The answer that opens a NEW matter gives the person its start** (node step 972; Roma, Telegram 1437, 1446, 1456; skill
+  `proactivity`): add `--choice "<what I do without you · what I need from you, ≤ 2 lines, their language>" --recommend work|later|talk`
+  — one pair per `--open`, in order. The button «<emoji> <title> — уточнить» opens the Mini App's one-message window (`/tg/choice/<id>`,
+  `lib/projects/choices.mjs`): your retelling and «В работу / Позже / Обсудить», your pick filled. Recommend `work` when you can act now
+  without them, `later` when it waits on a time or on someone else, `talk` when the matter is still unclear. The answer ends with «Нажмите
+  кнопку ниже — там решите, начать сейчас, позже или обсудить.» in their language. Their press is theirs: «В работу» wakes the matter's
+  own executor with your retelling as its plan (`runMatter`, why `step`), «Позже» puts that start on the clock in work mode, «Обсудить»
+  opens the matter's talk; it stays as a decided step («Выбрано: …») — read it in `brief`, never ask again. Several matters in one
+  phrase → one reply with a pair per matter, at most three; `--choice` on a matter already decided is refused.
 - **Cards are found because the mirror writes them:** every run of `projects` and every write of the Mini App's door puts each changed
   file's card into your vector collection `threads` — the title with its place, the first words, the newest step, the gist, the next
   step. Titles and summaries in the person's words: «Задача 1» is found by nobody.

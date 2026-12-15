@@ -76,9 +76,11 @@ server, client or combined function. One page changes nothing: it is still a ser
   item <group> "<title>"`, a line, no build), then `npm run projects -- add <group>/<item> "<title>" --text "<the trouble in one sentence>" --media <their photo or video>`, the talk as a `decided` step (skill `proactivity`, 916). `add`
   puts its first check on the calendar itself — tomorrow at 10:00, a reminder with the file's button, no model: a file with no time
   is a matter nobody will remember (the owner of the node, 2026-12-04, Telegram 3744: «что нам гарантирует … завтра ей никто не
-  напомнит»; 3748: «лучше … перестраховаться и поставить на будущее дату»). In the same answer say it in words and offer their own
-  time — «напомню завтра в 10:00 — или назови своё время»; the time they name replaces it (`npm run projects -- next <id> "<the
-  step>" --at …`; skill `proactivity`). A file that is not closed is never silent: a check that brought nothing new comes again after
+  напомнит»; 3748: «лучше … перестраховаться и поставить на будущее дату»). The answer of that turn goes by `npm run projects --
+  reply "<answer>" --gist "<gist>" --chat <chat_id> --open <id> --choice "<what I do without you · what I need from you>" --recommend
+  work|later|talk` — a pair per new matter, at most three (node step 972; the owner of the node, 2026-12-15, Telegram 1437, 1456): its
+  button «— уточнить» opens the one-message start window where your person decides how it starts; a time they name replaces the
+  check (`npm run projects -- next <id> "<the step>" --at …`; skill `proactivity`). A file that is not closed is never silent: a check that brought nothing new comes again after
   1, 3, 7 and 30 days; only their «не напоминай про …» (`npm run projects -- quiet <id>`), done or cancelled stop it. You lead
   it from the start through its steps to done or cancelled: each waiting step on the calendar (`npm run projects -- next|event … --at`),
   the reminder with a button into the file, the result an artifact at its own address (`npm run projects -- artifact …`). Time's one
