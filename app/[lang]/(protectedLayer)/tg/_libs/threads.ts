@@ -11,6 +11,7 @@ import { flush, skeletonGraph } from "@/lib/projects/mirror.mjs"
 import { addFolder, addThread, briefOf, children, eventMediaType, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf } from "@/lib/projects/threads.mjs"
 import { SUPPORTED_LANGUAGES } from "@/config/translations/translations.config"
 import { artifactOfMedia, getArtifact, listArtifacts, setPublic } from "@/lib/projects/artifacts.mjs"
+import { isCoverMedia } from "@/lib/projects/covers.mjs"
 import { fileMarks, sumMarks } from "@/lib/projects/marks.mjs"
 import { distanceM, placeOfMatter, placesOfEvents } from "@/lib/projects/places.mjs"
 import { placeNextOf } from "@/lib/projects/near.mjs"
@@ -29,7 +30,7 @@ import { readItems, treeDir } from "./projects-catalog.mjs"
 export type Numbers = { records: number; withTasks: number; today: number }
 /** 916 (Roma, Telegram 3997, 4007): the status marks of a row — every file below it, overdue · active · done. */
 export type Marks = { overdue: number; active: number; done: number }
-export type TreeRow = { id: string; kind: "folder" | "file"; title: string; when: number; state: string; line: string | null; soon: number | null; marks?: Marks; records?: number; distance?: number | null }
+export type TreeRow = { id: string; kind: "folder" | "file"; title: string; when: number; state: string; line: string | null; soon: number | null; marks?: Marks; records?: number; distance?: number | null; cover?: string | null }
 /** A step of a file — the shape the timeline tool draws (912-3). */
 export type TreeStep = TimelineStep
 /** 916: `late` — the minute of its next step when that minute passed undone (the file is overdue); `soon` — the next minute ahead. */
@@ -222,6 +223,10 @@ export async function levelOf(project: string, folder: string | null, { sort = D
       if (!lines.has(e.thread)) lines.set(e.thread, clip(e.text, 140))
     }
     for (const r of page) r.line = lines.get(r.id) ?? null
+    // 971-6: a matter's drawn cover at its row's start — its storage id; the Mini App's locked picture door serves it
+    const covers = new Map<string, string>()
+    for (const c of await sql(`SELECT node, media FROM tg_node_covers WHERE media IS NOT NULL AND node IN (${ids.map(() => "?").join(", ")})`, ids)) covers.set(c.node, String(c.media))
+    for (const r of page) if (covers.has(r.id)) r.cover = covers.get(r.id)
   }
   const numbers = offset === 0 ? ((await numbersOf(sql, await filesUnder(sql, folder ? { folder } : { project }), checks())) as Numbers) : undefined
   return { ...(numbers ? { numbers } : {}), rows: page, total: all.length, next: offset + PAGE < all.length ? offset + PAGE : null }
@@ -278,6 +283,8 @@ export const artifactMedia = (media: string): Promise<string | null> => artifact
 
 /** 916: the type of a step's photo or video, or null — not a step's media. */
 export const stepMedia = (media: string): Promise<string | null> => eventMediaType(sql, media)
+/** 971-6: a matter's drawn cover — shown by the same locked door as an artifact's pictures. */
+export const coverMedia = (media: string): Promise<boolean> => isCoverMedia(sql, media)
 
 /** The three numbers over every file of these groups — a section's or a group's screen. */
 export async function groupsNumbers(groups: string[]): Promise<Numbers> {

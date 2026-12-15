@@ -1148,10 +1148,10 @@
       "path": "components/tg/tg-row.tsx",
       "export": "TgRowView",
       "what": {
-        "en": "One row of the Mini App's lists with the icon already drawn: tile, title, its quiet line, a value, marks, a chevron when it opens something. For browser islands that draw their own icon.",
-        "ru": "Одна строка списков Mini App с уже нарисованной иконкой: плитка, заголовок, тихая строка, значение, отметки, стрелка, когда строка что-то открывает. Для островков в браузере со своей иконкой."
+        "en": "One row of the Mini App's lists with the icon already drawn: tile, title, its quiet line, a value, marks, a chevron when it opens something. For browser islands that draw their own icon; `picture` — the tile holds a picture (a matter's drawn cover, 971-6).",
+        "ru": "Одна строка списков Mini App с уже нарисованной иконкой: плитка, заголовок, тихая строка, значение, отметки, стрелка, когда строка что-то открывает. Для островков в браузере со своей иконкой; `picture` — в плитке картинка (нарисованная обложка дела, 971-6)."
       },
-      "how": "<TgRowView media={<Star />} tone=\"orange\" title hint href divided />",
+      "how": "<TgRowView media={<Star />} tone=\"orange\" title hint href divided /> · a picture: <TgRowView media={<img src alt=\"\" />} picture title href />",
       "words": {
         "en": [
           "list row",

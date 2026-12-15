@@ -13,6 +13,8 @@ import { TILE, type TgTone } from "./tg-tone"
 export type TgRowViewProps = {
   /** the icon, already drawn; none — a text row (the items of a direction) */
   media?: ReactNode
+  /** 971-6: the media is a picture (a matter's drawn cover) — the tile crops it to its square, no tint */
+  picture?: boolean
   /** 840-4: the tile's colour (the mock A–D) — a white glyph on it; none — the quiet grey tile */
   tone?: TgTone | null
   title: string
@@ -36,10 +38,10 @@ export type TgRowViewProps = {
   dim?: boolean
 }
 
-export function TgRowView({ media, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim }: TgRowViewProps) {
+export function TgRowView({ media, picture, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim }: TgRowViewProps) {
   const body = (
     <>
-      {media ? <ItemMedia className={cn("size-9 rounded-[10px]", tone ? `${TILE[tone]} text-(--tg-tile-fg)` : "bg-muted text-foreground")}>{media}</ItemMedia> : null}
+      {media ? <ItemMedia className={cn("size-9 rounded-[10px]", picture ? "bg-muted" : tone ? `${TILE[tone]} text-(--tg-tile-fg)` : "bg-muted text-foreground")} variant={picture ? "image" : "default"}>{media}</ItemMedia> : null}
       <ItemContent className="min-w-0 gap-0.5">
         {stamp ? (
           <div className="flex min-w-0 items-baseline gap-3" data-block="tg-row-title-line">

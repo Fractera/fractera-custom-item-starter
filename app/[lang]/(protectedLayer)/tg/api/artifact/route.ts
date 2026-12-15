@@ -4,7 +4,7 @@ import { refreshArtifact } from "@/lib/artifacts/public"
 import { dataServiceReady, dataFetch } from "@/lib/fractera/data-service"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
-import { artifactMedia, ownArtifact, publishArtifact, stepMedia } from "../../_libs/threads"
+import { artifactMedia, coverMedia, ownArtifact, publishArtifact, stepMedia } from "../../_libs/threads"
 
 // THE PICTURES OF AN ARTIFACT (node step 912-7; Roma, Telegram 3614: «в комплекте ты сделаешь Марк Даун артефакт с возможностью установки
 // изображения»). GET ?media=<the storage's id> → the picture. An artifact's picture is the person's own data (a photo of a broken drawer, a
@@ -13,7 +13,8 @@ import { artifactMedia, ownArtifact, publishArtifact, stepMedia } from "../../_l
 // Mini App (the admin role and the architect), it serves only a picture an artifact holds (`tg_artifact_media`), and the element's open
 // route `/api/media/<id>/file` refuses exactly these. Kept by the person's browser only (private), never by a shared cache.
 // 916 (Roma, Telegram 3994): a step's photo or video (`tg_event_media`) the same way; a video is served by byte ranges — the phone's
-// WebView (iOS above all) plays only what answers `Range` with 206.
+// WebView (iOS above all) plays only what answers `Range` with 206. 971-6: a matter's drawn cover (`tg_node_covers`) the same way — its
+// picture at the row's start in the list of matters; the open media route refuses it too.
 // 968-G1a-1 (Roma, Telegram 1288: «кнопка сделать публичным»): GET ?id=<artifact> → the artifact with its body, for its private page on the
 // site; POST { id, public } → its page opened to everybody or closed again. 🔒 A PUBLICATION IS THE PERSON'S PRESS: the POST answers only
 // a page of this very site (its `Origin`), never a command line — the agent may offer it, it never does it — and the same check keeps a
@@ -53,7 +54,7 @@ export async function GET(req: NextRequest) {
   if (!MEDIA_ID.test(media)) return new NextResponse(null, { status: 400, headers: { "Cache-Control": "no-store" } })
   try {
     const step = (await artifactMedia(media)) ? null : await stepMedia(media)
-    if (!step && !(await artifactMedia(media))) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } })
+    if (!step && !(await artifactMedia(media)) && !(await coverMedia(media))) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } })
     if (!dataServiceReady()) return new NextResponse(null, { status: 503, headers: { "Cache-Control": "no-store" } })
     const range = step?.startsWith("video/") ? req.headers.get("range") : null
     const res = await dataFetch(`/media/${encodeURIComponent(media)}/file`, range ? { headers: { Range: range } } : undefined)

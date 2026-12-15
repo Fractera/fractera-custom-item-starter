@@ -79,6 +79,10 @@ export function TgLevel({ lang, at, base, place, ui, dialogUi }: { lang: string;
     return () => seen.disconnect()
   }, [next, sort, load])
 
+  // 971-6 (Roma 1322: «…узнаваемую карточку»): a matter's drawn cover at its row's start — decorative, the title names it. A plain
+  // element, never a component made in the render: the picture keeps its node from one render to the next.
+  // eslint-disable-next-line @next/next/no-img-element
+  const cover = (media: string) => <img alt="" data-block="tg-level-cover" decoding="async" draggable={false} loading="lazy" src={`/${lang}/tg/api/artifact?media=${encodeURIComponent(media)}`} />
   const Distance = ({ m }: { m: number }) => <span className="text-[length:var(--fs-small)] font-semibold text-primary tabular-nums" data-block="tg-level-distance">{distanceWords(m, lang, ui.near)}</span>
   const chip = (r: TreeRow) => (r.state === "waiting" || r.state === "done" || r.state === "cancelled" ? ui.states[r.state] : null)
 
@@ -102,7 +106,7 @@ export function TgLevel({ lang, at, base, place, ui, dialogUi }: { lang: string;
         {(rows ?? []).map((r) => r.kind === "folder" ? (
           <TgRowView divided href={`${base}/${r.id}`} key={r.id} marks={sort === "near" && typeof r.distance === "number" ? <Distance m={r.distance} /> : <TgMarks marks={r.marks} ui={ui.marks} />} title={r.title} />
         ) : (
-          <TgRowView dim={r.state === "done" || r.state === "cancelled"} divided href={`${base}/${r.id}`} key={r.id} marks={sort === "near" && typeof r.distance === "number" ? <Distance m={r.distance} /> : r.marks?.overdue ? <TgMarks marks={r.marks} ui={ui.marks} /> : null} stamp={whenOf(r.when, lang, ui.yesterday)} title={r.title}>
+          <TgRowView dim={r.state === "done" || r.state === "cancelled"} divided href={`${base}/${r.id}`} key={r.id} marks={sort === "near" && typeof r.distance === "number" ? <Distance m={r.distance} /> : r.marks?.overdue ? <TgMarks marks={r.marks} ui={ui.marks} /> : null} media={r.cover ? cover(r.cover) : undefined} picture={Boolean(r.cover)} stamp={whenOf(r.when, lang, ui.yesterday)} title={r.title}>
             {chip(r) || r.line ? (
               <span className="flex min-w-0 items-center gap-1.5 text-[length:var(--fs-small)] text-muted-foreground" data-block="tg-level-line">
                 {chip(r) ? <Badge data-block="lcrl8" variant="secondary">{chip(r)}</Badge> : null}
