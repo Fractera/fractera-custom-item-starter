@@ -96,7 +96,7 @@ export function openToSearch(lang: string | null, pageLang: string): boolean {
 /** After a press or a write: the page, its copy and picture in every language and the maps are drawn anew on their next visit. */
 export function refreshArtifact(id: string) {
   for (const lang of SUPPORTED_LANGUAGES) {
-    for (const tail of ["", "/index.md", "/snippet.png", "/cover.png", "/page.pdf"]) revalidatePath(`/${lang}${artifactPath(id)}${tail}`)
+    for (const tail of ["", "/index.md", "/snippet.png", "/cover.png"]) revalidatePath(`/${lang}${artifactPath(id)}${tail}`)
     revalidatePath(`/${lang}${ARTIFACTS_PATH}`)
     revalidatePath(`/${lang}${ARTIFACTS_PATH}/index.md`)
     revalidatePath(`/${lang}/llms.txt`)

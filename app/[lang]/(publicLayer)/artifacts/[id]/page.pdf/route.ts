@@ -10,12 +10,9 @@ import { artifactPageUi } from '../../_libs/artifact-page.i18n'
 // «формате A4 то есть по сути копия широкой версии»). This element has no browser; the node's printer (`/api/node/print`, its own key)
 // prints THIS page — A4 sheets with its wide version and its design — and the sheet is kept beside the element's data until the words or
 // the picture of the artifact change (`pdfKeep`). A private artifact — 404, as everything of it; no search engine keeps the sheet.
-// Drawn on its first visit and kept like the page's picture (five minutes, drawn anew at once after a press or a write: `refreshArtifact`).
-export const revalidate = 300
-export const dynamicParams = true
-export function generateStaticParams() {
-  return []
-}
+// 🔒 No segment config, so the handler runs on every request: the sheet's only keeper is its file (`pdfKeep`), and a failure (501 before
+// the printer, 503 when it is busy) is never kept. ✗ paid in 976: `revalidate = 300` kept the first 501 after a core build for five
+// minutes. Not `force-dynamic` — a GET handler with no config is already dynamic, and the guard keeps the public layer free of that word.
 
 const said = (status: number, words: string) => new Response(words, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } })
 
