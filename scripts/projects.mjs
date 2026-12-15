@@ -44,6 +44,10 @@
 //                          971-2: an answer about ONE matter goes as its card (one photo message: its place, «Создан · шагов», the model,
 //                          --gist — ONE paragraph of the answer's gist, ≤ 90 characters, your person's language — its snippet, «В Проекты»,
 //                          «В артефакты»); the full answer is kept in the matter's talk
+//                          972-1: at a matter's BIRTH add one --choice "<what I do without you · what I need from you>" and one
+//                          --recommend work|later|talk per --open, in order: each button becomes «<emoji> <title> — уточнить» and opens
+//                          the Mini App's one-message window «В работу / Позже / Обсудить» (`tg/choice/<id>`); the card keeps that
+//                          button in place of «В Проекты» until the person chose
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
 //                          950-6: --open design | design:site | design:<file id> — a design answer opens its canvas, the studio
 //                          971-4: a matter with no cover gets its cover run once (the core starts it; its card is edited when it ends)
@@ -82,6 +86,7 @@ import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
 import { BUTTONS_MAX, editCard, keepReply, linkLang, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { askCover, keepCover, matterCover } from '../lib/projects/covers.mjs'
+import { choiceButtonOf, choiceOpen, choiceRefusal, keepChoice, matterChoice } from '../lib/projects/choices.mjs'
 import { coverTask } from '../lib/covers/draw.mjs'
 import { runMatter } from '../lib/matters/dispatch.mjs'
 import { lastCard } from '../lib/chat/store.mjs'
@@ -133,7 +138,7 @@ async function attachMedia(event, files) {
     console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
   }
 }
-const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg'])
+const FLAGS = new Set(['--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg', '--gist', '--choice', '--recommend'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
@@ -201,7 +206,9 @@ async function matterCard(id, { text, gist, run, picture }) {
   const folders = (await pathOf(sql, id)).slice(0, -1).map((p) => p.title)
   const levels = [titleIn(section?.title), titleIn(group?.title), item ? titleIn(item.title) : i, ...folders].filter(Boolean)
   const { caption, buttons } = feedCardOf({ lang: LANG, section: section?.slug ?? '', levels, created: Number(node.created_at), steps: (await listEvents(sql, id)).length,
-    model: run.model ?? null, effort: run.effort ?? null, gist, answer: text, chatHref: href(node.project, node.id), artifacts: await listArtifacts(sql, id) })
+    model: run.model ?? null, effort: run.effort ?? null, gist, answer: text, chatHref: href(node.project, node.id), artifacts: await listArtifacts(sql, id),
+    // 972-1: the start not chosen yet — the card (and its cover's edit) keeps «— уточнить» in place of «В Проекты»
+    choice: choiceOpen(await matterChoice(sql, id)) ? choiceButtonOf({ lang: LANG, section: section?.slug ?? null, title: node.title, id }) : null })
   const photo = await renderSnippet({ title: node.title, description: '', picture: picture === undefined ? await coverPicture(id) : picture, root: ROOT })
   return { photo, caption, buttons }
 }
@@ -298,12 +305,32 @@ if (cmd === 'reply') {
   const chat = one('chat')
   const opens = many('open')
   const gist = one('gist')
-  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id | design | design:site | design:<file id>> [--open …] [--gist "<one paragraph>"]', 2)
+  // 972-1 (Roma 1437, 1456): at a matter's birth — one --choice "<retold>" and one --recommend per --open, in order: each new matter's
+  // button opens the choice window «В работу / Позже / Обсудить» instead of its chat
+  const choices = many('choice')
+  const recommends = many('recommend')
+  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id | design | design:site | design:<file id>> [--open …] [--gist "<one paragraph>"] [--choice "<what I do without you · what I need from you>" --recommend work|later|talk, one pair per --open]', 2)
   if (opens.length > BUTTONS_MAX) fail(`at most ${BUTTONS_MAX} buttons: one clearly nearer → one, close → two or three`, 2)
+  if ((choices.length || recommends.length) && (choices.length !== opens.length || recommends.length !== opens.length)) {
+    fail(`one --choice and one --recommend for every --open, in order (${opens.length} --open, ${choices.length} --choice, ${recommends.length} --recommend)`, 2)
+  }
+  for (const [i, c] of choices.entries()) {
+    const why = choiceRefusal({ retold: c, recommend: recommends[i] })
+    if (why) fail(`--choice ${i + 1}: ${why}`, 2)
+  }
   const buttons = []
   const files = []
   let other = false   // 971-2: a folder, an item or a design among the buttons — the answer stays a message
-  for (const o of opens) {
+  for (const [n, o] of opens.entries()) {
+    if (choices.length) {
+      const node = isId(o) ? await getNode(sql, o) : null
+      if (node?.kind !== 'file') fail(`--choice is for a new matter: «${clip(o, 60)}» is no file of the tree`, 2)
+      const k = await keepChoice(sql, { node: node.id, retold: choices[n], recommend: recommends[n] })
+      if (!k.kept) fail(`«${clip(node.title, 60)}»: ${k.reason} — answer without --choice`, 2)
+      buttons.push(choiceButtonOf({ lang: LANG, section: sectionOf(String(node.project).split('/')[0]), title: node.title, id: node.id }))
+      if (!files.includes(node.id)) files.push(node.id)
+      continue
+    }
     // 950-6: a design answer lands on its canvas — the studio's screen, never plain words about a design
     if (/^design(:|$)/.test(o)) {
       const id = o.startsWith('design:') && o !== 'design:site' ? o.slice('design:'.length) : null

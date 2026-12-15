@@ -23,12 +23,21 @@ talk (`keepReply`, with its model, effort and gist) — «💬 В Проекты
    answer's first words with «…», never a one- or two-letter word before it.
 5. The snippet's left 60 % — the matter's title.
 6. The snippet's right 40 % — the matter's drawn cover (971-4), never a person's photo; until it is drawn the title takes the whole card.
-7. «💬 В Проекты» — the matter's talk.
+7. «💬 В Проекты» — the matter's talk. At the matter's birth, until the person chose its start, «<emoji> <title> — уточнить» stands here
+   instead (972-1, below).
 8. «📄 В артефакты» — only with an artifact: one opens it, several open their list (`?sheet=artifacts`).
 
 All words go through `keepTogether` (`lib/snippet/typeset.mjs`): a number holds its word, a short word never hangs at a line's end.
 
+## A matter's start — the person's choice (972; Roma 1437, 1446, 1456)
+
+At a matter's BIRTH the answer adds one `--choice "<what I do without you · what I need from you>"` and one `--recommend work|later|talk`
+per `--open`, in order. Each new matter's button becomes «<section emoji> <title> — уточнить» (cut so the suffix survives Telegram's 60)
+and opens the Mini App's one-message window `tg/choice/<id>`: the matter retold and «В работу / Позже / Обсудить», the recommended one
+marked. The retelling and the recommendation are kept in `tg_node_choices` (`choices.mjs`, its only writer); the person's press writes
+`chosen` through the window's door only. A choice once made stands: `--choice` on that matter is refused.
+
 ## Where
 
 `feed-card.mjs` — the caption, the path, the buttons, the Bot API form (pure); `telegram.mjs` — `sendCard`, `editCard`; `scripts/projects.mjs`
-`reply` — the decision and `matterCard`. Tests: `feed-card.test.mjs`. The router of the main feed (970) will reuse the same card.
+`reply` — the decision and `matterCard`. `choices.mjs` — the start choice. Tests: `feed-card.test.mjs`, `choices.test.mjs`. The router of the main feed (970) will reuse the same card.
