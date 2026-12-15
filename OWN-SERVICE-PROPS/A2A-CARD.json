@@ -340,6 +340,7 @@
             "/api/chat",
             "/[lang]/tg/api/level",
             "/[lang]/tg/api/next",
+            "/[lang]/tg/api/choice",
             "/[lang]/tg/api/keys",
             "/[lang]/tg/api/build",
             "/[lang]/tg/api/domain",

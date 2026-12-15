@@ -91,23 +91,23 @@ export function TgChoice({ id, lang, ui }: { id: string; lang: string; ui: Choic
     return sheet(
       <div className="flex flex-col items-center gap-2 py-6 text-center" data-block="tg-choice-done" data-tg-choice-done="">
         <span aria-hidden className="text-5xl leading-none">{done.mark ?? "✅"}</span>
-        <H2 variant="ui" className="text-balance">{done.title}</H2>
-        <Small className="text-pretty">{done.line}</Small>
+        <H2 data-block="v40iv" variant="ui" className="text-balance">{done.title}</H2>
+        <Small data-block="hcwyl" className="text-pretty">{done.line}</Small>
       </div>,
     )
   }
   if (missing) {
     return sheet(
       <div className="flex flex-col gap-3" data-block="tg-choice-none" data-tg-choice-none="">
-        <div className="flex items-start justify-between gap-3" data-block="tg-choice-none-head"><H2 variant="ui">{ui.none}</H2>{closeButton}</div>
-        <Small>{ui.noneLine}</Small>
+        <div className="flex items-start justify-between gap-3" data-block="tg-choice-none-head"><H2 data-block="fi6z5" variant="ui">{ui.none}</H2>{closeButton}</div>
+        <Small data-block="p23e3">{ui.noneLine}</Small>
       </div>,
     )
   }
   if (!matter) {
     return sheet(
       <div className="flex flex-col gap-3" data-block="tg-choice-wait">
-        <Small>{error ?? ui.loading}</Small>
+        <Small data-block="hka2w">{error ?? ui.loading}</Small>
         {error ? <Button onClick={() => { void load() }} type="button" variant="secondary">{ui.again}</Button> : null}
       </div>,
     )
@@ -116,8 +116,8 @@ export function TgChoice({ id, lang, ui }: { id: string; lang: string; ui: Choic
     const dropped = matter.chosen === "drop"
     return sheet(
       <div className="flex flex-col gap-3" data-block="tg-choice-decided" data-tg-choice-decided="">
-        <div className="flex items-start justify-between gap-3" data-block="tg-choice-decided-head"><H2 variant="ui">{dropped ? ui.dropped : ui.decided}</H2>{closeButton}</div>
-        <Small>{dropped ? ui.droppedLine : fill(ui.decidedLine, { choice: ui.chosenWords[matter.chosen] })}</Small>
+        <div className="flex items-start justify-between gap-3" data-block="tg-choice-decided-head"><H2 data-block="e4ray" variant="ui">{dropped ? ui.dropped : ui.decided}</H2>{closeButton}</div>
+        <Small data-block="w7e69">{dropped ? ui.droppedLine : fill(ui.decidedLine, { choice: ui.chosenWords[matter.chosen] })}</Small>
         {!dropped && matter.href ? <Button onClick={() => { if (matter.href) router.push(matter.href) }} type="button" variant="secondary">{ui.open}</Button> : null}
       </div>,
     )
@@ -130,13 +130,13 @@ export function TgChoice({ id, lang, ui }: { id: string; lang: string; ui: Choic
         {later ? (
           <Button className="-ml-3" onClick={() => setLater(false)} type="button" variant="ghost">‹ {ui.back}</Button>
         ) : (
-          <Small className="truncate pt-2">{matter.place}</Small>
+          <Small data-block="e3iiy" className="truncate pt-2">{matter.place}</Small>
         )}
         {closeButton}
       </div>
       <div className="flex flex-col gap-1.5" data-block="tg-choice-words">
-        <H2 variant="ui" className="text-balance">{later ? ui.when : matter.title}</H2>
-        <Small className="text-pretty text-foreground/80">{later ? matter.title : matter.retold}</Small>
+        <H2 data-block="np05f" variant="ui" className="text-balance">{later ? ui.when : matter.title}</H2>
+        <Small data-block="xufip" className="text-pretty text-foreground">{later ? matter.title : matter.retold}</Small>
       </div>
       {later ? (
         <div className="grid grid-cols-2 gap-2" data-block="tg-choice-times" data-tg-choice-times="">
@@ -170,7 +170,7 @@ export function TgChoice({ id, lang, ui }: { id: string; lang: string; ui: Choic
           </Button>
         </div>
       )}
-      {error ? <Small className="text-destructive" role="alert">{error}</Small> : null}
+      {error ? <Small data-block="q679n" className="text-destructive" role="alert">{error}</Small> : null}
     </>,
   )
 }
