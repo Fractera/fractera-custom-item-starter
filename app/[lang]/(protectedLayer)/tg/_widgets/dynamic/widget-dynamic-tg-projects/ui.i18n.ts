@@ -74,6 +74,8 @@ export type TreeUi = {
       working: string; queued: string
       /** `{why}` — the reason in the node's words; the words themselves stay in the chat */
       notSent: string; notHanded: string
+      /** 970-4 — the card's ⬆️: the words sent for the person when the matter opens one rung up; `{m}` — the model, «Opus max» */
+      upAsk: string
     }
     /** 968-B4 — the strip «Шаги | Артефакты» and its sheets (Roma 1209, the mock round 3) */
     strip: { label: string; planned: string; late: string; none: string }
@@ -276,6 +278,7 @@ const en: ProjectsUi = {
         efforts: { low: "faster and cheaper", medium: "as usual", high: "deeper", xhigh: "deeper still", max: "to the limit — longer and dearer" },
         working: "The matter's agent is working…", queued: "Waiting in the queue: {n} before this matter",
         notSent: "Not sent: {why}", notHanded: "Kept in the chat, but not handed to the agent: {why}",
+        upAsk: "⬆️ Raise the model to {m} and answer my last question again.",
       },
       forwarded: "Forwarded from", earlier: "Show earlier", loading: "Loading…", failed: "The talk did not load. Pull down to try again.",
       steps: "Steps",
@@ -443,6 +446,7 @@ const ru: ProjectsUi = {
         efforts: { low: "быстрее и дешевле", medium: "обычно", high: "глубже", xhigh: "ещё глубже", max: "до предела — дольше и дороже" },
         working: "Агент дела работает…", queued: "В очереди: перед этим делом ещё {n}",
         notSent: "Не отправлено: {why}", notHanded: "Сохранено в деле, но агенту не передано: {why}",
+        upAsk: "⬆️ Подними модель до {m} и ответь заново на мой последний вопрос.",
       },
       forwarded: "Переслано от", earlier: "Показать раньше", loading: "Загружаю…", failed: "Переписка не загрузилась. Потяните вниз, чтобы повторить.",
       steps: "Шаги",

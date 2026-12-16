@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Shimmer } from "@/components/ai-elements/shimmer"
-import { lastChoice } from "@/lib/matters/choice.mjs"
+import { lastChoice, rungOf } from "@/lib/matters/choice.mjs"
 import type { ChatPicker, ChatSendPayload, ChatVoice } from "@/_tools/chat/types/chat"
 import type { TreeUi } from "./ui.i18n"
 
@@ -65,13 +65,14 @@ export function useMatterField({ lang, chat, matter, branch, ui, rows, reload }:
     return () => { live = false; if (timer) clearTimeout(timer) }
   }, [waiting, reload])
 
-  const onSend = useCallback(async (payload: ChatSendPayload) => {
+  // 970-4: `send` takes the choice it sends with — the card's ⬆️ sends before React has set the new model
+  const send = useCallback(async (payload: ChatSendPayload, m: Model = model, e: Effort = effort) => {
     setNote("")
     const since = Date.now()
     const r = await fetch(`/${lang}/tg/api/chat?chat=${encodeURIComponent(chat)}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: payload.text, files: payload.files, title: matter, model, effort: model === "opus" ? effort : "medium", by: byPerson.current ? "person" : "default", ...(branch ? { branch } : {}) }),
+      body: JSON.stringify({ text: payload.text, files: payload.files, title: matter, model: m, effort: m === "opus" ? e : "medium", by: byPerson.current ? "person" : "default", ...(branch ? { branch } : {}) }),
     }).catch(() => null)
     const b = (await r?.json().catch(() => null)) as Sent | null
     // thrown: the library keeps the words and files in the field — nothing the person wrote is lost
@@ -81,6 +82,27 @@ export function useMatterField({ lang, chat, matter, branch, ui, rows, reload }:
     if (b.run?.ok) setWaiting({ since, queued: b.run.queued ?? 0 })
     else setNote(f.notHanded.replace("{why}", b.run?.reason ?? "?"))
   }, [lang, chat, matter, branch, model, effort, reload, f])
+  const onSend = useCallback((payload: ChatSendPayload) => send(payload), [send])
+
+  // 970-4 (Roma 1634: «не нравится — подними модель», one tap): the card's ⬆️ opens this matter with `?up=<model>-<effort>` — the field
+  // moves one rung up as the person's own choice and their last question is asked again there, once; the link forgets `up` at once
+  const upAsked = useRef(false)
+  useEffect(() => {
+    if (upAsked.current || !rows.length) return
+    const up = rungOf(new URLSearchParams(window.location.search).get("up"))
+    if (!up || !isModel(up.model) || !isEffort(up.effort)) return
+    upAsked.current = true
+    chosen.current = true
+    byPerson.current = true
+    setModel(up.model)
+    setEffort(up.effort)
+    const url = new URL(window.location.href)
+    url.searchParams.delete("up")
+    window.history.replaceState(window.history.state, "", url)
+    const name = `${up.model.charAt(0).toUpperCase()}${up.model.slice(1)}${up.model === "opus" && up.effort === "max" ? " max" : ""}`
+    // a refusal is already said under the field (`note`); nothing else to do here
+    send({ text: f.upAsk.replace("{m}", name), files: [] }, up.model, up.effort).catch(() => {})
+  }, [rows, send, f])
 
   const pickers = useMemo<ChatPicker[]>(() => [
     { id: "model", label: f.model, value: model, options: MODELS.map((v) => ({ value: v, label: v.charAt(0).toUpperCase() + v.slice(1), hint: f.models[v] })), onChange: (v) => { chosen.current = true; byPerson.current = true; if (isModel(v)) setModel(v) } },
