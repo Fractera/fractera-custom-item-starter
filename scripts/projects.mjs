@@ -49,6 +49,11 @@
 //                          need from you>" --recommend work|later|talk      972 (Roma 1478–1480): a matter PROPOSED, not born — a draft;
 //                          give it with `reply --open <its id>`; the person's press in the start window bears the file (В работу /
 //                          Позже / Обсудить) or drops it (Удалить); the newest proposals and what became of them are printed
+//   npm run projects -- hand <file id> "<their words for this matter>" --kind talk|hint|text|plan|research|build --chat <chat id>
+//                          [--whole "<their whole phrase>"] [--msg <their Telegram message id>]
+//                          970-3 (Roma 1303, 1632): the router's hand-over — the part of a main-feed phrase that belongs to an EXISTING
+//                          matter goes into its talk and its own executor starts on the model of `lib/matters/routing.json` for the
+//                          kind (the person's own choice in it wins; a build — Opus max always); the executor answers with its card
 //   npm run projects -- drafts                                                 the newest proposals: taken (and their files) or dropped
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
 //                          950-6: --open design | design:site | design:<file id> — a design answer opens its canvas, the studio
@@ -141,7 +146,7 @@ async function attachMedia(event, files) {
     console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
   }
 }
-const FLAGS = new Set(['--faq', '--faq-file', '--keywords', '--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg', '--gist', '--choice', '--recommend'])
+const FLAGS = new Set(['--faq', '--faq-file', '--keywords', '--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg', '--gist', '--choice', '--recommend', '--whole', '--msg'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
@@ -360,6 +365,26 @@ if (cmd === 'reply') {
   const kept = k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`
   console.log(`===PROJECTS_REPLY=== sent with ${buttons.length} button(s) · ${r.detail}${kept}${note} — this message is your answer of the turn: send nothing after it`)
   process.exit(0)
+}
+
+// 970-3: the router's hand-over of a part of a main-feed phrase to its existing matter (lib/matters/hand.mjs)
+if (cmd === 'hand') {
+  const [file, ...words] = plain
+  const part = words.join(' ').trim()
+  const kind = one('kind')
+  const tg = one('chat')
+  if (!file || !part || !kind) fail('hand <file id> "<their words for this matter>" --kind talk|hint|text|plan|research|build --chat <chat id> [--whole "<their whole phrase>"] [--msg <their Telegram message id>]', 2)
+  const node = isId(file) ? await getNode(sql, file) : null
+  if (!node || node.kind !== 'file') fail(`no file «${clip(file, 60)}» — a NEW matter is proposed (propose), never handed`, 2)
+  if (node.state === 'done' || node.state === 'cancelled') fail(`«${clip(node.title, 60)}» is ${node.state} — open it again first (state ${node.id} open) if the person goes back to it`, 2)
+  const { handWords } = await import('../lib/matters/hand.mjs')
+  const msg = Number(one('msg'))
+  const r = await handWords(sql, { file: node.id, title: node.title, part, kind, whole: one('whole'), tg, msg: Number.isSafeInteger(msg) ? msg : null }, { env })
+  if (!r.ok) fail(r.reason, 2)
+  const who = r.route.by === 'person' ? 'the person\'s own choice in it' : r.route.kind === 'build' ? 'a build: Opus max always' : `the router, kind ${r.route.kind}`
+  const ran = r.run.ok ? (r.run.started ? 'its executor started' : `its executor is queued (${r.run.queued})`) : `NOT started — ${r.run.reason}`
+  console.log(`===PROJECTS_HANDED=== «${clip(node.title, 80)}» · ${r.route.model} · ${r.route.effort} (${who}) · ${ran} — its executor answers the person with the matter's card; you name this matter in your one answer, never its work`)
+  process.exit(r.run.ok ? 0 : 1)
 }
 
 // 972 (Roma 1478: «на этом этапе дело ещё не должно быть заведено»; 1480): a matter PROPOSED — a draft the start window decides. The

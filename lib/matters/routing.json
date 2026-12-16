@@ -1,0 +1,11 @@
+{
+  "about": "970-3: the router's policy — the KIND of work a part of the person's phrase asks for → the model and effort its matter's run starts on. Roma's three loves (2026-12-16, Telegram 1632): a hint and a short talk — the fast cheap one; texts — the middle one; long reasoning and every build — the maximum («всегда экономичнее»). Changed only by «разбор маршрутизатора» (970-7) with the person's yes. The person's own choice in a matter always wins; a build is Opus max always (1628).",
+  "kinds": {
+    "talk": { "model": "haiku", "effort": "medium", "what": "a short talk about the matter, news of it, a question with a short answer" },
+    "hint": { "model": "haiku", "effort": "medium", "what": "a nudge, a fact, where or how — the person finishes it themselves" },
+    "text": { "model": "sonnet", "effort": "medium", "what": "a text to write: a letter, a post, a message to someone" },
+    "plan": { "model": "sonnet", "effort": "medium", "what": "the plan of ONE matter, its next steps, a choice between a few ways" },
+    "research": { "model": "sonnet", "effort": "medium", "what": "a comparison, a search of options, a study of an outside product or offer" },
+    "build": { "model": "opus", "effort": "max", "what": "a tool, a page or code to build («не умею» → a build), architecture, a plan of many levels" }
+  }
+}

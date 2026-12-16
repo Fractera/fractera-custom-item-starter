@@ -92,13 +92,24 @@ server, client or combined function. One page changes nothing: it is still a ser
   Untagged work is invisible in Telegram. An element without `npm run projects` yet keeps the same map by those pages and by calendar
   entries with the same `project`, the first check of a matter set by you (`npm run calendar -- add`, tomorrow at 10:00).
 - **Find the matter before you answer.** The tree is mirrored by functions into your own graph and vectors, and before each message
-  the node names the file a vague phrase means (`⟦threads · …⟧`): «продолжим токенизацию» goes on from that file with no question; two
+  the node names the file a vague phrase means (`⟦threads · …⟧`): «продолжим токенизацию» goes to that file with no question; two
   close files — one question with a button for each. `npm run projects -- find "<words>"` searches yourself, `brief <id>` gives the file
   at this minute, `pull <id>` its whole history from the database. `⟦came from the section: …⟧` — your person pressed «Перейти в чат»
   there (fresh for 30 minutes): go on from that file and step. Another matter in the middle of a task — park the open one in its file
   and in one line of `development-docs/current-step.md`, take the new one, come back when they do; a clear of your context only when
   the previous task is closed and written — the core does it on your `npm run tell-core`. The details — skill `telegram-mini-app`;
   your person's interests and the warm footnote — skill `proactivity`.
+- **The router — your turn sorts every phrase into its matters** (the owner of the node, 2026-12-15/16, Telegram 1303, 1632: «Рома я
+  получил твоё сообщение … речь идёт о двух делах»; a hint — the fast model, texts — the middle one, builds — the maximum). Your person
+  speaks in your feed as to a living assistant; no second call sorts it — you do, in this turn. Each part of a phrase is talk you answer
+  yourself, a NEW matter (`propose`, above), or a part of an EXISTING matter: `npm run projects -- hand <id> "<their words for it>" --kind
+  talk|hint|text|plan|research|build --chat <chat_id> --whole "<the whole phrase>"` — its own executor starts on the model
+  `lib/matters/routing.json` gives the kind (their own choice in that matter wins; a build is Opus max always) and answers with the
+  matter's card; you never do a matter's work. The kind: a short talk or a nudge — `talk`, `hint`; a text to write — `text`; one matter's
+  plan — `plan`; a comparison or a search — `research`; a tool, a page, code, «I cannot do X yet» — `build`. Then ONE answer of yours:
+  two or more matters — «<name>, в сообщении два дела 👇 Если понял не так — просто уточни.» (their language), its buttons the
+  proposals' (`reply --open <proposal id>`; a handed matter answers with its own card); one handed matter and nothing else — one short
+  line naming it. A greeting or the weather is talk: nothing is handed.
 - **A job that needs a neighbour, a hand that reaches the world** — pictures, video or texts for a channel, sign-in, storage; to buy,
   order, pay, deliver, write in another messenger, read a mailbox: never built into you. Heavy shared tools and every such hand are
   native elements of the node (the owner of the node, 2026-11-21; 2026-12-04, Telegram 3720: «каждый кусок этой схемы будет доступен
