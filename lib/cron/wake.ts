@@ -52,13 +52,13 @@ export async function runMatterClock(s: CronSchedule, bound: Bound): Promise<{ o
   if (!s.thread || !s.message?.trim()) return { ok: false, detail: "no matter or no message text" }
   const { chatSql } = await import("../chat/server")
   const tg = await matterPerson(chatSql, s.thread)
-  const { model, effort } = await matterModel(chatSql, s.thread)
+  const { model, effort, by } = await matterModel(chatSql, s.thread)
   const step = s.step ? `npm run projects -- step ${s.step} done --result "<what came of it>"` : `npm run projects -- event ${s.thread} found "<what came of it>"`
   const text = `Your matter's clock fell due: the calendar entry «${s.name ?? s.id}» (id ${s.id}; ${s.start} ${s.time}, repeat ${s.repeat}). ` +
     `Its words: «${s.message.trim()}». The file at this minute: ${bound.brief ?? `npm run projects -- brief ${s.thread}`}. Do what the entry asks. ` +
     `When it is done: ${step}; the next time — npm run projects -- next ${s.thread} "<the step>" --at …. ` + offerArtifact(s.thread, tg) +
     (tg ? `Words for the person: npm run projects -- reply "<your words>" --gist "<one paragraph of their gist>" --chat ${tg} --open ${s.thread}.` : `Only in this talk, no Telegram: npm run chat -- save --chat ${s.thread} --via node --author executor --role assistant --text "<your words>".`)
-  const r = (await runMatter(chatSql, { chat: s.thread, title: bound.title, text, why: "clock", model, effort })) as { ok: boolean; started?: boolean; queued?: number; reason?: string; noDoor?: boolean }
+  const r = (await runMatter(chatSql, { chat: s.thread, title: bound.title, text, why: "clock", model, effort, by })) as { ok: boolean; started?: boolean; queued?: number; reason?: string; noDoor?: boolean }
   // an older core: the alarm goes its old road into the face — late and mid-dialogue, but never lost
   if (r.noDoor) return wakeOwnAgent(s, bound)
   if (!r.ok) return { ok: false, detail: `the matter's executor: ${r.reason}` }

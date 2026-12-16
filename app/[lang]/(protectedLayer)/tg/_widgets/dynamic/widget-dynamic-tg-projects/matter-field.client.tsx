@@ -7,11 +7,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Shimmer } from "@/components/ai-elements/shimmer"
+import { lastChoice } from "@/lib/matters/choice.mjs"
 import type { ChatPicker, ChatSendPayload, ChatVoice } from "@/_tools/chat/types/chat"
 import type { TreeUi } from "./ui.i18n"
 
 /** A kept message as the door gives it — its author and the choice of model and effort kept with the person's words. */
-type Stored = { id: string; metadata?: { at?: number; author?: string; model?: string; effort?: string } }
+type Stored = { id: string; metadata?: { at?: number; author?: string; model?: string; effort?: string; by?: string } }
 type Sent = { ok?: boolean; id?: string; error?: string; run?: { ok?: boolean; started?: boolean; queued?: number; reason?: string } }
 
 const MODELS = ["opus", "sonnet", "haiku"] as const
@@ -34,14 +35,18 @@ export function useMatterField({ lang, chat, matter, branch, ui, rows, reload }:
   const [note, setNote] = useState("")
   const [waiting, setWaiting] = useState<{ since: number; queued: number } | null>(null)
   const chosen = useRef(false)
+  // 970-2: whose choice the field holds — the person's (a touch now, or their own choice kept in the talk) or the field's default;
+  // only `person` is sacred to the router, so a default is never sent as theirs
+  const byPerson = useRef(false)
 
   // the matter's last choice is in its own talk: the newest words of the person that carry it
   useEffect(() => {
     if (chosen.current) return
-    const last = [...rows].reverse().find((m) => m.metadata?.author?.startsWith("person:") && isModel(m.metadata.model))
-    if (!last?.metadata) return
-    setModel(last.metadata.model as Model)
-    if (isEffort(last.metadata.effort)) setEffort(last.metadata.effort)
+    const last = lastChoice(rows)
+    if (!isModel(last.model)) return
+    setModel(last.model)
+    if (isEffort(last.effort)) setEffort(last.effort)
+    byPerson.current = last.by === "person"
   }, [rows])
 
   // the answer of the executor lands in this same talk — looked for only while it works, and only this matter's page
@@ -66,7 +71,7 @@ export function useMatterField({ lang, chat, matter, branch, ui, rows, reload }:
     const r = await fetch(`/${lang}/tg/api/chat?chat=${encodeURIComponent(chat)}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: payload.text, files: payload.files, title: matter, model, effort: model === "opus" ? effort : "medium", ...(branch ? { branch } : {}) }),
+      body: JSON.stringify({ text: payload.text, files: payload.files, title: matter, model, effort: model === "opus" ? effort : "medium", by: byPerson.current ? "person" : "default", ...(branch ? { branch } : {}) }),
     }).catch(() => null)
     const b = (await r?.json().catch(() => null)) as Sent | null
     // thrown: the library keeps the words and files in the field — nothing the person wrote is lost
@@ -78,9 +83,9 @@ export function useMatterField({ lang, chat, matter, branch, ui, rows, reload }:
   }, [lang, chat, matter, branch, model, effort, reload, f])
 
   const pickers = useMemo<ChatPicker[]>(() => [
-    { id: "model", label: f.model, value: model, options: MODELS.map((v) => ({ value: v, label: v.charAt(0).toUpperCase() + v.slice(1), hint: f.models[v] })), onChange: (v) => { chosen.current = true; if (isModel(v)) setModel(v) } },
+    { id: "model", label: f.model, value: model, options: MODELS.map((v) => ({ value: v, label: v.charAt(0).toUpperCase() + v.slice(1), hint: f.models[v] })), onChange: (v) => { chosen.current = true; byPerson.current = true; if (isModel(v)) setModel(v) } },
     // the node's rule (840-4): Sonnet and Haiku run on medium — shown, not opened
-    { id: "effort", label: f.effort, value: model === "opus" ? effort : "medium", options: EFFORTS.map((v) => ({ value: v, label: v, short: f.effortShort.replace("{e}", v), hint: f.efforts[v] })), disabled: model !== "opus", onChange: (v) => { chosen.current = true; if (isEffort(v)) setEffort(v) } },
+    { id: "effort", label: f.effort, value: model === "opus" ? effort : "medium", options: EFFORTS.map((v) => ({ value: v, label: v, short: f.effortShort.replace("{e}", v), hint: f.efforts[v] })), disabled: model !== "opus", onChange: (v) => { chosen.current = true; byPerson.current = true; if (isEffort(v)) setEffort(v) } },
   ], [f, model, effort])
 
   const voice = useMemo<ChatVoice>(() => ({ lang, url: `/${lang}/tg/api/transcribe` }), [lang])
