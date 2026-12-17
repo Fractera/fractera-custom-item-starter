@@ -37,7 +37,7 @@ const ITEM = "min-h-11 gap-3 rounded-lg text-[length:var(--fs-body)]"
 function Action({ icon, children, ...rest }: { icon: ReactNode } & ComponentProps<typeof Button>) {
   return (
     <Button
-      className="h-auto min-h-16 min-w-0 flex-1 flex-col gap-1.5 rounded-xl bg-[var(--tg-card)] px-1 py-2.5 text-[length:var(--fs-small)] leading-tight whitespace-normal text-primary hover:bg-[var(--tg-card)] aria-expanded:bg-[var(--tg-card)] aria-expanded:text-primary dark:hover:bg-[var(--tg-card)] [&_svg]:size-5"
+      className="h-auto min-h-16 min-w-0 flex-1 flex-col gap-1.5 rounded-xl bg-[var(--tg-card)] px-1 py-2.5 text-[length:var(--fs-small)] leading-tight whitespace-normal text-primary hover:bg-[var(--tg-card)] aria-expanded:bg-[var(--tg-card)] aria-expanded:text-primary [&_svg]:size-5"
       type="button"
       variant="ghost"
       {...rest}

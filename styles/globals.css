@@ -1168,7 +1168,7 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --timeline-planned: var(--tg-tile-gray);
   --timeline-late: var(--tg-tile-red);
 }
-.dark:has([data-tg-app]) {
+.dark:has([data-tg-app]):not(:has([data-tg-file])) {
   --tg-page: var(--background);
   --tg-card: var(--card);
 }
@@ -1189,8 +1189,8 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --chat-day: rgb(0 0 0 / 0.24);
   --chat-day-fg: #ffffff;
 }
-.dark:has([data-tg-app]),
-:root[data-tg-scheme="dark"]:has([data-tg-app]) {
+.dark:has([data-tg-app]):not(:has([data-tg-file])),
+:root[data-tg-scheme="dark"]:has([data-tg-app]):not(:has([data-tg-file])) {
   --chat-wallpaper: linear-gradient(160deg, #1f2c21 0%, #16221a 50%, #0f1913 100%);
   --chat-out: #2b4f33;
   --chat-out-meta: #8fd18a;
@@ -1211,7 +1211,13 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
 :root:has([data-tg-wallpaper]) [data-tg-app] > * {
   position: relative;
 }
-:root[data-tg-theme]:has([data-tg-app]) {
+/* A matter's screen (TgFile, `data-tg-file`) is LIGHT ONLY (Roma, 2026-12-17, through kub97: a dark title on the dark green talk was
+   unreadable; «тёмная тема в чате и делах строго запрещена»): Telegram's dark theme never reaches it, and `lib/tg-light-only.mjs` keeps
+   the element's own `.dark` off <html> while it is open. Guard: scripts/check-tg-light.mjs. */
+:root:has([data-tg-file]) {
+  color-scheme: light;
+}
+:root[data-tg-theme]:has([data-tg-app]):is(:not([data-tg-scheme="dark"]), :not(:has([data-tg-file]))) {
   --tg-page: var(--tg-theme-secondary-bg-color);
   --tg-card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color));
   --background: var(--tg-theme-bg-color);
