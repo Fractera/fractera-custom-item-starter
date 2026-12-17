@@ -1238,3 +1238,17 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --border: var(--tg-theme-section-separator-color, color-mix(in oklab, var(--tg-theme-hint-color) 35%, transparent));
   --input: var(--tg-theme-section-separator-color, color-mix(in oklab, var(--tg-theme-hint-color) 35%, transparent));
 }
+
+/* The head's picture beside its title (PageHeader `lead`; Roma, 2026-12-17, the mock approved in card c9d7d1b5): on a computer the
+   picture stands left of the title, on a phone above it. Unlayered on purpose: ✗ measured on kub97 — `md:flex-row` lost to a later
+   `.flex-col` of the same layer, and the picture stood centred above the title on a 1280 px screen. */
+@media (min-width: 48rem) {
+  [data-head-lead] {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.75rem;
+  }
+  [data-head-lead-picture] {
+    width: 15rem;
+  }
+}

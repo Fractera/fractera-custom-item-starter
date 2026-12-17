@@ -148,8 +148,8 @@ export function PageHeader({
             первого уровня на странице, и поисковик читает его как заявленный и
             не заполненный. */}
         {title && lead ? (
-          <div data-block="page-header-lead" className="flex flex-col items-start gap-4 md:flex-row md:items-center md:gap-7">
-            <div data-block="page-header-lead-picture" className="w-36 shrink-0 md:w-60">{lead}</div>
+          <div data-block="page-header-lead" data-head-lead="" className="flex flex-col items-start gap-4">
+            <div data-block="page-header-lead-picture" data-head-lead-picture="" className="w-36 shrink-0">{lead}</div>
             <H1>{title}</H1>
           </div>
         ) : title ? <H1>{title}</H1> : null}

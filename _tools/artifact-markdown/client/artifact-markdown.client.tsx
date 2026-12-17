@@ -57,7 +57,7 @@ function articleHeadings(heads: Heading[]): Components {
     const n = head ? numberOf.get(head.line) : undefined
     return (
       <Tag className="mt-4 scroll-mt-24 first:mt-0" data-block={mark} id={head?.id}>
-        {n ? <span aria-hidden className="mr-3 font-mono text-muted-foreground" data-block="artifact-markdown-number">{n}</span> : null}
+        {n ? <span aria-hidden className="mr-3 font-mono font-normal opacity-50" data-block="artifact-markdown-number">{n}</span> : null}
         {children}
       </Tag>
     )

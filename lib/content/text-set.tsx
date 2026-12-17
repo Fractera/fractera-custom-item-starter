@@ -15,7 +15,7 @@ export const TEXT_SET: KindSet = {
   // a section carries the number of its line in the contents (`withHeadingIds`; Roma, 2026-12-17, Telegram 2066)
   'text-h2': ({ itemKey: k = 'h2', text, id, number }: Text) => (
     <H2 id={id}>
-      {number ? <span aria-hidden className="mr-3 font-mono text-muted-foreground" data-block="text-h2-number">{number}</span> : null}
+      {number ? <span aria-hidden className="mr-3 font-mono font-normal opacity-50" data-block="text-h2-number">{number}</span> : null}
       {inline(text, k)}
     </H2>
   ),
