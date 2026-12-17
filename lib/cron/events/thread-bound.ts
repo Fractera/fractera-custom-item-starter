@@ -70,7 +70,8 @@ export async function nudgeTogether(list: CronSchedule[]): Promise<Map<string, R
     const text = minuteText(items, personLang())
     const buttons = items.slice(0, MINUTE_FILES_MAX).map((it) => ({ label: `💬 ${it.title}`, href: it.href }))
     const own = await nudgeOwnBot(text.own, buttons).catch(() => ({ ok: false, detail: "own bot failed" }))
-    const main = await noticeCore(text.main)
+    // Telegram 2109: the own bot already holds it with the file's button — the core's copy goes to the main chat and the Pult only
+    const main = await noticeCore(text.main, { ownBot: !own.ok })
     return { ok: main.ok || own.ok, detail: `${main.detail}${own.ok ? ` · ${own.detail}` : ""}` }
   })
 }

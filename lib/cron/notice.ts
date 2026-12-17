@@ -27,7 +27,9 @@ export async function noticeMainChat(s: CronSchedule): Promise<{ ok: boolean; de
 
 /** The core's notice door: the words into the node's main chat — the core sends «⏰ Напоминание · <this element>» and them (1–1500
  *  characters), no model, no agent. */
-export async function noticeCore(text: string): Promise<{ ok: boolean; detail: string }> {
+/** `ownBot: false` — this element already said it in its own bot (a matter's nudge with its button): the core sends no copy there
+ *  (Roma, 2026-12-17, Telegram 2109: two reminders of one matter in one second); an older core ignores the field and sends it as before. */
+export async function noticeCore(text: string, { ownBot = true }: { ownBot?: boolean } = {}): Promise<{ ok: boolean; detail: string }> {
   const me = elementId()
   const core = coreUrl()
   const key = process.env.SETTINGS_SECRET?.trim()
@@ -38,7 +40,7 @@ export async function noticeCore(text: string): Promise<{ ok: boolean; detail: s
     const r = await fetch(`${core}/api/node/notice`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-node-key": key },
-      body: JSON.stringify({ from: me, kind: "reminder", text: text.slice(0, 1500) }),
+      body: JSON.stringify({ from: me, kind: "reminder", text: text.slice(0, 1500), ...(ownBot ? {} : { ownBot: false }) }),
       signal: AbortSignal.timeout(20_000),
     })
     const b = (await r.json().catch(() => ({}))) as { ok?: boolean; detail?: string; reason?: string }
