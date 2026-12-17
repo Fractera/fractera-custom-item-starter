@@ -31,7 +31,9 @@ contents → the text → the questions.
 - **«Скачать PDF»** opposite the crumbs (976; Roma, Telegram 1538, 1551): `[id]/page.pdf` — A4 sheets with the page's wide version and its
   design, printed by the node's printer (the core's door `/api/node/print`, this element's own key) and kept in `SERVICE_DATA_DIR/artifact-pdf/`
   until the words or the picture change; the owner's strip and the page's presses (`data-print="hide"`) stay off the sheet; a node before the
-  printer answers in words, never with a blank file.
+  printer answers in words, never with a blank file. 🖨 The sheet goes to a printer and saves ink (Roma, 2026-12-17, Telegram 2054, 2055):
+  white paper and dark ink only, never a dark or coloured background; pictures stay; no site header or footer (`data-site-chrome`). The
+  node's printer holds it; a change of the sheet's look raises `PDF_LOOK` (lib/artifacts/pdf.mjs) so kept sheets print anew.
 - The owner reads the same article before opening it: on the private page and, without the contents, on the Mini App's screen.
 
 ## Two screens, one artifact
