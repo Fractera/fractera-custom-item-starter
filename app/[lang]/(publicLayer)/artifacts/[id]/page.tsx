@@ -19,7 +19,7 @@ import { PROTECTED_GROUP_ROLES } from '@/lib/roles'
 import { buildAlternates, urlFor } from '@/lib/seo/alternates'
 import { ArtifactCopy } from '../_components/artifact-copy.client'
 import { ArtifactPrivate } from '../_components/artifact-private.client'
-import { artifactPageUi, dayOf } from '../_libs/artifact-page.i18n'
+import { artifactPageUi, momentOf } from '../_libs/artifact-page.i18n'
 
 // THE PAGE OF ONE ARTIFACT — `/<lang>/artifacts/<id>` (node step 968-G1a-1; Roma, Telegram 1168, 1288, 1295). The second kind of page in
 // this tree: a RECORD of the database under one route template, not a folder of `_pages/` (the branch's README). Static like the rest:
@@ -109,16 +109,20 @@ export default async function Page({ params }: Params) {
           </a>
         )}
         faq={featureOn('faq') ? a.faq : undefined}
-        hero={cover ? <ArtifactCover alt={ui.cover.replace('{title}', a.title)} className="my-8" src={cover} /> : undefined}
         lang={lang}
+        // the fixed head of every artifact (Roma, 2026-12-17, Telegram 2063–2077, the mock approved in card c9d7d1b5): its cover beside the
+        // title, the description under them at full width, the matter's life named plainly — when it was made, to the minute, and its steps
+        lead={cover ? <ArtifactCover alt={ui.cover.replace('{title}', a.title)} src={cover} /> : undefined}
         metaItems={[
-          <time dateTime={new Date(a.updatedAt * 1000).toISOString()} key="day">{dayOf(a.updatedAt, lang)}</time>,
+          ...(a.matter ? [
+            <span key="matter"><span className="font-medium text-foreground">{ui.matterCreated}</span> <time dateTime={new Date(a.matter.createdAt * 1000).toISOString()}>{momentOf(a.matter.createdAt, lang)}</time></span>,
+            <span key="steps"><span className="font-medium text-foreground">{ui.matterSteps}</span> {a.matter.steps}</span>,
+          ] : []),
           ...(text ? [<span key="minutes">{ui.minutes.replace('{n}', String(readingMinutes(a.body)))}</span>] : []),
           <ArtifactCopy artifact={view} key="copy" ui={{ copy: ui.copy, copied: ui.copied, copyFailed: ui.copyFailed }} />,
         ]}
         sections={<ArtifactCard article artifact={view} className={text ? undefined : 'mt-8 border bg-card'} lang={lang} media="/api/media/{id}/file" unknown={ui.unknown} />}
         subtitle={a.description || undefined}
-        tags={[ui.kind]}
         title={a.title}
       />
     </>

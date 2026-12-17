@@ -9,6 +9,8 @@ export type ArtifactPageUi = {
   list: string; listLead: string; listEmpty: string
   /** 976: the PDF of the page — the press opposite the crumbs and what its address answers when no sheet comes */
   pdf: string; pdfFailed: string; pdfOld: string
+  /** the fixed head (Roma, 2026-12-17, Telegram 2077): the matter's life — when it was made, to the minute, and its steps */
+  matterCreated: string; matterSteps: string
 }
 
 const en: ArtifactPageUi = {
@@ -18,6 +20,7 @@ const en: ArtifactPageUi = {
   minutes: "{n} min read", cover: "Drawing for «{title}»", contents: "On this page", questions: "Frequently asked questions",
   pdf: "Download PDF", pdfFailed: "The PDF did not come out now. Try again in a minute.", pdfOld: "This node cannot print PDF yet: it needs an update.",
   list: "Artifacts", listLead: "Plans, instructions and comparisons made here and opened to everybody.", listEmpty: "Nothing has been opened to everybody yet.",
+  matterCreated: "Matter created:", matterSteps: "Steps:",
 }
 const ru: ArtifactPageUi = {
   kind: "Артефакт", updated: "обновлён {when}", copy: "Скопировать", copied: "Скопировано", copyFailed: "Текст не скопировался. Выделите его и скопируйте сами.",
@@ -26,6 +29,7 @@ const ru: ArtifactPageUi = {
   minutes: "{n} мин чтения", cover: "Рисунок к «{title}»", contents: "На этой странице", questions: "Частые вопросы",
   pdf: "Скачать PDF", pdfFailed: "PDF сейчас не получился. Попробуйте через минуту.", pdfOld: "Этот узел ещё не умеет печатать PDF: нужно его обновление.",
   list: "Артефакты", listLead: "Планы, инструкции и сравнения, сделанные здесь и открытые для всех.", listEmpty: "Пока ничего не открыто для всех.",
+  matterCreated: "Дело создано:", matterSteps: "Шагов:",
 }
 
 const DICT: Record<string, ArtifactPageUi> = { en, ru }
@@ -33,3 +37,6 @@ export const artifactPageUi = (lang: string): ArtifactPageUi => DICT[lang] ?? en
 
 /** A day in the page's language: «15 декабря 2026 г.». The same on the server and in the browser — a day in UTC, no clock of a reader. */
 export const dayOf = (unix: number, lang: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(unix * 1000))
+
+/** A moment in the page's language, to the minute, on this node's clock — its person's wall (the node runs on their computer): «17 декабря 2026 г., 10:52». */
+export const momentOf = (unix: number, lang: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(unix * 1000))

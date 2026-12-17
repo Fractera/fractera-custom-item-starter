@@ -17,7 +17,7 @@ export type PageItem = Addressed & (
   // 717-2: the sections of this element — their fields live in their folders (`components/sections/<kind>/index.tsx`).
   | SectionItem
   // 423: типографика элемента (`lib/content/text-set.tsx`) — третий вид рядом с секциями и виджетами.
-  | { kind: 'text-h2' | 'text-h3' | 'text-h4'; text: string; id?: string }
+  | { kind: 'text-h2' | 'text-h3' | 'text-h4'; text: string; id?: string; number?: string }
   | { kind: 'text-p' | 'text-lead' | 'text-small' | 'text-code'; text: string }
   | { kind: 'text-list'; items: string[]; ordered?: boolean }
   | { kind: 'text-quote'; text: string; cite?: string }

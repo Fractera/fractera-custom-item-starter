@@ -92,6 +92,8 @@ export type StandardContentPageProps = {
    * createContentPost for a post's video / responsive-picture hero).
    */
   hero?: ReactNode
+  /** The page's picture beside its title, in the head (`PageHeader` `lead`; the artifact's cover — Roma, 2026-12-17). */
+  lead?: ReactNode
   /**
    * Виджет маршрута сразу ЗА первым экраном — во всю ширину, вне ленты
    * (шаг 521). Отличие от `hero` выше: тот заменяет картинку ВНУТРИ ленты.
@@ -152,6 +154,7 @@ export function StandardContentPage({
   heroImage,
   heroAlt,
   hero,
+  lead,
   afterHero,
   afterHeader,
   afterBody,
@@ -247,6 +250,7 @@ export function StandardContentPage({
             metaItems={metaItems}
             author={author}
             aside={crumbsAside}
+            lead={lead}
           />
         )}
 

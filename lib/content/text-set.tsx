@@ -9,10 +9,16 @@ import type { KindSet } from '@/components/sections/page-body'
 // это его дизайн-система. Внутри строки — `**жирный**`, `*курсив*`, код в обратных кавычках и `[ссылка](адрес)` (`inline`); 458-4 — таблица `text-table`.
 // 🔒 `text-h1` нет намеренно: заголовок H1 страницы ставит фабрика из `title`, второй H1 вредит поиску.
 
-type Text = { itemKey?: string; text: string; id?: string }
+type Text = { itemKey?: string; text: string; id?: string; number?: string }
 
 export const TEXT_SET: KindSet = {
-  'text-h2': ({ itemKey: k = 'h2', text, id }: Text) => <H2 id={id}>{inline(text, k)}</H2>,
+  // a section carries the number of its line in the contents (`withHeadingIds`; Roma, 2026-12-17, Telegram 2066)
+  'text-h2': ({ itemKey: k = 'h2', text, id, number }: Text) => (
+    <H2 id={id}>
+      {number ? <span aria-hidden className="mr-3 font-mono text-muted-foreground" data-block="text-h2-number">{number}</span> : null}
+      {inline(text, k)}
+    </H2>
+  ),
   'text-h3': ({ itemKey: k = 'h3', text, id }: Text) => <H3 id={id}>{inline(text, k)}</H3>,
   'text-h4': ({ itemKey: k = 'h4', text, id }: Text) => <H4 id={id}>{inline(text, k)}</H4>,
   'text-p': ({ itemKey: k = 'p', text }: Text) => <P className="leading-8">{inline(text, k)}</P>,

@@ -14,7 +14,7 @@ import { getPostBodyUi } from "@/lib/content/post-body-ui"
 import { chatSql as sql } from "@/lib/chat/server"
 import { dataServiceReady, storeHeaders } from "@/lib/fractera/data-service"
 import { dataUrl } from "@/lib/microservices/urls"
-import { artifactForPage, listPublic, plainText } from "@/lib/projects/artifacts.mjs"
+import { artifactForPage, artifactMatter, listPublic, plainText } from "@/lib/projects/artifacts.mjs"
 import { artifactCover, artifactCoverAt } from "@/lib/projects/covers.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { shownBody } from "./text.mjs"
@@ -26,7 +26,7 @@ export const artifactPath = (id: string) => `${ARTIFACTS_PATH}/${id}`
 
 /** An artifact as its page draws it. `lang` — the language of its words when the site speaks it, else null; `cardAt` (972-7) — when its card
  *  in a messenger changed last: its words, or its matter's picture drawn after them; `cover` (975) — that picture is drawn. */
-export type PublicArtifact = ArtifactView & { description: string; lang: string | null; publicAt: number; createdAt: number; cardAt: number; faq: ArtifactQuestion[]; keywords: string; cover: boolean }
+export type PublicArtifact = ArtifactView & { description: string; lang: string | null; publicAt: number; createdAt: number; cardAt: number; faq: ArtifactQuestion[]; keywords: string; cover: boolean; matter: { createdAt: number; steps: number } | null }
 export type ArtifactPage = { open: true; artifact: PublicArtifact } | { open: false }
 
 const spoken = (lang: unknown) => (typeof lang === "string" && (SUPPORTED_LANGUAGES as readonly string[]).includes(lang) ? lang : null)
@@ -38,9 +38,10 @@ export const artifactPage = cache(async (id: string): Promise<ArtifactPage | nul
   if (!a) return null
   if (!("body" in a) || !a.public_at) return { open: false }
   const coverAt = await artifactCoverAt(sql, a.id)
+  const matter = await artifactMatter(sql, a.id)
   return {
     open: true,
-    artifact: { id: a.id, tool: a.tool, version: a.version, title: a.title, body: shownBody(a), updatedAt: a.updated_at, createdAt: a.created_at, description: a.description, lang: spoken(a.lang), publicAt: a.public_at, cardAt: Math.max(Number(a.updated_at), coverAt), faq: a.faq, keywords: a.keywords, cover: coverAt > 0 },
+    artifact: { id: a.id, tool: a.tool, version: a.version, title: a.title, body: shownBody(a), updatedAt: a.updated_at, createdAt: a.created_at, description: a.description, lang: spoken(a.lang), publicAt: a.public_at, cardAt: Math.max(Number(a.updated_at), coverAt), faq: a.faq, keywords: a.keywords, cover: coverAt > 0, matter },
   }
 })
 

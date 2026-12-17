@@ -73,6 +73,12 @@ export type PageHeaderProps = {
    * материала. Не задано — строка крошек та же, что была, разметка не меняется ни на одной странице.
    */
   aside?: ReactNode
+  /**
+   * Картинка материала РЯДОМ с заголовком, в одном контейнере с ним (Рома, 2026-12-17, Telegram 2063, 2068, 2077; макет согласован в
+   * карточке c9d7d1b5): на компьютере — слева от заголовка, на телефоне — над ним (рядом тесно); подзаголовок тогда идёт во всю ширину.
+   * Не задана — шапка та же, что была.
+   */
+  lead?: ReactNode
 }
 
 export function PageHeader({
@@ -86,6 +92,7 @@ export function PageHeader({
   author,
   divider = true,
   aside,
+  lead,
 }: PageHeaderProps) {
   // Части строки сведений: либо их дали, либо шапка строит их из автора.
   // Роль без имени не бывает, поэтому проверяется имя.
@@ -140,11 +147,16 @@ export function PageHeader({
             <h1></h1> в разметке хуже отсутствующего: это единственный заголовок
             первого уровня на странице, и поисковик читает его как заявленный и
             не заполненный. */}
-        {title ? <H1>{title}</H1> : null}
+        {title && lead ? (
+          <div data-block="page-header-lead" className="flex flex-col items-start gap-4 md:flex-row md:items-center md:gap-7">
+            <div data-block="page-header-lead-picture" className="w-36 shrink-0 md:w-60">{lead}</div>
+            <H1>{title}</H1>
+          </div>
+        ) : title ? <H1>{title}</H1> : null}
 
         {/* Подзаголовок — всегда `Lead`. Четыре размера, что были на пяти
             страницах, различались не смыслом, а тем, кто их писал. */}
-        {subtitle && <Lead className="max-w-3xl">{subtitle}</Lead>}
+        {subtitle && <Lead className={lead ? undefined : "max-w-3xl"}>{subtitle}</Lead>}
 
         {/* Строка сведений: части через среднюю точку. Точка декоративна и
             скрыта от чтения с экрана — вслух она читается как мусор между
