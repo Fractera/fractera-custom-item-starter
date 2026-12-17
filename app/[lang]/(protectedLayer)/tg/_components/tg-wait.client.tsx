@@ -9,7 +9,8 @@
 import { useEffect, useState } from "react"
 import { AppDialog } from "@/components/dialog/app-dialog.client"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
-import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Small } from "@/components/ui/typography"
 import { cn } from "@/lib/utils"
 import type { TgWaitUi } from "./tg-wait.i18n"
@@ -22,6 +23,20 @@ export type WaitAsk = { id: string; text: string; at: string; why: string | null
   options?: string[] | null }
 export type WaitNotice = { id: string; at: string; who: string | null; kind: string; text: string }
 type Win = { kind: "ask" | "notice"; id: string } | null
+
+/** Roma, 2026-12-17 (Telegram 2111, 2112: the long address ran out of the window): a notice's links into this element's own matters become
+ *  buttons «В проект» — the address leaves the words, the path keeps this page's language; a link elsewhere stays words. */
+function matterLinks(text: string, lang: string): { words: string; links: { path: string; title: string | null }[] } {
+  const links: { path: string; title: string | null }[] = []
+  const words = text.split("\n").map((line) => line.replace(/\s*(?:—\s*)?(https?:\/\/\S+)/g, (whole, url: string) => {
+    let path: string | null = null
+    try { const u = new URL(url); if (u.host === window.location.host && /\/tg\/projects\//.test(u.pathname)) path = u.pathname.replace(/^\/[a-z]{2}(?=\/)/, `/${lang}`) } catch { /* not an address */ }
+    if (!path) return whole
+    links.push({ path, title: /«([^»]+)»/.exec(line)?.[1] ?? null })
+    return ""
+  })).join("\n").trim()
+  return { words, links }
+}
 
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (h, k: string) => (k in v ? String(v[k]) : h))
 const kindOf = (a: WaitAsk) => (a.secret ? "key" : a.copy ? "cmd" : a.href ? "link" : "ask") as "key" | "cmd" | "link" | "ask"
@@ -52,6 +67,7 @@ export function TgWait({ lang, ui, dialogUi, asks, notices, reload, title }: { l
   }
   const ask = win?.kind === "ask" ? asks.find((a) => a.id === win.id) ?? null : null
   const note = win?.kind === "notice" ? notices.find((n) => n.id === win.id) ?? null : null
+  const parts = note ? matterLinks(note.text, lang) : null
   const openId = ask?.id ?? null
   useEffect(() => { setText(ask?.reply ?? ""); setFiles(ask?.files ?? []) }, [openId]) // eslint-disable-line react-hooks/exhaustive-deps
   const close = (done = false) => { setWin(null); setMsg(done ? ui.closed : ""); reload() }
@@ -99,8 +115,13 @@ export function TgWait({ lang, ui, dialogUi, asks, notices, reload, title }: { l
         <div className="flex flex-col gap-3" data-block="tg-wait-window">
           {note ? (
             <>
-              {note.text.includes("\n") || note.text.length > 140 ? <p className="whitespace-pre-wrap text-pretty" data-block="tgw10">{note.text}</p> : null}
-              <Button disabled={busy} onClick={async () => { const d = await act({ act: "seen", id: note.id }); if (d?.ok) close(true); else setMsg(fill(ui.failed, { reason: d?.reason ?? "?" })) }} type="button">{ui.understood}</Button>
+              {parts && (parts.words.includes("\n") || parts.words.length > 140 || parts.links.length) ? <p className="whitespace-pre-wrap text-pretty" data-block="tgw10">{parts.words}</p> : null}
+              {parts?.links.map((l) => (
+                <Link className={buttonVariants()} data-block="tgw26" href={l.path} key={l.path}>
+                  {parts.links.length > 1 && l.title ? `${ui.toProject}: ${l.title}` : ui.toProject}
+                </Link>
+              ))}
+              <Button variant={parts?.links.length ? "outline" : "default"} disabled={busy} onClick={async () => { const d = await act({ act: "seen", id: note.id }); if (d?.ok) close(true); else setMsg(fill(ui.failed, { reason: d?.reason ?? "?" })) }} type="button">{ui.understood}</Button>
             </>
           ) : ask ? (
             <>
