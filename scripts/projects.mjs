@@ -54,6 +54,11 @@
 //                          970-3 (Roma 1303, 1632): the router's hand-over — the part of a main-feed phrase that belongs to an EXISTING
 //                          matter goes into its talk and its own executor starts on the model of `lib/matters/routing.json` for the
 //                          kind (the person's own choice in it wins; a build — Opus max always); the executor answers with its card
+//                          983-5: --kind build goes to the BUILDER (its own copy of the code); more words of a build that runs — the same
+//   npm run projects -- build <group>/<item> "<title>" "<their words>" --chat <chat id> [--whole "<their whole phrase>"] [--msg <id>]
+//                          [--pass main|design|texts|study] [--force]      983-5 (Roma 2004: «сделай кнопку» → «передал строителю»):
+//                          a clear order of a change in the code — its file is born at once and the builder starts; you tell the person
+//                          in one line and the talk goes on; it answers them itself when it is merged (`npm run builder -- status|stop|go`)
 //   npm run projects -- drafts                                                 the newest proposals: taken (and their files) or dropped
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
 //                          950-6: --open design | design:site | design:<file id> — a design answer opens its canvas, the studio
@@ -102,6 +107,7 @@ import { feedCardOf } from '../lib/projects/feed-card.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
+import { roleOf, startWords } from '../lib/matters/builder.mjs'
 import { addItem, readItems, treeDir, writeItems } from '../app/[lang]/(protectedLayer)/tg/_libs/projects-catalog.mjs'
 import { artifactKinds } from './artifact-kinds.mjs'
 import { keywordsOf, questionsOf, wordsLang } from '../lib/artifacts/text.mjs'
@@ -146,7 +152,7 @@ async function attachMedia(event, files) {
     console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
   }
 }
-const FLAGS = new Set(['--faq', '--faq-file', '--keywords', '--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg', '--gist', '--choice', '--recommend', '--whole', '--msg'])
+const FLAGS = new Set(['--faq', '--faq-file', '--keywords', '--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg', '--gist', '--choice', '--recommend', '--whole', '--msg', '--pass'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
@@ -378,9 +384,13 @@ if (cmd === 'hand') {
   if (!node || node.kind !== 'file') fail(`no file «${clip(file, 60)}» — a NEW matter is proposed (propose), never handed`, 2)
   if (node.state === 'done' || node.state === 'cancelled') fail(`«${clip(node.title, 60)}» is ${node.state} — open it again first (state ${node.id} open) if the person goes back to it`, 2)
   const { handWords } = await import('../lib/matters/hand.mjs')
-  const msg = Number(one('msg'))
-  const r = await handWords(sql, { file: node.id, title: node.title, part, kind, whole: one('whole'), tg, msg: Number.isSafeInteger(msg) ? msg : null }, { env })
+  const msg = one('msg') ? Number(one('msg')) : NaN // «no --msg» was kept as message 0 (983-5)
+  const r = await handWords(sql, { file: node.id, title: node.title, part, kind, whole: one('whole'), tg, msg: Number.isSafeInteger(msg) ? msg : null, pass: one('pass'), force: rest.includes('--force') }, { env })
   if (!r.ok) fail(r.reason, 2)
+  if (r.run.builder) {
+    console.log(`===PROJECTS_BUILD=== «${clip(node.title, 80)}» (${node.id}) · ${startWords(r.run).replace('<file id>', node.id)} — it answers the person itself when the work is in the main code; you say one line and go on talking`)
+    process.exit(r.run.ok ? 0 : 1)
+  }
   const who = r.route.by === 'person' ? 'the person\'s own choice in it' : r.route.kind === 'build' ? 'a build: Opus max always' : `the router, kind ${r.route.kind}`
   const ran = r.run.ok ? (r.run.started ? 'its executor started' : `its executor is queued (${r.run.queued})`) : `NOT started — ${r.run.reason}`
   console.log(`===PROJECTS_HANDED=== «${clip(node.title, 80)}» · ${r.route.model} · ${r.route.effort} (${who}) · ${ran} — its executor answers the person with the matter's card; you name this matter in your one answer, never its work`)
@@ -647,6 +657,20 @@ try {
     await sayPlace(r.event)
     if (r.check) console.log(`its first check is on the clock: ${whenOf(r.check)} (tomorrow), a nudge with its button — calendar entry ${r.check.id}; ${CHECK_SAY}: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
     else console.log(`===PROJECTS_CHECK_OWED=== the first check was not set (${clip(r.checkError, 160)}) — the element's minute sets it within the hour; or set a time yourself: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
+  } else if (cmd === 'build') {
+    // 983-5 (Roma 2004, 2006): an order is the press — the file is born at once, no start window, and its builder starts
+    const project = projectOf(plain[0])
+    const words = plain.slice(2).join(' ').trim()
+    if (!project || !plain[1] || !words) fail('build <group>/<item> "<title>" "<their words>" --chat <chat id> [--whole "<their whole phrase>"] [--msg <their Telegram message id>] [--pass main|design|texts|study] [--force] — no nearer place: business/product', 2)
+    if (roleOf(env) === 'build') fail('you are the builder of one build: another one is an order of the person, given in the talk', 2)
+    await itemMustExist(project)
+    const r = await bornFile(sql, CAL, { project, parent: one('in'), title: plain[1], text: words, summary: one('summary'), source })
+    const msg = one('msg') ? Number(one('msg')) : NaN
+    const { handWords } = await import('../lib/matters/hand.mjs')
+    const h = await handWords(sql, { file: r.id, title: plain[1], part: words, kind: 'build', whole: one('whole'), tg: one('chat'), msg: Number.isSafeInteger(msg) ? msg : null, pass: one('pass'), force: rest.includes('--force') }, { env })
+    const run = h.ok ? h.run : { ok: false, reason: h.reason }
+    console.log(`===PROJECTS_BUILD=== «${clip(plain[1], 80)}» (${r.id}) · ${await at(r.id)} · ${startWords(run).replace('<file id>', r.id)}${run.ok && run.builder ? ' — it answers the person itself when the work is in the main code; you say one line and go on talking' : ''}`)
+    if (!run.ok) process.exitCode = 1
   } else if (cmd === 'item') {
     const g = String(plain[0] ?? '')
     const section = sectionOf(g)

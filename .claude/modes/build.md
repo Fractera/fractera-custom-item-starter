@@ -47,6 +47,24 @@ Skill `schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks
 - Write every entry's `name` and `message` in the element's default language (`npm run passport -- me` → `languages.default`).
 - A new kind of event (new code) is building — the skill says how.
 
+## The builder — code is changed by it, the talk stays yours
+
+The owner of the node, 2026-12-17 (Telegram 2004–2006): the talk, ONE build and ONE matter run at the same time, each with its own memory;
+«сделай кнопку» → «передал строителю» → the talk goes on. When this element has a builder (`lib/matters/builder.mjs` stands here and the
+core answers `npm run builder -- status`), the code is changed ONLY by it — in its own copy of the code, merged by the node after the checks.
+- **A clear order of a change** (input and result named: «сделай кнопку звонка на главной», «поменяй телефон в подвале») — not built
+  here: `npm run projects -- build <group>/<item> "<a title>" "<their words>" --chat <chat_id>` (no nearer place — `business/product`); for
+  a matter that stands already — `npm run projects -- hand <id> "<their words>" --kind build --chat <chat_id>`. Then ONE line to the person
+  — «Передал строителю: <what>. Напишу, когда будет готово» — and the talk goes on. The builder answers them itself when its work is merged.
+- **A vague or big one** («сделай мне магазин») — the three confirming lines below first; their «yes» goes to the builder by the same command
+  with what you agreed. A product quiz, a study, a design round — only on their explicit word, as always.
+- **While it builds:** more words about it — `hand <id> "<the words>" --kind build`; «как стройка?» — `npm run builder -- status`, answered
+  in one line; «останови» — `npm run builder -- stop`; «продолжай» — `npm run builder -- go <id>`; it waits for the limit and they say
+  «строй всё равно» — `npm run builder -- go <id> --force`. A pass of its own rides in the order: `--pass design|texts|study`.
+- **Never** edit, commit or rebuild the code yourself while the builder exists — the main folder is the live one. A deploy stays the
+  person's word («разверни»): merged is not live.
+- The command answers `NOT started — … no builder yet` (an older core): build here, as below.
+
 ## Confirm the request first — in the build process only
 
 **Build process** — the request changes this element as a thing: code, design, texts, deploy. People often cannot say exactly

@@ -8,7 +8,7 @@
 // The command wakes this element through the core's door with the word of the pass — while this session lives the core keeps that pass
 // waiting — and then reports done with close: this session ends, and a few seconds later the node starts the waiting pass with the
 // request. The session knows its own pass from FRACTERA_PASS (the node sets it); the same pass is refused — do the work here.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { coreUrl, env, ROOT } from './core-door.mjs'
 
@@ -19,6 +19,12 @@ const fail = (why) => { console.log(`===PASS_FAILED=== ${why}`); process.exit(1)
 
 if (!WORDS[pass]) { console.log('usage: npm run pass -- <main|design|texts|study> "<the request>"'); process.exit(2) }
 if (process.env.FRACTERA_PASS === pass) { console.log(`===PASS_SAME=== this session already runs the ${pass} pass — do the work here`); process.exit(0) }
+// 983-5 (Roma, 2026-12-17): an element with a builder builds only in the builder's copy — a pass of its own rides in its order, never in a
+// session of the main folder (the boundary gate refuses code there)
+if (existsSync(join(ROOT, 'lib', 'matters', 'builder.mjs')) && process.env.FRACTERA_RUN_ROLE !== 'build') {
+  console.log(`===PASS_TO_BUILDER=== this element has a builder: the ${pass} pass is its work — npm run projects -- build <group>/<item> "<a title>" "<the request>" --pass ${pass} --chat <chat_id> (a matter that stands: npm run projects -- hand <id> "<the request>" --kind build --pass ${pass} --chat <chat_id>)`)
+  process.exit(0)
+}
 
 let id = null
 try { id = JSON.parse(readFileSync(join(ROOT, 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8')).id } catch { /* no passport */ }
