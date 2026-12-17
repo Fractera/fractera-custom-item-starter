@@ -13,6 +13,10 @@ export async function register() {
   // 869: the element's .env.local is applied at start and followed — a key a screen writes is live without a deploy.
   const { startLiveEnv } = await import("./lib/live-env.mjs")
   startLiveEnv()
+  // Node step 983-2: a server started in the BUILDER'S COPY of this element (`.builder`, its `.env.local` says ELEMENT_COPY=1) only shows pages. Its
+  // clock would be the element's second one — every reminder sent twice, the starter letter written again — and CONFIG keeps one listener
+  // per name: the live server would stop hearing the project's settings.
+  if (process.env.ELEMENT_COPY) return console.log("[copy] the builder's copy of this element: no clock, no signals of CONFIG")
   const { startCron } = await import("./lib/cron/runner")
   startCron()
   const { ownId } = await import("./lib/own-id")
