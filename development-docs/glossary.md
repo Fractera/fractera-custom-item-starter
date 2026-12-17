@@ -67,3 +67,15 @@ The person speaks by voice and in their own language: their word goes in the sec
 | **part of the project** | «часть проекта», «единый проект», «один хозяин» | What an element answered at its birth (core step 804, the registry's `app: project`, fixed for good): the project's people and sign-in, its site settings follow the core's CONFIG (one header, footer, languages), the node's one wallet. The native elements and root are always part of the project. |
 | **an app of its own** | «самостоятельное приложение», «завод приложений», «режим интегратора» | What an element answered at its birth (core step 804, `app: own`, fixed for good): its own owner (not the node's architect), its own people (own accounts in its own organization of the sign-in), its own settings, its own wallet if it adds one; the core puts «Whose app this is» into every session of such an element. A node of such apps is an app factory — how an integrator gives many users ready elements that work as their own agents. |
 | **integrator** | «интегратор» | The owner of a node that gives apps of their own to other people. A user will be able to move their solution to their own server — planned, not built yet. |
+
+## Projects, matters, events, activities — the words of proactive work (Roma, 2026-12-17, Telegram 2116, 2119)
+
+| Term | The person may say | What it means |
+|---|---|---|
+| **project** | «проект», «раздел», «пункт карты» | An item of the Projects map in an element's Mini App (Дом, Машина, Instagram) — where its person's matters live. Not the node's «part of the project» (an element's birth answer). |
+| **matter** | «дело», «задача», «файл» | One goal with an end inside a project: «заказать буклеты», «отремонтировать шкаф». A simple matter («выключи чайник через 10 минут») is one event. In code a file of `tg/_projects`. |
+| **event** | «событие», «шаг», «точка» | A point in a matter's life: its start, its end, a step between. «Отправить письмо» takes no time. |
+| **activity** | «действие», «занятие», «время на дело» | What inside an event takes time — an interval: matter «Бодибилдинг» → event «зал во вторник» → activity 17:30–19:30. |
+| **channel** | «канал», «руки», «уши», «голова» | What an activity occupies of the person (Wickens' Multiple Resource Theory): eyes, ears, hands, voice, attention, body, place. Two activities fit together when they share no busy channel (training + podcast — yes; training + a call — no). |
+| **Marey thread** | «нить Марея» | One line of the person's body through lanes of places in time; every move between places is labelled «travel · slack» — a deficit («−35 мин») is a conflict. Planned by the native element «Проактивность». |
+| **presence kind** | «якорь», «удержание», «авто», «совместимо», «удалённо» | How an activity needs the person: Anchor (be there) · Hold (be there, may wait in parallel) · Auto (runs without them) · Compatible (in parallel) · Remote (elsewhere, needs travel). |
