@@ -66,18 +66,18 @@
         "en": "Design artifact",
         "ru": "Артефакт дизайна"
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "parts": [
         {
           "id": "tool-artifact-markdown",
-          "version": "1.1.0"
+          "version": "1.2.0"
         }
       ],
       "scope": "any",
       "source": {
         "from": "core",
         "tool": "tool-artifact-design",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "bodyHash": "400a98078f758a68"
       },
       "what": {
@@ -124,14 +124,14 @@
         "en": "Markdown artifact",
         "ru": "Артефакт Markdown"
       },
-      "version": "1.1.0",
+      "version": "1.2.0",
       "parts": [],
       "scope": "any",
       "source": {
         "from": "core",
         "tool": "tool-artifact-markdown",
-        "version": "1.1.0",
-        "bodyHash": "f19fb9628fa83779"
+        "version": "1.2.0",
+        "bodyHash": "2c00028c75255092"
       },
       "what": {
         "en": "Draws the result of a case as a document: headings, paragraphs, lists with task boxes, quotes, tables, plain code listings, links and pictures of the element's own storage. The kit's first artifact kind — the page a file of the Mini App's Projects opens under «Артефакты».",
@@ -170,7 +170,7 @@
         "components/ui/typography",
         "lib/utils"
       ],
-      "bodyHash": "f19fb9628fa83779"
+      "bodyHash": "2c00028c75255092"
     },
     {
       "id": "tool-chat",

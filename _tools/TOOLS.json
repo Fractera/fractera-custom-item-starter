@@ -4,11 +4,11 @@
       "id": "artifact-design",
       "entry": "client/artifact-design.client.tsx",
       "dir": "_tools/artifact-design",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "parts": [
         {
           "id": "tool-artifact-markdown",
-          "version": "1.1.0"
+          "version": "1.2.0"
         }
       ],
       "scope": "any",
@@ -16,7 +16,7 @@
       "source": {
         "from": "core",
         "tool": "tool-artifact-design",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "bodyHash": "400a98078f758a68"
       },
       "needs": [
@@ -53,15 +53,15 @@
       "id": "artifact-markdown",
       "entry": "client/artifact-markdown.client.tsx",
       "dir": "_tools/artifact-markdown",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "parts": [],
       "scope": "any",
       "artifact": true,
       "source": {
         "from": "core",
         "tool": "tool-artifact-markdown",
-        "version": "1.1.0",
-        "bodyHash": "f19fb9628fa83779"
+        "version": "1.2.0",
+        "bodyHash": "2c00028c75255092"
       },
       "needs": [
         "browser"

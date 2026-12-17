@@ -44,13 +44,23 @@ function Picture({ src, alt, mediaUrl }: { src: unknown; alt?: string; mediaUrl?
 }
 
 /** The headings of an article: what they are is read from the same list as the contents, by the line they stand on; one the list does
- *  not name (written with a line under it) keeps its own level. */
+ *  not name (written with a line under it) keeps its own level. A section carries the same number its line of the contents shows (01, 02…)
+ *  whenever the contents are drawn — from two sections (Roma, 2026-12-17, Telegram 2066: «ровно такая же цифра должна быть у каждого
+ *  подзаголовка»); its parts stay without numbers, as in the contents. */
 function articleHeadings(heads: Heading[]): Components {
   const at = new Map(heads.map((h) => [h.line, h]))
+  const sections = heads.filter((h) => h.level === 2)
+  const numberOf = new Map(sections.length >= 2 ? sections.map((h, i) => [h.line, String(i + 1).padStart(2, "0")]) : [])
   const draw = (mark: string, own: 2 | 3): Components["h2"] => function ArticleHeading({ children, node }) {
     const head = at.get(node?.position?.start.line ?? 0)
     const Tag = (head?.level ?? own) === 2 ? H2 : H3
-    return <Tag className="mt-4 scroll-mt-24 first:mt-0" data-block={mark} id={head?.id}>{children}</Tag>
+    const n = head ? numberOf.get(head.line) : undefined
+    return (
+      <Tag className="mt-4 scroll-mt-24 first:mt-0" data-block={mark} id={head?.id}>
+        {n ? <span aria-hidden className="mr-3 font-mono text-muted-foreground" data-block="artifact-markdown-number">{n}</span> : null}
+        {children}
+      </Tag>
+    )
   }
   return { h1: draw("artifact-markdown-h1", 2), h2: draw("artifact-markdown-h2", 2), h3: draw("artifact-markdown-h3", 3) }
 }
