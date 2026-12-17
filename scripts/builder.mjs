@@ -4,9 +4,12 @@
 //   npm run builder -- status             what is built, since when, which step of how many; who waits and until when; the last check
 //   npm run builder -- stop [<file id>]   the person said «останови»: the run and its programs end; its talk, memory and branch stay
 //   npm run builder -- go <file id> [--force]   it goes on where it stopped; --force — the person's «строй всё равно» near the limit's end
+//   npm run builder -- told '<json>'      the core's word while no run of a build works (it starts this AS the element): the build waits, works
+//                                         again or could not start — its card says it (`projects -- build-told`)
 //   npm run builder -- merge              ONLY the builder itself, in its copy: the node checks the copy (the whole prebuild, a real build) and
 //                                         puts its commits into the main code — or prints the red lines, the next thing to fix
 // Lines start with ===BUILD…=== for the agent; the reasons are in words.
+import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildNow, mergeBuild, mergeWords, roleOf, startBuild, startWords, stopBuild, waitWords } from '../lib/matters/builder.mjs'
@@ -21,6 +24,11 @@ const say = (...l) => { for (const x of l) console.log(x) }
 const fail = (why, code = 1) => { say(`===BUILDER_FAIL=== ${why}`); process.exit(code) }
 const hhmm = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
+if (verb === 'told') {
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'projects.mjs'), 'build-told', rest[0] ?? ''], { cwd: ROOT, encoding: 'utf8', env: process.env, timeout: 50_000 })
+  say(String(r.stdout ?? '').split('\n').find((l) => l.startsWith('===BUILD_TOLD')) ?? `===BUILD_TOLD_NOT=== ${String(r.stderr || r.stdout || r.error?.message || '').trim().slice(-200)}`)
+  process.exit(0)
+}
 if (verb === 'merge') {
   // 🔒 The one who builds asks for the check of its own work; the talk and the matters never change the code
   if (roleOf(env) !== 'build') fail('only the builder merges, from its own copy — an order goes to it by `npm run projects -- build`')
@@ -66,4 +74,4 @@ if (verb === 'go') {
   say(`===BUILD_GOES=== «${node.title}» — ${startWords(r)}`)
   process.exit(0)
 }
-fail('npm run builder -- status | stop [<file id>] | go <file id> [--force] | merge', 2)
+fail('npm run builder -- status | stop [<file id>] | go <file id> [--force] | told \'<json>\' | merge', 2)

@@ -102,7 +102,8 @@ import { leaveOneCard } from '../lib/projects/one-card.mjs'
 import { armCheck, bornFile } from '../lib/projects/birth.mjs'
 import { choiceButtonOf, draftOf, proposeMatter, recentDrafts } from '../lib/projects/choices.mjs'
 import { coverStep } from '../lib/covers/step.mjs'
-import { lastCard } from '../lib/chat/store.mjs'
+import { lastCard, markCardBuild } from '../lib/chat/store.mjs'
+import { BUILD_COLORS, buildCardOf, labelOf } from '../lib/projects/build-card.mjs'
 import { feedCardOf } from '../lib/projects/feed-card.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
@@ -152,7 +153,7 @@ async function attachMedia(event, files) {
     console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
   }
 }
-const FLAGS = new Set(['--faq', '--faq-file', '--keywords', '--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg', '--gist', '--choice', '--recommend', '--whole', '--msg', '--pass'])
+const FLAGS = new Set(['--faq', '--faq-file', '--keywords', '--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg', '--gist', '--choice', '--recommend', '--whole', '--msg', '--pass', '--shot'])
 const has = (name) => rest.includes(`--${name}`)
 const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
@@ -215,9 +216,57 @@ async function matterCard(id, { text, gist, run, picture }) {
   const levels = [titleIn(section?.title), titleIn(group?.title), item ? titleIn(item.title) : i, ...folders].filter(Boolean)
   const { caption, buttons } = feedCardOf({ lang: LANG, section: section?.slug ?? '', levels, created: Number(node.created_at), steps: (await listEvents(sql, id)).length,
     model: run.model ?? null, effort: run.effort ?? null, gist, answer: text, chatHref: href(node.project, node.id), artifacts: await listArtifacts(sql, id) })
-  const photo = await renderSnippet({ title: node.title, description: '', picture: picture === undefined ? await coverPicture(id) : picture, root: ROOT })
+  const photo = await renderSnippet({ title: node.title, description: '', picture: picture === undefined ? await coverPicture(id) : picture, root: ROOT, label: labelOf('matter', LANG) })
   return { photo, caption, buttons }
 }
+/**
+ * 983-7 (Roma 2004–2006: «сделай кнопку» → «передал строителю», the progress comes as a card): the card of a build — the matter card's path
+ * and photo, its own lines (`lib/projects/build-card.mjs`). `build` — its state kept on the card's message: { state, startedAt, order, waits?,
+ * failed?, endedAt?, gist? }; the steps are the file's own. `shot` — the builder's 390-px picture of the changed place, the end card's photo.
+ */
+async function buildCard(id, build, shot = null) {
+  const node = await getNode(sql, id)
+  const [g, i] = String(node.project).split('/')
+  const section = SECTIONS.find((s) => (s.groups ?? []).some((x) => x.slug === g)) ?? null
+  const group = section?.groups.find((x) => x.slug === g) ?? null
+  const item = section ? itemsOf(section.slug, g).find((x) => x.slug === i) : null
+  const folders = (await pathOf(sql, id)).slice(0, -1).map((p) => p.title)
+  const levels = [titleIn(section?.title), titleIn(group?.title), item ? titleIn(item.title) : i, ...folders].filter(Boolean)
+  const steps = (await listEvents(sql, id)).filter((e) => e.status)
+  const now = steps.find((e) => e.status === 'active') ?? steps.find((e) => e.status === 'planned')
+  const { caption, buttons } = buildCardOf({ lang: LANG, zone: Intl.DateTimeFormat().resolvedOptions().timeZone, now: Date.now(), section: section?.slug ?? '', levels, ...build,
+    steps: { done: steps.filter((e) => e.status === 'done').length, all: steps.length, now: now?.text ?? null }, model: 'opus', effort: 'max', chatHref: href(node.project, node.id) })
+  const photo = shot ?? await renderSnippet({ title: node.title, description: '', picture: await coverPicture(id), root: ROOT, label: labelOf('build', LANG), colors: BUILD_COLORS })
+  return { photo, caption, buttons }
+}
+/** The build's card that stands in the person's chat: { id, tg, build } or null. */
+async function standingBuild(id) {
+  const c = await lastCard(sql, id).catch(() => null)
+  return c?.metadata?.build && c.metadata.tg ? { id: c.id, tg: c.metadata.tg, build: c.metadata.build } : null
+}
+/** The order's card: sent, kept as the file's one card. → a few words for the command's line */
+async function sendBuildCard(id, chat, build) {
+  if (!chat) return ' · no Telegram chat named: no card'
+  const card = await buildCard(id, build)
+  const c = await sendCard(env, { chat, ...card })
+  if (!c.ok) return ` · the card was not sent (${clip(c.detail, 100)})`
+  const k = await keepReply(sql, { files: [id], chat, messageId: c.messageId, text: build.order, run: { model: 'opus', effort: 'max', build }, card: true })
+  const one = k.error ? null : await leaveOneCard(sql, env, { file: id, chat, keep: c.messageId, lang: LANG }).catch(() => null)
+  // its cover is drawn like a matter's (Roma 1322: «в момент создания дела»); the drawing edits this card when it is ready
+  const drawing = await coverAsk(id)
+  return ` · its card is in the chat${one && one.deleted + one.folded ? `, ${one.deleted + one.folded} earlier card(s) of it gone` : ''}${drawing} — the card is your answer of the turn: send nothing after it`
+}
+/** The standing card in a new state, edited in place — no new message, no sound. → whether it changed */
+async function editBuildCard(id, change) {
+  const s = await standingBuild(id)
+  if (!s || s.build.state === 'done') return false
+  const build = { ...s.build, ...change }
+  for (const k of Object.keys(change)) if (change[k] === undefined) delete build[k]
+  const r = await editCard(env, { chat: s.tg.chat, messageId: s.tg.msg, ...(await buildCard(id, build)) })
+  if (r.ok) await markCardBuild(sql, s.id, build)
+  return r.ok
+}
+
 /** 971-4: the matter's drawn cover from the storage, or null — no cover yet, no storage, or it did not answer (the card keeps its words). */
 async function coverPicture(id) {
   const media = (await matterCover(sql, id).catch(() => null))?.media
@@ -350,6 +399,24 @@ if (cmd === 'reply') {
   // 971-2 (Roma 1348–1391): an answer about ONE matter is its card — one photo message of the eight parts; the full answer is kept in
   // the matter's talk, where «💬 В Проекты» leads. A card Telegram refused → the same answer as a message below: it is never lost.
   let note = ''
+  // 983-7: the builder's answer ends its build — a NEW card, the phone rings once: ✅ with its picture of the changed place, or ❌ and why
+  const building = !other && files.length === 1 ? await standingBuild(files[0]) : null
+  if (building) {
+    let shot = null
+    if (one('shot')) {
+      const sharp = (await import('node:module')).createRequire(import.meta.url)('sharp')
+      try { shot = await sharp(readFileSync(one('shot'))).resize({ width: 960, height: 1280, fit: 'cover', position: 'top' }).png().toBuffer() } catch (e) { fail(`--shot «${clip(one('shot'), 80)}»: ${clip(e?.message ?? e, 120)}`, 2) }
+    }
+    const end = { ...building.build, state: rest.includes('--failed') ? 'failed' : 'done', endedAt: Date.now(), gist: gist ?? null, ...(rest.includes('--failed') ? { failed: gist ?? text } : {}) }
+    const card = await buildCard(files[0], end, shot)
+    const c = await sendCard(env, { chat, ...card })
+    if (c.ok) {
+      const k = await keepReply(sql, { files, chat, messageId: c.messageId, text, run: { ...run, build: end }, gist, card: true })
+      await leaveOneCard(sql, env, { file: files[0], chat, keep: c.messageId, lang: LANG }).catch(() => null)
+      console.log(`===PROJECTS_REPLY=== the build's end card (${end.state}${shot ? ', with its picture' : ''}) · ${c.detail}${k.chat ? ` · chat ${k.chat}` : ''} — this message is your answer of the turn: send nothing after it`)
+      process.exit(0)
+    }
+  }
   if (!other && files.length === 1) {
     const card = await matterCard(files[0], { text, gist, run })
     const c = await sendCard(env, { chat, ...card })
@@ -373,6 +440,20 @@ if (cmd === 'reply') {
   process.exit(0)
 }
 
+// 983-8: the core's word about a build while none of it runs — its card says it waits, works again or could not start (`npm run builder -- told`)
+if (cmd === 'build-told') {
+  let t = {}
+  try { t = JSON.parse(plain[0] ?? '') } catch { fail('build-told \'{"chat":"<file id>","what":"waits|started|failed","why":"…","until":<ms>}\'', 2) }
+  const why = { 'no-port': 'нет свободного порта для просмотра страницы', 'no-builder': 'у элемента ещё нет строителя', npm: 'не поставились зависимости', 'npm-ci': 'не поставились зависимости', worktree: 'не сделалась копия кода', 'main-busy': 'в главной папке идёт чужое слияние', memory: 'не хватает памяти' }
+  const change = t.what === 'waits' ? { state: 'waits', waits: { why: t.why, until: t.until ?? null } }
+    : t.what === 'started' ? { state: 'building', waits: undefined }
+      : t.what === 'failed' ? { state: 'failed', failed: `Не вышло начать: ${why[t.why] ?? t.why ?? 'причина неизвестна'}. Скажи «продолжай» — попробую снова.` } : null
+  if (!change || !isId(String(t.chat ?? ''))) fail('what is waits, started or failed; chat is the file of the build', 2)
+  const moved = await editBuildCard(t.chat, change).catch((e) => fail(clip(e?.message ?? e, 160)))
+  console.log(moved ? `===BUILD_TOLD=== ${t.chat} · ${t.what}` : `===BUILD_TOLD_NOT=== ${t.chat}: no card of it stands`)
+  process.exit(0)
+}
+
 // 970-3: the router's hand-over of a part of a main-feed phrase to its existing matter (lib/matters/hand.mjs)
 if (cmd === 'hand') {
   const [file, ...words] = plain
@@ -388,7 +469,10 @@ if (cmd === 'hand') {
   const r = await handWords(sql, { file: node.id, title: node.title, part, kind, whole: one('whole'), tg, msg: Number.isSafeInteger(msg) ? msg : null, pass: one('pass'), force: rest.includes('--force') }, { env })
   if (!r.ok) fail(r.reason, 2)
   if (r.run.builder) {
-    console.log(`===PROJECTS_BUILD=== «${clip(node.title, 80)}» (${node.id}) · ${startWords(r.run).replace('<file id>', node.id)} — it answers the person itself when the work is in the main code; you say one line and go on talking`)
+    // 983-7: a new order of this file gets its card; more words of a build that runs are heard by it — its card moves by itself
+    const fresh = r.run.ok && !r.run.heard && !(await standingBuild(node.id))
+    const card = fresh ? await sendBuildCard(node.id, tg, { state: r.run.waits ? 'waits' : 'building', startedAt: Date.now(), order: part, ...(r.run.waits ? { waits: r.run.waits } : {}) }) : ''
+    console.log(`===PROJECTS_BUILD=== «${clip(node.title, 80)}» (${node.id}) · ${r.run.heard ? 'its builder hears the words in the run that works' : startWords(r.run).replace('<file id>', node.id)}${card} — it answers the person itself when the work is in the main code`)
     process.exit(r.run.ok ? 0 : 1)
   }
   const who = r.route.by === 'person' ? 'the person\'s own choice in it' : r.route.kind === 'build' ? 'a build: Opus max always' : `the router, kind ${r.route.kind}`
@@ -437,8 +521,10 @@ if (cmd === 'cover') {
   let shown = 'no card of this matter in Telegram yet — its next card shows it'
   if (last?.metadata?.tg) {
     const text = last.parts.filter((p) => p.type === 'text').map((p) => p.text).join('\n')
-    const card = await matterCard(id, { text, gist: last.metadata.gist ?? null, run: { model: last.metadata.model ?? null, effort: last.metadata.effort ?? null }, picture: kept.png })
-    const e = await editCard(env, { chat: String(last.metadata.tg.chat), messageId: last.metadata.tg.msg, ...card })
+    // 983-7: a build's card stays a build's card — its state and lines, the new cover in its picture (the end card shows the builder's shot)
+    const build = last.metadata.build
+    const card = build ? (build.state === 'done' ? null : await buildCard(id, build)) : await matterCard(id, { text, gist: last.metadata.gist ?? null, run: { model: last.metadata.model ?? null, effort: last.metadata.effort ?? null }, picture: kept.png })
+    const e = card ? await editCard(env, { chat: String(last.metadata.tg.chat), messageId: last.metadata.tg.msg, ...card }) : { ok: false, detail: 'the end of a build shows its own picture' }
     shown = e.ok ? `its card ${last.metadata.tg.msg} shows it` : `its card was not edited (${clip(e.detail, 120)})`
   }
   // 972-7: a PUBLIC artifact of this matter shows the same picture under its link — its page is drawn anew with the picture's new address
@@ -669,7 +755,9 @@ try {
     const { handWords } = await import('../lib/matters/hand.mjs')
     const h = await handWords(sql, { file: r.id, title: plain[1], part: words, kind: 'build', whole: one('whole'), tg: one('chat'), msg: Number.isSafeInteger(msg) ? msg : null, pass: one('pass'), force: rest.includes('--force') }, { env })
     const run = h.ok ? h.run : { ok: false, reason: h.reason }
-    console.log(`===PROJECTS_BUILD=== «${clip(plain[1], 80)}» (${r.id}) · ${await at(r.id)} · ${startWords(run).replace('<file id>', r.id)}${run.ok && run.builder ? ' — it answers the person itself when the work is in the main code; you say one line and go on talking' : ''}`)
+    // 983-7: the order's card IS the answer «передал строителю» — one message from the order to the end
+    const card = run.ok && run.builder ? await sendBuildCard(r.id, one('chat'), { state: run.waits ? 'waits' : 'building', startedAt: Date.now(), order: words, ...(run.waits ? { waits: run.waits } : {}) }) : ''
+    console.log(`===PROJECTS_BUILD=== «${clip(plain[1], 80)}» (${r.id}) · ${await at(r.id)} · ${startWords(run).replace('<file id>', r.id)}${card}${run.ok && run.builder ? ' — it answers the person itself when the work is in the main code' : ''}`)
     if (!run.ok) process.exitCode = 1
   } else if (cmd === 'item') {
     const g = String(plain[0] ?? '')
@@ -795,7 +883,9 @@ try {
     const plan = status === 'done' ? readSchedule(CAL) : null
     const off = plan ? switchOff(plan, { thread: r.thread, step: r.id }) : []
     if (off.length) saveSchedule(CAL, plan)
-    console.log(`===PROJECTS_STEP=== ${r.id} → ${r.status} · file ${r.thread}${off.length ? ` · calendar entry ${off.join(', ')} off` : ''}`)
+    // 983-7: a build's card follows its steps — the same message, no sound
+    const moved = await editBuildCard(r.thread, {}).catch(() => false)
+    console.log(`===PROJECTS_STEP=== ${r.id} → ${r.status} · file ${r.thread}${off.length ? ` · calendar entry ${off.join(', ')} off` : ''}${moved ? ' · its build card moved' : ''}`)
   } else if (cmd === 'state') {
     const [id, state, ...why] = plain
     const r = await setState(sql, id, state, why.join(' '))

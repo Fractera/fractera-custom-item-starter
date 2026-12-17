@@ -11,11 +11,14 @@
 // him broken because it was proven by its classes in the build, not seen.
 import { spawnSync } from 'node:child_process'
 import { accessSync, constants, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const NODE = resolve(ROOT, '..', '..', '..') // an element lives at <node>/WEB4-ITEMS/<kind>/<id>
+// 983-4: the builder's copy of the code stands inside its element (`<element>/.builder`): the node is one folder further, and the pages it
+// looks at are the copy's own server — never the live one, which still shows the old code
+const COPY = basename(ROOT) === '.builder'
+const NODE = resolve(ROOT, ...(COPY ? ['..'] : []), '..', '..', '..') // an element lives at <node>/WEB4-ITEMS/<kind>/<id>
 const file = join(NODE, 'scripts', 'eyes.mjs')
 const args = process.argv.slice(2)
 
@@ -92,7 +95,7 @@ if (!core || !key) fail('the core is unknown here (NODE_DOMAIN_FILE → logs/run
 
 let r
 try {
-  r = await fetch(`${core}/api/node/eyes`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-node-key': key }, body: JSON.stringify({ from: id, path, args }), signal: AbortSignal.timeout(180_000) })
+  r = await fetch(`${core}/api/node/eyes`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-node-key': key }, body: JSON.stringify({ from: id, path, args, ...(COPY || env.ELEMENT_COPY === '1' ? { copy: true } : {}) }), signal: AbortSignal.timeout(180_000) })
 } catch (e) { fail(`the core did not answer (${String(e?.message ?? e).split('\n')[0]}) — try again in a minute`) }
 if (r.status === 404) fail(`this node's core has no eyes door yet (${existsSync(file) ? 'its scripts are behind the wall' : 'no scripts/eyes.mjs'}): the architect updates the node to Fractera 1.3.42 or later`)
 const b = await r.json().catch(() => ({}))
