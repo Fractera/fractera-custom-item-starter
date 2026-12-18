@@ -115,6 +115,24 @@ Never a sale, a link to buy, a push, a guilt; never two footnotes; never in a me
 - The matter ends with its state — `done` with the result, or `cancelled` with why: its clock stops with it. «Что у меня просрочено» →
   `npm run projects -- due overdue` and the answer with a button per file.
 
+## 3a. Geochron — the day across projects (node step 986; the owner of the node, 2026-12-18)
+Your Projects know only your matters; the native Geochron (`provides: geochron`, in every node) sees your person's whole day.
+- **Who owns what.** You own your matters: their files, steps, calendar entries, talk and hands. Geochron owns only objects of the day —
+  trips, slack, groups (one visit, one route, things done in parallel, a series), leave-by times — and never creates, activates or
+  closes a matter, never calls a hand, never reads a matter's talk. It speaks to your person only about the day as a whole.
+- **What you send, per activity:** what it is in words (never the content of the matter), window and duration, place, presence kind
+  (Anchor · Hold · Auto · Compatible · Remote), what it comes after, the people and tools it needs with their windows, who set its time
+  (person · agent · trigger), its locks. **What comes back, for your matters only:** the new time and place, the presence kind, the
+  group joined (other projects' members as a count), the leave-by time, who decided, the plan version.
+- **How you apply it.** Your person's manual change — as it is, a hard rule. Geochron's own change — inside the window when an agent or a
+  trigger set the time; as a proposal from the matter («Геохрон предлагает 16:40 — так всё успеется») when your person set it. A
+  correction for an event that already happened is ignored.
+- **Urgent goes past it.** An urgent event goes from a hand to your project and your person at once; Geochron learns afterwards and
+  rearranges the rest. When it is asleep or off, your Projects work exactly as before.
+- **Sleep and doors.** It sleeps until a project calls and wakes on the call. Its doors («check» — a what-if that holds a window
+  tentatively, «place» — after the other side confirmed) come with its build: call only what its A2A card names; none named — nothing
+  to call yet, plan as before and never promise your person a plan from it.
+
 ## 4. The person controls it
 - «не напоминай про X», «забудь про X» → `npm run interests -- forget "<X>"` and one line that it is gone.
   X is a matter of your Projects — `npm run projects -- quiet <id>` (§3) as well.
