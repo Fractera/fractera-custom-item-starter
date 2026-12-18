@@ -7,7 +7,8 @@ import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import type { TgIntroUi } from "./tg-intro.i18n"
 
-const KEY = "tg-intro-read"
+// 987-0: a new text (Roma 2589) is shown once more to everyone who closed the old one
+const KEY = "tg-intro-read-2"
 
 /** The text itself — the home card and the screen «Как начать» share it. */
 export function TgIntroText({ ui }: { ui: TgIntroUi }) {
@@ -15,7 +16,6 @@ export function TgIntroText({ ui }: { ui: TgIntroUi }) {
     <div className="flex flex-col gap-2 text-[length:var(--fs-body)] leading-normal" data-block="tg-intro-text">
       <p data-block="tgi01">{ui.start}</p>
       <p data-block="tgi02" className="text-muted-foreground">{ui.build}</p>
-      <p data-block="tgi04" className="text-muted-foreground">{ui.kinds}</p>
       <p data-block="tgi03" className="font-medium">{ui.wish}</p>
     </div>
   )

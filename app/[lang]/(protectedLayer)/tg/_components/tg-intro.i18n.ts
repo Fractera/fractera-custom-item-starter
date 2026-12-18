@@ -1,22 +1,23 @@
 // Words of «Как начать» — the first text of this element's Mini App (node step 840-4; the owner's words, Telegram 954, polished and agreed,
-// 955/956; `kinds` — the owner, Telegram 973: «два типа строительства … нативные … маркетплейс Fractera», in the present tense). `en` base, `ru` translation; the screen picks one language and passes it as a prop — the island imports only the type.
-export type TgIntroUi = { title: string; start: string; build: string; kinds: string; wish: string; read: string }
+// 955/956). 987-0 (Roma, Telegram 2589: «текст приветственного сообщения безвозвратно устарел. Лучше там написать о том как пользователь
+// должен в свободной форме общаться в чате и не задумываться о том какое выбрать проект или дело агент сам распределит дела в
+// соответствующие проекты и создаст необходимые артефакты. Будьте естественны»): free talk replaced the two kinds of building.
+// `en` base, `ru` translation; the screen picks one language and passes it as a prop — the island imports only the type.
+export type TgIntroUi = { title: string; start: string; build: string; wish: string; read: string }
 
 const en: TgIntroUi = {
   title: "How to start",
-  start: "To start, open «Projects» and choose a fitting topic, or create a new one. Press «Go to the chat» and tell the agent what you want to build.",
-  build: "In Fractera you first build a technical solution together with the agent — that is building. Then you use it — that is the working process.",
-  kinds: "Fractera builds two kinds of things. Your own element — you are here. And a shared solution, a native element: other elements use it, and you can sell it to other people through the Fractera marketplace.",
-  wish: "Now create something delightful ✨",
+  start: "Write to the chat freely, as to a living assistant: in your own words and in any order.",
+  build: "Do not think about which project or matter it belongs to. The agent sorts the matters into their projects and prepares the artifacts they need.",
+  wish: "Just be natural ✨",
   read: "Read",
 }
 
 const ru: TgIntroUi = {
   title: "Как начать",
-  start: "Чтобы начать, откройте «Проекты» и выберите подходящую тему или создайте новую. Нажмите «Перейти в чат» и расскажите агенту, что хотите построить.",
-  build: "В Fractera вы сначала вместе с агентом строите техническое решение — это строительство. Потом пользуетесь им — это рабочий процесс.",
-  kinds: "В Fractera строят двумя способами. Свой элемент — вы сейчас здесь. И общее решение — нативный элемент: им пользуются другие элементы, и его можно продать другим людям через маркетплейс Fractera.",
-  wish: "А теперь создайте что-нибудь восхитительное ✨",
+  start: "Пишите в чат свободно, как живому помощнику: своими словами и в любом порядке.",
+  build: "Не думайте, в какой проект или дело это положить. Агент сам разложит дела по проектам и соберёт к ним нужные артефакты.",
+  wish: "Будьте естественны ✨",
   read: "Прочитано",
 }
 
