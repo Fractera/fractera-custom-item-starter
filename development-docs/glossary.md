@@ -72,7 +72,7 @@ The person speaks by voice and in their own language: their word goes in the sec
 
 | Term | The person may say | What it means |
 |---|---|---|
-| **project** | «проект», «раздел», «пункт карты» | An item of the Projects map in an element's Mini App (Дом, Машина, Instagram) — where its person's matters live. Not the node's «part of the project» (an element's birth answer). |
+| **project** | «проект», «раздел», «пункт карты» | An item of the Projects map in an element's Mini App («Дом», «Машина», Instagram) — where its person's matters live. Not the node's «part of the project» (an element's birth answer). |
 | **matter** | «дело», «задача», «файл» | One goal with an end inside a project: «заказать буклеты», «отремонтировать шкаф». A simple matter («выключи чайник через 10 минут») is one event. In code a file of `tg/_projects`. |
 | **event** | «событие», «шаг», «точка» | A point in a matter's life: its start, its end, a step between. «Отправить письмо» takes no time. |
 | **activity** | «действие», «занятие», «время на дело» | What inside an event takes time — an interval: matter «Бодибилдинг» → event «зал во вторник» → activity 17:30–19:30. |
