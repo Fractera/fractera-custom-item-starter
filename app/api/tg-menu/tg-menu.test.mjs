@@ -9,9 +9,10 @@ const menu = JSON.parse(readFileSync(new URL('../../[lang]/(protectedLayer)/tg/_
 const real = await handle({ lang: 'ru' }, menu)
 check('the real menu: one mode «work», the base /tg (821: the A2A screens wait for the network)', real.status === 200 && real.body.base === '/tg' && real.body.modes.map((m) => m.id).join() === 'work', real)
 const items = real.body.modes[0].groups.flatMap((g) => g.items)
-// 910-7: the folding group «Ваш сайт • Приложение» (Открыть сайт, Строительство) after Главная; 917: Geo after Cron
-check('951 (Roma 608): Главная, Ваш сайт • Приложение, Проекты, Cron, Geo, Telegram-боты, Пользователи, Настройки, Как начать — in this order, no «Элемент»', items.map((i) => i.slug).join() === ',build,projects,cron,geo,bots,users,settings,start', items.map((i) => i.slug))
-check('848: every item says what it is for — stats, build, chat, schedule, schedule, control, nav, control, help', items.map((i) => i.kind).join() === 'stats,build,chat,schedule,schedule,control,nav,control,help', items.map((i) => i.kind))
+// 910-7: the folding group «Ваш сайт • Приложение» (Открыть сайт, Строительство) after Главная; 917: Geo after Cron;
+// 987-0 (Roma, Telegram 2580): the group «Сегодня» — План, Дела, Геохрон — right after Главная
+check('951 (Roma 608), 987-0 (2580): Главная, План, Дела, Геохрон, Ваш сайт • Приложение, Проекты, Cron, Geo, Telegram-боты, Пользователи, Настройки, Как начать — in this order, no «Элемент»', items.map((i) => i.slug).join() === ',plan,deeds,geochron,build,projects,cron,geo,bots,users,settings,start', items.map((i) => i.slug))
+check('848: every item says what it is for — stats, schedule ×3 (987-0), build, chat, schedule, schedule, control, nav, control, help', items.map((i) => i.kind).join() === 'stats,schedule,schedule,schedule,build,chat,schedule,schedule,control,nav,control,help', items.map((i) => i.kind))
 // 950-4: an item's `rows` reach the core as they are (the core reads slug, title and children; the screens it opens are the item's)
 check('950-4, 951: «Ваш сайт • Приложение» lists its screens in rows, «Настройки» lists «Ключи» and the three kinds of apps', items.find((i) => i.slug === 'build')?.rows?.join() === 'quiz,study,domain,github,deploy' && items.find((i) => i.slug === 'settings')?.rows?.join() === 'keys,apps-telegram,apps-android,apps-ios', items.map((i) => [i.slug, i.rows]))
 const projects = items.find((i) => i.slug === 'projects')

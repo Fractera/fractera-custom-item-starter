@@ -1,0 +1,10 @@
+{
+  "title": "План",
+  "description": "План — скоро появится.",
+  "body": [
+    {
+      "kind": "widget-static-tg-plan",
+      "bid": "p7lan"
+    }
+  ]
+}

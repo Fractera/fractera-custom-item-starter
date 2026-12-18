@@ -1202,6 +1202,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-bots/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-cron/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/index.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/today.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-settings/index.tsx"
       ]
     },
@@ -1800,6 +1801,7 @@
         ]
       },
       "usedBy": [
+        "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-today/index.tsx",
         "app/[lang]/(publicLayer)/artifacts/page.tsx"
       ]
     },

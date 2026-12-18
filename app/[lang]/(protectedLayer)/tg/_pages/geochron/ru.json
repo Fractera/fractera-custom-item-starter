@@ -1,0 +1,10 @@
+{
+  "title": "Геохрон",
+  "description": "Геохрон — скоро появится.",
+  "body": [
+    {
+      "kind": "widget-static-tg-geochron",
+      "bid": "g3chr"
+    }
+  ]
+}

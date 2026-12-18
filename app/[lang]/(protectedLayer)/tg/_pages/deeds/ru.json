@@ -1,0 +1,10 @@
+{
+  "title": "Дела",
+  "description": "Дела — скоро появится.",
+  "body": [
+    {
+      "kind": "widget-static-tg-deeds",
+      "bid": "d3eds"
+    }
+  ]
+}

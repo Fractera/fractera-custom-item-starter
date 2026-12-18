@@ -4,6 +4,8 @@
 // 951 (Roma, Telegram 580–608, the mocks approved in 608): the home is the drawer 1:1 — «Ваш сайт • Приложение» (one row → the site's
 // screen of two cards), «Проекты», Cron, Geo, «Telegram-боты», «Пользователи», «Настройки»; a kind of apps stands here only once it has
 // an app (`lib/tg-apps.mjs`), until then in «Настройки». «Элемент» and the node's native elements are gone from an element's remote.
+// 987-0 (Roma, Telegram 2508, 2527, 2580; the mock approved 2538): «Сегодня» opens the home — «План», «Дела», «Геохрон» — right above
+// today's notices; the same three items stand in the drawer, first after «Главная».
 
 import { elementName } from "../../../_libs/element-name"
 import { TgHomeAgent } from "../../../_components/tg-home-agent.client"
@@ -25,6 +27,7 @@ import { calendarFacts, elementFacts, settingsFilled } from "../../../_libs/elem
 import { projectsSummary } from "../../../_libs/projects"
 import { fill, plural } from "../../../_libs/words"
 import { homeUi } from "./ui.i18n"
+import { TgToday } from "./today"
 
 /** 951: the tile of a kind of apps — the same on home, in the drawer and in «Настройки». */
 const KIND_ICON: Record<string, string> = { telegram: "send", android: "smartphone", ios: "apple" }
@@ -44,6 +47,15 @@ export function Widget({ lang }: { lang: string }) {
         {/* 944-4 (core step 944, Roma 204): while the agent's Claude account stands, the home is ONE screen — why, when, one way out */}
         <TgStopGate lang={lang} ui={tgClaudeStopUi(lang)}>
         <TgSearch lang={lang} ui={ui.search} />
+        <TgToday
+          base={base}
+          tiles={[
+            { slug: "plan", icon: "calendar-clock", tone: "indigo", title: ui.plan, hint: ui.planHint },
+            { slug: "deeds", icon: "list-checks", tone: "orange", title: ui.deeds, hint: ui.deedsHint },
+            { slug: "geochron", icon: "compass", tone: "teal", title: ui.geochron, hint: ui.geochronHint, quiet: true },
+          ]}
+          title={ui.today}
+        />
         <TgHomeAgent dialogUi={appDialogUi(lang)} lang={lang} ui={tgAgentUi(lang)} waitUi={tgWaitUi(lang)} />
         <TgIntro ui={tgIntroUi(lang)} />
         <TgGroup>

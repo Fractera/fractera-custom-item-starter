@@ -10,6 +10,8 @@ export type HomeUi = {
   /** 951: «Ваш сайт • Приложение» — one row; «Telegram-боты»; «Пользователи»; a kind of apps once it has one */
   site: string; siteHint: string; bots: string; users: string; usersHint: string; kinds: Record<string, string>; kindHint: Plural
   settings: string; settingsHint: string
+  /** 987-0 (Roma, Telegram 2580): the three tiles of «Сегодня» (its title is `today`) */
+  plan: string; planHint: string; deeds: string; deedsHint: string; geochron: string; geochronHint: string
   /** 918: «Geo» — the reminders by place */
   geo: string; geoHint: TgGeoHintUi
 }
@@ -25,6 +27,7 @@ const en: HomeUi = {
   site: "Your site • App", siteHint: "the site and its building", bots: "Telegram bots", users: "Users", usersHint: "accounts and roles",
   kinds: { telegram: "Telegram apps", android: "Android apps", ios: "iOS apps" }, kindHint: { one: "{n} app", other: "{n} apps" },
   settings: "Settings", settingsHint: "{n} of 6 filled",
+  plan: "Plan", planHint: "the day by hours", deeds: "Matters", deedsHint: "what goes on now", geochron: "Geochron", geochronHint: "soon",
   geo: "Geo", geoHint: { idle: "reminders by place", none: "no reminders by place yet", count: { one: "{n} reminder", other: "{n} reminders" }, nearest: "the nearest {d} away" },
 }
 
@@ -42,6 +45,7 @@ const ru: HomeUi = {
   kinds: { telegram: "Telegram-приложения", android: "Android-приложения", ios: "iOS-приложения" },
   kindHint: { one: "{n} приложение", few: "{n} приложения", many: "{n} приложений", other: "{n} приложения" },
   settings: "Настройки", settingsHint: "заполнено {n} из 6",
+  plan: "План", planHint: "день по часам", deeds: "Дела", deedsHint: "что идёт сейчас", geochron: "Геохрон", geochronHint: "скоро",
   geo: "Geo", geoHint: { idle: "напоминания по месту", none: "напоминаний по месту пока нет", count: { one: "{n} напоминание", few: "{n} напоминания", many: "{n} напоминаний", other: "{n} напоминания" }, nearest: "ближайшее в {d}" },
 }
 

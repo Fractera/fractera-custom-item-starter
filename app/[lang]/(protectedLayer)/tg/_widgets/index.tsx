@@ -15,6 +15,7 @@ import { Widget as Apps } from './static/widget-static-tg-apps'
 import { Widget as Home } from './static/widget-static-tg-home'
 import { Widget as Settings } from './static/widget-static-tg-settings'
 import { Widget as Start } from './static/widget-static-tg-start'
+import { Widget as Today } from './static/widget-static-tg-today'
 
 // ВИДЖЕТЫ ВЕТКИ «tg» — Mini App элемента в Telegram (шаг узла 821). Страница ветки называет виджет в своей последовательности `body`;
 // ищется он только здесь. Удалили ветку — список ушёл вместе с ней.
@@ -42,6 +43,10 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
   'widget-static-tg-apps-telegram': (lang) => <Apps kind="telegram" lang={lang} />,
   'widget-static-tg-apps-android': (lang) => <Apps kind="android" lang={lang} />,
   'widget-static-tg-apps-ios': (lang) => <Apps kind="ios" lang={lang} />,
+  // 987-0 (Roma, Telegram 2580): «Сегодня» of the home — «План», «Дела», «Геохрон»; each screen says «Скоро появится» until it is built.
+  'widget-static-tg-plan': (lang) => <Today lang={lang} which="plan" />,
+  'widget-static-tg-deeds': (lang) => <Today lang={lang} which="deeds" />,
+  'widget-static-tg-geochron': (lang) => <Today lang={lang} which="geochron" />,
   // 821: «Настройки» — инструкция, владелец, проект, навыки, подписки, MCP.
   'widget-static-tg-settings': (lang) => <Settings lang={lang} />,
   // 840-4: «Как начать» — the first text of the Mini App, always reachable from the drawer.
