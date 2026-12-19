@@ -36,6 +36,12 @@
 //                          the file's check (tomorrow 10:00) — a file that is not closed always holds a time (914); a quiet one stays quiet
 //   npm run projects -- event <id> <kind> "<words>" --status planned --at "YYYY-MM-DD HH:MM" [--work] [--say "<words>"] [--parent <id>]
 //                          912-5: a step on its own clock — at its minute the reminder, the step «в процессе»
+//   npm run projects -- check <id> --at "YYYY-MM-DD HH:MM"
+//                          989-14: the morning review moves a moving matter's CHECK on — the code's own check at that minute, nothing
+//                          to the person now; refused while the matter holds a time of its own ahead (the person's time is never replaced)
+//   npm run projects -- ask "<one short question>" --file <id> [--file <id>]…
+//                          989-14: the morning review's ONE question — one card through the core: a row per matter «✅ Выполнено ·
+//                          💬 <title>», a tap closes that matter (no model); an older core — the own bot with a button per matter
 //   npm run projects -- due overdue|yesterday|today|tomorrow|YYYY-MM-DD [--in <group>/<item>]
 //                          912-5 (Roma 3630): the person's tasks by the calendar, no model — answer them with `reply --open`
 //   npm run projects -- summary <id> "<two sentences>"
@@ -91,15 +97,16 @@ import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path
 import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
 import { catalogOf, elementDirOf, entryOf, parseAt, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
-import { CHECK_TIME, agenda, bindExisting, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
+import { CHECK_TIME, MINUTE_FILES_MAX, agenda, bindExisting, coreDelivered, isCheck, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
 import { addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
-import { BUTTONS_MAX, editCard, keepReply, linkLang, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
+import { BUTTONS_MAX, botOf, editCard, keepReply, linkLang, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { keepCover, matterCover } from '../lib/projects/covers.mjs'
 import { leaveOneCard } from '../lib/projects/one-card.mjs'
 import { armCheck, bornFile } from '../lib/projects/birth.mjs'
+import { askCore, filesForAsk, selfId } from '../lib/projects/ask.mjs'
 import { choiceButtonOf, draftOf, proposeMatter, recentDrafts } from '../lib/projects/choices.mjs'
 import { coverStep } from '../lib/covers/step.mjs'
 import { lastCard, markCardBuild } from '../lib/chat/store.mjs'
@@ -903,6 +910,36 @@ try {
       if (!own || own.enabled === false || timeLost(readSchedule(CAL), file)) back = ` · its check is on the clock again: ${whenOf(await armNow(file))} — ${CHECK_SAY}`
     }
     console.log(`===PROJECTS_STATE=== ${r.id} → ${r.state}${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''}${places.length ? ` · place plan off: ${places.join(', ')}` : ''}${back}`)
+  } else if (cmd === 'check') {
+    // 989-14 (Roma 3016: «при необходимости поставить задачу на будущее на несколько дней вперёд чтобы потом напомнить»)
+    const [id] = plain
+    const when = atOf()
+    if (!isId(id) || !when) fail('check <file id> --at "YYYY-MM-DD HH:MM" — the minute of its next check', 2)
+    const file = await getNode(sql, id)
+    if (!file || file.kind !== 'file' || file.state === 'done' || file.state === 'cancelled' || isQuiet(file)) fail(`check: «${clip(id, 40)}» is not an open matter`, 2)
+    const own = entryOf(readSchedule(CAL), file.next_entry)
+    if (own && !isCheck(own) && own.enabled !== false && !timeLost(readSchedule(CAL), file)) fail(`check: «${clip(file.title, 60)}» holds a time of its own (${whenOf(own)}) — leave it; the person's time is never replaced`, 2)
+    const entry = await armCheck(sql, CAL, file, new Date(), file.next_step, when)
+    console.log(`===PROJECTS_CHECK=== ${id} «${clip(file.title, 80)}» · its next check ${whenOf(entry)} (calendar entry ${entry.id}) — nothing goes to the person now`)
+  } else if (cmd === 'ask') {
+    // 989-14 (Roma 3013: «задачи на сегодня и это один вопрос»): ONE card through the core, a row per matter, a tap closes it
+    const question = plain.join(' ').replace(/\s+/g, ' ').trim()
+    const ids = many('file')
+    if (!question || !ids.length) fail('ask "<one short question>" --file <id> [--file <id>]…', 2)
+    const files = await filesForAsk(sql, readSchedule(CAL), ids, LANG)
+    if (!files.length) fail('ask: none of these is an open matter with a time — nothing to ask', 2)
+    const r = await askCore({ from: selfId(ROOT), question: clip(question, 600), files }, { env: { ...process.env, ...env } })
+    let mine = ''
+    if (!coreDelivered(r)) {
+      const bot = botOf(env)
+      const sent = []
+      for (const chat of bot?.allowed ?? []) {
+        const x = await sendWithButtons(env, { chat, text: `⏰ ${clip(question, 600)}`, buttons: files.map((f) => ({ label: `💬 ${f.title}`, href: f.href })), max: MINUTE_FILES_MAX })
+        if (x.ok) sent.push(chat)
+      }
+      mine = sent.length ? ` · the own bot sent it (${sent.length})` : ' · the own bot reached nobody'
+    }
+    console.log(`===PROJECTS_ASK=== ${files.length} matter(s) · ${r.detail}${coreDelivered(r) ? ' · the core delivered the card in this chat' : mine}`)
   } else if (cmd === 'quiet') {
     // 914 (Roma's approval, card 12ecf0d0): «не напоминай про …» — the file waits, quiet: every entry of it off, no next entry; nothing
     // re-arms it until a time is set again or it is opened

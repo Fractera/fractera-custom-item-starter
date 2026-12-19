@@ -1,4 +1,6 @@
-import { MINUTE_FILES_MAX, alarmBrief, armChecks, atMinute, coreDelivered, fileHref, keepTimes, minuteText, ownFiles, togetherAtMinute } from "../../projects/clock.mjs"
+import { MINUTE_FILES_MAX, alarmBrief, armChecks, atMinute, coreDelivered, fileHref, isCheck, keepTimes, minuteText, ownFiles, reviewTask, togetherAtMinute } from "../../projects/clock.mjs"
+import { reviewRoute } from "../../matters/hand.mjs"
+import { runMatter } from "../../matters/dispatch.mjs"
 import { setNext } from "../../projects/threads.mjs"
 import { botOf, sendWithButtons, siteOf } from "../../projects/telegram.mjs"
 import { catalogOf, readSchedule, saveSchedule } from "../pen.mjs"
@@ -64,20 +66,47 @@ async function nudgeOwnBot(words: string, buttons: { label: string; href: string
  *  an older core does not (no `own` in its answer) — then the own bot sends it with a button per file, as before. */
 export async function nudgeTogether(list: CronSchedule[]): Promise<Map<string, Result>> {
   const sql = await executor()
-  return togetherAtMinute(sql, list, async (through: { s: CronSchedule; file: Row }[]) => {
-    const site = siteOf(process.env)
-    const items = through.map(({ s, file }) => {
-      const href = fileHref(file, lang())
-      return { s, file, title: String(file.title), href, link: site ? `${site}${href}` : null }
-    })
-    const text = minuteText(items, personLang())
-    // Telegram 2109 stays true: one copy of a matter's nudge in this chat — `ownBot: false` for an older core, `own` for a new one
-    const main = await noticeCore(text.main, { ownBot: false, own: { text: text.own, files: ownFiles(items, lang()) } })
-    if (coreDelivered(main)) return { ok: true, detail: `${main.detail} · own bot by the core, ${Math.min(items.length, MINUTE_FILES_MAX)} file row(s)` }
-    const buttons = items.slice(0, MINUTE_FILES_MAX).map((it) => ({ label: `💬 ${it.title}`, href: it.href }))
-    const own = await nudgeOwnBot(text.own, buttons).catch(() => ({ ok: false, detail: "own bot failed" }))
-    return { ok: main.ok || own.ok, detail: `${main.detail}${own.ok ? ` · ${own.detail}` : ""}` }
+  // 989-14 (Roma, 2026-12-19, Telegram 3013: «Неужели я буду разгребать этот хлам самостоятельно?»; 3017: «давай оставим хайку»): the
+  // code's own CHECKS of the minute wake ONE run of the secretary instead of a pile of «Как продвигается…?»; a time the person named
+  // comes as itself. No run (an older core, no executor) — the checks come as nudges, as before: never silence.
+  const checks = list.filter((s) => isCheck(s))
+  const named = list.filter((s) => !isCheck(s))
+  const out = new Map<string, Result>()
+  if (named.length) for (const [k, v] of await togetherAtMinute(sql, named, (through: { s: CronSchedule; file: Row }[]) => nudge(through))) out.set(k, v)
+  if (checks.length) {
+    for (const [k, v] of await togetherAtMinute(sql, checks, async (through: { s: CronSchedule; file: Row }[]) => {
+      const review = await reviewChecks(sql, through).catch((e) => ({ ok: false, detail: `review failed: ${(e as Error).message}` }))
+      return review.ok ? review : nudge(through)
+    })) out.set(k, v)
+  }
+  return out
+}
+
+/** 989-14: the secretary's morning review — ONE run of this element's agent in its own session (the chat «review-<day>», a fresh one each
+ *  day), on the policy's `review` model (Haiku): the matters' briefs as the clock wrote them, never pasted into the interactive agent. */
+async function reviewChecks(sql: (text: string, params?: unknown[]) => Promise<Row[]>, through: { s: CronSchedule; file: Row }[]): Promise<Result> {
+  const parts = []
+  for (const t of through) parts.push({ file: t.file, s: t.s, brief: await alarmBrief(sql, { file: t.file, step: null }) })
+  const day = new Date().toISOString().slice(0, 10)
+  const route = reviewRoute()
+  const r = await runMatter(sql, { chat: `review-${day}`, title: personLang() === "ru" ? "Утренний разбор" : "Morning review", text: reviewTask(parts, personLang()), why: "clock", model: route.model, effort: route.effort, kind: "review" })
+  return r.ok ? { ok: true, detail: `the secretary's review ${r.started ? "started" : `queued (${r.queued})`} for ${through.length} check(s) on ${route.model}` } : { ok: false, detail: `the review did not start: ${r.reason}` }
+}
+
+/** 914: the nudges of one minute together — one message per person each way (989-10: the core first). */
+async function nudge(through: { s: CronSchedule; file: Row }[]): Promise<Result> {
+  const site = siteOf(process.env)
+  const items = through.map(({ s, file }) => {
+    const href = fileHref(file, lang())
+    return { s, file, title: String(file.title), href, link: site ? `${site}${href}` : null }
   })
+  const text = minuteText(items, personLang())
+  // Telegram 2109 stays true: one copy of a matter's nudge in this chat — `ownBot: false` for an older core, `own` for a new one
+  const main = await noticeCore(text.main, { ownBot: false, own: { text: text.own, files: ownFiles(items, lang()) } })
+  if (coreDelivered(main)) return { ok: true, detail: `${main.detail} · own bot by the core, ${Math.min(items.length, MINUTE_FILES_MAX)} file row(s)` }
+  const buttons = items.slice(0, MINUTE_FILES_MAX).map((it) => ({ label: `💬 ${it.title}`, href: it.href }))
+  const own = await nudgeOwnBot(text.own, buttons).catch(() => ({ ok: false, detail: "own bot failed" }))
+  return { ok: main.ok || own.ok, detail: `${main.detail}${own.ok ? ` · ${own.detail}` : ""}` }
 }
 
 /** 914: the safety line — every file that is not closed and not quiet whose time is lost (its check fired with nothing newer, the
