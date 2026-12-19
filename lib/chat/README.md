@@ -27,7 +27,9 @@ const { messages, before, after } = await loadChat(sql, matterId, { around: mess
 
 - `metadata`: `at` (ms, default now) · `via` — telegram, miniapp, terminal, clock, node, import · `author` — `person:<id>`, `agent`
   (the agent your person talks to), `executor` (a matter's own session), `clock`, `node`, `party:<name>` (an outside person an agent
-  relays) · `branch` (the id of a branch's event in the matter) · `tg: { chat, msg }` · `replyTo` · anything else is kept as it is.
+  relays) · `branch` (the id of a branch's event in the matter) · `tg: { chat, msg }` · `replyTo` · `sender` (989-3: who spoke an
+  assistant's message — `hq`, `secretary`, `builder`, `reminder`, `node`, `matter:<id>`; anything else is dropped, and `senderOf()` reads
+  a message without it as `hq`; `npm run chat -- save … --sender <it>`) · anything else is kept as it is.
 - A file lives in «Хранилище»; its part holds `storage:<id>` (`storageUrl`). The browser gets it only through the element's door with
   an access check (`fileAt(sql, messageId, idx)` gives the storage id and the chat) — the open media route serves anyone with the id.
 - `loadChat(sql, chat, { before | after | around: messageId, branch, limit })` pages by the pair (at, id), oldest first; `branch` —

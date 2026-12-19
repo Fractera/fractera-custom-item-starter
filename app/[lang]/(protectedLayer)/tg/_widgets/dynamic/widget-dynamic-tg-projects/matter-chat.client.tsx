@@ -25,7 +25,7 @@ import { useMatterField, useStayAtEnd } from "./matter-field.client"
 import type { TreeUi } from "./ui.i18n"
 
 type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string }
-type Stored = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string } }
+type Stored = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string } }
 type Page = { ok?: boolean; messages?: Stored[]; before?: boolean }
 export type MatterChatState = "loading" | "empty" | "ready" | "failed"
 
@@ -45,6 +45,16 @@ function whoOf(author: string | undefined, who: TreeUi["chat"]["who"]): string {
   return (who as Record<string, string>)[author] ?? author
 }
 
+/** 989-3 (the owner of the node, 2026-12-19, Telegram 2962–2963): who spoke an agent's message — its voice from the store's closed list,
+ *  the same words as its first line in Telegram; an agent's reply kept before the voices reads as the HQ's (the store's default). */
+function voiceOf(m: Stored, voice: TreeUi["chat"]["voice"]): string {
+  if (m.role !== "assistant") return ""
+  const sender = m.metadata?.sender ?? ""
+  const kind = sender.startsWith("matter:") ? "matter" : sender
+  if (kind && kind in voice) return voice[kind as keyof typeof voice]
+  return m.metadata?.author === "agent" ? voice.hq : ""
+}
+
 /** A kept `UIMessage` → the chat tool's message: its text parts, its files at their part's address, who and when. */
 export function toChatMessage(m: Stored, lang: string, ui: TreeUi["chat"]): ChatMessage {
   const files: ChatAttachment[] = m.parts.flatMap((p, idx) => p.type !== "file" ? [] : [{
@@ -61,7 +71,7 @@ export function toChatMessage(m: Stored, lang: string, ui: TreeUi["chat"]): Chat
     // the person on the right; every other voice — the agent, a party relayed by it (Вася), the clock — on the left (the mock r2)
     from: m.metadata?.author?.startsWith("person:") ? "user" : "assistant",
     text: (files.length && PLACEHOLDER.test(said.trim()) ? "" : said) || null,
-    who: whoOf(m.metadata?.author, ui.who) || null,
+    who: voiceOf(m, ui.voice) || whoOf(m.metadata?.author, ui.who) || null,
     at: when ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(when) : null,
     // 968-B4: the bubbles' day line and the time inside a bubble
     day: when ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(when) : null,

@@ -67,6 +67,8 @@ async function save(sql, env) {
   if (tg) metadata.tg = { chat: tg[0], msg: tg[1] }
   if (flags.branch) metadata.branch = flags.branch
   if (flags['reply-to']) metadata.replyTo = flags['reply-to']
+  // 989-3: who spoke — the voice the core's writer of the Telegram talk read (hq, secretary, builder …); the store keeps only its closed list
+  if (flags.sender) metadata.sender = String(flags.sender)
   // 971-1: an answer of the agent keeps the model and effort of the session that wrote it — never the person's message (theirs is the choice)
   if (flags.role === 'assistant' || flags.author === 'agent' || flags.author === 'executor') Object.assign(metadata, runModelOf(process.env))
   const parts = flags.text ? [{ type: 'text', text: String(flags.text) }] : []
