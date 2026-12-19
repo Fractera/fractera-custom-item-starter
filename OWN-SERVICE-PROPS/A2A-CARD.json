@@ -236,6 +236,29 @@
                 "422": "no_app"
               },
               "callers": []
+            },
+            {
+              "skill": "reminder-done",
+              "protocol": "http",
+              "method": "POST",
+              "path": "/api/reminder-done",
+              "key": "node-key",
+              "input": {
+                "entry": "e-1734600000-ab",
+                "since": 1766160000
+              },
+              "output": {
+                "ok": true,
+                "did": "step",
+                "title": "Забрать Аву и Лео"
+              },
+              "errors": {
+                "400": "bad_request",
+                "401": "bad_key",
+                "403": "forbidden",
+                "404": "no-entry"
+              },
+              "callers": []
             }
           ],
           "consumes": [
@@ -558,6 +581,24 @@
       ],
       "examples": [
         "GET /api/pages?lang=ru — the pages of this element with their access"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    },
+    {
+      "id": "reminder-done",
+      "name": "Marks a matter reminder done, or says which reminders are settled",
+      "description": "Marks a matter reminder done, or says which reminders are settled. Only the core calls it (this element's own key): its one-tap «Выполнено» page and the follow of the talk; { peek: [{ entry, since }] } writes nothing. Not over A2A: an HTTP door — POST /api/reminder-done (extension https://fractera.ai/a2a/ext/node/v1, «doors»)",
+      "tags": [
+        "http-door",
+        "reminders"
+      ],
+      "examples": [
+        "The person tapped «✅ Выполнено» under the 15:30 reminder: mark that step of the matter done"
       ],
       "inputModes": [
         "application/json"

@@ -140,6 +140,7 @@ const ALLOWED = new Map([
   ['app/api/chat/file/route.ts', 'a file of this element\'s conversation for the core\'s Pult, this element\'s own key only (node step 968-A3)'],
   ['app/api/tg-menu/route.ts', 'door tg-menu: the Mini App menu for the core\'s Working process (door:add, node step 548-16)'],
   ['app/api/pages/route.ts', 'door pages: list this element\'s pages and who may open each one (door:add, node step 548-16)'],
+  ['app/api/reminder-done/route.ts', 'door reminder-done: Marks a matter reminder done, or says which reminders are settled (door:add, node step 548-16)'],
 ])
 
 const found = []
