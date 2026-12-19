@@ -142,6 +142,7 @@ const ALLOWED = new Map([
   ['app/api/tg-menu/route.ts', 'door tg-menu: the Mini App menu for the core\'s Working process (door:add, node step 548-16)'],
   ['app/api/pages/route.ts', 'door pages: list this element\'s pages and who may open each one (door:add, node step 548-16)'],
   ['app/api/reminder-done/route.ts', 'door reminder-done: Marks a matter reminder done, or says which reminders are settled (door:add, node step 548-16)'],
+  ['app/api/hq/route.ts', 'door hq: The core finds a matter or proposes one in these Projects (door:add, node step 548-16)'],
 ])
 
 const found = []

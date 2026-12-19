@@ -259,6 +259,32 @@
                 "404": "no-entry"
               },
               "callers": []
+            },
+            {
+              "skill": "hq",
+              "protocol": "http",
+              "method": "POST",
+              "path": "/api/hq",
+              "key": "node-key",
+              "input": {
+                "do": "propose",
+                "project": "home/upkeep",
+                "title": "Сломалась посудомойка",
+                "text": "Не сливает воду",
+                "choice": "Найду мастера · нужна марка машины",
+                "recommend": "work"
+              },
+              "output": {
+                "ok": true,
+                "id": "mxpdvinxf903a71f"
+              },
+              "errors": {
+                "400": "bad_request",
+                "401": "bad_key",
+                "403": "forbidden",
+                "422": "no-place"
+              },
+              "callers": []
             }
           ],
           "consumes": [
@@ -363,6 +389,7 @@
             "/api/chat",
             "/[lang]/tg/api/level",
             "/[lang]/tg/api/next",
+            "/[lang]/tg/api/start",
             "/[lang]/tg/api/choice",
             "/[lang]/tg/api/keys",
             "/[lang]/tg/api/build",
@@ -599,6 +626,24 @@
       ],
       "examples": [
         "The person tapped «✅ Выполнено» under the 15:30 reminder: mark that step of the matter done"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    },
+    {
+      "id": "hq",
+      "name": "The core finds a matter or proposes one in these Projects",
+      "description": "The core finds a matter or proposes one in these Projects. Only the core calls it (this element's own key): { do: probe | find | propose }; a proposal waits for the person's press in its start window. Not over A2A: an HTTP door — POST /api/hq (extension https://fractera.ai/a2a/ext/node/v1, «doors»)",
+      "tags": [
+        "http-door",
+        "personal-hq"
+      ],
+      "examples": [
+        "The core's main agent hands the person's «сломалась посудомойка» to these Projects as a proposal, with the button that opens it"
       ],
       "inputModes": [
         "application/json"
