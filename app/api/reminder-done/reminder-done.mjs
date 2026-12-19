@@ -11,6 +11,8 @@ const PEEK_MAX = 8
 const isSince = (v) => Number.isInteger(v) && v > 1_600_000_000 && v < 4_100_000_000
 const refuse = (status, error, reason) => ({ status, body: { error, reason } })
 
+/** @param {any} input @param {{ kind: string, id?: string } | null | undefined} caller
+ *  @param {{ sql?: (text: string, params?: unknown[]) => Promise<Record<string, any>[]>, dir?: string, lang?: string }} [deps] */
 export async function handle(input, caller, { sql, dir, lang = 'ru' } = {}) {
   if (caller?.kind !== 'node') return refuse(403, 'forbidden', 'only the core marks this element\'s reminders done')
   if (!input || typeof input !== 'object' || Array.isArray(input)) return refuse(400, 'bad_request', 'send { entry, since } or { peek: [{ entry, since }] }')
