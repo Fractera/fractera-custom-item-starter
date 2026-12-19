@@ -596,15 +596,30 @@ async function architectPagesGate(request: NextRequest): Promise<NextResponse | 
 // 950-2 (core; Roma, Telegram 531): the design studio and the prototypes it opens stand behind the same lock as the Mini App.
 const ELEMENT_ADMIN_BRANCHES = new Set(["tg", "admin", "design", "prototypes"]);
 
+// 974-2 (core; Roma, Telegram 1531: «…чтобы у нас не было потерянных заданий»): a link t.me/<bot>?startapp=<x> opens this Mini App with
+// `tgWebAppStartParam` (core.telegram.org/bots/webapps, read 2026-12-19) — its home sends it on to the door that opens that very matter
+// (`tg/api/start`, lib/projects/start.mjs). Only once the page itself may open: the gate below decides that first.
+const START_PARAM = /^(?:[fp]_)?[a-z0-9]{12,40}$/;
+function startOf(request: NextRequest, prefix: string, rest: string[]): NextResponse | null {
+  if (rest.length !== 1 || rest[0] !== "tg") return null;
+  const raw = request.nextUrl.searchParams.get("tgWebAppStartParam") ?? "";
+  if (!START_PARAM.test(raw)) return null;
+  const to = request.nextUrl.clone();
+  to.pathname = `${prefix}/tg/api/start`;
+  to.search = `?p=${encodeURIComponent(raw)}&base=${encodeURIComponent(prefix)}`;
+  return NextResponse.redirect(to);
+}
+
 async function elementAdminPagesGate(request: NextRequest): Promise<NextResponse | null> {
   const { pathname, search } = request.nextUrl;
   const segs = pathname.split("/").filter(Boolean);
   const rest = segs[0] && SUPPORTED_LANGUAGES.includes(segs[0]) ? segs.slice(1) : segs;
   if (!rest[0] || !ELEMENT_ADMIN_BRANCHES.has(rest[0]) || rest.includes("api")) return null;
+  const prefix = segs[0] && SUPPORTED_LANGUAGES.includes(segs[0]) ? `/${segs[0]}` : "";
 
-  if (isOwnerAtMachine(request)) return null;
-  if (shouldBypassAuthEdge()) return null;
-  if (isTemporaryPublicAddress(request)) return null;
+  if (isOwnerAtMachine(request)) return startOf(request, prefix, rest);
+  if (shouldBypassAuthEdge()) return startOf(request, prefix, rest);
+  if (isTemporaryPublicAddress(request)) return startOf(request, prefix, rest);
 
   const session = await getSession(request);
   const hasRole = !!session?.roles?.some((r) => PROTECTED_GROUP_ROLES.admin.includes(r));
@@ -616,7 +631,7 @@ async function elementAdminPagesGate(request: NextRequest): Promise<NextResponse
   // step 2: a session WITHOUT the role goes there too (a node sign-in of another account inside Telegram must not hide the Mini App);
   // only an ordinary browser (no launch data) returns with `tg=none` and is refused or sent to the form below, as before.
   const decision = decideAdminPage({ branch: rest[0], hasSession: !!session, hasRole, tgParam: back.get("tg") });
-  if (decision === "pass") return null;
+  if (decision === "pass") return startOf(request, prefix, rest);
   if (decision === "tg-open") {
     const open = request.nextUrl.clone();
     open.pathname = "/api/tg/open";
