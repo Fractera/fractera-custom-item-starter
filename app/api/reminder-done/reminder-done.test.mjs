@@ -119,6 +119,29 @@ test('settled in words: a step said after the reminder → answered; a time name
   assert.equal((await e.sql('SELECT COUNT(*) AS n FROM tg_thread_events'))[0].n, rows)
 })
 
+test('989-12: the tap is the person\'s word — words in the file or «не напоминай» never swallow it; a time named after it gives way', async () => {
+  const e = await element()
+  // answered: Claire wrote in the matter after the reminder — her tap still marks the step done
+  await addEvent(e.sql, { thread: e.kids, kind: 'said', text: 'Клэр: я уже еду за детьми', status: 'done' })
+  const a = await call(e, { entry: e.stepEntry, since: e.since })
+  assert.deepEqual(a.body, { ok: true, did: 'step', title: 'Забрать Аву и Лео' })
+  assert.equal((await listEvents(e.sql, e.kids)).find((x) => x.id === e.step).status, 'done')
+  // quiet: «не напоминай про кран» — waiting, no next entry; the tap still records the step done
+  await e.sql("UPDATE tg_nodes SET state = 'waiting', next_entry = NULL WHERE id = ?", [e.tap])
+  const q = await call(e, { entry: e.nextEntry, since: e.since })
+  assert.deepEqual(q.body, { ok: true, did: 'next', title: 'Заменить главный кран воды' })
+  // NEGATIVE control — moved: a time named after the reminder is the newer word: nothing is written, the named minute stays
+  const plan = readSchedule(e.dir)
+  const named = await planNext(e.sql, plan, e.box, { step: 'Купить новый ящик', at: minute(1, '09:00') }, { events: EVENTS })
+  saveSchedule(e.dir, plan)
+  await setNext(e.sql, e.box, { step: 'Купить новый ящик', entry: named.entry.id })
+  const before = readFileSync(scheduleFileOf(e.dir), 'utf8')
+  const m = await call(e, { entry: e.checkEntry, since: e.since })
+  assert.deepEqual(m.body, { ok: true, did: null, why: 'moved', title: 'Ремонт выдвижного ящика' })
+  assert.notEqual((await getNode(e.sql, e.box)).state, 'done')
+  assert.equal(readFileSync(scheduleFileOf(e.dir), 'utf8'), before)
+})
+
 test('NEGATIVE: a neighbour, no `since`, a bad or unknown entry, a long peek, no body → refused, nothing written', async () => {
   const e = await element()
   const before = readFileSync(scheduleFileOf(e.dir), 'utf8')
