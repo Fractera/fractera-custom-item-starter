@@ -1,4 +1,4 @@
-import { MINUTE_FILES_MAX, alarmBrief, armChecks, atMinute, fileHref, keepTimes, minuteText, togetherAtMinute } from "../../projects/clock.mjs"
+import { MINUTE_FILES_MAX, alarmBrief, armChecks, atMinute, coreDelivered, fileHref, keepTimes, minuteText, ownFiles, togetherAtMinute } from "../../projects/clock.mjs"
 import { setNext } from "../../projects/threads.mjs"
 import { botOf, sendWithButtons, siteOf } from "../../projects/telegram.mjs"
 import { catalogOf, readSchedule, saveSchedule } from "../pen.mjs"
@@ -58,20 +58,24 @@ async function nudgeOwnBot(words: string, buttons: { label: string; href: string
 }
 
 /** 914: the bound nudges due at one minute — ONE message per person each way: the own bot with a button per file, the main chat through
- *  the core's door with each file's full link. Each entry's run-log result. */
+ *  the core's door with each file's full link. Each entry's run-log result.
+ *  989-10 (node step 989-9): the core FIRST — it delivers the own-chat copy itself, a row per matter («✅ Выполнено», «💬 <title>») and
+ *  the follow of the talk, because it alone sees the talk (G1: a copy this element sent was invisible to the follow and to «Выполнено»);
+ *  an older core does not (no `own` in its answer) — then the own bot sends it with a button per file, as before. */
 export async function nudgeTogether(list: CronSchedule[]): Promise<Map<string, Result>> {
   const sql = await executor()
   return togetherAtMinute(sql, list, async (through: { s: CronSchedule; file: Row }[]) => {
     const site = siteOf(process.env)
     const items = through.map(({ s, file }) => {
       const href = fileHref(file, lang())
-      return { s, title: String(file.title), href, link: site ? `${site}${href}` : null }
+      return { s, file, title: String(file.title), href, link: site ? `${site}${href}` : null }
     })
     const text = minuteText(items, personLang())
+    // Telegram 2109 stays true: one copy of a matter's nudge in this chat — `ownBot: false` for an older core, `own` for a new one
+    const main = await noticeCore(text.main, { ownBot: false, own: { text: text.own, files: ownFiles(items, lang()) } })
+    if (coreDelivered(main)) return { ok: true, detail: `${main.detail} · own bot by the core, ${Math.min(items.length, MINUTE_FILES_MAX)} file row(s)` }
     const buttons = items.slice(0, MINUTE_FILES_MAX).map((it) => ({ label: `💬 ${it.title}`, href: it.href }))
     const own = await nudgeOwnBot(text.own, buttons).catch(() => ({ ok: false, detail: "own bot failed" }))
-    // Telegram 2109: the own bot already holds it with the file's button — the core's copy goes to the main chat and the Pult only
-    const main = await noticeCore(text.main, { ownBot: !own.ok })
     return { ok: main.ok || own.ok, detail: `${main.detail}${own.ok ? ` · ${own.detail}` : ""}` }
   })
 }
