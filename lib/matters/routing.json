@@ -28,7 +28,7 @@
     },
     "build": {
       "model": "opus",
-      "effort": "max",
+      "effort": "high",
       "what": "a tool, a page or code to build («не умею» → a build), architecture, a plan of many levels"
     }
   },

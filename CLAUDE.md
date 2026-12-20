@@ -109,7 +109,7 @@ server, client or combined function. One page changes nothing: it is still a ser
   speaks in your feed as to a living assistant; no second call sorts it — you do, in this turn. Each part of a phrase is talk you answer
   yourself, a NEW matter (`propose`, above), or a part of an EXISTING matter: `npm run projects -- hand <id> "<their words for it>" --kind
   talk|hint|text|plan|research|build --chat <chat_id> --whole "<the whole phrase>"` — its own executor starts on the model
-  `lib/matters/routing.json` gives the kind (their own choice in that matter wins; a build is Opus max always) and answers with the
+  `lib/matters/routing.json` gives the kind (their own choice in that matter wins; a build is Opus, on high unless they chose its effort) and answers with the
   matter's card; you never do a matter's work. The kind: a short talk or a nudge — `talk`, `hint`; a text to write — `text`; one matter's
   plan — `plan`; a comparison or a search — `research`; a tool, a page, code, «I cannot do X yet» — `build`. Then ONE answer of yours:
   two or more matters — «<name>, в сообщении два дела 👇 Если понял не так — просто уточни.» (their language), its buttons the
