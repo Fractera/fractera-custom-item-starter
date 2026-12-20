@@ -15,7 +15,7 @@
 // bottom of the screen; its words go to this matter's executor (matter-field). A matter with no talk yet opens as an empty talk with the
 // field — the person starts it here (B1 kept the old screen for it only because nobody could write there). A closed branch has no field.
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
 import type { ChatAttachment, ChatMessage } from "@/_tools/chat/types/chat"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
@@ -80,8 +80,10 @@ export function toChatMessage(m: Stored, lang: string, ui: TreeUi["chat"]): Chat
   }
 }
 
-export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState }: {
+export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, decide = null }: {
   lang: string; chat: string; matter: string; ui: TreeUi["chat"]; dialogUi: AppDialogUi; onState: (s: MatterChatState) => void
+  /** 990-2: the secretary's question's «Закрыть» / «Отложить» — the last thing above the field */
+  decide?: ReactNode
 }) {
   const branch = useBranchHash()
   const [rows, setRows] = useState<Stored[]>([])
@@ -167,7 +169,7 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState }: {
       {state.error && here?.state === "closed" ? <p className="text-[length:var(--fs-small)] text-destructive" data-block="tg-branch-failed">{state.error}</p> : null}
       {/* the page scrolls, not a box inside it (the mock r1): ten messages read top to bottom, the newest last, the tiles under them */}
       <Chat
-        bottom={<>{field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} /></>}
+        bottom={<>{field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />{here ? null : decide}</>}
         className="flex-1"
         composerClassName={FIELD}
         messages={rows.map((m) => toChatMessage(m, lang, ui))}

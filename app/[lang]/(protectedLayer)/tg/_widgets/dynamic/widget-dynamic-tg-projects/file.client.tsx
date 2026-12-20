@@ -41,6 +41,7 @@ import { useNextContact } from "./next.client"
 import { TgNumbers } from "./numbers.client"
 import { TgMarkPlace, TgStepMap } from "./step-place.client"
 import { TgMatterChat, type MatterChatState } from "./matter-chat.client"
+import { TgReviewDecide, useReviewOf } from "./review.client"
 import { useBranchHash } from "./matter-branches.client"
 import { TgMatterSheet, TgMatterStrip, type StripSide } from "./matter-strip.client"
 import type { TreeUi } from "./ui.i18n"
@@ -163,13 +164,17 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
   const chat = talk === "ready"
   const next = data?.file.late ? "late" : data?.file.soon || data?.file.nextPlace ? "planned" : null
   const title = data?.file.title ?? ""
+  // 990-2: opened from the secretary's morning question (`?review=`) and still open — «Закрыть» / «Отложить» above the field
+  const review = useReviewOf()
+  const decide = review && data && !["done", "cancelled"].includes(data.file.state)
+    ? <TgReviewDecide file={data.file.id} lang={lang} matter={title} onDone={reload} review={review} ui={ui.review} /> : null
 
   return (
     <div className={chat ? "flex flex-1 flex-col gap-2" : "flex flex-col gap-5"} data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"} data-tg-talk={talk} data-tg-wallpaper={chat ? "" : undefined}>
       {chat && !inBranch ? (
         <TgMatterStrip artifacts={data ? data.artifacts.length : null} next={next} onOpen={setSheet} steps={data ? data.steps.length : null} ui={{ ...ui.chat.strip, steps: ui.chat.steps, artifacts: ui.artifacts }} />
       ) : null}
-      <TgMatterChat chat={thread} dialogUi={dialogUi} lang={lang} matter={title} onState={setTalk} ui={ui.chat} />
+      <TgMatterChat chat={thread} decide={decide} dialogUi={dialogUi} lang={lang} matter={title} onState={setTalk} ui={ui.chat} />
       {inBranch || chat || talk === "loading" ? null : steps}
       <TgMatterSheet count={data ? data.steps.length : null} matter={title} onClose={() => setSheet(null)} open={sheet === "steps"} title={ui.chat.steps}>
         {chronology}

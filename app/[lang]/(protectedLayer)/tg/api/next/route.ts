@@ -2,7 +2,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { db } from "@/lib/db"
-import { moveNext, NextRefused, quietFile } from "@/lib/projects/next.mjs"
+import { closeFile, moveNext, NextRefused, quietFile } from "@/lib/projects/next.mjs"
+import { selfId, settleCore } from "@/lib/projects/ask.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
 
@@ -11,6 +12,8 @@ import { adminOfMiniApp } from "../../_libs/admin-only"
 //   POST { file, do: "move", when, said }  → { ok, moved, at }   another minute (unix seconds, the person's choice in their own clock);
 //                                                                  `said` — the step the matter keeps of it, in the person's words
 //   POST { file, do: "quiet", said }       → { ok, off }         «Не напоминать»: every entry of the matter off, it waits, quiet
+//   POST { file, do: "close", said }       → { ok, off }         990-2: «Закрыть» from the secretary's question — the matter done
+//   `review: "<notice id>"` with close or move (990-3): the press came from that question's matter — the core is asked to rewrite its card now
 // Refusals: 400 a bad body · 404 no such file · 409 a closed file or a minute behind or beyond two years (`error` names it).
 // Locked like every door of the Mini App; never cached — the person's own matters.
 export const dynamic = "force-dynamic"
@@ -24,7 +27,7 @@ const sql = async (text: string, params: unknown[] = []): Promise<Row[]> =>
 export async function POST(req: NextRequest) {
   const who = await adminOfMiniApp(req)
   if (who !== 200) return answer({ ok: false }, who)
-  let b: { file?: unknown; do?: unknown; when?: unknown; said?: unknown }
+  let b: { file?: unknown; do?: unknown; when?: unknown; said?: unknown; review?: unknown }
   try { b = await req.json() } catch { return answer({ ok: false, error: "bad-body" }, 400) }
   if (!isId(b.file)) return answer({ ok: false, error: "bad-file" }, 400)
   const file = b.file as string
@@ -34,9 +37,18 @@ export async function POST(req: NextRequest) {
       const r = await quietFile(sql, elementDirOf(), file, said)
       return answer({ ok: true, off: r.off.length })
     }
+    // 990-3: after a decision from the secretary's question, its card is rewritten at once (best effort — the follow does it later anyway)
+    const review = typeof b.review === "string" ? b.review : null
+    const settle = async () => { if (review) await settleCore({ from: selfId(elementDirOf()), notice: review }) }
+    if (b.do === "close") {
+      const r = await closeFile(sql, elementDirOf(), file, said)
+      await settle()
+      return answer({ ok: true, off: r.off.length })
+    }
     if (b.do === "move") {
       if (typeof b.when !== "number" || !Number.isFinite(b.when)) return answer({ ok: false, error: "bad-when" }, 400)
       const r = await moveNext(sql, elementDirOf(), file, Math.floor(b.when), said)
+      await settle()
       return answer({ ok: true, moved: r.moved, at: `${r.entry.start} ${r.entry.time}` })
     }
     return answer({ ok: false, error: "bad-do" }, 400)

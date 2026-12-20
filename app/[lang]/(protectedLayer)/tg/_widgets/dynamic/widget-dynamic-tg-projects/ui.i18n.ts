@@ -59,6 +59,13 @@ export type TreeUi = {
   next: string
   artifacts: string
   noArtifacts: string
+  /** 990-2 (Roma 3104, 3111): the secretary's morning question opened this matter — «Закрыть» or «Отложить» and its times */
+  review: {
+    close: string; later: string; when: string; failed: string
+    days: { d1: string; d2: string; d3: string; week: string; month: string }
+    /** the story's line of the press; `{when}` — the day the matter comes back */
+    closedSaid: string; movedSaid: string
+  }
   /** 968-B1: the matter's chat on top of its screen — the core's chat tool's words plus ours */
   chat: {
     emptyTitle: string; emptyNote: string; placeholder: string; send: string; attach: string; place: string; event: string; forwarded: string
@@ -271,6 +278,11 @@ const en: ProjectsUi = {
     next: "Next",
     artifacts: "Artifacts",
     noArtifacts: "No artifacts yet — the dialog is below.",
+    review: {
+      close: "✅ Close", later: "⏰ Postpone", when: "Remind me when?", failed: "Did not work — try again",
+      days: { d1: "1 day", d2: "2 days", d3: "3 days", week: "a week", month: "a month" },
+      closedSaid: "Closed from the morning review", movedSaid: "Postponed from the morning review until {when}",
+    },
     chat: {
       emptyTitle: "No talk kept yet", emptyNote: "Write here — this matter's own agent answers.", placeholder: "Message to this matter…", send: "Send", attach: "Photo, video or file", place: "Place", event: "Event",
       remove: "Remove",
@@ -440,6 +452,11 @@ const ru: ProjectsUi = {
     next: "Дальше",
     artifacts: "Артефакты",
     noArtifacts: "Артефактов пока нет — ниже диалог.",
+    review: {
+      close: "✅ Закрыть", later: "⏰ Отложить", when: "Когда напомнить?", failed: "Не получилось — попробуй ещё раз",
+      days: { d1: "1 день", d2: "2 дня", d3: "3 дня", week: "неделя", month: "месяц" },
+      closedSaid: "Закрыто из утреннего разбора", movedSaid: "Отложено из утреннего разбора до {when}",
+    },
     chat: {
       emptyTitle: "Переписки пока нет", emptyNote: "Напишите сюда — ответит агент этого дела.", placeholder: "Сообщение в дело…", send: "Отправить", attach: "Фото, видео или файл", place: "Место", event: "Событие",
       remove: "Убрать",
