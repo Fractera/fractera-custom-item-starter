@@ -106,7 +106,8 @@ import { BUTTONS_MAX, botOf, editCard, keepReply, linkLang, sendCard, sendWithBu
 import { keepCover, matterCover } from '../lib/projects/covers.mjs'
 import { leaveOneCard } from '../lib/projects/one-card.mjs'
 import { armCheck, bornFile } from '../lib/projects/birth.mjs'
-import { askCore, filesForAsk, selfId } from '../lib/projects/ask.mjs'
+import { askCore, askPlan, askQuestion, selfId } from '../lib/projects/ask.mjs'
+import { VALUE_FLAGS, plainOf } from '../lib/projects/args.mjs'
 import { choiceButtonOf, draftOf, proposeMatter, recentDrafts } from '../lib/projects/choices.mjs'
 import { coverStep } from '../lib/covers/step.mjs'
 import { lastCard, markCardBuild } from '../lib/chat/store.mjs'
@@ -160,9 +161,9 @@ async function attachMedia(event, files) {
     console.log(`===PROJECTS_MEDIA=== ${f.type.startsWith('video/') ? 'video' : 'photo'} media:${id} on step ${event} — it plays in the step of the Mini App`)
   }
 }
-const FLAGS = new Set(['--faq', '--faq-file', '--keywords', '--in', '--with', '--summary', '--text', '--parent', '--happened', '--entry', '--lang', '--line', '--status', '--task', '--got', '--result', '--chat', '--open', '--at', '--say', '--repeat', '--until', '--tool', '--id', '--description', '--body', '--body-file', '--place', '--media', '--radius', '--step', '--point', '--kind', '--svg', '--gist', '--choice', '--recommend', '--whole', '--msg', '--pass', '--shot'])
+const FLAGS = VALUE_FLAGS
 const has = (name) => rest.includes(`--${name}`)
-const plain = rest.filter((a, i) => !a.startsWith('--') && !FLAGS.has(rest[i - 1]))
+const plain = plainOf(rest)
 const fail = (msg, code = 1) => { console.log(`===PROJECTS_FAIL=== ${msg}`); process.exit(code) }
 const LANG = linkLang(env, one('lang'))
 
@@ -922,24 +923,28 @@ try {
     const entry = await armCheck(sql, CAL, file, new Date(), file.next_step, when)
     console.log(`===PROJECTS_CHECK=== ${id} «${clip(file.title, 80)}» · its next check ${whenOf(entry)} (calendar entry ${entry.id}) — nothing goes to the person now`)
   } else if (cmd === 'ask') {
-    // 989-14 (Roma 3013: «задачи на сегодня и это один вопрос»): ONE card through the core, a row per matter, a tap closes it
-    const question = plain.join(' ').replace(/\s+/g, ' ').trim()
+    // 989-14 (Roma 3013: «задачи на сегодня и это один вопрос»): ONE card through the core, one wide button per matter (990)
+    // 993-2 (Roma 3179, the card «Эти два дела ещё живы? mxrfznot… mxpdv…» over one button): `--file` takes its value, so no id stays in
+    // the words; the question is the code's, by the number of buttons (`askQuestion`) — words given before 993 are accepted and unused;
+    // a matter left out is named with why, so the agent can say it in one line instead of guessing
     const ids = many('file')
-    if (!question || !ids.length) fail('ask "<one short question>" --file <id> [--file <id>]…', 2)
-    const files = await filesForAsk(sql, readSchedule(CAL), ids, LANG)
-    if (!files.length) fail('ask: none of these is an open matter with a time — nothing to ask', 2)
-    const r = await askCore({ from: selfId(ROOT), question: clip(question, 600), files }, { env: { ...process.env, ...env } })
+    if (!ids.length) fail('ask --file <id> [--file <id>]… — the question is the code\'s, by the number of matters', 2)
+    const { files, dropped } = await askPlan(sql, readSchedule(CAL), ids, LANG)
+    const left = dropped.length ? ` · left out: ${dropped.map((d) => `${d.title ? `«${clip(d.title, 60)}»` : d.id} (${d.why})`).join(', ')}` : ''
+    if (!files.length) fail(`ask: none of these is an open matter with a time — nothing to ask${left}`, 2)
+    const question = askQuestion(files.length, LANG)
+    const r = await askCore({ from: selfId(ROOT), question, files }, { env: { ...process.env, ...env } })
     let mine = ''
     if (!coreDelivered(r)) {
       const bot = botOf(env)
       const sent = []
       for (const chat of bot?.allowed ?? []) {
-        const x = await sendWithButtons(env, { chat, text: `⏰ ${clip(question, 600)}`, buttons: files.map((f) => ({ label: `💬 ${f.title}`, href: f.href })), max: MINUTE_FILES_MAX })
+        const x = await sendWithButtons(env, { chat, text: `⏰ ${question}`, buttons: files.map((f) => ({ label: `💬 ${f.title}`, href: f.href })), max: MINUTE_FILES_MAX })
         if (x.ok) sent.push(chat)
       }
       mine = sent.length ? ` · the own bot sent it (${sent.length})` : ' · the own bot reached nobody'
     }
-    console.log(`===PROJECTS_ASK=== ${files.length} matter(s) · ${r.detail}${coreDelivered(r) ? ' · the core delivered the card in this chat' : mine}`)
+    console.log(`===PROJECTS_ASK=== ${files.length} matter(s) · «${question}» · ${r.detail}${coreDelivered(r) ? ' · the core delivered the card in this chat' : mine}${left}`)
   } else if (cmd === 'quiet') {
     // 914 (Roma's approval, card 12ecf0d0): «не напоминай про …» — the file waits, quiet: every entry of it off, no next entry; nothing
     // re-arms it until a time is set again or it is opened
