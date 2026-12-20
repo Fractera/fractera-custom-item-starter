@@ -297,7 +297,7 @@ const en: ProjectsUi = {
       forwarded: "Forwarded from", earlier: "Show earlier", loading: "Loading…", failed: "The talk did not load. Pull down to try again.",
       steps: "Steps",
       who: { you: "You", agent: "Agent", executor: "Executor", clock: "Reminder", node: "Node", party: "{name} · via the agent" },
-      voice: { hq: "🗂 Personal HQ", secretary: "🗂 Secretary", builder: "🛠 Builder", matter: "📁 Matter", reminder: "⏰ Reminder", node: "⚙️ Node" },
+      voice: { hq: "🗂 Personal HQ", secretary: "📅 Secretary", builder: "🛠 Builder", matter: "📁 Matter", reminder: "⏰ Reminder", node: "⚙️ Node" },
       strip: { label: "Steps and artifacts of the matter", planned: "the next contact is planned", late: "the next contact is late", none: "No artifacts yet — the matter's results will appear here." },
       branch: {
         tiles: "Branches · {n}", variants: "Options · {n}", active: "active · {at}", closedOn: "closed {at}", closedHint: "Closed: {reason}",
@@ -471,7 +471,7 @@ const ru: ProjectsUi = {
       forwarded: "Переслано от", earlier: "Показать раньше", loading: "Загружаю…", failed: "Переписка не загрузилась. Потяните вниз, чтобы повторить.",
       steps: "Шаги",
       who: { you: "Вы", agent: "Агент", executor: "Исполнитель", clock: "Напоминание", node: "Узел", party: "{name} · через агента" },
-      voice: { hq: "🗂 Личный Штаб", secretary: "🗂 Секретарь", builder: "🛠 Строитель", matter: "📁 Дело", reminder: "⏰ Напоминание", node: "⚙️ Узел" },
+      voice: { hq: "🗂 Личный Штаб", secretary: "📅 Секретарь", builder: "🛠 Строитель", matter: "📁 Дело", reminder: "⏰ Напоминание", node: "⚙️ Узел" },
       strip: { label: "Шаги и артефакты дела", planned: "следующий контакт запланирован", late: "следующий контакт просрочен", none: "Артефактов пока нет — итоги дела появятся здесь." },
       branch: {
         tiles: "Ветки · {n}", variants: "Варианты · {n}", active: "активна · {at}", closedOn: "закрыта {at}", closedHint: "Закрыта: {reason}",
