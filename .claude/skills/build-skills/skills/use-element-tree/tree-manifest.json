@@ -1,7 +1,7 @@
 {
  "_": "Starting tree of a Fractera element (node step 462). Written by scripts/tree-manifest.mjs in fractera-custom-item-starter; checked by scripts/check-tree.mjs. Never edit by hand.",
  "template": "fractera-custom-item-starter",
- "after": "after v0.3.310",
+ "after": "after v0.3.311",
  "files": [
   "app/.well-known/agent-card.json/route.ts",
   "app/[lang]/(architectLayer)/_components/live-log.client.tsx",
@@ -619,6 +619,7 @@
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/numbers.client.tsx",
+  "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/review.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/rows.ts",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/screens.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/sorts.client.tsx",
