@@ -47,6 +47,8 @@
 //   npm run projects -- summary <id> "<two sentences>"
 //   npm run projects -- mirror                                                  write what the graph and the cards' vectors owe now
 //   npm run projects -- reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id> [--open …] [--gist "<…>"]
+//                          [--place-ask "<the kind of place, in their words>"]   993-9: something happened at a NEW kind of place — the
+//                          question «Запомнить … среди ваших мест?» and its three windows under the answer (one matter only)
 //                          971-2: an answer about ONE matter goes as its card (one photo message: its place, «Создан · шагов», the model,
 //                          --gist — ONE paragraph of the answer's gist, ≤ 90 characters, your person's language — its snippet, «В Проекты»,
 //                          «В артефакты»); the full answer is kept in the matter's talk
@@ -112,7 +114,8 @@ import { choiceButtonOf, draftOf, proposeMatter, recentDrafts } from '../lib/pro
 import { coverStep } from '../lib/covers/step.mjs'
 import { lastCard, markCardBuild } from '../lib/chat/store.mjs'
 import { BUILD_COLORS, buildCardOf, labelOf } from '../lib/projects/build-card.mjs'
-import { feedButtons, feedCardOf } from '../lib/projects/feed-card.mjs'
+import { feedButtons, feedCardOf, placeAskOf } from '../lib/projects/feed-card.mjs'
+import { askPlace } from '../lib/projects/my-places.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
@@ -367,7 +370,7 @@ if (cmd === 'reply') {
   const chat = one('chat')
   const opens = many('open')
   const gist = one('gist')
-  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id | proposal id | design | design:site | design:<file id>> [--open …] [--gist "<one paragraph>"]', 2)
+  if (!text || !chat || !opens.length) fail('reply "<your answer>" --chat <chat id> --open <file id | folder id | group/item | artifact id | proposal id | design | design:site | design:<file id>> [--open …] [--gist "<one paragraph>"] [--place-ask "<kind of place>"]', 2)
   if (opens.length > BUTTONS_MAX) fail(`at most ${BUTTONS_MAX} buttons: one clearly nearer → one, close → two or three`, 2)
   const buttons = []
   const files = []
@@ -429,15 +432,27 @@ if (cmd === 'reply') {
   // того чтобы сюда ответил секретарь?»; 3362 «Делай»): the matter's executor — the secretary — answers the person's words as TALK: a plain
   // message «📋 Секретарь · <matter>», the full answer, one button into the matter; nothing of the feed is deleted. The photo card stays for
   // the face's own answers about a matter and for a build's end.
-  if (!other && files.length === 1 && roleOf(env) === 'matter') {
+  // 993-9: the face asks about a place too (Roma 3422: «оба должны уметь работать с геопозицией») — then its answer is this message, not
+  // the photo card (a card holds one row of buttons), with no secretary's voice line
+  const secretary = roleOf(env) === 'matter'
+  if (!other && files.length === 1 && (secretary || one('place-ask'))) {
     const node = await getNode(sql, files[0])
-    const voice = `📋 ${LANG === 'ru' ? 'Секретарь' : 'Secretary'} · ${node?.title ?? files[0]}`
+    const voice = secretary ? `📋 ${LANG === 'ru' ? 'Секретарь' : 'Secretary'} · ${node?.title ?? files[0]}` : null
     // core step 993-6 (Roma 3399): the card's buttons came back — «💬 В Проекты» · «📄 В артефакты», and the two other models below
     const into = feedButtons({ lang: LANG, chatHref: buttons[0].href, artifacts: await listArtifacts(sql, files[0]), model: run.model ?? null })
-    const r = await sendWithButtons(env, { chat, text, buttons: into, voice, max: 4 })
+    // core step 993-9 (Roma 3426, 3440): `--place-ask "<kind>"` — a new place where it happened: the question under the answer, three
+    // windows above the feed's rows; a place already kept or declined asks nothing (my-places.mjs)
+    let said = text
+    let asked = ''
+    if (one('place-ask')) {
+      const a = await askPlace(sql, { thread: files[0], kind: one('place-ask') })
+      if (a) { const q = placeAskOf({ lang: LANG, ask: a.id, kind: a.kind }); said = `${text}\n\n${q.line}`; into.unshift(...q.buttons); asked = ` · the place question «${a.kind}» (${a.id})` }
+      else asked = ' · no place question: that place is kept or was declined'
+    }
+    const r = await sendWithButtons(env, { chat, text: said, buttons: into, voice, max: 4 })
     if (!r.ok) fail(`not sent — ${r.detail}; answer in plain words with the reply tool instead`)
-    const k = await keepReply(sql, { files, chat, messageId: r.messageId, text, run, gist })
-    console.log(`===PROJECTS_REPLY=== the secretary's message · ${r.detail}${k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`} — this message is your answer of the turn: send nothing after it`)
+    const k = await keepReply(sql, { files, chat, messageId: r.messageId, text: said, run, gist })
+    console.log(`===PROJECTS_REPLY=== ${secretary ? "the secretary's" : 'the matter\'s'} message${asked} · ${r.detail}${k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`} — this message is your answer of the turn: send nothing after it`)
     process.exit(0)
   }
   if (!other && files.length === 1) {

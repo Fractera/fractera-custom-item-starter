@@ -11,6 +11,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { H2, Small } from "@/components/ui/typography"
 import { tgPost } from "@/components/tg/tg-bridge.client"
+import { TgSheet } from "@/components/tg/tg-sheet"
 import { fill } from "../../../_libs/words"
 import type { ChoiceUi, LaterId } from "./ui.i18n"
 
@@ -82,11 +83,7 @@ export function TgChoice({ id, lang, ui }: { id: string; lang: string; ui: Choic
     <Button aria-label={ui.close} className="-mr-2 shrink-0" onClick={() => tgPost("web_app_close")} size="icon" type="button" variant="ghost"><X /></Button>
   )
   // `data-tg-head`: the window draws its own head (the place and ✕) — the Mini App's bar hides, the sheet fits the phone (972-5, eyes on «Рома 2»)
-  const sheet = (body: ReactNode) => (
-    <div className="flex min-h-dvh flex-col justify-end" data-block="tg-choice-screen" data-app-column="" data-tg-head="">
-      <div className="flex flex-col gap-4 rounded-t-2xl bg-[var(--tg-card)] px-4 pt-3 pb-8 shadow-[0_-1px_0_var(--border)]" data-block="tg-choice-sheet">{body}</div>
-    </div>
-  )
+  const sheet = (body: ReactNode) => <TgSheet name="tg-choice">{body}</TgSheet>
 
   if (done) {
     return sheet(

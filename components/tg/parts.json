@@ -88,6 +88,36 @@
         ]
       },
       "replaces": []
+    },
+    {
+      "id": "tg-sheet",
+      "kind": "composite",
+      "title": {
+        "en": "Mini App one-message window",
+        "ru": "Окно одного сообщения Mini App"
+      },
+      "path": "components/tg/tg-sheet.tsx",
+      "export": "TgSheet",
+      "what": {
+        "en": "A sheet at the bottom of the phone that draws its own head (the Mini App bar hides): the window a button under a message opens — a matter's start choice, «Новое место».",
+        "ru": "Лист внизу телефона со своей шапкой (полоса мини-приложения прячется): окно, которое открывает кнопка под сообщением — выбор старта дела, «Новое место»."
+      },
+      "how": "<TgSheet name=\"tg-choice\">…the head, the words, the buttons…</TgSheet>",
+      "words": {
+        "en": [
+          "bottom sheet",
+          "one message window",
+          "mini app window",
+          "sheet"
+        ],
+        "ru": [
+          "лист снизу",
+          "окно одного сообщения",
+          "окно мини-приложения",
+          "шторка"
+        ]
+      },
+      "replaces": []
     }
   ]
 }
