@@ -112,7 +112,7 @@ import { choiceButtonOf, draftOf, proposeMatter, recentDrafts } from '../lib/pro
 import { coverStep } from '../lib/covers/step.mjs'
 import { lastCard, markCardBuild } from '../lib/chat/store.mjs'
 import { BUILD_COLORS, buildCardOf, labelOf } from '../lib/projects/build-card.mjs'
-import { feedCardOf } from '../lib/projects/feed-card.mjs'
+import { feedButtons, feedCardOf } from '../lib/projects/feed-card.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
@@ -431,10 +431,10 @@ if (cmd === 'reply') {
   // the face's own answers about a matter and for a build's end.
   if (!other && files.length === 1 && roleOf(env) === 'matter') {
     const node = await getNode(sql, files[0])
-    const ru = LANG === 'ru'
-    const voice = `📋 ${ru ? 'Секретарь' : 'Secretary'} · ${node?.title ?? files[0]}`
-    const into = [{ label: ru ? '💬 В дело' : '💬 Open the matter', href: buttons[0].href }]
-    const r = await sendWithButtons(env, { chat, text, buttons: into, voice })
+    const voice = `📋 ${LANG === 'ru' ? 'Секретарь' : 'Secretary'} · ${node?.title ?? files[0]}`
+    // core step 993-6 (Roma 3399): the card's buttons came back — «💬 В Проекты» · «📄 В артефакты», and the two other models below
+    const into = feedButtons({ lang: LANG, chatHref: buttons[0].href, artifacts: await listArtifacts(sql, files[0]), model: run.model ?? null })
+    const r = await sendWithButtons(env, { chat, text, buttons: into, voice, max: 4 })
     if (!r.ok) fail(`not sent — ${r.detail}; answer in plain words with the reply tool instead`)
     const k = await keepReply(sql, { files, chat, messageId: r.messageId, text, run, gist })
     console.log(`===PROJECTS_REPLY=== the secretary's message · ${r.detail}${k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`} — this message is your answer of the turn: send nothing after it`)
