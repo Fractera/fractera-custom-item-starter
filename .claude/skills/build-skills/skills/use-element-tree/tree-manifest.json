@@ -1,7 +1,7 @@
 {
  "_": "Starting tree of a Fractera element (node step 462). Written by scripts/tree-manifest.mjs in fractera-custom-item-starter; checked by scripts/check-tree.mjs. Never edit by hand.",
  "template": "fractera-custom-item-starter",
- "after": "after v0.3.315",
+ "after": "after v0.3.316",
  "files": [
   "app/.well-known/agent-card.json/route.ts",
   "app/[lang]/(architectLayer)/_components/live-log.client.tsx",
@@ -605,6 +605,9 @@
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-keys/index.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-keys/keys.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-keys/ui.i18n.ts",
+  "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/place.client.tsx",
+  "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/screens.tsx",
+  "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/ui.i18n.ts",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact-mode.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
