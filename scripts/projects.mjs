@@ -115,6 +115,7 @@ import { coverStep } from '../lib/covers/step.mjs'
 import { lastCard, markCardBuild } from '../lib/chat/store.mjs'
 import { BUILD_COLORS, buildCardOf, labelOf } from '../lib/projects/build-card.mjs'
 import { feedButtons, feedCardOf, placeAskOf } from '../lib/projects/feed-card.mjs'
+import { attrsOfArgs, keepNote, shapeAnswer, takeNote } from '../lib/matters/attrs.mjs'
 import { askPlace } from '../lib/projects/my-places.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
@@ -439,16 +440,25 @@ if (cmd === 'reply') {
     const node = await getNode(sql, files[0])
     const voice = secretary ? `📋 ${LANG === 'ru' ? 'Секретарь' : 'Secretary'} · ${node?.title ?? files[0]}` : null
     // core step 993-6 (Roma 3399): the card's buttons came back — «💬 В Проекты» · «📄 В артефакты», and the two other models below
-    const into = feedButtons({ lang: LANG, chatHref: buttons[0].href, artifacts: await listArtifacts(sql, files[0]), model: run.model ?? null })
+    let into = feedButtons({ lang: LANG, chatHref: buttons[0].href, artifacts: await listArtifacts(sql, files[0]), model: run.model ?? null })
     // core step 993-9 (Roma 3426, 3440): `--place-ask "<kind>"` — a new place where it happened: the question under the answer, three
     // windows above the feed's rows; a place already kept or declined asks nothing (my-places.mjs)
-    let said = text
+    // core step 993-10: the router's note for this answer (taken once) — code, not the executor, asks the place and «когда?», and says
+    // sorry with «⬆️ Подумать глубже» first when the person was displeased; an executor's own --place-ask still counts
+    const note = secretary ? takeNote(env.SERVICE_DATA_DIR, files[0]) : null
+    const kind = one('place-ask') || note?.place || null
+    let ask = null
     let asked = ''
-    if (one('place-ask')) {
-      const a = await askPlace(sql, { thread: files[0], kind: one('place-ask') })
-      if (a) { const q = placeAskOf({ lang: LANG, ask: a.id, kind: a.kind }); said = `${text}\n\n${q.line}`; into.unshift(...q.buttons); asked = ` · the place question «${a.kind}» (${a.id})` }
+    if (kind) {
+      const a = await askPlace(sql, { thread: files[0], kind })
+      if (a) { ask = placeAskOf({ lang: LANG, ask: a.id, kind: a.kind }); asked = ` · the place question «${a.kind}» (${a.id})${one('place-ask') ? '' : ', read by the router'}` }
       else asked = ' · no place question: that place is kept or was declined'
     }
+    const shaped = shapeAnswer({ lang: LANG, text, buttons: into, note, asked: ask })
+    const said = shaped.said
+    into = shaped.buttons
+    if (note?.place && !note.timed) asked += ' · «когда?» asked: no time was said'
+    if (note?.displeased) asked += ' · a short apology and «⬆️» first: the router read displeasure'
     const r = await sendWithButtons(env, { chat, text: said, buttons: into, voice, max: 4 })
     if (!r.ok) fail(`not sent — ${r.detail}; answer in plain words with the reply tool instead`)
     const k = await keepReply(sql, { files, chat, messageId: r.messageId, text: said, run, gist })
@@ -504,7 +514,13 @@ if (cmd === 'hand') {
   if (node.state === 'done' || node.state === 'cancelled') fail(`«${clip(node.title, 60)}» is ${node.state} — open it again first (state ${node.id} open) if the person goes back to it`, 2)
   const { handWords } = await import('../lib/matters/hand.mjs')
   const msg = one('msg') ? Number(one('msg')) : NaN // «no --msg» was kept as message 0 (983-5)
+  // core step 993-10 (Roma 3486, 3494): what the router read beside the words — a place, whether its time was said, displeasure —
+  // waits for this matter's one answer, where code acts on it (lib/matters/attrs.mjs); ONE word `--attrs=<json>`, never glued into the words
+  const attrs = attrsOfArgs(rest)
+  if (attrs) keepNote(env.SERVICE_DATA_DIR, node.id, attrs, { msg: Number.isSafeInteger(msg) ? msg : null })
   const r = await handWords(sql, { file: node.id, title: node.title, part, kind, whole: one('whole'), tg, msg: Number.isSafeInteger(msg) ? msg : null, pass: one('pass'), force: rest.includes('--force') }, { env })
+  // no executor of the matter answers these words (refused, or a build for the builder) — the note leaves with them
+  if (attrs && (!r.ok || r.run?.builder)) takeNote(env.SERVICE_DATA_DIR, node.id)
   if (!r.ok) fail(r.reason, 2)
   if (r.run.builder) {
     // 983-7: a new order of this file gets its card; more words of a build that runs are heard by it — its card moves by itself

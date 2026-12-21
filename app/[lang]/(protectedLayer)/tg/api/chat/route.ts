@@ -5,6 +5,7 @@ import { chatSql } from "@/lib/chat/server"
 import { inputOf, pageOf, stateOf } from "@/lib/chat/doors.mjs"
 import { personChat, runMatter, wordsTask } from "@/lib/matters/dispatch.mjs"
 import { byOf } from "@/lib/matters/choice.mjs"
+import { keepRaise, lastRunModel, raiseOf } from "@/lib/matters/raises.mjs"
 import { storageFor } from "@/lib/projects/store.mjs"
 import { adminOfMiniApp, adminSessionOfMiniApp } from "../../_libs/admin-only"
 
@@ -38,6 +39,12 @@ export async function POST(req: NextRequest) {
   const model = typeof input?.model === "string" ? input.model : null
   const effort = typeof input?.effort === "string" ? input.effort : null
   const by = byOf(input?.by)
+  // core step 993-10-6 (Roma 3494, 3496): the person's own model above the one that answered last — «⬆️» or the picker — is a raise,
+  // kept for the model table (lib/matters/raises.mjs); a journal that cannot be written never stops the answer
+  if (by === "person" && model) {
+    const raise = raiseOf({ from: await lastRunModel(chatSql, chat).catch(() => null), to: model, effort })
+    if (raise) keepRaise(process.env.SERVICE_DATA_DIR, chat, raise)
+  }
   // the answer goes to the very person who wrote — the Telegram id of this screen's signed ticket, never «the first one admitted»
   const tg = personChat(readTicket(ticketOfCookie(req.headers.get("cookie")), (process.env.SETTINGS_SECRET ?? "").trim()))
   const run = await runMatter(chatSql, {

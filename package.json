@@ -110,7 +110,7 @@
     "test:design-brief": "node --no-warnings lib/design-brief-shape.test.mjs",
     "check:openai-calls": "node scripts/check-openai-calls.mjs",
     "check:chat-store": "node scripts/check-chat-store.mjs && node scripts/check-chat-store.test.mjs",
-    "test:chat": "node --test lib/chat/store.test.mjs lib/chat/branches.test.mjs lib/chat/doors.test.mjs lib/matters/dispatch.test.mjs lib/matters/hand.test.mjs lib/matters/builder.test.mjs && node scripts/chat.test.mjs",
+    "test:chat": "node --test lib/chat/store.test.mjs lib/chat/branches.test.mjs lib/chat/doors.test.mjs lib/matters/dispatch.test.mjs lib/matters/hand.test.mjs lib/matters/builder.test.mjs lib/matters/attrs.test.mjs lib/matters/raises.test.mjs && node scripts/chat.test.mjs",
     "chat": "node scripts/chat.mjs",
     "bench:chat": "node lib/chat/store.bench.mjs",
     "test:openai-errors": "node scripts/test-openai-errors.mjs",
