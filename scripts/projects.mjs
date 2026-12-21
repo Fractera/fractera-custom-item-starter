@@ -425,6 +425,21 @@ if (cmd === 'reply') {
       process.exit(0)
     }
   }
+  // core step 993-5-7 (Roma, 2026-12-21, Telegram 3357: «каждый раз … ты будешь удалять старые сообщения и отправлять мне новые? Вместо
+  // того чтобы сюда ответил секретарь?»; 3362 «Делай»): the matter's executor — the secretary — answers the person's words as TALK: a plain
+  // message «📋 Секретарь · <matter>», the full answer, one button into the matter; nothing of the feed is deleted. The photo card stays for
+  // the face's own answers about a matter and for a build's end.
+  if (!other && files.length === 1 && roleOf(env) === 'matter') {
+    const node = await getNode(sql, files[0])
+    const ru = LANG === 'ru'
+    const voice = `📋 ${ru ? 'Секретарь' : 'Secretary'} · ${node?.title ?? files[0]}`
+    const into = [{ label: ru ? '💬 В дело' : '💬 Open the matter', href: buttons[0].href }]
+    const r = await sendWithButtons(env, { chat, text, buttons: into, voice })
+    if (!r.ok) fail(`not sent — ${r.detail}; answer in plain words with the reply tool instead`)
+    const k = await keepReply(sql, { files, chat, messageId: r.messageId, text, run, gist })
+    console.log(`===PROJECTS_REPLY=== the secretary's message · ${r.detail}${k.chat ? ` · chat ${k.chat}` : ` · not kept in the chat (${clip(k.error, 80)})`} — this message is your answer of the turn: send nothing after it`)
+    process.exit(0)
+  }
   if (!other && files.length === 1) {
     const card = await matterCard(files[0], { text, gist, run })
     const c = await sendCard(env, { chat, ...card })
