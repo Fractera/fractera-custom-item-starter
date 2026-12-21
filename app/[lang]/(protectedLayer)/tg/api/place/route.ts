@@ -4,7 +4,7 @@ import { ticketOfCookie, readTicket } from "@/lib/auth/telegram-ticket.mjs"
 import { db } from "@/lib/db"
 import { checkPoint, NEAR_MESSAGE_MAX, nearMessage } from "@/lib/projects/near.mjs"
 import { addPoint, markEventPlace, placeMode, placesOfEvents, PLACE_MODES, pointOf, setSetting } from "@/lib/projects/places.mjs"
-import { declineAsk, getAsk, isAskId, savePlace, stubPoint } from "@/lib/projects/my-places.mjs"
+import { declineAsk, getAsk, isAskId, listMyPlaces, savePlace, stubPoint, usePlace } from "@/lib/projects/my-places.mjs"
 import { sendPlace, sendWithButtons } from "@/lib/projects/telegram.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
@@ -25,7 +25,9 @@ import { adminOfMiniApp } from "../../_libs/admin-only"
 //   the ticket; the matter's reminder step is written only when it reached them. `near` — { due, sent }; no model, nothing resident.
 //   POST { kind: "mode", mode }                → { ok, mode }
 //   993-9 (Roma 3426, 3440) — the place question's window «Новое место»:
-//   POST { kind: "ask", ask }                  → { ok, ask, stub }       the question and the map's STUB point (Geochron's door to come)
+//   POST { kind: "ask", ask }                  → { ok, ask, stub, places } the question, the map's STUB point (Geochron's door to come) and
+//                                                the person's saved places — the window shows those near the point (Roma 3452: no duplicates)
+//   POST { kind: "use-place", ask, place }     → { ok, ask }             a place already kept: the event takes it, nothing new is written
 //   POST { kind: "save-place", ask, name, lat, lon, source: here|map } → { ok, ask }   one of the person's places, and the event's own place
 //   POST { kind: "decline", ask }              → { ok, ask }             «Не запоминать» — never asked again
 //   POST { kind: "send", event }               → { ok }                  the step's place into the person's chat through this element's own
@@ -78,7 +80,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const who = await adminOfMiniApp(req)
   if (who !== 200) return answer({ ok: false }, who)
-  let b: { kind?: unknown; lat?: unknown; lon?: unknown; accuracy?: unknown; event?: unknown; mode?: unknown; ask?: unknown; name?: unknown; source?: unknown }
+  let b: { kind?: unknown; lat?: unknown; lon?: unknown; accuracy?: unknown; event?: unknown; mode?: unknown; ask?: unknown; name?: unknown; source?: unknown; place?: unknown }
   try { b = await req.json() } catch { return answer({ ok: false, error: "bad-body" }, 400) }
   try {
     if (b.kind === "mode") {
@@ -86,11 +88,19 @@ export async function POST(req: NextRequest) {
       await setSetting(sql, "places-mode", b.mode)
       return answer({ ok: true, mode: b.mode })
     }
-    if (b.kind === "ask" || b.kind === "save-place" || b.kind === "decline") {
+    if (b.kind === "ask" || b.kind === "save-place" || b.kind === "decline" || b.kind === "use-place") {
       if (!isAskId(b.ask)) return answer({ ok: false, error: "no-ask" }, 404)
       const ask = await getAsk(sql, b.ask as string)
       if (!ask) return answer({ ok: false, error: "no-ask" }, 404)
-      if (b.kind === "ask") return answer({ ok: true, ask: { id: ask.id, kind: ask.kind, title: ask.title, state: ask.state }, stub: stubPoint() })
+      if (b.kind === "ask") {
+        const places = (await listMyPlaces(sql)).map((p: Row) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon }))
+        return answer({ ok: true, ask: { id: ask.id, kind: ask.kind, title: ask.title, state: ask.state }, stub: stubPoint(), places })
+      }
+      if (b.kind === "use-place") {
+        if (typeof b.place !== "string" || !b.place) return answer({ ok: false, error: "no-place" }, 400)
+        const u = await usePlace(sql, { ask: ask.id, place: b.place })
+        return answer({ ok: true, ask: { id: u.id, kind: u.kind, title: u.title, state: u.state } })
+      }
       if (b.kind === "decline") { const d = await declineAsk(sql, ask.id); return answer({ ok: true, ask: { id: d.id, kind: d.kind, title: d.title, state: d.state } }) }
       if (!pointOf(b.lat, b.lon)) return answer({ ok: false, error: "bad-point" }, 400)
       if (typeof b.name !== "string" || !b.name.trim()) return answer({ ok: false, error: "no-name" }, 400)

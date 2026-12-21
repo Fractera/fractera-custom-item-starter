@@ -1,18 +1,20 @@
 // Words of «Новое место» — the window of the place question (core step 993-9; Roma, Telegram 3426, 3440). `en` is the base, `ru` the
 // translation; the server picks one language.
 export type PlaceNewUi = {
-  title: string; loading: string; close: string; name: string; nameHint: string; save: string
+  title: string; loading: string; close: string; name: string; where: string; pointHere: string; nameHint: string; save: string; saveNew: string
   hereLine: string; hereAsk: string; hereWait: string; accuracy: string; denied: string; unavailable: string; settings: string
   mapLine: string; mapTap: string; mapStub: string; mapPicked: string
+  near: string; nearAside: string; usedTitle: string; usedLine: string
   noTitle: string; noLine: string; savedTitle: string; savedLine: string
   doneTitle: string; doneLine: string; none: string; noneLine: string; failed: string; again: string
 }
 
 const en: PlaceNewUi = {
-  title: "New place", loading: "Loading…", close: "Close", name: "What to call it", nameHint: "for example, Leroy Merlin Adeje", save: "Save the place",
+  title: "New place", loading: "Loading…", close: "Close", name: "Name", where: "Where", pointHere: "My point now", nameHint: "for example, Leroy Merlin Adeje", save: "Save the place", saveNew: "Save as a new place",
   hereLine: "Your phone gives the point where you are now.", hereAsk: "Take my location", hereWait: "Asking the phone…",
-  accuracy: "Your point · ±{m} m", denied: "Location is off for this bot.", unavailable: "The phone does not give a location here.", settings: "Open the settings",
-  mapLine: "Mark the place on the map.", mapTap: "Tap the place on the map", mapStub: "The map is a placeholder for now: any tap gives the same test point.", mapPicked: "The point is marked",
+  accuracy: "the phone gave it · ±{m} m", denied: "Location is off for this bot.", unavailable: "The phone does not give a location here.", settings: "Open the settings",
+  mapLine: "Mark the place on the map.", mapTap: "Tap the place on the map", mapStub: "The map is a placeholder for now: any tap gives the same test point. The real map comes with Geochron.", mapPicked: "The point is marked",
+  near: "Your places nearby", nearAside: "within 2 km", usedTitle: "Marked: {name}", usedLine: "The matter is marked with your place — nothing new was saved.",
   noTitle: "Not saving it", noLine: "I will not ask about this place again.",
   savedTitle: "Saved: {name}", savedLine: "It is among your places now and marks this step of the matter.",
   doneTitle: "Already answered", doneLine: "This question has its answer.",
@@ -20,10 +22,11 @@ const en: PlaceNewUi = {
 }
 
 const ru: PlaceNewUi = {
-  title: "Новое место", loading: "Загружаю…", close: "Закрыть", name: "Как назвать", nameHint: "например, Leroy Merlin Adeje", save: "Сохранить место",
+  title: "Новое место", loading: "Загружаю…", close: "Закрыть", name: "Название", where: "Где", pointHere: "Моя точка сейчас", nameHint: "например, Leroy Merlin Adeje", save: "Сохранить место", saveNew: "Сохранить как новое место",
   hereLine: "Телефон даст точку, где вы сейчас.", hereAsk: "Взять моё местоположение", hereWait: "Спрашиваю телефон…",
-  accuracy: "Ваша точка · ±{m} м", denied: "Геопозиция для этого бота выключена.", unavailable: "Телефон здесь не даёт геопозицию.", settings: "Открыть настройки",
-  mapLine: "Отметьте место на карте.", mapTap: "Нажмите на место на карте", mapStub: "Пока карта — заглушка: любой тап даёт одну и ту же тестовую точку.", mapPicked: "Точка отмечена",
+  accuracy: "телефон дал её · ±{m} м", denied: "Геопозиция для этого бота выключена.", unavailable: "Телефон здесь не даёт геопозицию.", settings: "Открыть настройки",
+  mapLine: "Отметьте место на карте.", mapTap: "Нажмите на место на карте", mapStub: "Пока карта — заглушка: любой тап даёт одну и ту же тестовую точку. Настоящая карта придёт с Геохроном.", mapPicked: "Точка отмечена",
+  near: "Ваши места рядом", nearAside: "до 2 км", usedTitle: "Отмечено: {name}", usedLine: "Дело отмечено вашим местом, новое не создано.",
   noTitle: "Не запоминаю", noLine: "Про это место больше не спрошу.",
   savedTitle: "Сохранено: {name}", savedLine: "Теперь оно среди ваших мест и отмечено на этом шаге дела.",
   doneTitle: "Уже отвечено", doneLine: "На этот вопрос ответ уже есть.",
