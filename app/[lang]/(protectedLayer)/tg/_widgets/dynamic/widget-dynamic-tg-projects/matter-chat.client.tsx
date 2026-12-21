@@ -18,6 +18,7 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
 import type { ChatAttachment, ChatMessage } from "@/_tools/chat/types/chat"
+import { TG_DOCK } from "@/components/tg/tg-dock"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Button } from "@/components/ui/button"
 import { TgBranchHead, TgBranchTiles, TgClosedNotice, useBranchHash, useBranchState, type Here, type Tile } from "./matter-branches.client"
@@ -31,7 +32,7 @@ export type MatterChatState = "loading" | "empty" | "ready" | "failed"
 
 const PAGE = 10
 /** The field at the bottom of the screen, full width over the page's padding, above the phone's home line (Telegram's and the browser's). */
-const FIELD = "sticky bottom-0 z-10 -mx-3 mt-auto w-auto border-t border-border bg-[var(--tg-card)] px-3 pt-2.5 pb-[max(var(--tg-safe-area-inset-bottom,0px),env(safe-area-inset-bottom),0.875rem)]"
+const FIELD = TG_DOCK
 /** The Telegram plugin's words for a message with no caption (telegram 0.0.7, server.ts 799–885) — the same list as the core's writer. */
 const PLACEHOLDER = /^\((?:photo|video|video note|voice message|document: [^)\n]*|audio: [^)\n]*|sticker[^)\n]*)\)$/
 const KIND = (mediaType = ""): "image" | "video" | "audio" | "document" =>

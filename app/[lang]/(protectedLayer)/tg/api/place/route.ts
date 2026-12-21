@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
       const ask = await getAsk(sql, b.ask as string)
       if (!ask) return answer({ ok: false, error: "no-ask" }, 404)
       if (b.kind === "ask") {
-        const places = (await listMyPlaces(sql)).map((p: Row) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon }))
+        const places = (await listMyPlaces(sql)).map((p: Row) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, at: p.at }))
         return answer({ ok: true, ask: { id: ask.id, kind: ask.kind, title: ask.title, state: ask.state }, stub: stubPoint(), places })
       }
       if (b.kind === "use-place") {

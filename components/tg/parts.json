@@ -118,6 +118,36 @@
         ]
       },
       "replaces": []
+    },
+    {
+      "id": "tg-dock",
+      "kind": "composite",
+      "title": {
+        "en": "Mini App bottom dock",
+        "ru": "Нижняя панель Mini App"
+      },
+      "path": "components/tg/tg-dock.tsx",
+      "export": "TgDock",
+      "what": {
+        "en": "The panel pinned at the bottom of a Mini App screen above the phone's home line while the rest scrolls: the matter chat's field, the name and the button of «Новое место». TG_DOCK — its classes for a part that takes a class.",
+        "ru": "Панель, прикреплённая к низу экрана Mini App над домашней линией телефона, пока остальное прокручивается: поле чата дела, название и кнопка «Нового места». TG_DOCK — её классы для части, которая принимает класс."
+      },
+      "how": "<div className=\"flex min-h-dvh flex-col\">…scrolls…<TgDock name=\"tg-place-new\">…field, button…</TgDock></div> · composerClassName={TG_DOCK}",
+      "words": {
+        "en": [
+          "bottom dock",
+          "pinned panel",
+          "sticky footer",
+          "composer bar"
+        ],
+        "ru": [
+          "нижняя панель",
+          "прикреплённая панель",
+          "поле внизу",
+          "панель ввода"
+        ]
+      },
+      "replaces": []
     }
   ]
 }
