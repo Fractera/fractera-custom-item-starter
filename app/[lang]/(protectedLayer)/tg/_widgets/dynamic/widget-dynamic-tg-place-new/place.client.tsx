@@ -9,7 +9,7 @@
 
 import { MapPin, Search } from "lucide-react"
 import { useSearchParams } from "next/navigation"
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import { type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { H2, Small } from "@/components/ui/typography"
@@ -43,7 +43,17 @@ const dayOf = (unix: number | undefined, lang: string) => (unix ? new Intl.DateT
 
 const viaOf = (): Via => { const v = new URLSearchParams(window.location.search).get("via"); return v === "map" || v === "no" ? v : "here" }
 
-export function TgPlaceNew({ id, lang, ui }: { id: string; lang: string; ui: PlaceNewUi }) {
+/** `useSearchParams` needs its Suspense boundary: without it the server bails out of the whole page — 500 on «Рома 2», v0.3.317
+ *  (the same boundary as `tg-soon.client.tsx`). The fallback is the window's own loading line. */
+export function TgPlaceNew(props: { id: string; lang: string; ui: PlaceNewUi }) {
+  return (
+    <Suspense fallback={<div className="px-4 pt-6" data-block="tg-place-new-boot"><Small data-block="pn12sm">{props.ui.loading}</Small></div>}>
+      <PlaceWindow {...props} />
+    </Suspense>
+  )
+}
+
+function PlaceWindow({ id, lang, ui }: { id: string; lang: string; ui: PlaceNewUi }) {
   const [via, setVia] = useState<Via | null>(null)
   const [ask, setAsk] = useState<Ask | null>(null)
   const [stub, setStub] = useState<{ lat: number; lon: number } | null>(null)
