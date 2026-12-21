@@ -50,4 +50,6 @@ passport page; do not invent a role for yourself. Writing them is the skill `pas
 `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`. Leave the computed fields unknown rather than filling them from memory.
 
 Where you live — the core, the main agent's terminal, how many elements — is the part `node` of the same answer. Another
-element, when a task needs one, is found by search, never from a list — skill `node-elements-detection`.
+element, when a task needs one, is found by search, never from a list — skill `node-elements-detection`. The world around you on
+one page — the node, the native elements, a neighbour, the marketplace, memory, the protocols — `world.md` beside this file, read when
+your person asks.
