@@ -1,0 +1,28 @@
+{
+ "order": 4,
+ "icon": "radar",
+ "title": {
+  "en": "Monitoring and parsing",
+  "ru": "Мониторинг и парсинг"
+ },
+ "line": {
+  "en": "Competitors, prices and APIs read on a schedule: what changed.",
+  "ru": "Конкуренты, цены и API по расписанию: что изменилось."
+ },
+ "neighbours": [
+  {
+   "what": {
+    "en": "Your competitors as matters",
+    "ru": "Ваши конкуренты как дела"
+   },
+   "to": "competitors"
+  },
+  {
+   "what": {
+    "en": "One comparison of options",
+    "ru": "Одно сравнение вариантов"
+   },
+   "to": "analytics"
+  }
+ ]
+}

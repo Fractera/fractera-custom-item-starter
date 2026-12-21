@@ -30,6 +30,11 @@
       "model": "opus",
       "effort": "high",
       "what": "a tool, a page or code to build («не умею» → a build), architecture, a plan of many levels"
+    },
+    "element": {
+      "model": "opus",
+      "effort": "max",
+      "what": "993-16 (Roma 3546, 3548): a matter of the section «Разработка элементов» — the design of a hand of its own with its own subscription; set by the section, never by the router («этот тип дело работает на опус максимум», 3544)"
     }
   },
   "review": {

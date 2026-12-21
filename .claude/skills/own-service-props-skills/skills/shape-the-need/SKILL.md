@@ -22,7 +22,10 @@ answered from the forces below, on your facts. The core's main agent holds the s
    serves your field. A job of your field is yours; a job of another field belongs to the hand that holds it, and the core's main agent
    names it (`npm run need`) — you never search the node yourself.
 3. **What exists is reused.** A neighbour's capability is called over an API agreed once (i2i), never grown inside you; heavy shared
-   tools — images, video, montage, mailings — are native elements (`npm run need`).
+   tools — images, video, montage, mailings — are native elements (`npm run need`). The fuel is a boundary too: a job whose volume or
+   autonomy would spend the subscription the rest of the node lives on (a thousand posts, video editing, the browser, a weekly parse)
+   is a hand of its own with its own subscription — its development a matter of «🧩 Разработка элементов» on Opus max, ending with
+   `npm run need`; one light piece — a post — stays a matter of its group (the owner of the node, 2026-12-21, Telegram 3546).
 4. **A build has a price.** It spends your person's subscription; a resident process eats memory; a paid service costs money — each
    variant says its price.
 5. **What recurs learns** — data, memory and numbers of a recurring job make it better; a repeated job moves to a script (skill

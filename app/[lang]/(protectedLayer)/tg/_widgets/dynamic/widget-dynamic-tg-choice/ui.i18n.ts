@@ -4,6 +4,8 @@ export type LaterId = "m30" | "h1" | "h4" | "tomorrow" | "week" | "month"
 export type ChoiceUi = {
   title: string; loading: string; close: string; back: string; open: string
   work: string; later: string; talk: string; drop: string
+  /** 993-16: «В работу» of a proposal in «Разработка элементов» — its matter designs a hand of its own on Opus max */
+  workElement: string
   when: string; times: Record<LaterId, string>
   started: string; startedLine: string; queued: string; queuedLine: string; planned: string; plannedLine: string
   dropped: string; droppedLine: string
@@ -13,7 +15,7 @@ export type ChoiceUi = {
 
 const en: ChoiceUi = {
   title: "How to start", loading: "Loading…", close: "Close", back: "Back", open: "💬 Open the matter",
-  work: "▶️ Start now", later: "🗓 Later", talk: "💬 Discuss", drop: "🗑 Drop",
+  work: "▶️ Start now", later: "🗓 Later", talk: "💬 Discuss", drop: "🗑 Drop", workElement: "🧩 Develop the element",
   when: "When to start?",
   times: { m30: "in 30 minutes", h1: "in an hour", h4: "in 4 hours", tomorrow: "tomorrow at this time", week: "in a week", month: "in a month" },
   started: "Starting", startedLine: "The matter's executor has taken it · I will write when there is a result",
@@ -26,7 +28,7 @@ const en: ChoiceUi = {
 
 const ru: ChoiceUi = {
   title: "Как начать", loading: "Загружаю…", close: "Закрыть", back: "Назад", open: "💬 Открыть дело",
-  work: "▶️ В работу", later: "🗓 Позже", talk: "💬 Обсудить", drop: "🗑 Удалить",
+  work: "▶️ В работу", later: "🗓 Позже", talk: "💬 Обсудить", drop: "🗑 Удалить", workElement: "🧩 Разработать элемент",
   when: "Когда начать?",
   times: { m30: "через 30 минут", h1: "через час", h4: "через 4 часа", tomorrow: "завтра в это время", week: "через неделю", month: "через месяц" },
   started: "Запускаю", startedLine: "Исполнитель дела уже взялся · напишу, когда будет результат",

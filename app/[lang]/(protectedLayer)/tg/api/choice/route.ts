@@ -4,7 +4,7 @@ import { readTicket, ticketOfCookie } from "@/lib/auth/telegram-ticket.mjs"
 import { chatSql } from "@/lib/chat/server"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { db } from "@/lib/db"
-import { personChat } from "@/lib/matters/dispatch.mjs"
+import { ELEMENT_SECTION, personChat } from "@/lib/matters/dispatch.mjs"
 import { pressChoice } from "@/lib/projects/choice-press.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp, adminSessionOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
@@ -13,7 +13,7 @@ import { choiceFor } from "../../_libs/threads"
 
 // THE START WINDOW'S DOOR (node step 972; Roma, Telegram 1437, 1446, 1456, 1474–1480). The agent's answer only PROPOSES a matter (a
 // draft, `lib/projects/choices.mjs`); its button opens the window `tg/choice/<proposal id>`, which draws its shell at once and asks here:
-//   GET ?id=<proposal> → { ok, matter: { id, title, place, retold, recommend, chosen, href } }  place — «group › item» in this language;
+//   GET ?id=<proposal> → { ok, matter: { id, title, place, retold, recommend, chosen, href, element } }  place — «group › item»;
 //                        href — the born file's screen, null while nothing is born; chosen — the person's press, null while it is theirs
 //   POST { id, do: "work" }        → { ok, started | queued, href }  the file is born and its OWN executor starts now
 //   POST { id, do: "later", when } → { ok, at, href }                the file is born, its start on the clock at that minute (work mode)
@@ -53,7 +53,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ lang
     if (!c) return answer({ ok: false, error: "no-draft" }, 404)
     const place = projectPlace(`projects/${c.project}`, lang)
     const where = place && "item" in place ? `${place.group.title} › ${place.item.title}` : c.project.replace("/", " › ")
-    return answer({ ok: true, matter: { id: c.id, title: c.title, place: where, retold: c.retold, recommend: c.recommend, chosen: c.chosen, href: hrefOf(lang, c.project, c.file) } })
+    // 993-16: a proposal of «Разработка элементов» — its «В работу» says what it starts: the design of a hand of its own on Opus max
+    const home = projectPlace(`projects/${c.project.split("/")[0]}`, lang)
+    const element = home !== null && "section" in home && home.section.slug === ELEMENT_SECTION
+    return answer({ ok: true, matter: { id: c.id, title: c.title, place: where, retold: c.retold, recommend: c.recommend, chosen: c.chosen, href: hrefOf(lang, c.project, c.file), element } })
   } catch (err) {
     console.error("[tg] the start choice is not read:", err)
     return answer({ ok: false, error: "failed" }, 500)

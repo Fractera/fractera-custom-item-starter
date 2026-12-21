@@ -1,0 +1,28 @@
+{
+ "order": 2,
+ "icon": "clapperboard",
+ "title": {
+  "en": "Video and editing",
+  "ru": "Видео и монтаж"
+ },
+ "line": {
+  "en": "Video edited every day by a hand of its own.",
+  "ru": "Видео, которое каждый день монтирует своя рука."
+ },
+ "neighbours": [
+  {
+   "what": {
+    "en": "One video for a post",
+    "ru": "Одно видео для поста"
+   },
+   "to": "content"
+  },
+  {
+   "what": {
+    "en": "Your channels and stories",
+    "ru": "Ваши каналы и сторис"
+   },
+   "to": "social"
+  }
+ ]
+}

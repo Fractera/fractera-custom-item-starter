@@ -1454,6 +1454,128 @@
      ]
     }
    ]
+  },
+  {
+   "slug": "elements",
+   "icon": "puzzle",
+   "title": {
+    "en": "Element development",
+    "ru": "Разработка элементов"
+   },
+   "groups": [
+    {
+     "slug": "content-stream",
+     "icon": "send",
+     "title": {
+      "en": "Content at volume",
+      "ru": "Контент на потоке"
+     },
+     "line": {
+      "en": "Posts and mailings by the hundred, to order too.",
+      "ru": "Посты и рассылки сотнями, в том числе на заказ."
+     },
+     "neighbours": [
+      {
+       "what": {
+        "en": "One post or one text",
+        "ru": "Один пост или один текст"
+       },
+       "to": "content"
+      },
+      {
+       "what": {
+        "en": "Your social networks",
+        "ru": "Ваши соцсети"
+       },
+       "to": "social"
+      }
+     ]
+    },
+    {
+     "slug": "video",
+     "icon": "clapperboard",
+     "title": {
+      "en": "Video and editing",
+      "ru": "Видео и монтаж"
+     },
+     "line": {
+      "en": "Video edited every day by a hand of its own.",
+      "ru": "Видео, которое каждый день монтирует своя рука."
+     },
+     "neighbours": [
+      {
+       "what": {
+        "en": "One video for a post",
+        "ru": "Одно видео для поста"
+       },
+       "to": "content"
+      },
+      {
+       "what": {
+        "en": "Your channels and stories",
+        "ru": "Ваши каналы и сторис"
+       },
+       "to": "social"
+      }
+     ]
+    },
+    {
+     "slug": "browser",
+     "icon": "globe",
+     "title": {
+      "en": "The browser",
+      "ru": "Браузер"
+     },
+     "line": {
+      "en": "An agent that drives the browser by itself: cabinets, orders, forms.",
+      "ru": "Агент сам ведёт браузер: кабинеты, заказы, формы."
+     },
+     "neighbours": [
+      {
+       "what": {
+        "en": "Software and access",
+        "ru": "Софт и доступы"
+       },
+       "to": "tools"
+      },
+      {
+       "what": {
+        "en": "Orders as matters",
+        "ru": "Заказы как дела"
+       },
+       "to": "sales"
+      }
+     ]
+    },
+    {
+     "slug": "monitoring",
+     "icon": "radar",
+     "title": {
+      "en": "Monitoring and parsing",
+      "ru": "Мониторинг и парсинг"
+     },
+     "line": {
+      "en": "Competitors, prices and APIs read on a schedule: what changed.",
+      "ru": "Конкуренты, цены и API по расписанию: что изменилось."
+     },
+     "neighbours": [
+      {
+       "what": {
+        "en": "Your competitors as matters",
+        "ru": "Ваши конкуренты как дела"
+       },
+       "to": "competitors"
+      },
+      {
+       "what": {
+        "en": "One comparison of options",
+        "ru": "Одно сравнение вариантов"
+       },
+       "to": "analytics"
+      }
+     ]
+    }
+   ]
   }
  ]
 }

@@ -154,6 +154,13 @@
                     "en": "Life",
                     "ru": "Жизнь"
                   }
+                },
+                {
+                  "slug": "projects/elements",
+                  "title": {
+                    "en": "Element development",
+                    "ru": "Разработка элементов"
+                  }
                 }
               ],
               "add": {

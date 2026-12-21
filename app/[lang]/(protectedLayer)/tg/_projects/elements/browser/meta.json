@@ -1,0 +1,28 @@
+{
+ "order": 3,
+ "icon": "globe",
+ "title": {
+  "en": "The browser",
+  "ru": "Браузер"
+ },
+ "line": {
+  "en": "An agent that drives the browser by itself: cabinets, orders, forms.",
+  "ru": "Агент сам ведёт браузер: кабинеты, заказы, формы."
+ },
+ "neighbours": [
+  {
+   "what": {
+    "en": "Software and access",
+    "ru": "Софт и доступы"
+   },
+   "to": "tools"
+  },
+  {
+   "what": {
+    "en": "Orders as matters",
+    "ru": "Заказы как дела"
+   },
+   "to": "sales"
+  }
+ ]
+}

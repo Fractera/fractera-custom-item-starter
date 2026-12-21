@@ -1,0 +1,28 @@
+{
+ "order": 1,
+ "icon": "send",
+ "title": {
+  "en": "Content at volume",
+  "ru": "Контент на потоке"
+ },
+ "line": {
+  "en": "Posts and mailings by the hundred, to order too.",
+  "ru": "Посты и рассылки сотнями, в том числе на заказ."
+ },
+ "neighbours": [
+  {
+   "what": {
+    "en": "One post or one text",
+    "ru": "Один пост или один текст"
+   },
+   "to": "content"
+  },
+  {
+   "what": {
+    "en": "Your social networks",
+    "ru": "Ваши соцсети"
+   },
+   "to": "social"
+  }
+ ]
+}

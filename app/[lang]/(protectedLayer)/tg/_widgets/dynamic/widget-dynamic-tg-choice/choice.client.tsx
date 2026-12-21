@@ -16,7 +16,7 @@ import { fill } from "../../../_libs/words"
 import type { ChoiceUi, LaterId } from "./ui.i18n"
 
 type Pick = "work" | "later" | "talk" | "drop"
-type Matter = { id: string; title: string; place: string; href: string | null; retold: string; recommend: Exclude<Pick, "drop">; chosen: Pick | null }
+type Matter = { id: string; title: string; place: string; href: string | null; retold: string; recommend: Exclude<Pick, "drop">; chosen: Pick | null; element?: boolean }
 type Done = { title: string; line: string; mark?: string }
 const PICKS: Exclude<Pick, "drop">[] = ["work", "later", "talk"]
 const LATER: LaterId[] = ["m30", "h1", "h4", "tomorrow", "week", "month"]
@@ -160,7 +160,7 @@ export function TgChoice({ id, lang, ui }: { id: string; lang: string; ui: Choic
               type="button"
               variant={pick === matter.recommend ? "default" : "secondary"}
             >
-              {ui[pick]}
+              {pick === "work" && matter.element ? ui.workElement : ui[pick]}
             </Button>
           ))}
           <Button className="h-11 w-full rounded-xl text-muted-foreground" data-tg-choice="drop" disabled={busy !== null} onClick={() => { void choose("drop") }} type="button" variant="ghost">
