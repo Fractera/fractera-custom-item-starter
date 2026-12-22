@@ -6,15 +6,18 @@ import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { db } from "@/lib/db"
 import { ELEMENT_SECTION, personChat } from "@/lib/matters/dispatch.mjs"
 import { pressChoice } from "@/lib/projects/choice-press.mjs"
+import { SECTION_EMOJI } from "@/lib/projects/feed-card.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp, adminSessionOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
 import { projectPlace } from "../../_libs/projects"
-import { choiceFor } from "../../_libs/threads"
+import { choiceFor, openChoices } from "../../_libs/threads"
 
 // THE START WINDOW'S DOOR (node step 972; Roma, Telegram 1437, 1446, 1456, 1474–1480). The agent's answer only PROPOSES a matter (a
 // draft, `lib/projects/choices.mjs`); its button opens the window `tg/choice/<proposal id>`, which draws its shell at once and asks here:
 //   GET ?id=<proposal> → { ok, matter: { id, title, place, retold, recommend, chosen, href, element } }  place — «group › item»;
 //                        href — the born file's screen, null while nothing is born; chosen — the person's press, null while it is theirs
+//   GET ?open=1        → { ok, matters: [{ id, title, place, emoji, at }], all }  993-11-4: the proposals nobody pressed yet, the newest
+//                        first, at most four; `all` — how many wait — «Ждёт вашего решения» on the home of Projects
 //   POST { id, do: "work" }        → { ok, started | queued, href }  the file is born and its OWN executor starts now
 //   POST { id, do: "later", when } → { ok, at, href }                the file is born, its start on the clock at that minute (work mode)
 //   POST { id, do: "talk" }        → { ok, talk, run, href }         the file is born, «Хочу сначала обсудить…» in its talk, the executor
@@ -46,6 +49,22 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ lang
   if (who !== 200) return answer({ ok: false }, who)
   const { lang: asked } = await params
   const lang = LANG.test(asked) ? asked : "en"
+  if (req.nextUrl.searchParams.get("open") === "1") {
+    try {
+      const { rows, all } = await openChoices()
+      const matters = rows.map((r) => {
+        const place = projectPlace(`projects/${r.project}`, lang)
+        const own = place && "item" in place ? place : null
+        const section = projectPlace(`projects/${r.project.split("/")[0]}`, lang)
+        const slug = section && "section" in section ? section.section.slug : ""
+        return { id: r.id, title: r.title, place: own?.item.title ?? r.project.split("/")[1] ?? "", emoji: (SECTION_EMOJI as Record<string, string>)[slug] ?? "📁", at: r.at }
+      })
+      return answer({ ok: true, matters, all })
+    } catch (err) {
+      console.error("[tg] the open proposals are not read:", err)
+      return answer({ ok: false, error: "failed" }, 500)
+    }
+  }
   const id = String(req.nextUrl.searchParams.get("id") ?? "")
   if (!isId(id)) return answer({ ok: false, error: "bad-id" }, 400)
   try {

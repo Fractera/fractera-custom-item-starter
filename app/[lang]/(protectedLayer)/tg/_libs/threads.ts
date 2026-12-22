@@ -13,7 +13,7 @@ import { SUPPORTED_LANGUAGES } from "@/config/translations/translations.config"
 import { artifactOfMedia, getArtifact, listArtifacts, setPublic } from "@/lib/projects/artifacts.mjs"
 import { coverStep } from "@/lib/covers/step.mjs"
 import { isCoverMedia, matterCover } from "@/lib/projects/covers.mjs"
-import { choiceOf } from "@/lib/projects/choices.mjs"
+import { choiceOf, openDrafts } from "@/lib/projects/choices.mjs"
 import { fileMarks, sumMarks } from "@/lib/projects/marks.mjs"
 import { distanceM, placeOfMatter, placesOfEvents } from "@/lib/projects/places.mjs"
 import { placeNextOf } from "@/lib/projects/near.mjs"
@@ -169,6 +169,11 @@ const nearestOf = (ids: string[], d: Map<string, number>) => { const xs = ids.ma
 export type ChoiceView = { id: string; project: string; title: string; retold: string; recommend: "work" | "later" | "talk"; chosen: "work" | "later" | "talk" | "drop" | null; file: string | null }
 export async function choiceFor(id: string): Promise<ChoiceView | null> {
   return (await choiceOf(sql, id)) as ChoiceView | null
+}
+
+/** 993-11-4: the proposals that still wait for the person's press — at most four, the newest first; `all` — how many wait. */
+export async function openChoices(): Promise<{ rows: { id: string; project: string; title: string; at: number }[]; all: number }> {
+  return (await openDrafts(sql)) as { rows: { id: string; project: string; title: string; at: number }[]; all: number }
 }
 
 export async function nodeHead(project: string, id: string): Promise<NodeHead | null> {

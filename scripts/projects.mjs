@@ -105,7 +105,7 @@ import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
 import { catalogOf, elementDirOf, entryOf, parseAt, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
 import { CHECK_TIME, MINUTE_FILES_MAX, agenda, bindExisting, coreDelivered, isCheck, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
-import { STATES, addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
+import { STATES, addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, newId, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { isClosed, overviewOf } from '../lib/projects/overview.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile, stateWords } from '../lib/projects/next.mjs'
@@ -115,6 +115,7 @@ import { keepCover, matterCover } from '../lib/projects/covers.mjs'
 import { leaveOneCard } from '../lib/projects/one-card.mjs'
 import { armCheck, bornFile } from '../lib/projects/birth.mjs'
 import { askCore, askPlan, askQuestion, selfId } from '../lib/projects/ask.mjs'
+import { keepQuestion } from '../lib/projects/review.mjs'
 import { VALUE_FLAGS, plainOf } from '../lib/projects/args.mjs'
 import { choiceButtonOf, draftOf, proposeMatter, recentDrafts } from '../lib/projects/choices.mjs'
 import { coverStep } from '../lib/covers/step.mjs'
@@ -1062,7 +1063,15 @@ try {
       }
       mine = sent.length ? ` · the own bot sent it (${sent.length})` : ' · the own bot reached nobody'
     }
-    console.log(`===PROJECTS_ASK=== ${files.length} matter(s) · «${question}» · ${r.detail}${coreDelivered(r) ? ' · the core delivered the card in this chat' : mine}${left}`)
+    // 993-11-4: the same question in each matter's own chat, with its two keys — an older core gives no id, then the question has its own
+    const notice = r.id ?? newId()
+    let kept = 0
+    for (const f of files) {
+      const last = (await listEvents(sql, f.thread)).find((e) => e.text && e.status !== 'planned')
+      const k = await keepQuestion(sql, { notice, file: f.thread, href: f.href, last: last ? { text: last.text, at: last.at } : null, lang: LANG })
+      if (!k.error) kept += 1
+    }
+    console.log(`===PROJECTS_ASK=== ${files.length} matter(s) · «${question}» · ${r.detail}${coreDelivered(r) ? ' · the core delivered the card in this chat' : mine} · kept in ${kept} matter chat(s)${left}`)
   } else if (cmd === 'quiet') {
     // 914 (Roma's approval, card 12ecf0d0): «не напоминай про …» — the file waits, quiet: every entry of it off, no next entry; nothing
     // re-arms it until a time is set again or it is opened
