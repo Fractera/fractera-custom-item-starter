@@ -11,7 +11,7 @@ import { TgGroup, TgNote } from "@/components/tg/tg-list"
 import { Button } from "@/components/ui/button"
 import { sizeWords, whyWords } from "@/lib/maps/words.mjs"
 import { TgHead } from "../../../_components/tg-head.client"
-import { currentPoint } from "../../../_components/tg-location.client"
+import { currentPoint, openLocationSettings } from "../../../_components/tg-location.client"
 import { fill, plural } from "../../../_libs/words"
 import { AreaWindow } from "./area-window.client"
 import { type Area, press, useMine, useSearch } from "./door.client"
@@ -29,6 +29,7 @@ export function TgMaps({ lang, ui, dialogUi }: { lang: string; ui: MapsUi; dialo
   const [open, setOpen] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const noPoint = error === ui.denied // Telegram asks for the point once per bot; after a «no» only its settings give it back
 
   useEffect(() => { const f = new URLSearchParams(window.location.search).get("find"); if (f) setWords(f.slice(0, 80)) }, [])
   const look = useCallback((v: string) => { const text = v.trim(); setPicked(null); setError(null); if (text.length > 1) void run({ find: text }) }, [run])
@@ -75,7 +76,12 @@ export function TgMaps({ lang, ui, dialogUi }: { lang: string; ui: MapsUi; dialo
     : ready.length ? fill(ui.manyLine, { maps: ready.length === 1 ? ready[0].name : plural(ui.maps, ready.length, lang), size: total ?? "" }) : ui.noneYet
   const size = chosen ? sizeWords(chosen.bytes, lang) : null
   const field = (hint: string) => <AreaField hint={hint} onChange={type} onEnter={() => look(words)} ui={ui} value={words} />
-  const trouble = error && !window1 ? <p className="px-4 text-[length:var(--fs-small)] text-destructive leading-normal" data-block="tg-maps-error" role="alert">{error}</p> : null
+  const trouble = error && !window1 ? (
+    <div className="flex flex-col items-start gap-2.5 px-4" data-block="tg-maps-error" role="alert">
+      <p className={`text-[length:var(--fs-small)] leading-normal ${noPoint ? "text-muted-foreground" : "text-destructive"}`} data-block="tg-maps-error-text">{error}</p>
+      {noPoint ? <Button data-block="tg-maps-settings" onClick={() => openLocationSettings()} size="sm" variant="secondary">{ui.settings}</Button> : null}
+    </div>
+  ) : null
 
   return (
     <div className="flex min-h-dvh flex-col gap-5" data-app-column="" data-block="tg-maps">

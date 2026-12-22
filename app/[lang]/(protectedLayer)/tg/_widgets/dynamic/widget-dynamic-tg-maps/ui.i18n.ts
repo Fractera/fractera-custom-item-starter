@@ -8,7 +8,7 @@ export type MapsUi = {
   exact: string; exactRows: { icon: string; title: string; hint: string }[]
   searching: string; pick: string; pickAside: string; namesFrom: string; chosen: string; aroundTitle: string; aroundTown: string; aroundSize: string
   kinds: Record<string, string>; enough: Record<string, string>; smallest: string; moreIslands: string; moreAny: string
-  load: string; loadBare: string; have: string; notFound: string; denied: string; unavailable: string
+  load: string; loadBare: string; have: string; notFound: string; denied: string; unavailable: string; settings: string
   progress: string; queued: string; leftSoon: string; left: Plural; note: string; stop: string
   mine: string; dated: string; add: string; foot: string; mapOf: string
   failedRow: string; goneRow: string; again: string; drop: string; dropNote: string; stopNote: string
@@ -30,7 +30,7 @@ const en: MapsUi = {
   enough: { island: "If you usually stay on the island, it alone is enough.", city: "If you usually stay in the city, it alone is enough." },
   smallest: "Take the smallest one you usually stay in.", moreIslands: "Take all the islands only when you fly between them.", moreAny: "Another one can be added any day.",
   load: "Load {name}, {size}", loadBare: "Load {name}", have: "Already on your computer", notFound: "I found no such place. Write a bigger town nearby or an island, or take the area around you.",
-  denied: "The phone gave no point. Write a city or an island.", unavailable: "The phone does not know where it is. Write a city or an island.",
+  denied: "This bot has no access to your location. Allow it in the settings, or write a city or an island.", settings: "Open the settings", unavailable: "The phone does not know where it is. Write a city or an island.",
   progress: "{done} of {all}", queued: "waits for its turn", leftSoon: "under a minute left", left: { one: "a minute left", other: "{n} minutes left" },
   note: "You can close this. When the map is ready, I will write to you in the chat.", stop: "Stop",
   mine: "My maps", dated: "Data of {date}", add: "Add one more area", foot: "Works with no internet and no Google. Delete an area you do not need: its room on the computer is free at once.",
@@ -56,7 +56,7 @@ const ru: MapsUi = {
   enough: { island: "Если с острова ты обычно не уезжаешь, хватит его одного.", city: "Если из города ты обычно не уезжаешь, хватит его одного." },
   smallest: "Бери самый маленький, за который обычно не выезжаешь.", moreIslands: "Все острова бери, только когда летаешь между ними.", moreAny: "Добавить ещё один можно в любой день.",
   load: "Загрузить {name}, {size}", loadBare: "Загрузить {name}", have: "Уже на твоём компьютере", notFound: "Такого места не нашёл. Напиши город побольше рядом или остров, либо возьми район вокруг себя.",
-  denied: "Телефон не дал точку. Напиши город или остров.", unavailable: "Телефон не знает, где он. Напиши город или остров.",
+  denied: "У этого бота нет доступа к геопозиции. Разреши его в настройках или напиши город или остров.", settings: "Открыть настройки", unavailable: "Телефон не знает, где он. Напиши город или остров.",
   progress: "{done} из {all}", queued: "ждёт своей очереди", leftSoon: "меньше минуты",
   left: { one: "осталась минута", few: "осталось {n} минуты", many: "осталось {n} минут", other: "осталось {n} минуты" },
   note: "Можно закрыть. Когда карта будет готова, напишу тебе в чат.", stop: "Остановить",
