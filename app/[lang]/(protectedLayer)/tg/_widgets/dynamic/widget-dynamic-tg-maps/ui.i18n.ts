@@ -6,7 +6,7 @@ export type MapsUi = {
   title: string; back: string; asking: string; noneYet: string; loadingLine: string; maps: Plural; manyLine: string
   ruleTitle: string; ruleText: string; field: string; clear: string; around: string; aroundHint: string; pointWait: string
   exact: string; exactRows: { icon: string; title: string; hint: string }[]
-  searching: string; pick: string; pickAside: string; chosen: string; aroundTitle: string; aroundSize: string
+  searching: string; pick: string; pickAside: string; namesFrom: string; chosen: string; aroundTitle: string; aroundTown: string; aroundSize: string
   kinds: Record<string, string>; enough: Record<string, string>; smallest: string; moreIslands: string; moreAny: string
   load: string; loadBare: string; have: string; notFound: string; denied: string; unavailable: string
   progress: string; queued: string; leftSoon: string; left: Plural; note: string; stop: string
@@ -25,7 +25,7 @@ const en: MapsUi = {
     { icon: "gauge", title: "The road", hint: "By car, on foot, by bicycle" },
     { icon: "globe", title: "Finding an address", hint: "In words, right on your computer" },
   ],
-  searching: "Searching and weighing…", pick: "How much you need", pickAside: "on the computer", chosen: "Chosen", aroundTitle: "Around me", aroundSize: "About {km} by {km} km",
+  searching: "Searching and weighing…", pick: "How much you need", pickAside: "on the computer", namesFrom: "Place names: GeoNames, CC BY 4.0", chosen: "Chosen", aroundTitle: "Around me", aroundTown: "{name} and around", aroundSize: "About {km} by {km} km",
   kinds: { island: "The whole island", "island group": "The whole archipelago", city: "The city" },
   enough: { island: "If you usually stay on the island, it alone is enough.", city: "If you usually stay in the city, it alone is enough." },
   smallest: "Take the smallest one you usually stay in.", moreIslands: "Take all the islands only when you fly between them.", moreAny: "Another one can be added any day.",
@@ -51,7 +51,7 @@ const ru: MapsUi = {
     { icon: "gauge", title: "Дорога", hint: "На машине, пешком, на велосипеде" },
     { icon: "globe", title: "Поиск адреса", hint: "Словами, прямо на твоём компьютере" },
   ],
-  searching: "Ищу и считаю вес…", pick: "Сколько тебе нужно", pickAside: "на компьютере", chosen: "Выбрано", aroundTitle: "Вокруг меня", aroundSize: "Примерно {km} на {km} км",
+  searching: "Ищу и считаю вес…", pick: "Сколько тебе нужно", pickAside: "на компьютере", namesFrom: "Названия мест: GeoNames, CC BY 4.0", chosen: "Выбрано", aroundTitle: "Вокруг меня", aroundTown: "{name} и окрестности", aroundSize: "Примерно {km} на {km} км",
   kinds: { island: "Весь остров", "island group": "Весь архипелаг", city: "Город" },
   enough: { island: "Если с острова ты обычно не уезжаешь, хватит его одного.", city: "Если из города ты обычно не уезжаешь, хватит его одного." },
   smallest: "Бери самый маленький, за который обычно не выезжаешь.", moreIslands: "Все острова бери, только когда летаешь между ними.", moreAny: "Добавить ещё один можно в любой день.",

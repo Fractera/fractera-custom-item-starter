@@ -58,9 +58,11 @@ function lineOf(a: Area, { lang, ui }: Common): string {
 }
 /** An island is looked at whole, in its sea; a city fills the frame. */
 export const seaOf = (a: Area) => a.kind === "island" || a.kind === "island group"
-export const nameOf = (a: Area, ui: MapsUi) => (a.kind === "around" ? ui.aroundTitle : a.name)
+/** A square is «around me» only by the phone's point; by words it carries the town's name. A kept area has its name already. */
+export const nameOf = (a: Area, ui: MapsUi) => (a.kind !== "around" || !a.via ? a.name : a.via === "point" ? ui.aroundTitle : fill(ui.aroundTown, { name: a.name }))
 
-/** The choice: every area with its weight against the heaviest one — the eye chooses before it reads the megabytes. */
+/** The choice: every area with its weight against the heaviest one — the eye chooses before it reads the megabytes. The credit of the names
+ *  is the licence of the list (GeoNames, CC BY 4.0), never a decoration to remove. */
 export function Pick({ lang, ui, search, chosen, onPick }: Common & { search: Search; chosen: Area | null; onPick: (id: string) => void }) {
   if (search.busy || !search.found) return <TgNote><span className="flex items-center gap-2.5" data-block="tg-maps-searching"><Spinner className="size-4" />{ui.searching}</span></TgNote>
   if (search.away) return <TgNote>{search.away === "none" ? ui.noEngine : ui.silent}</TgNote>
@@ -70,7 +72,7 @@ export function Pick({ lang, ui, search, chosen, onPick }: Common & { search: Se
   const more = chosen?.kind === "island" && search.found.some((a) => a.kind === "island group") ? ui.moreIslands : ui.moreAny
   const advice = `${ui.enough[chosen?.kind ?? ""] ?? ui.smallest} ${more}` // no name in it: a town's name is not declined by code
   return (
-    <TgGroup aside={ui.pickAside} foot={<p className="px-4 text-[length:var(--fs-small)] text-muted-foreground leading-normal" data-block="tg-maps-advice">{advice}</p>} title={ui.pick}>
+    <TgGroup aside={ui.pickAside} foot={<div className="flex flex-col gap-1.5 px-4 text-muted-foreground" data-block="tg-maps-foot"><p className="text-[length:var(--fs-small)] leading-normal" data-block="tg-maps-advice">{advice}</p><p className="text-xs" data-block="tg-maps-names">{ui.namesFrom}</p></div>} title={ui.pick}>
       {search.found.map((a, i) => {
         const on = a.id === chosen?.id
         return (

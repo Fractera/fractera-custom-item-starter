@@ -8,6 +8,8 @@ export type Area = {
   state: "none" | "loading" | "ready" | "failed" | "gone"; percent: number; why: string | null; bytes: number | null; date: string | null
   /** a point the person was at inside this area — the picture looks there */
   eye?: { lat: number; lon: number } | null
+  /** only in a search: found by the phone's point or by the person's words — a square around a town they named is not «around me» */
+  via?: "point" | "words"
 }
 export type Away = "none" | "silent" | null
 type Answer = { ok?: boolean; areas?: Area[]; found?: Area[]; area?: Area; reason?: string | null; away?: Away }
@@ -52,7 +54,8 @@ export function useSearch(lang: string) {
     setSearch({ found: null, busy: true, away: null })
     const r = await call(`${at(lang)}?${new URLSearchParams(query)}`)
     if (my !== turn.current) return
-    const found = r.found ?? []
+    const via = "lat" in query ? "point" as const : "words" as const
+    const found = (r.found ?? []).map((a) => ({ ...a, via }))
     setSearch({ found, busy: false, away: r.reason === "away" || r.ok === false ? r.away ?? "silent" : null })
     for (const a of found) {
       if (a.bytes !== null) continue
