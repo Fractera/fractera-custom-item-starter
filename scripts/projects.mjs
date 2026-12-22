@@ -66,6 +66,8 @@
 //                          matter goes into its talk and its own executor starts on the model of `lib/matters/routing.json` for the
 //                          kind (the person's own choice in it wins; a build — Opus max always); the executor answers with its card
 //                          983-5: --kind build goes to the BUILDER (its own copy of the code); more words of a build that runs — the same
+//                          993-10 item 7: `--attrs=<json>` with a time ahead the router read ({ at, wall }) — the matter's next time is set
+//                          by code before its executor runs, and its task says so
 //   npm run projects -- build <group>/<item> "<title>" "<their words>" --chat <chat id> [--whole "<their whole phrase>"] [--msg <id>]
 //                          [--pass main|design|texts|study] [--force]      983-5 (Roma 2004: «сделай кнопку» → «передал строителю»):
 //                          a clear order of a change in the code — its file is born at once and the builder starts; you tell the person
@@ -119,7 +121,7 @@ import { coverStep } from '../lib/covers/step.mjs'
 import { getMessage, lastCard, markCardBuild, replaceParts } from '../lib/chat/store.mjs'
 import { BUILD_COLORS, buildCardOf, labelOf } from '../lib/projects/build-card.mjs'
 import { cardRowsOf, feedButtons, feedCardOf, placeAskOf } from '../lib/projects/feed-card.mjs'
-import { attrsOfArgs, keepNote, shapeAnswer, takeNote } from '../lib/matters/attrs.mjs'
+import { attrsOfArgs, keepNote, shapeAnswer, takeNote, timeOfArgs } from '../lib/matters/attrs.mjs'
 import { askPlace } from '../lib/projects/my-places.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
@@ -208,6 +210,17 @@ const rollback = (plan, entry, back = null) => {
   plan.schedules = plan.schedules.filter((s) => s !== entry)
   if (back) plan.schedules.push(back)
   saveSchedule(CAL, plan)
+}
+/** 912-5, core step 993-10 item 7: the file's next step on the clock — the calendar first, the tables second (the entry rolled back when
+ *  they refuse), and its next contact by place gives way (918). One writer for `next --at` and for a time the router read in the words. */
+async function nextAt(id, step, when, { mode = 'nudge', say = null, repeat = 'once', until = null } = {}) {
+  const plan = readSchedule(CAL)
+  const r = await planNext(sql, plan, id, { step, at: when, mode, say, repeat, until }, { events: catalogOf(CAL) })
+  saveSchedule(CAL, plan)
+  try { await setNext(sql, id, { step, entry: r.entry.id }) } catch (e) { rollback(plan, r.entry, r.dropped); throw e }
+  const ended = (await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: id, kinds: ['plan'], why: 'time' }))
+    .map((x) => ` · the place plan ${x} gave way`).join('')
+  return { ...r, ended }
 }
 /** 914: the file's check on the clock now — tomorrow at 10:00, the file's unfired next entry gives way; the calendar first, the file
  *  second, the calendar rolled back when the file refuses. Returns the entry. */
@@ -561,7 +574,22 @@ if (cmd === 'hand') {
   // waits for this matter's one answer, where code acts on it (lib/matters/attrs.mjs); ONE word `--attrs=<json>`, never glued into the words
   const attrs = attrsOfArgs(rest)
   if (attrs) keepNote(env.SERVICE_DATA_DIR, node.id, attrs, { msg: Number.isSafeInteger(msg) ? msg : null })
-  const r = await handWords(sql, { file: node.id, title: node.title, part, kind, whole: one('whole'), tg, msg: Number.isSafeInteger(msg) ? msg : null, pass: one('pass'), force: rest.includes('--force') }, { env })
+  // core step 993-10 item 7 (Roma 3486: «действия … за счёт функции скриптов»): a time AHEAD the router read in their words → this
+  // matter's next time, set by code before its executor runs; the executor is told and says it — Haiku never judges a time. A build
+  // goes to the builder with no time of its own.
+  const time = kind !== 'build' ? timeOfArgs(rest) : null
+  const when = time ? parseAt(time.at.length === 10 ? `${time.at} ${CHECK_TIME}` : time.at) : null
+  let told = null
+  if (when) {
+    try {
+      const step = clip(part, 200)
+      const t = await nextAt(node.id, step, when)
+      const wall = time.wall.length === 10 ? `${time.wall} ${CHECK_TIME}` : time.wall
+      told = `Code already set this matter's next time from their words: «${step}» — ${wall} on their clock (a reminder at that minute, calendar entry ${t.entry.id}). Say it in your answer in words; never set another unless they ask.`
+      console.log(`===PROJECTS_NEXT=== ${node.id} · next: ${step} · on the clock ${whenOf(t.entry)} (their ${wall}) · calendar entry ${t.entry.id}${t.dropped ? ` (replaced ${t.dropped.id})` : ''}${t.ended} — set by code from the router's reading`)
+    } catch (e) { console.log(`===PROJECTS_TIME_NOT_SET=== ${clip(e?.message ?? e, 160)} — its executor sets the time from the words`) }
+  }
+  const r = await handWords(sql, { file: node.id, title: node.title, part, kind, whole: one('whole'), tg, msg: Number.isSafeInteger(msg) ? msg : null, pass: one('pass'), force: rest.includes('--force'), told }, { env })
   // no executor of the matter answers these words (refused, or a build for the builder) — the note leaves with them
   if (attrs && (!r.ok || r.run?.builder)) takeNote(env.SERVICE_DATA_DIR, node.id)
   if (!r.ok) fail(r.reason, 2)
@@ -1069,12 +1097,8 @@ try {
       }
     } else if (when) {
       if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
-      const plan = readSchedule(CAL)
-      const r = await planNext(sql, plan, id, { step, at: when, mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until') }, { events: catalogOf(CAL) })
-      saveSchedule(CAL, plan)
-      try { await setNext(sql, id, { step, entry: r.entry.id }) } catch (e) { rollback(plan, r.entry, r.dropped); throw e }
-      const ended = await endPlan(id)
-      console.log(`===PROJECTS_NEXT=== ${id} · next: ${clip(step, 120)} · on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.dropped ? ` (replaced ${r.dropped.id})` : ''}${ended} — say the minute to the person in words`)
+      const r = await nextAt(id, step, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until') })
+      console.log(`===PROJECTS_NEXT=== ${id} · next: ${clip(step, 120)} · on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.dropped ? ` (replaced ${r.dropped.id})` : ''}${r.ended} — say the minute to the person in words`)
     } else {
       const entryId = one('entry')
       if (entryId) {
