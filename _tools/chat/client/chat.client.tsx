@@ -16,6 +16,7 @@ import { ChatBubbles, ChatThinkingBubble } from "./chat-bubbles.client";
 import { ChatComposer } from "./chat-composer.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
+import { ChatSteps } from "./chat-steps.client";
 import type { ChatMessage, ChatPicker, ChatSendPayload, ChatThinking, ChatUi, ChatVoice } from "../types/chat";
 
 // ЧАТ — ЕДИНСТВЕННАЯ РЕАЛИЗАЦИЯ ПЕРЕПИСКИ В ПРОЕКТЕ (шаг 80-4).
@@ -52,6 +53,8 @@ import type { ChatMessage, ChatPicker, ChatSendPayload, ChatThinking, ChatUi, Ch
 // строкой («✨ читает…»); живое состояние потребителя — не сообщение, не хранится. Без него лента прежняя.
 // 1.6.0 (узел 993-11-3; макет 3564–3567): `card` сообщения — карточка работы вверху пузыря (chat-card): состояние, строка модели, полоса
 // Progress, шаги ✅ ⏳ ○; двигается на месте, когда потребитель переписал её у того же сообщения. Без неё сообщение прежнее.
+// 1.7.0 (узел 993-11-2, второй раунд; Рома 3595, 3596): `thinking.lines` — шаги того, кто работает, блоком кода, как черновик Telegram
+// (chat-steps): строка на шаг, растёт, «</>» копирует. Без них облачко прежнее — одна мерцающая строка.
 
 export default function Chat({
   messages,
@@ -141,11 +144,11 @@ export default function Chat({
             })
           )}
           {thinking ? (
-            bubbles ? <ChatThinkingBubble large={large} thinking={thinking} /> : (
+            bubbles ? <ChatThinkingBubble copy={ui.copy} large={large} thinking={thinking} /> : (
               <Message data-chat-thinking="" from="assistant">
                 <MessageContent>
                   {thinking.who ? <div className={large ? "text-muted-foreground text-[length:var(--fs-small)]" : "text-muted-foreground text-xs"} data-chat-meta="">{thinking.who}</div> : null}
-                  <p aria-live="polite"><Shimmer as="span">{thinking.text}</Shimmer></p>
+                  {thinking.lines?.length ? <div aria-live="polite" data-block="chat-thinking-steps"><ChatSteps copy={ui.copy} lines={thinking.lines} /></div> : <p aria-live="polite"><Shimmer as="span">{thinking.text}</Shimmer></p>}
                 </MessageContent>
               </Message>
             )

@@ -3,12 +3,15 @@
 // состоящая из двух кнопок слева шаги справа артефакт», the mock round 3 approved 2026-12-14 23:54, logs/968-mock3). The strip sticks
 // to the top while the talk scrolls; «Шаги» carries a dot of the next contact (the timeline's own tone: planned — active, late — late);
 // each button opens a sheet from below over the talk, so the person never loses the place in it.
-// Roma 1236 (2026-12-15 00:20 UTC): «когда они заняли свою верхнее позиционирование они превратились из двух в три и кнопка гамбургер
-// стала в левом углу чтобы можно было открыть гамбургер в любом положении» — stuck to the top (the head with its ☰ scrolled away), the
-// strip grows a third segment on the left: ☰, the Mini App's own drawer (the shell's `useTgMenu`, the same as the head's).
+// Roma 1236 (2026-12-15 00:20 UTC): «кнопка гамбургер стала в левом углу чтобы можно было открыть гамбургер в любом положении» — ☰, the
+// Mini App's own drawer (the shell's `useTgMenu`, the same as the head's).
+// core step 993-11-2, round 2 (Roma, 2026-12-22, Telegram 3595: «вместо того чтобы показать название дела буквально должно быть записано вы
+// находитесь в проекте: название проекта. Чтобы пользователь понимал какой чат просматривает»): the strip carries that line over its
+// segments, the title at most in two lines, and is ALWAYS of three — ☰ stood only while «stuck» was seen, and a talk that opens scrolled
+// to its end lost it (his 11:08 screenshot).
 
 import { FileText, ListChecks, Menu } from "lucide-react"
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import type { ReactNode } from "react"
 import { DOT, TONE } from "@/_tools/thread-timeline/client/tone"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group"
@@ -22,55 +25,38 @@ type Words = TreeUi["chat"]["strip"] & { steps: string; artifacts: string }
 
 const HALF = "h-full flex-1 gap-2 rounded-none text-[length:var(--fs-body)]"
 
-/** Stuck to the top or not: the strip cut by one pixel above the viewport and standing at its top (the bottom of a short screen cuts it
- *  too — never «stuck» there). */
-function useStuck() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [stuck, setStuck] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || typeof IntersectionObserver === "undefined") return
-    const watch = new IntersectionObserver(([e]) => setStuck(e.intersectionRatio < 1 && e.boundingClientRect.top <= 0), { rootMargin: "-1px 0px 0px 0px", threshold: [1] })
-    watch.observe(el)
-    return () => watch.disconnect()
-  }, [])
-  return { ref, stuck }
-}
-
-export function TgMatterStrip({ steps, artifacts, next, onOpen, ui }: {
-  steps: number | null; artifacts: number | null; next: "planned" | "late" | null; onOpen: (side: StripSide) => void; ui: Words
+export function TgMatterStrip({ matter, steps, artifacts, next, onOpen, ui }: {
+  matter: string; steps: number | null; artifacts: number | null; next: "planned" | "late" | null; onOpen: (side: StripSide) => void; ui: Words
 }) {
-  const { ref, stuck } = useStuck()
   const menu = useTgMenu()
   return (
     <div
       className="sticky top-0 z-10 -mx-3 bg-[color-mix(in_oklab,var(--tg-card)_45%,transparent)] px-3 pt-1 pb-2 backdrop-blur-md"
       data-block="tg-matter-strip"
-      data-stuck={stuck ? "" : undefined}
-      ref={ref}
     >
-      <ButtonGroup data-block="j14px" aria-label={ui.label} className="h-11 w-full overflow-hidden rounded-xl bg-[var(--tg-card)]">
-        {stuck ? (
-          <>
-            <Button aria-label={menu.label} className="h-full w-12 shrink-0 rounded-none animate-in fade-in zoom-in-95 duration-150 motion-reduce:animate-none" data-tg-strip="menu" onClick={menu.open} size="icon" type="button" variant="ghost">
-              <Menu aria-hidden className="size-5" />
-            </Button>
-            <ButtonGroupSeparator className="self-center data-[orientation=vertical]:h-5" />
-          </>
-        ) : null}
-        <Button className={HALF} data-tg-strip="steps" onClick={() => onOpen("steps")} type="button" variant="ghost">
-          <ListChecks aria-hidden className="size-[18px]" />
-          <span>{ui.steps}</span>
-          <span className="tabular-nums text-muted-foreground">{steps ?? "…"}</span>
-          {next ? <span aria-label={ui[next]} className={cn(TONE[next === "late" ? "late" : "active"], DOT, "size-2")} role="img" /> : null}
-        </Button>
-        <ButtonGroupSeparator className="self-center data-[orientation=vertical]:h-5" />
-        <Button className={HALF} data-tg-strip="artifacts" onClick={() => onOpen("artifacts")} type="button" variant="ghost">
-          <FileText aria-hidden className="size-[18px]" />
-          <span>{ui.artifacts}</span>
-          <span className="tabular-nums text-muted-foreground">{artifacts ?? "…"}</span>
-        </Button>
-      </ButtonGroup>
+      <div className="overflow-hidden rounded-xl bg-[var(--tg-card)]" data-block="tg-matter-strip-card">
+        <p data-block="tend8" className="line-clamp-2 border-b border-border/60 px-3.5 pt-2 pb-1.5 text-[length:var(--fs-small)] leading-snug text-muted-foreground" data-tg-strip="here">
+          {ui.here} <span className="font-semibold text-foreground">{matter || "…"}</span>
+        </p>
+        <ButtonGroup data-block="j14px" aria-label={ui.label} className="h-11 w-full">
+          <Button aria-label={menu.label} className="h-full w-12 shrink-0 rounded-none" data-tg-strip="menu" onClick={menu.open} size="icon" type="button" variant="ghost">
+            <Menu aria-hidden className="size-5" />
+          </Button>
+          <ButtonGroupSeparator className="self-center data-[orientation=vertical]:h-5" />
+          <Button className={HALF} data-tg-strip="steps" onClick={() => onOpen("steps")} type="button" variant="ghost">
+            <ListChecks aria-hidden className="size-[18px]" />
+            <span>{ui.steps}</span>
+            <span className="tabular-nums text-muted-foreground">{steps ?? "…"}</span>
+            {next ? <span aria-label={ui[next]} className={cn(TONE[next === "late" ? "late" : "active"], DOT, "size-2")} role="img" /> : null}
+          </Button>
+          <ButtonGroupSeparator className="self-center data-[orientation=vertical]:h-5" />
+          <Button className={HALF} data-tg-strip="artifacts" onClick={() => onOpen("artifacts")} type="button" variant="ghost">
+            <FileText aria-hidden className="size-[18px]" />
+            <span>{ui.artifacts}</span>
+            <span className="tabular-nums text-muted-foreground">{artifacts ?? "…"}</span>
+          </Button>
+        </ButtonGroup>
+      </div>
     </div>
   )
 }

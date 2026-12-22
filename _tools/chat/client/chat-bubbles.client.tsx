@@ -8,6 +8,7 @@ import { ChatAttachments } from "./chat-attachments.client";
 import { ChatCardView } from "./chat-card.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
+import { ChatSteps } from "./chat-steps.client";
 import type { ChatMessage, ChatThinking, ChatUi } from "../types/chat";
 
 // ВИД МЕССЕНДЖЕРА (узел 968-B4; Рома 1225 со снимком обычного чата Telegram: «стилизовать наш дизайн под Telegram … сообщения одного
@@ -40,17 +41,23 @@ function Tail({ out }: { out: boolean }) {
   );
 }
 
-/** 1.5.0: облачко того, кто сейчас работает, — входящий пузырь с хвостиком и мерцающей строкой; живое, в ленту не входит. */
-export function ChatThinkingBubble({ thinking, large }: { thinking: ChatThinking; large: boolean }) {
+/** 1.5.0: облачко того, кто сейчас работает, — входящий пузырь с хвостиком и мерцающей строкой; живое, в ленту не входит. 1.7.0: шаги
+ *  (`lines`) — блоком кода во всю ширину пузыря, как черновик Telegram; кто работает, сказано в каждой строке. */
+export function ChatThinkingBubble({ thinking, large, copy }: { thinking: ChatThinking; large: boolean; copy?: string }) {
+  const steps = thinking.lines?.length ? thinking.lines : null;
   return (
-    <Message className="mt-2 max-w-[85%] gap-0" data-chat-thinking="" from="assistant">
-      <MessageContent className={cn("relative gap-1 overflow-visible rounded-2xl rounded-bl-[4px] px-3 py-1.5", IN)}>
-        {thinking.who ? (
-          <div className="font-semibold text-[length:var(--fs-small)] text-[var(--chat-name,var(--primary))]" data-chat-meta="">{thinking.who}</div>
-        ) : null}
-        <p aria-live="polite" className={large ? "text-[length:var(--fs-lead)] leading-normal" : "text-sm"}>
-          <Shimmer as="span">{thinking.text}</Shimmer>
-        </p>
+    <Message className={cn("mt-2 gap-0", steps ? "w-[96%] max-w-[96%]" : "max-w-[85%]")} data-chat-thinking="" from="assistant">
+      <MessageContent className={cn("relative gap-1 overflow-visible rounded-2xl rounded-bl-[4px] px-3 py-1.5", steps && "w-full", IN)}>
+        {steps ? <div aria-live="polite" data-block="chat-thinking-steps"><ChatSteps copy={copy} lines={steps} /></div> : (
+          <>
+            {thinking.who ? (
+              <div className="font-semibold text-[length:var(--fs-small)] text-[var(--chat-name,var(--primary))]" data-chat-meta="">{thinking.who}</div>
+            ) : null}
+            <p aria-live="polite" className={large ? "text-[length:var(--fs-lead)] leading-normal" : "text-sm"}>
+              <Shimmer as="span">{thinking.text}</Shimmer>
+            </p>
+          </>
+        )}
         <Tail out={false} />
       </MessageContent>
     </Message>

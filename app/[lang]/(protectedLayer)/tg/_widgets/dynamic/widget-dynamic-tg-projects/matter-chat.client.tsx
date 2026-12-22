@@ -16,8 +16,10 @@
 // field — the person starts it here (B1 kept the old screen for it only because nobody could write there). A closed branch has no field.
 // core step 993-11-1 (Roma 3499, the mock 3564–3567): a message kept with the keyboard it carried in Telegram (`data-buttons`) shows it under
 // its bubble — the chat tool 1.4.0 draws Telegram's inline keyboard; a key opens the same window it opens in Telegram, in place.
-// core step 993-11-2: while the matter's executor works, the talk ends with its live bubble «✨ читает…» (matter-run, the chat tool 1.5.0's
-// `thinking`); its end reloads the talk, so the answer stands where the bubble stood.
+// Round 2 (Roma, 2026-12-22, Telegram 3598: «только один блок кнопок всегда существует в проекте»): the last message that carries a keyboard
+// draws it, the earlier ones lose theirs on the screen (`lib/chat/one-keyboard.mjs`) — the store keeps them.
+// core step 993-11-2: while the matter's executor works, the talk ends with its live cloud — Telegram's block of steps (matter-run, the chat
+// tool 1.7.0's `thinking.lines`); its end reloads the talk, so the answer stands where the cloud stood.
 // core step 993-11-3: a build's card (`data-card`) is drawn at the top of its bubble — state, model, bar, steps ✅ ⏳ ○ — and moves in place:
 // while a build card stands at work, the talk reads itself again every 10 s while visible; its words (the order) give way to the card.
 
@@ -27,6 +29,7 @@ import type { ChatAttachment, ChatCard, ChatMessage } from "@/_tools/chat/types/
 import { TG_DOCK } from "@/components/tg/tg-dock"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Button } from "@/components/ui/button"
+import { oneKeyboard } from "@/lib/chat/one-keyboard.mjs"
 import { TgBranchHead, TgBranchTiles, TgClosedNotice, useBranchHash, useBranchState, type Here, type Tile } from "./matter-branches.client"
 import { useMatterField, useStayAtEnd } from "./matter-field.client"
 import { useMatterRun } from "./matter-run.client"
@@ -199,7 +202,7 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, decide
         bottom={<>{thinking ? null : field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />{here ? null : decide}</>}
         className="flex-1"
         composerClassName={FIELD}
-        messages={rows.map((m) => toChatMessage(m, lang, ui))}
+        messages={oneKeyboard(rows.map((m) => toChatMessage(m, lang, ui)))}
         onSend={writable ? field.onSend : undefined}
         pickers={field.pickers}
         voice={field.voice}
@@ -212,7 +215,7 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, decide
         look="bubbles"
         size="large"
         thinking={thinking}
-        ui={ui}
+        ui={{ ...ui, copy: ui.run.copy }}
       />
       {state.dialog}
     </div>

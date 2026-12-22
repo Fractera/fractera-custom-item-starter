@@ -172,7 +172,7 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
   return (
     <div className={chat ? "flex flex-1 flex-col gap-2" : "flex flex-col gap-5"} data-block="tg-file" data-tg-file={data ? "ready" : failed ? "failed" : "loading"} data-tg-talk={talk} data-tg-wallpaper={chat ? "" : undefined}>
       {chat && !inBranch ? (
-        <TgMatterStrip artifacts={data ? data.artifacts.length : null} next={next} onOpen={setSheet} steps={data ? data.steps.length : null} ui={{ ...ui.chat.strip, steps: ui.chat.steps, artifacts: ui.artifacts }} />
+        <TgMatterStrip artifacts={data ? data.artifacts.length : null} matter={title} next={next} onOpen={setSheet} steps={data ? data.steps.length : null} ui={{ ...ui.chat.strip, steps: ui.chat.steps, artifacts: ui.artifacts }} />
       ) : null}
       <TgMatterChat chat={thread} decide={decide} dialogUi={dialogUi} lang={lang} matter={title} onState={setTalk} ui={ui.chat} />
       {inBranch || chat || talk === "loading" ? null : steps}
