@@ -191,6 +191,10 @@ server, client or combined function. One page changes nothing: it is still a ser
    do and its laws. Both yield to sections 1–10, and both are yours to keep true with your person in the build process: when a stage of
    the product quiz changes what you are, edit «From the core» in that stage's commit and publish your description (`npm run
    describe:publish`).
+   **One text, never two** (Roma, 2026-12-22, Telegram 3683: «не должно быть противоречащих инструкций»): a role that changed replaces
+   the old words whole, in one commit — section 11, the passport, the A2A card, `README.md`, your own skills, the glossary, your public
+   page — never a right line added above a wrong one. A line of sections 1–10 that speaks against your role is the core's defect: tell
+   it (`npm run tell-core`), never argue with it in section 11.
 2. **Never list the node** — the list grows with every element and every wake would pay for it. A task needs something you do not do →
    ask the core's main agent, the orchestrator, never a neighbour you found yourself: `npm run need -- "<what you need>" --use "<what
    for>"` (skill `need-capability`). Its answer names the neighbour → `npm run a2a -- card <address>` → i2i (skill `use-i2i`): agree an
