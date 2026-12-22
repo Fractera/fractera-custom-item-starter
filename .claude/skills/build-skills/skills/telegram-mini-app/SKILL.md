@@ -85,7 +85,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   `tg/_libs/tg-menu.ts`. Never a second menu, never a screen built for the core apart.
 - One mode; home = drawer 1:1 (core step 951; the owner of the node, Telegram 580–608, the mocks approved in 608): «Главная» ·
   **«Ваш сайт • Приложение»** — ONE item (`build`, group `id: site`): its screen holds «Открыть сайт», then «Строительство» (quiz,
-  reverse engineering, design, site settings — CONFIG, GitHub, deploy) · «Проекты» (its four sections, `add` «Все направления») · «Cron»
+  reverse engineering, design, site settings — CONFIG, GitHub, deploy) · «Проекты» (its five sections, `add` «Все направления») · «Cron»
   · «Geo» · «Telegram-боты» (folding, the agent's bot, screen `bots`) · «Пользователи» (`nav` → `/admin/users`) · «Настройки» (instruction,
   owner, project, skills, subscriptions, MCP, keys; groups «Приложения» and «Гаджеты») · «Как начать». No «Элемент». The element's apps
   are many per kind — Telegram, Android, iOS (screens `apps-<kind>`: the list and «Добавить» → the window «Скоро»): a kind with no app
@@ -110,7 +110,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 
 - **The tree of folders is the source** (the owner, Telegram 494): `tg/_projects/<section>/<group>/`. Every section and group folder has
   `meta.json` (order, icon, title, a group's line) and a **README.md — read it before you put anything there**: what the group holds,
-  «not here → the neighbour», how work joins it. All 4 sections and 46 groups are visible from the first day, empty but ready (the
+  «not here → the neighbour», how work joins it. All 5 sections and 50 groups are visible from the first day, empty but ready (the
   owner: «сама архитектура вдохновит его»). Addresses: `/tg/projects/<section>`, `/tg/projects/<group>`, `/tg/projects/<group>/<item>`.
 - **Sections and groups are static**: `npm run tg:projects` compiles them into `tg/_data/projects.json` and the «Projects» children of
   `menu.json` (both generated — never edit by hand); the prebuild stops a build whose files differ from the tree. A new section or

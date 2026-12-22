@@ -6,7 +6,7 @@ import { join } from 'node:path'
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/
 
-/** Problems of a catalog: four sections expected by the owner's template, slugs unique across sections and groups (they share
+/** Problems of a catalog: the sections of the owner's template (five since 993-16), slugs unique across sections and groups (they share
  *  the address `/tg/projects/<slug>`), items unique inside a group, a title in every language and a line for every group. */
 export function catalogProblems(catalog, langs = ['en', 'ru']) {
   const out = []

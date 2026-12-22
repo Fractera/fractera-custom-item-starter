@@ -5,7 +5,7 @@ import raw from "../_data/projects.json"
 import { isId } from "@/lib/projects/threads.mjs"
 import { countsOf, readItems, sitePages, treeDir } from "./projects-catalog.mjs"
 
-// The projects of this element's Mini App (node steps 821, 824; the owner, Telegram 416–417, 424, 434, 494): four sections, 46 groups
+// The projects of this element's Mini App (node steps 821, 824; the owner, Telegram 416–417, 424, 434, 494; 3548): five sections, 50 groups
 // and their items — all visible from the first day, empty but ready («сама архитектура вдохновит его»). Sections and groups are STATIC:
 // the folders of ../_projects compiled into ../_data/projects.json by `npm run tg:projects`, imported at build. Items are DYNAMIC: each
 // group's items.json is read at render from the element's folder — a new network needs no build. A project's work lives on the

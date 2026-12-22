@@ -49,7 +49,7 @@ same thing on the computer.
 
 - **The source is one file:** `_data/menu.json` — one mode; home = drawer 1:1 (core step 951, Roma 608): «Главная» · «Ваш сайт •
   Приложение» (one item, `id: site` — its screen: «Открыть сайт», then «Строительство», the ONLY place of building) · «Проекты» (data only;
-  its four sections; `add` «Все направления») · «Cron» · «Geo» · «Telegram-боты» · «Пользователи» · «Настройки» (with «Приложения» —
+  its five sections; `add` «Все направления») · «Cron» · «Geo» · «Telegram-боты» · «Пользователи» · «Настройки» (with «Приложения» —
   `apps-<kind>` while a kind has no app, `lib/tg-apps.mjs` — and «Гаджеты», the window «Скоро») · «Как начать». The A2A screens return
   when the network lives.
 - **Telegram** draws it in the drawer of `/tg` (`_components/tg-shell.client.tsx`, through `_libs/tg-menu.ts`).

@@ -1,5 +1,5 @@
 // Samples of the Mini App's projects catalog (node step 821; `npm run test:tg-projects`): exit code 1 on any miss.
-// T1 — the owner's catalog is whole (4 sections, 46 directions, ru and en); T4 — a project's numbers come from the site's pages and
+// T1 — the owner's catalog is whole (5 sections, 50 directions, ru and en); T4 — a project's numbers come from the site's pages and
 // the calendar, each with a negative control.
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -15,7 +15,7 @@ const tree = fileURLToPath(new URL('../_projects', import.meta.url))
 const compiled = JSON.parse(readFileSync(new URL('../_data/projects.json', import.meta.url), 'utf8'))
 const catalog = compileTree(tree, true)
 const groups = catalog.sections.flatMap((s) => s.groups)
-check('T1 four sections, 46 directions (Telegram 416–417, 425)', catalog.sections.length === 4 && groups.length === 46, [catalog.sections.length, groups.length])
+check('T1 five sections, 50 directions (Telegram 416–417, 425; 993-16, 3548: «Разработка элементов»)', catalog.sections.length === 5 && groups.length === 50, [catalog.sections.length, groups.length])
 check('T1 the tree has no problems: meta.json, README.md, items.json everywhere', treeProblems(tree).length === 0, treeProblems(tree))
 check('T1 the static file equals the tree (sections and groups, no items)', JSON.stringify(compiled) === JSON.stringify(compileTree(tree)) && !compiled.sections[0].groups[0].items, null)
 const twice = structuredClone(catalog); twice.sections[1].groups[0].slug = twice.sections[0].groups[0].slug

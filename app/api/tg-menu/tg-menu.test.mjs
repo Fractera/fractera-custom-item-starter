@@ -16,7 +16,7 @@ check('848: every item says what it is for — stats, schedule ×3 (987-0), buil
 // 950-4: an item's `rows` reach the core as they are (the core reads slug, title and children; the screens it opens are the item's)
 check('950-4, 951: «Ваш сайт • Приложение» lists its screens in rows, «Настройки» lists «Ключи» and the three kinds of apps', items.find((i) => i.slug === 'build')?.rows?.join() === 'quiz,study,domain,github,deploy' && items.find((i) => i.slug === 'settings')?.rows?.join() === 'keys,apps-telegram,apps-android,apps-ios', items.map((i) => [i.slug, i.rows]))
 const projects = items.find((i) => i.slug === 'projects')
-check('821: «Проекты» opens into its four sections (Telegram 425)', projects?.children?.map((c) => c.slug).join() === 'projects/business,projects/audience,projects/knowledge,projects/life', projects)
+check('821, 993-16: «Проекты» opens into its five sections (Telegram 425, 3548)', projects?.children?.map((c) => c.slug).join() === 'projects/business,projects/audience,projects/knowledge,projects/life,projects/elements', projects)
 check('821: `common` stays in the shape the core reads — empty', Array.isArray(real.body.common) && real.body.common.length === 0, real.body.common)
 const withKid = structuredClone(menu); withKid.modes[0].groups.flatMap((g) => g.items).find((i) => i.slug === 'projects').children.push({ slug: 'projects/my-own', title: { en: 'My own', ru: 'Своё' } })
 check('a child the agent adds passes', (await handle({}, withKid)).status === 200)
