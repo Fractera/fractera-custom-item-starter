@@ -2,7 +2,7 @@
 
 // @local — the secretary's morning question inside ONE matter's chat (core steps 990-2 and 993-11-4; Roma, Telegram 3104: «нажимаю на
 // эту кнопку открывается чат с этим делом и внутри чата есть две кнопки закрыть или отложить. Отложить подсвечивает … один день два дня
-// три дня неделю и месяц»; 3499: every button of the Telegram feed works inside Projects too; 3598: one block of buttons in a talk).
+// три дня неделю и месяц»; 3499: every button of the Telegram feed works inside Projects too; 3598: one set of buttons in a talk).
 // The question is a MESSAGE of the talk — the secretary's run keeps it there (lib/projects/review.mjs) — and its two keys are Telegram's
 // keyboard under it; where it stands — lib/projects/review-place.mjs. This hook catches the tap: «Закрыть» presses at once, «Отложить» opens
 // the sheet of times; both go through the matter's one door `tg/api/next` with the question's id, so the question here and the core's card
