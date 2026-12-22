@@ -77,6 +77,11 @@ export type AppDialogProps = {
    * человека на странице, которую ему нельзя видеть.
    */
   dismissible?: boolean
+  /**
+   * `false` — окно всплыло САМО, человек его не открывал (узел 993-11-5): фокус получает окно, а не первое поле или кнопка. Иначе телефон
+   * выдвигает клавиатуру под пальцы, а на первой кнопке стоит рамка, которой никто не просил. По умолчанию — как у Radix.
+   */
+  focusInside?: boolean
   size?: AppDialogSize
   /** Классы для прокручиваемого тела окна. */
   bodyClassName?: string
@@ -104,6 +109,7 @@ export function AppDialog({
   toolbar,
   footer,
   dismissible = true,
+  focusInside = true,
   size = "md",
   bodyClassName,
   footerClassName,
@@ -130,6 +136,7 @@ export function AppDialog({
         showCloseButton={dismissible}
         closeLabel={ui.close}
         aria-describedby={description ? descId : undefined}
+        onOpenAutoFocus={focusInside ? undefined : (e) => { e.preventDefault(); (e.currentTarget as HTMLElement | null)?.focus() }}
         onEscapeKeyDown={keepOpen}
         onPointerDownOutside={keepOpen}
         onInteractOutside={keepOpen}

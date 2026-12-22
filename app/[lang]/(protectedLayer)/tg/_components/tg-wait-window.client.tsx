@@ -44,9 +44,10 @@ export const hourOf = (iso: string, lang: string) => { try { return new Date(iso
 /** The launch Telegram signed for this Mini App — the core's key form checks it with this element's bot (kept by the bridge). */
 export const launch = () => { try { return sessionStorage.getItem("tg-init") ?? "" } catch { return "" } }
 
-/** `onClose(done)` — the window is gone; `done` — its card or notice is closed too. `reload` — the state is asked again. */
-export function TgWaitWindow({ lang, ui, dialogUi, ask, note, reload, onClose }: {
-  lang: string; ui: TgWaitUi; dialogUi: AppDialogUi; ask: WaitAsk | null; note: WaitNotice | null; reload: () => void; onClose: (done: boolean) => void
+/** `onClose(done)` — the window is gone; `done` — its card or notice is closed too. `reload` — the state is asked again. `cameUp` — it came up
+ *  by itself: no field takes the focus, the phone's keyboard stays down. */
+export function TgWaitWindow({ lang, ui, dialogUi, ask, note, reload, onClose, cameUp = false }: {
+  lang: string; ui: TgWaitUi; dialogUi: AppDialogUi; ask: WaitAsk | null; note: WaitNotice | null; reload: () => void; onClose: (done: boolean) => void; cameUp?: boolean
 }) {
   const [msg, setMsg] = useState("")
   const [busy, setBusy] = useState(false)
@@ -65,7 +66,7 @@ export function TgWaitWindow({ lang, ui, dialogUi, ask, note, reload, onClose }:
   useEffect(() => { setText(ask?.reply ?? ""); setFiles(ask?.files ?? []); setMsg("") }, [openId]) // eslint-disable-line react-hooks/exhaustive-deps
   const close = (done = false) => { onClose(done); reload() }
   return (
-    <AppDialog open={!!(ask || note)} onOpenChange={(o) => { if (!o) close() }} title={ask?.text ?? note?.text.split("\n")[0] ?? ""} ui={dialogUi} size="sm"
+    <AppDialog focusInside={!cameUp} open={!!(ask || note)} onOpenChange={(o) => { if (!o) close() }} title={ask?.text ?? note?.text.split("\n")[0] ?? ""} titleClassName="leading-snug" ui={dialogUi} size="sm"
       description={ask ? `${ui.kinds[kindOf(ask)]} · ${hourOf(ask.at, lang)}` : note ? `${ui.nkinds[note.kind] ?? note.kind} · ${hourOf(note.at, lang)}` : undefined}>
       <div className="flex flex-col gap-3" data-block="tg-wait-window">
         {note ? (

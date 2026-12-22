@@ -11,7 +11,8 @@ import { Metric, Small } from "@/components/ui/typography"
 import { tgPost } from "@/components/tg/tg-bridge.client"
 import type { TgClaudeStopUi } from "./tg-claude-stop.i18n"
 
-export type ClaudeStop = { kind: "five" | "week" | "inactive" | "none"; until: string | null; login: "node" | "own"; plan: string | null; together: number; mainBot: string | null }
+/** `said` (993-11-5) — the very words the element's bot says about it in Telegram; an older core gives none. */
+export type ClaudeStop = { kind: "five" | "week" | "inactive" | "none"; until: string | null; login: "node" | "own"; plan: string | null; together: number; mainBot: string | null; said?: string | null }
 export type ClaudeStopGot = { stop: ClaudeStop; signIn: string | null; email: string | null; viewer: "architect" | "admin" | null }
 
 const pad = (v: number) => String(v).padStart(2, "0")

@@ -95,8 +95,8 @@ export type TreeUi = {
     }
     /** 968-B4 — the strip «Шаги | Артефакты» and its sheets (Roma 1209, the mock round 3) */
     strip: { label: string; planned: string; late: string; none: string; here: string }
-    /** core step 993-11-5 (Roma, 2026-12-22, Telegram 3611) — what stands in the agent's way, at the end of the talk: its button, the account's window, `{time}` — the reset */
-    stands: { open: string; openPlan: string; account: string; resets: string }
+    /** core step 993-11-5 (Roma, 2026-12-22, Telegram 3611) — what stands in the agent's way, at the end of the talk: its button, the account's window */
+    stands: { open: string; openPlan: string; account: string }
     /** 968-D2 — branches (Roma 1151, the mock round 2) */
     branch: {
       tiles: string; variants: string; active: string; closedOn: string; closedHint: string; closedPlain: string; trunk: string
@@ -311,7 +311,7 @@ const en: ProjectsUi = {
       acts: { think: "is thinking", read: "is reading", search: "is searching", web: "is searching the web", edit: "is making changes", run: "is working", push: "is sending to GitHub", browse: "is working in the browser", answer: "is writing the answer", remember: "is remembering", remind: "is recalling" },
       run: { head: "🧠 thinking {at} {who}:", who: "secretary", copy: "Copy the steps", steps: { think: "thinks", read: "reads the matter", file: "looks at the attachment", note: "writes into the matter", page: "prepares a page", hand: "hands it to the builder", need: "looks for who can do it", window: "prepares a window for you", answer: "writes the answer", work: "works" } },
       strip: { label: "Steps and artifacts of the matter", planned: "the next contact is planned", late: "the next contact is late", none: "No artifacts yet — the matter's results will appear here.", here: "You are in the project:" },
-      stands: { open: "📲 Open", openPlan: "📲 Open the subscription", account: "The agent's subscription", resets: "Resets {time}" },
+      stands: { open: "📲 Open", openPlan: "📲 Open the subscription", account: "The agent's subscription" },
       branch: {
         tiles: "Branches · {n}", variants: "Options · {n}", active: "active · {at}", closedOn: "closed {at}", closedHint: "Closed: {reason}",
         closedPlain: "Closed", trunk: "the matter", close: "Close", reopen: "Open again",
@@ -489,7 +489,7 @@ const ru: ProjectsUi = {
       acts: { think: "думает", read: "читает", search: "ищет", web: "ищет в интернете", edit: "вносит правки", run: "работает", push: "отправляет в GitHub", browse: "работает в браузере", answer: "пишет ответ", remember: "запоминает", remind: "вспоминает" },
       run: { head: "🧠 thinking {at} {who}:", who: "секретарь", copy: "Скопировать шаги", steps: { think: "думает", read: "читает дело", file: "смотрит вложение", note: "записывает в дело", page: "готовит страницу", hand: "передаёт строителю", need: "ищет, кто это сделает", window: "готовит окно для тебя", answer: "пишет ответ", work: "работает" } },
       strip: { label: "Шаги и артефакты дела", planned: "следующий контакт запланирован", late: "следующий контакт просрочен", none: "Артефактов пока нет — итоги дела появятся здесь.", here: "Вы находитесь в проекте:" },
-      stands: { open: "📲 Открыть", openPlan: "📲 Открыть подписку", account: "Подписка агента", resets: "Сброс {time}" },
+      stands: { open: "📲 Открыть", openPlan: "📲 Открыть подписку", account: "Подписка агента" },
       branch: {
         tiles: "Ветки · {n}", variants: "Варианты · {n}", active: "активна · {at}", closedOn: "закрыта {at}", closedHint: "Закрыта: {reason}",
         closedPlain: "Закрыта", trunk: "дело", close: "Закрыть", reopen: "Открыть снова",
