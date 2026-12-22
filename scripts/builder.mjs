@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildNow, mergeBuild, mergeWords, roleOf, startBuild, startWords, stopBuild, waitWords } from '../lib/matters/builder.mjs'
+import { chosenEffort } from '../lib/matters/hand.mjs'
 import { getNode, isId, listEvents } from '../lib/projects/threads.mjs'
 import { elementEnv, sqlFor } from '../lib/projects/store.mjs'
 
@@ -69,7 +70,7 @@ if (verb === 'stop') {
 if (verb === 'go') {
   const node = isId(plain[0]) ? await getNode(sql, plain[0]) : null
   if (!node || node.kind !== 'file') fail('go <file id> — the file of a build', 2)
-  const r = await startBuild(sql, { chat: node.id, title: node.title, why: 'go', by: 'person', force: rest.includes('--force'), text: 'The person said: go on with it. Read the file and what your branch holds, then build what is left.' }, { env })
+  const r = await startBuild(sql, { chat: node.id, title: node.title, why: 'go', by: 'person', ...(await chosenEffort(sql, node.id)), force: rest.includes('--force'), text: 'The person said: go on with it. Read the file and what your branch holds, then build what is left.' }, { env })
   if (!r.ok) fail(r.reason)
   say(`===BUILD_GOES=== «${node.title}» — ${startWords(r)}`)
   process.exit(0)

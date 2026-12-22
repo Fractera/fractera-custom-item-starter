@@ -64,7 +64,7 @@
 //                          [--whole "<their whole phrase>"] [--msg <their Telegram message id>]
 //                          970-3 (Roma 1303, 1632): the router's hand-over — the part of a main-feed phrase that belongs to an EXISTING
 //                          matter goes into its talk and its own executor starts on the model of `lib/matters/routing.json` for the
-//                          kind (the person's own choice in it wins; a build — Opus max always); the executor answers with its card
+//                          kind (the person's own choice in it wins; a build — Opus always, on high); the executor answers with its card
 //                          983-5: --kind build goes to the BUILDER (its own copy of the code); more words of a build that runs — the same
 //                          993-10 item 7: `--attrs=<json>` with a time ahead the router read ({ at, wall }) — the matter's next time is set
 //                          by code before its executor runs, and its task says so
@@ -652,7 +652,7 @@ if (cmd === 'hand') {
     console.log(`===PROJECTS_BUILD=== «${clip(node.title, 80)}» (${node.id}) · ${r.run.heard ? 'its builder hears the words in the run that works' : startWords(r.run).replace('<file id>', node.id)}${card} — it answers the person itself when the work is in the main code`)
     process.exit(r.run.ok ? 0 : 1)
   }
-  const who = r.route.by === 'person' ? 'the person\'s own choice in it' : r.route.kind === 'build' ? 'a build: Opus max always' : `the router, kind ${r.route.kind}`
+  const who = r.route.by === 'person' ? 'the person\'s own choice in it' : r.route.kind === 'build' ? 'a build: Opus, on high' : `the router, kind ${r.route.kind}`
   const ran = r.run.ok ? (r.run.started ? 'its executor started' : `its executor is queued (${r.run.queued})`) : `NOT started — ${r.run.reason}`
   console.log(`===PROJECTS_HANDED=== «${clip(node.title, 80)}» · ${r.route.model} · ${r.route.effort} (${who}) · ${ran} — its executor answers the person with the matter's card; you name this matter in your one answer, never its work`)
   process.exit(r.run.ok ? 0 : 1)
