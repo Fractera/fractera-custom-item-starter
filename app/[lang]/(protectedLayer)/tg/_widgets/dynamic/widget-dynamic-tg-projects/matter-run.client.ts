@@ -12,11 +12,18 @@ import type { TreeUi } from "./ui.i18n"
 const EVERY_MS = 3_000
 type Now = { running: boolean; act?: string | null; queued?: number } | null
 
-export function useMatterRun({ lang, chat, ui, onEnd }: { lang: string; chat: string; ui: TreeUi["chat"]; onEnd: () => void }): ChatThinking | null {
+/** `onStart` — the run began while the screen was open: the person's words were kept before it, the talk reads itself again so they stand
+ *  first and the bubble under them (✗ 2026-12-22, kub97, Roma's question from Telegram: the bubble stood alone until the answer came).
+ *  `onEnd` — the run is over, its answer is in the talk. */
+export function useMatterRun({ lang, chat, ui, onStart, onEnd }: {
+  lang: string; chat: string; ui: TreeUi["chat"]; onStart: () => void; onEnd: () => void
+}): ChatThinking | null {
   const [now, setNow] = useState<Now>(null)
   const ran = useRef(false)
+  const seen = useRef(false)   // the first answer: the screen has just loaded the talk — a run already under way needs no second read
+  const start = useRef(onStart)
   const end = useRef(onEnd)
-  useEffect(() => { end.current = onEnd }, [onEnd])
+  useEffect(() => { start.current = onStart; end.current = onEnd }, [onStart, onEnd])
   useEffect(() => {
     let stop = false
     let timer: ReturnType<typeof setTimeout> | null = null
@@ -28,9 +35,11 @@ export function useMatterRun({ lang, chat, ui, onEnd }: { lang: string; chat: st
         const run = r?.run ?? null
         if (stop) return
         setNow(run)
+        // the run began — the words it answers are in the talk already
+        if (run?.running && !ran.current && seen.current) start.current()
         // the run ended — its answer is in the talk now
         if (ran.current && run && !run.running) end.current()
-        if (run) ran.current = run.running
+        if (run) { ran.current = run.running; seen.current = true }
       }
       timer = setTimeout(ask, EVERY_MS)
     }

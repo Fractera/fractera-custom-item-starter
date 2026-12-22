@@ -175,8 +175,9 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, decide
 
   const state = useBranchState({ lang, chat, ui: ui.branch, dialogUi, onDone: () => setTick((n) => n + 1) })
   const field = useMatterField({ lang, chat, matter, branch, ui, rows, reload })
-  const onRunEnd = useCallback(() => { void reload() }, [reload])
-  const thinking = useMatterRun({ lang, chat, ui, onEnd: onRunEnd })
+  // the run began (the words it answers) or ended (its answer) — the talk reads itself again
+  const onRun = useCallback(() => { void reload() }, [reload])
+  const thinking = useMatterRun({ lang, chat, ui, onStart: onRun, onEnd: onRun })
   // 993-11-3: a build card at work moves in place — the talk reads itself again while the screen is visible
   const moving = rows.some((m) => AT_WORK.includes(m.metadata?.build?.state ?? ""))
   useEffect(() => {
