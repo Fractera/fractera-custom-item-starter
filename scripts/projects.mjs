@@ -1069,7 +1069,7 @@ try {
     const [id, ...why] = plain
     if (!isId(id)) fail(`quiet <file id> ["<their words>"] — no file «${clip(id ?? '', 40)}»`, 2)
     let quiet
-    try { quiet = await quietFile(sql, CAL, id, why.join(' ')) } catch (e) {
+    try { quiet = await quietFile(sql, CAL, id, why.join(' '), new Date(), LANG) } catch (e) {
       if (e instanceof NextRefused) fail(e.code === 'no-file' ? `quiet <file id> ["<their words>"] — no file «${clip(id, 40)}»` : e.message, 2)
       throw e
     }

@@ -54,6 +54,8 @@ export type TreeUi = {
   failed: string
   empty: string
   yesterday: string
+  /** a matter quieted with no words of the person — its row's line (lib/projects/next.mjs quietWords, the same words) */
+  quiet: string
   states: { open: string; waiting: string; done: string; cancelled: string }
   gist: string
   next: string
@@ -275,6 +277,7 @@ const en: ProjectsUi = {
     failed: "The list did not load. Open the screen again — your data is safe.",
     empty: "Nothing here yet. Press «Add» or tell the agent in the chat — it creates a folder or a chat here.",
     yesterday: "yesterday",
+    quiet: "No reminders until a time is set again",
     states: { open: "in work", waiting: "waiting", done: "done", cancelled: "cancelled" },
     gist: "Gist",
     next: "Next",
@@ -450,6 +453,7 @@ const ru: ProjectsUi = {
     failed: "Список не загрузился. Откройте экран снова — данные на месте.",
     empty: "Здесь пока пусто. Нажмите «Добавить» или скажите агенту в чате — он заведёт здесь папку или чат.",
     yesterday: "вчера",
+    quiet: "Без напоминаний — пока не назначено новое время",
     states: { open: "в работе", waiting: "ждёт ответа", done: "готово", cancelled: "отменён" },
     gist: "Суть",
     next: "Дальше",

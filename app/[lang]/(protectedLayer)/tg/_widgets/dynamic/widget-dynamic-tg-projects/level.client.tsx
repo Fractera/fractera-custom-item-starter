@@ -25,6 +25,10 @@ import { TgSortTabs } from "./sorts.client"
 import type { TreeUi } from "./ui.i18n"
 import { whenOf } from "@/_tools/thread-timeline/types/when"
 
+/** The English step an older template kept for a matter quieted with no words (lib/projects/next.mjs `OLD_QUIET`, ✗ 2026-12-22): the row
+ *  says it in the person's language. A copy of the words, not an import — next.mjs reads the calendar's files on the server. */
+const OLD_QUIET = "quiet: no reminders until a time is set again"
+
 type Page = { ok?: boolean; numbers?: Numbers; rows?: TreeRow[]; next?: number | null }
 
 export function TgLevel({ lang, at, base, place, ui, dialogUi }: { lang: string; at: string; base: string; place: string; ui: TreeUi; dialogUi: AppDialogUi }) {
@@ -110,7 +114,7 @@ export function TgLevel({ lang, at, base, place, ui, dialogUi }: { lang: string;
             {chip(r) || r.line ? (
               <span className="flex min-w-0 items-center gap-1.5 text-[length:var(--fs-small)] text-muted-foreground" data-block="tg-level-line">
                 {chip(r) ? <Badge data-block="lcrl8" variant="secondary">{chip(r)}</Badge> : null}
-                {r.line ? <span className="min-w-0 truncate">{r.line}</span> : null}
+                {r.line ? <span className="min-w-0 truncate">{r.line === OLD_QUIET ? ui.quiet : r.line}</span> : null}
               </span>
             ) : null}
           </TgRowView>

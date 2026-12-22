@@ -34,7 +34,8 @@ export async function POST(req: NextRequest) {
   const said = typeof b.said === "string" ? b.said.replace(/\s+/g, " ").trim().slice(0, 200) : ""
   try {
     if (b.do === "quiet") {
-      const r = await quietFile(sql, elementDirOf(), file, said)
+      // the step kept without words is in the person's language — the door's own address says it (/<lang>/tg/api/next)
+      const r = await quietFile(sql, elementDirOf(), file, said, new Date(), req.nextUrl.pathname.split("/")[1] ?? "en")
       return answer({ ok: true, off: r.off.length })
     }
     // 990-3: after a decision from the secretary's question, its card is rewritten at once (best effort — the follow does it later anyway)
