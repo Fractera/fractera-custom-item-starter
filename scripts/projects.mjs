@@ -108,7 +108,7 @@ import { CHECK_TIME, MINUTE_FILES_MAX, agenda, bindExisting, coreDelivered, isCh
 import { STATES, addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { isClosed, overviewOf } from '../lib/projects/overview.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
-import { NextRefused, quietFile } from '../lib/projects/next.mjs'
+import { NextRefused, quietFile, stateWords } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
 import { BUTTONS_MAX, botOf, editCard, keepReply, linkLang, partsOf, rowsOf, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { keepCover, matterCover } from '../lib/projects/covers.mjs'
@@ -1013,7 +1013,8 @@ try {
     console.log(`===PROJECTS_STEP=== ${r.id} → ${r.status} · file ${r.thread}${off.length ? ` · calendar entry ${off.join(', ')} off` : ''}${moved ? ' · its build card moved' : ''}`)
   } else if (cmd === 'state') {
     const [id, state, ...why] = plain
-    const r = await setState(sql, id, state, why.join(' '))
+    // no words of the person — the state in their language, never setState's English «state: <state>» on their row (✗ 2026-12-22)
+    const r = await setState(sql, id, state, why.join(' ') || stateWords(LANG, state))
     // 912-5: a file done or cancelled — every entry of it that can still fire goes off (nothing turns them on by itself)
     const plan = state === 'done' || state === 'cancelled' ? readSchedule(CAL) : null
     const off = plan ? switchOff(plan, { thread: r.id }) : []
