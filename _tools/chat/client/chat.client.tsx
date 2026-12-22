@@ -11,6 +11,7 @@ import { Message, MessageContent } from "@/components/ai-elements/message";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import type { ReactNode } from "react";
 import { ChatAttachments } from "./chat-attachments.client";
+import { ChatCardView } from "./chat-card.client";
 import { ChatBubbles, ChatThinkingBubble } from "./chat-bubbles.client";
 import { ChatComposer } from "./chat-composer.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
@@ -49,6 +50,8 @@ import type { ChatMessage, ChatPicker, ChatSendPayload, ChatThinking, ChatUi, Ch
 // сообщение прежнее.
 // 1.5.0 (узел 993-11-2; Рома 3499, макет 3564–3567): `thinking` — облачко того, кто сейчас работает: последний пузырь ленты с мерцающей
 // строкой («✨ читает…»); живое состояние потребителя — не сообщение, не хранится. Без него лента прежняя.
+// 1.6.0 (узел 993-11-3; макет 3564–3567): `card` сообщения — карточка работы вверху пузыря (chat-card): состояние, строка модели, полоса
+// Progress, шаги ✅ ⏳ ○; двигается на месте, когда потребитель переписал её у того же сообщения. Без неё сообщение прежнее.
 
 export default function Chat({
   messages,
@@ -125,6 +128,7 @@ export default function Chat({
                 <Message from={message.from} key={message.id} data-chat-row="">
                   <MessageContent className={message.from === "user" ? userClassName : undefined}>
                     <ChatMeta large={large} message={message} ui={ui} />
+                    {message.card ? <ChatCardView card={message.card} large={large} /> : null}
                     <ChatPhotos photos={split.photos} />
                     {message.text ? (
                       <p className={large ? "whitespace-pre-wrap break-words text-[length:var(--fs-lead)] leading-normal" : "whitespace-pre-wrap break-words"}>{message.text}</p>

@@ -51,6 +51,19 @@ export type ChatButton = { label: string; href: string };
  */
 export type ChatThinking = { who?: string | null; text: string };
 
+/**
+ * 1.6.0 (узел 993-11-3; макет 3564–3567, «продолжай» 3571): карточка работы в пузыре — заголовок состояния («🛠 Строю · шаг 2 из 4»),
+ * строка под ним («✨ Opus · max»), полоса «сколько сделано», список шагов (✅ сделан · ⏳ идёт · ○ впереди) и слово, когда шагов нет.
+ * Карточка двигается на месте: потребитель переписывает её у того же сообщения.
+ */
+export type ChatCard = {
+  title: string;
+  sub?: string | null;
+  progress?: { done: number; all: number } | null;
+  items?: { text: string; state: "done" | "active" | "planned" }[];
+  note?: string | null;
+};
+
 /** Одно сообщение ленты. */
 export type ChatMessage = {
   id: string;
@@ -79,6 +92,8 @@ export type ChatMessage = {
   attachments?: ChatAttachment[];
   /** 1.4.0: ряды кнопок под сообщением — по ряду на строку, кнопки ряда делят его поровну. Не даны — сообщение прежнее. */
   buttons?: ChatButton[][];
+  /** 1.6.0: карточка работы вверху пузыря. Не дана — сообщение прежнее. */
+  card?: ChatCard | null;
 };
 
 /** Что уезжает наружу, когда человек нажал «отправить». */

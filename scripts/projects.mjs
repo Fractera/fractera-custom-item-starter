@@ -104,7 +104,7 @@ import { addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
-import { BUTTONS_MAX, botOf, editCard, keepReply, linkLang, rowsOf, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
+import { BUTTONS_MAX, botOf, editCard, keepReply, linkLang, partsOf, rowsOf, sendCard, sendWithButtons } from '../lib/projects/telegram.mjs'
 import { keepCover, matterCover } from '../lib/projects/covers.mjs'
 import { leaveOneCard } from '../lib/projects/one-card.mjs'
 import { armCheck, bornFile } from '../lib/projects/birth.mjs'
@@ -112,7 +112,7 @@ import { askCore, askPlan, askQuestion, selfId } from '../lib/projects/ask.mjs'
 import { VALUE_FLAGS, plainOf } from '../lib/projects/args.mjs'
 import { choiceButtonOf, draftOf, proposeMatter, recentDrafts } from '../lib/projects/choices.mjs'
 import { coverStep } from '../lib/covers/step.mjs'
-import { lastCard, markCardBuild } from '../lib/chat/store.mjs'
+import { getMessage, lastCard, markCardBuild, replaceParts } from '../lib/chat/store.mjs'
 import { BUILD_COLORS, buildCardOf, labelOf } from '../lib/projects/build-card.mjs'
 import { cardRowsOf, feedButtons, feedCardOf, placeAskOf } from '../lib/projects/feed-card.mjs'
 import { attrsOfArgs, keepNote, shapeAnswer, takeNote } from '../lib/matters/attrs.mjs'
@@ -246,10 +246,12 @@ async function buildCard(id, build, shot = null) {
   const levels = [titleIn(section?.title), titleIn(group?.title), item ? titleIn(item.title) : i, ...folders].filter(Boolean)
   const steps = (await listEvents(sql, id)).filter((e) => e.status)
   const now = steps.find((e) => e.status === 'active') ?? steps.find((e) => e.status === 'planned')
-  const { caption, buttons } = buildCardOf({ lang: LANG, zone: Intl.DateTimeFormat().resolvedOptions().timeZone, now: Date.now(), section: section?.slug ?? '', levels, ...build,
-    steps: { done: steps.filter((e) => e.status === 'done').length, all: steps.length, now: now?.text ?? null }, model: 'opus', effort: 'max', chatHref: href(node.project, node.id) })
+  // 993-11-3: the steps themselves ride too — the Projects chat draws them as the card's checklist (✅ ⏳ ○)
+  const { caption, buttons, card } = buildCardOf({ lang: LANG, zone: Intl.DateTimeFormat().resolvedOptions().timeZone, now: Date.now(), section: section?.slug ?? '', levels, ...build,
+    steps: { done: steps.filter((e) => e.status === 'done').length, all: steps.length, now: now?.text ?? null }, model: 'opus', effort: 'max', chatHref: href(node.project, node.id),
+    items: steps.map((e) => ({ text: e.text, state: e.status })) })
   const photo = shot ?? await renderSnippet({ title: node.title, description: '', picture: await coverPicture(id), root: ROOT, label: labelOf('build', LANG), colors: BUILD_COLORS })
-  return { photo, caption, buttons }
+  return { photo, caption, buttons, card }
 }
 /** The build's card that stands in the person's chat: { id, tg, build } or null. */
 async function standingBuild(id) {
@@ -262,7 +264,7 @@ async function sendBuildCard(id, chat, build) {
   const card = await buildCard(id, build)
   const c = await sendCard(env, { chat, ...card })
   if (!c.ok) return ` · the card was not sent (${clip(c.detail, 100)})`
-  const k = await keepReply(sql, { files: [id], chat, messageId: c.messageId, text: build.order, run: { model: 'opus', effort: 'max', build }, card: true, rows: cardRowsOf(card.buttons) })
+  const k = await keepReply(sql, { files: [id], chat, messageId: c.messageId, text: build.order, run: { model: 'opus', effort: 'max', build }, card: true, rows: cardRowsOf(card.buttons), chatCard: card.card })
   const one = k.error ? null : await leaveOneCard(sql, env, { file: id, chat, keep: c.messageId, lang: LANG }).catch(() => null)
   // its cover is drawn like a matter's (Roma 1322: «в момент создания дела»); the drawing edits this card when it is ready
   const drawing = await coverAsk(id)
@@ -274,8 +276,15 @@ async function editBuildCard(id, change) {
   if (!s || s.build.state === 'done') return false
   const build = { ...s.build, ...change }
   for (const k of Object.keys(change)) if (change[k] === undefined) delete build[k]
-  const r = await editCard(env, { chat: s.tg.chat, messageId: s.tg.msg, ...(await buildCard(id, build)) })
-  if (r.ok) await markCardBuild(sql, s.id, build)
+  const card = await buildCard(id, build)
+  const r = await editCard(env, { chat: s.tg.chat, messageId: s.tg.msg, ...card })
+  if (r.ok) {
+    await markCardBuild(sql, s.id, build)
+    // 993-11-3: the Projects chat's copy of the card moves in place too — the same message, its words kept, its card and keys new
+    const was = await getMessage(sql, s.id).catch(() => null)
+    const text = was?.parts?.find((p) => p.type === 'text')?.text ?? build.order
+    await replaceParts(sql, s.id, partsOf({ text, rows: cardRowsOf(card.buttons), into: id, card: card.card })).catch(() => false)
+  }
   return r.ok
 }
 
@@ -423,7 +432,7 @@ if (cmd === 'reply') {
     const card = await buildCard(files[0], end, shot)
     const c = await sendCard(env, { chat, ...card })
     if (c.ok) {
-      const k = await keepReply(sql, { files, chat, messageId: c.messageId, text, run: { ...run, build: end }, gist, card: true, rows: cardRowsOf(card.buttons) })
+      const k = await keepReply(sql, { files, chat, messageId: c.messageId, text, run: { ...run, build: end }, gist, card: true, rows: cardRowsOf(card.buttons), chatCard: card.card })
       await leaveOneCard(sql, env, { file: files[0], chat, keep: c.messageId, lang: LANG }).catch(() => null)
       console.log(`===PROJECTS_REPLY=== the build's end card (${end.state}${shot ? ', with its picture' : ''}) · ${c.detail}${k.chat ? ` · chat ${k.chat}` : ''} — this message is your answer of the turn: send nothing after it`)
       process.exit(0)

@@ -5,6 +5,7 @@ import { Message, MessageContent } from "@/components/ai-elements/message";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { cn } from "@/lib/utils";
 import { ChatAttachments } from "./chat-attachments.client";
+import { ChatCardView } from "./chat-card.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
 import type { ChatMessage, ChatThinking, ChatUi } from "../types/chat";
@@ -99,6 +100,7 @@ export function ChatBubbles({ messages, ui, photos, large }: {
                 {m.forwardedFrom ? <span className="block font-normal">{`${ui.forwarded} ${m.forwardedFrom}`}</span> : null}
               </div>
             ) : null}
+            {m.card ? <ChatCardView card={m.card} large={large} /> : null}
             <ChatPhotos photos={split.photos} />
             {split.rest.length ? <ChatAttachments items={split.rest} ui={ui} /> : null}
             {m.text ? (
