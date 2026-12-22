@@ -35,8 +35,10 @@ fork loses that road for good, and the person would carry every fix by hand.
 
 - **The node:** `===ORIGIN_OUTDATED===` is not an error — the fork is N changes behind; «Sync fork» on GitHub brings Fractera's
   changes into the person's fork. How the running node takes them from there — ask the person or the core's agent; do not guess.
-- **An element:** «Update» in the GitHub section of the element's page in the node's core (not on github.com) merges Fractera's new tag; a conflict opens the element's terminal with the task. An
-  element with the person's own commits is never reset to the tag — their work stays.
+- **An element preinstalled by Fractera:** «Update» in the GitHub section of its page in the node's core (not on github.com) merges Fractera's
+  new tag; a conflict opens the element's terminal with the task.
+- **An element born on this node** (from a template): no button — the core tells its agent «take the … template's pinned release …», and that
+  agent merges it by hand (skill `github-element`). Its own commits are never reset to a tag — the work stays.
 
 ## Moving to a new computer
 

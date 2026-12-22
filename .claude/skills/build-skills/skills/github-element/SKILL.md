@@ -49,8 +49,16 @@ key, press a button), never ask them to type a command with «!» — put a wind
 
 ## What only the person does
 
-Give the key, create the repository («Create and upload»), import or rename it, update from Fractera's template («Update»). You
-point them to the element's GitHub page — you never handle a token and never change the remote.
+Give the key, create the repository («Create and upload»), import or rename it. You point them to the element's GitHub page — you
+never handle a token and never change the remote.
+
+## A new release of your template — the merge is yours
+
+You were born from a template and your folder has its own history: the button «Update» is for the elements Fractera preinstalled, not
+for you, and the core never writes into your code (core step 859). When a release comes, the core sends «Build process: take the …
+template's pinned release … into your folder», with the way inside it: a path you never changed — the template's file; a path you
+changed — merged by you, your own lines kept; a generated map (`lib/parts/PARTS.json`) — built again, never merged by hand. Then the
+whole prebuild, one commit, `npm run reply-core`; no deploy. The message has not come — ask (`npm run ask-core`), never wait for a button.
 
 ## How you know it worked
 
