@@ -4,8 +4,8 @@ import { ticketOfCookie, readTicket } from "@/lib/auth/telegram-ticket.mjs"
 import { db } from "@/lib/db"
 import { checkPoint, NEAR_MESSAGE_MAX, nearMessage } from "@/lib/projects/near.mjs"
 import { addPoint, markEventPlace, placeMode, placesOfEvents, PLACE_MODES, pointOf, setSetting } from "@/lib/projects/places.mjs"
-import { declineAsk, getAsk, isAskId, listMyPlaces, savePlace, stubPoint, usePlace } from "@/lib/projects/my-places.mjs"
-import { sendPlace, sendWithButtons } from "@/lib/projects/telegram.mjs"
+import { askDoneText, declineAsk, getAsk, isAskId, listMyPlaces, savePlace, stubPoint, usePlace } from "@/lib/projects/my-places.mjs"
+import { closeAsk, sendPlace, sendWithButtons } from "@/lib/projects/telegram.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
 
@@ -30,6 +30,8 @@ import { adminOfMiniApp } from "../../_libs/admin-only"
 //   POST { kind: "use-place", ask, place }     → { ok, ask }             a place already kept: the event takes it, nothing new is written
 //   POST { kind: "save-place", ask, name, lat, lon, source: here|map } → { ok, ask }   one of the person's places, and the event's own place
 //   POST { kind: "decline", ask }              → { ok, ask }             «Не запоминать» — never asked again
+//   993-15 (Roma 3524): an answer that changed the question — its own message (Telegram and the chat store) becomes the outcome's words
+//                                                with no buttons; a second press of a closed question changes nothing
 //   POST { kind: "send", event }               → { ok }                  the step's place into the person's chat through this element's own
 //                                                bot (Telegram's own map, which offers the phone's other maps) — only to the Telegram id of
 //                                                the ticket the Mini App was opened with, and only one this bot admitted
@@ -56,6 +58,18 @@ async function nearOf(req: NextRequest, point: { lat: number; lon: number; accur
     return { due: r.due, sent: r.sent }
   } catch (err) {
     console.error("[tg] the reminders by place are not checked:", err)
+    return null
+  }
+}
+
+/** 993-15: the question answered — its own messages turn into the outcome's words, without buttons; a failure here never loses what the
+ *  person saved. → how many messages were closed, or null */
+async function closeQuestion(req: NextRequest, ask: { id: string; kind: string }, state: "saved" | "declined", name: string | null) {
+  const lang = req.nextUrl.pathname.split("/")[1] || "en"
+  try {
+    return (await closeAsk(sql, process.env, { ask: ask.id, text: askDoneText({ lang, state, name, kind: ask.kind }) })).messages
+  } catch (err) {
+    console.error("[tg] the place question's message is not closed:", err)
     return null
   }
 }
@@ -99,16 +113,22 @@ export async function POST(req: NextRequest) {
       if (b.kind === "use-place") {
         if (typeof b.place !== "string" || !b.place) return answer({ ok: false, error: "no-place" }, 400)
         const u = await usePlace(sql, { ask: ask.id, place: b.place })
-        return answer({ ok: true, ask: { id: u.id, kind: u.kind, title: u.title, state: u.state } })
+        const closed = u.already ? 0 : await closeQuestion(req, u, "saved", u.name)
+        return answer({ ok: true, ask: { id: u.id, kind: u.kind, title: u.title, state: u.state }, closed })
       }
-      if (b.kind === "decline") { const d = await declineAsk(sql, ask.id); return answer({ ok: true, ask: { id: d.id, kind: d.kind, title: d.title, state: d.state } }) }
+      if (b.kind === "decline") {
+        const d = await declineAsk(sql, ask.id)
+        const closed = d.already ? 0 : await closeQuestion(req, d, "declined", null)
+        return answer({ ok: true, ask: { id: d.id, kind: d.kind, title: d.title, state: d.state }, closed })
+      }
       if (!pointOf(b.lat, b.lon)) return answer({ ok: false, error: "bad-point" }, 400)
       if (typeof b.name !== "string" || !b.name.trim()) return answer({ ok: false, error: "no-name" }, 400)
       const source = b.source === "map" ? "map" : "here"
       // the phone's own point is a point of the track too; a stub of the map is never the person's whereabouts
       if (source === "here") await addPoint(sql, { lat: Number(b.lat), lon: Number(b.lon), accuracy: typeof b.accuracy === "number" ? b.accuracy : null, source: "my-place" })
       const s = await savePlace(sql, { ask: ask.id, name: b.name, lat: Number(b.lat), lon: Number(b.lon), source })
-      return answer({ ok: true, ask: { id: s.id, kind: s.kind, title: s.title, state: s.state } })
+      const closed = s.already ? 0 : await closeQuestion(req, s, "saved", s.name)
+      return answer({ ok: true, ask: { id: s.id, kind: s.kind, title: s.title, state: s.state }, closed })
     }
     if (b.kind === "send") {
       if (!isId(b.event)) return answer({ ok: false, error: "bad-event" }, 400)

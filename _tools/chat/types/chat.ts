@@ -37,6 +37,13 @@ export type ChatAttachment =
   | { kind: "place"; lat: number; lon: number; label?: string | null }
   | { kind: "event"; at: string; title: string; note?: string | null };
 
+/**
+ * 1.4.0 (узел 993-11-1; Рома 3499: «интерактивного взаимодействия с Telegram … Можем ли мы все это вернуть в тот самый чат в Проекты»):
+ * кнопка под пузырём — встроенная клавиатура Telegram. `href` — СВОЙ путь потребителя (`/…`): кнопка открывает то же окно, что открыла
+ * бы в Telegram, на месте. Адрес со схемой или `//…` не рисуется вовсе — инструмент не уводит человека на чужой сайт.
+ */
+export type ChatButton = { label: string; href: string };
+
 /** Одно сообщение ленты. */
 export type ChatMessage = {
   id: string;
@@ -63,6 +70,8 @@ export type ChatMessage = {
   /** Пересланное сообщение: от кого. */
   forwardedFrom?: string | null;
   attachments?: ChatAttachment[];
+  /** 1.4.0: ряды кнопок под сообщением — по ряду на строку, кнопки ряда делят его поровну. Не даны — сообщение прежнее. */
+  buttons?: ChatButton[][];
 };
 
 /** Что уезжает наружу, когда человек нажал «отправить». */

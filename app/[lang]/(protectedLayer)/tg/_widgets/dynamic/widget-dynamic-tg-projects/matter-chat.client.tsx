@@ -14,6 +14,8 @@
 // 968-B3 (Roma 1209, 1265): the field — the chat tool 1.3.0's own (files before sending, the microphone, model and effort), stuck to the
 // bottom of the screen; its words go to this matter's executor (matter-field). A matter with no talk yet opens as an empty talk with the
 // field — the person starts it here (B1 kept the old screen for it only because nobody could write there). A closed branch has no field.
+// core step 993-11-1 (Roma 3499, the mock 3564–3567): a message kept with the keyboard it carried in Telegram (`data-buttons`) shows it under
+// its bubble — the chat tool 1.4.0 draws Telegram's inline keyboard; a key opens the same window it opens in Telegram, in place.
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
@@ -25,7 +27,7 @@ import { TgBranchHead, TgBranchTiles, TgClosedNotice, useBranchHash, useBranchSt
 import { useMatterField, useStayAtEnd } from "./matter-field.client"
 import type { TreeUi } from "./ui.i18n"
 
-type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string }
+type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string; data?: { rows?: { label: string; href: string }[][] } }
 type Stored = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string } }
 type Page = { ok?: boolean; messages?: Stored[]; before?: boolean }
 export type MatterChatState = "loading" | "empty" | "ready" | "failed"
@@ -66,6 +68,7 @@ export function toChatMessage(m: Stored, lang: string, ui: TreeUi["chat"]): Chat
   }])
   const at = m.metadata?.at
   const said = m.parts.filter((p) => p.type === "text" && p.text).map((p) => p.text).join("\n")
+  const keys = m.parts.find((p) => p.type === "data-buttons")?.data?.rows ?? []
   const when = at ? new Date(at) : null
   return {
     id: m.id,
@@ -78,6 +81,7 @@ export function toChatMessage(m: Stored, lang: string, ui: TreeUi["chat"]): Chat
     day: when ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(when) : null,
     time: when ? new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(when) : null,
     attachments: files,
+    buttons: keys.length ? keys : undefined,
   }
 }
 

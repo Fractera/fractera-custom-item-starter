@@ -9,7 +9,11 @@ writes only part 4 and draws part 6.
 Every answer of this element's agent about ONE matter — `npm run projects -- reply "<answer>" --gist "<one paragraph>" --chat <id> --open
 <the matter | one of its artifacts>`, from the face or the matter's own run. A reply about a folder, an item, a design or two matters stays
 a message with buttons. A card Telegram refuses is sent as that message: the answer is never lost. The full answer is kept in the matter's
-talk (`keepReply`, with its model, effort and gist) — «💬 В Проекты» leads there.
+talk (`keepReply`, with its model, effort and gist) — «💬 В Проекты» leads there. Its keyboard is kept with it (993-11-1): the rows the
+bot sent — `rowsOf` for a message, `cardRowsOf` for a card, the same function for Telegram and for the store — less the key into that
+very chat; Projects draws them under the bubble. The place question is its OWN message under the answer (993-15, Roma 3524), kept with
+its id: once answered, the place door turns only that message — in Telegram and in the store — into the outcome's words with no keys
+(`closeAsk`).
 
 **One matter — one card in the chat, the last one** (972-7; Roma, Telegram 1502: «во всём чате всегда существуют только одна последняя
 карточка … удалить все ранее созданные карточки с проектом с тем же идентификатором»). The new card goes first, then `leaveOneCard`

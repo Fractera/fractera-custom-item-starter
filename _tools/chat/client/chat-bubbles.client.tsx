@@ -4,6 +4,7 @@
 import { Message, MessageContent } from "@/components/ai-elements/message";
 import { cn } from "@/lib/utils";
 import { ChatAttachments } from "./chat-attachments.client";
+import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
 import type { ChatMessage, ChatUi } from "../types/chat";
 
@@ -63,6 +64,36 @@ export function ChatBubbles({ messages, ui, photos, large }: {
         const stamp = time ? (
           <time className={cn("float-right mt-2 ml-2.5 text-[length:var(--fs-eyebrow)] leading-none tabular-nums", meta)} data-chat-time="">{time}</time>
         ) : null;
+        // 1.4.0: a message with buttons — the bubble and its keyboard share one width, the wider of the two (Telegram's own rule)
+        const keys = keyboardRows(m.buttons);
+        const bubble = (
+          <MessageContent
+            className={cn(
+              "relative gap-1 overflow-visible rounded-2xl px-3 py-1.5",
+              out ? OUT : IN,
+              last && (out ? "group-[.is-user]:rounded-br-[4px]" : "rounded-bl-[4px]"),
+              keys.length > 0 && "w-full",
+            )}
+          >
+            {!out && first && (m.who || m.forwardedFrom) ? (
+              <div className="font-semibold text-[length:var(--fs-small)] text-[var(--chat-name,var(--primary))]" data-chat-meta="">
+                {m.who}
+                {m.forwardedFrom ? <span className="block font-normal">{`${ui.forwarded} ${m.forwardedFrom}`}</span> : null}
+              </div>
+            ) : null}
+            <ChatPhotos photos={split.photos} />
+            {split.rest.length ? <ChatAttachments items={split.rest} ui={ui} /> : null}
+            {m.text ? (
+              <p className={cn("whitespace-pre-wrap break-words", large ? "text-[length:var(--fs-lead)] leading-normal" : "text-sm")}>
+                {m.text}
+                {stamp}
+              </p>
+            ) : stamp ? (
+              <div className="self-end" data-block="chat-time-alone">{stamp}</div>
+            ) : null}
+            {last ? <Tail out={out} /> : null}
+          </MessageContent>
+        );
         return (
           <div className="contents" key={m.id}>
             {newDay ? (
@@ -74,31 +105,12 @@ export function ChatBubbles({ messages, ui, photos, large }: {
               </div>
             ) : null}
             <Message className={cn("max-w-[85%] gap-0", first && "mt-2")} data-chat-row="" from={m.from}>
-              <MessageContent
-                className={cn(
-                  "relative gap-1 overflow-visible rounded-2xl px-3 py-1.5",
-                  out ? OUT : IN,
-                  last && (out ? "group-[.is-user]:rounded-br-[4px]" : "rounded-bl-[4px]"),
-                )}
-              >
-                {!out && first && (m.who || m.forwardedFrom) ? (
-                  <div className="font-semibold text-[length:var(--fs-small)] text-[var(--chat-name,var(--primary))]" data-chat-meta="">
-                    {m.who}
-                    {m.forwardedFrom ? <span className="block font-normal">{`${ui.forwarded} ${m.forwardedFrom}`}</span> : null}
-                  </div>
-                ) : null}
-                <ChatPhotos photos={split.photos} />
-                {split.rest.length ? <ChatAttachments items={split.rest} ui={ui} /> : null}
-                {m.text ? (
-                  <p className={cn("whitespace-pre-wrap break-words", large ? "text-[length:var(--fs-lead)] leading-normal" : "text-sm")}>
-                    {m.text}
-                    {stamp}
-                  </p>
-                ) : stamp ? (
-                  <div className="self-end" data-block="chat-time-alone">{stamp}</div>
-                ) : null}
-                {last ? <Tail out={out} /> : null}
-              </MessageContent>
+              {keys.length > 0 ? (
+                <div className="flex w-fit min-w-[min(15.5rem,100%)] max-w-full flex-col gap-1 group-[.is-user]:ml-auto" data-block="chat-bubble-keys">
+                  {bubble}
+                  <ChatKeyboard large={large} rows={keys} />
+                </div>
+              ) : bubble}
             </Message>
           </div>
         );

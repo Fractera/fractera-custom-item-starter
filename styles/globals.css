@@ -1188,6 +1188,10 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --chat-name: var(--tg-tile-blue);
   --chat-day: rgb(0 0 0 / 0.24);
   --chat-day-fg: #ffffff;
+  /* core step 993-11-1 (the mock 3564–3567): the keyboard under a bubble — Telegram's dark glass over the wallpaper, white words
+     (rgb(36 72 28 / 0.62) over the light green ≈ 4.8:1; 0.30 was ≈ 2.5:1 and failed) */
+  --chat-kb-bg: rgb(36 72 28 / 0.62);
+  --chat-kb-fg: #ffffff;
 }
 .dark:has([data-tg-app]):not(:has([data-tg-file])),
 :root[data-tg-scheme="dark"]:has([data-tg-app]):not(:has([data-tg-file])) {
@@ -1195,6 +1199,7 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --chat-out: #2b4f33;
   --chat-out-meta: #8fd18a;
   --chat-day: rgb(0 0 0 / 0.38);
+  --chat-kb-bg: rgb(255 255 255 / 0.14);
 }
 /* The screen under a talk wears the wallpaper (TgFile marks itself `data-tg-wallpaper`): a fixed layer of the Mini App's wrapper — iOS
    ignores `background-attachment: fixed`, a fixed box it keeps — with the wrapper's children above it. */

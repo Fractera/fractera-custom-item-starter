@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { ChatAttachments } from "./chat-attachments.client";
 import { ChatBubbles } from "./chat-bubbles.client";
 import { ChatComposer } from "./chat-composer.client";
+import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
 import type { ChatMessage, ChatPicker, ChatSendPayload, ChatUi, ChatVoice } from "../types/chat";
 
@@ -42,6 +43,9 @@ import type { ChatMessage, ChatPicker, ChatSendPayload, ChatUi, ChatVoice } from
 // 1.3.0 (узел 968-B3; Рома 1265: «изучи ai-elements … переключения модели и усилия … микрофон»): поле ввода — свой файл
 // (chat-composer): прикреплённое видно до отправки, `voice` даёт микрофон на движке voice-input, `pickers` — выборы под строкой
 // (модель, усилие), `composerClassName` — место поля у потребителя (прилипает к низу экрана). Без них поле прежнее.
+// 1.4.0 (узел 993-11-1; Рома 3499, макет 3564–3567): `buttons` сообщения — ряды кнопок под ним, встроенная клавиатура Telegram
+// (chat-keyboard): ширина пузыря, кнопки ряда поровну, цвета `--chat-kb-bg` / `--chat-kb-fg`; кнопка — ссылка на свой путь. Без них
+// сообщение прежнее.
 
 export default function Chat({
   messages,
@@ -121,6 +125,7 @@ export default function Chat({
                     ) : null}
                     {split.rest.length ? <ChatAttachments items={split.rest} ui={ui} /> : null}
                   </MessageContent>
+                  <ChatKeyboard large={large} rows={keyboardRows(message.buttons)} />
                 </Message>
               );
             })
