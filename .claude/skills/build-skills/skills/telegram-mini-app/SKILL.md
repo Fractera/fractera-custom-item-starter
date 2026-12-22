@@ -155,7 +155,9 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   its numbers) · `brief <id>` · `pull <id>` · `folder <group>/<item> "<name>" [--in <folder id>]` · `add <group>/<item> "<title>" --text
   "<what they said>" [--in <folder id>] [--with "<name>"]` · `item <group> "<title>"` (a new item first, when none fits) · `event <id>
   <kind> "<words>" [--status planned|active|done] [--task …] [--got …] [--result …] [--parent <event id>] [--at …]` ·
-  `step <event id> <status> [--got …] [--result …]` · `state` · `next <id> "<step>" [--at …] | --clear` · `summary` · `due`.
+  `step <event id> <status> [--got …] [--result …]` · `state` · `next <id> "<step>" [--at …] | --clear` · `summary` · `due` ·
+  `overview [--json]` (993-13: the whole tree in one call — every item's matters by state, the live ones with their ids; «что у меня в
+  работе», «сколько дел» — this, never `show` level by level).
 - **When:** a matter that lives in time (a purchase, a deal, a series of posts, a search) → the line `⟦threads · …⟧` first (3b-3), no
   line → `find`: one clearly → go on from its `brief`; two close → one question with both titles, never a guess; none → `add` at the
   place that fits (a folder of the person's own words — an account, «Reels»; `find` prints «places that fit») and tell the person the
@@ -217,6 +219,10 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   go on from `npm run projects -- brief <id>` without asking which (a match by words alone that does not fit their words — drop it).
   **Close, ask which** → ONE question naming them, never a guess. **No line** and they speak of something earlier («продолжим», «на чём
   остановились») → `find` before a new `add`; nothing → a new file at the place that fits, a question only when the place is unclear.
+- **The live matters come first** (993-13; the owner of the node, Telegram 3519: «сузить поиск … вокруг актуальных задач»): the line
+  and `find` read each file's state — an open or waiting one always before a closed one; a done or cancelled matter is named only when
+  their words point at it (clearly nearer, or a word only it holds — «прошлой весной»), marked `· done` / `· cancelled`. Say it is
+  closed and answer from its `brief`; it opens again only on their word (`npm run projects -- state <id> open`).
 - **In Telegram the answer carries buttons into this Mini App:** `npm run projects -- reply "<your answer or the question>" --chat
   <chat_id> --open <id> [--open <id> …] [--gist "<one paragraph>"]` — an answer about ONE matter arrives as its card (971, Roma
   1348–1391: its place, «Создан · шагов», your model, the quote with your `--gist` — ONE paragraph of the answer's gist, ≤ 90 characters,

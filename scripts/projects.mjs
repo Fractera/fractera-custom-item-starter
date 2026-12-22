@@ -2,6 +2,9 @@
 // мог быстро посмотреть и найти ответ на вопрос где мы вообще обсуждаем токенизацию активов»; 3614: a tree of any depth below an item).
 //   npm run projects -- find "<the person's words>" [--in <group>/<item>]   which file they mean, by meaning and words (no model)
 //   npm run projects -- show <group>/<item> [--in <folder id>]                 one level: its three numbers, folders and files
+//   npm run projects -- overview [--json]                                       993-13 (Roma 3519): the whole tree in one call, no model —
+//                          every item that holds matters, counted by state (open · waiting · done · cancelled), its live matters newest
+//                          first with their ids; «что у меня в работе», «сколько дел» — this, never `show` level by level
 //   npm run projects -- brief <id>                                              a file's card and its last events — enough to go on
 //   npm run projects -- pull <id>                                               every event of a file in full, oldest first
 //   npm run projects -- folder <group>/<item> "<name>" [--in <folder id>]      a new folder (an account, «Reels») at any depth
@@ -100,7 +103,8 @@ import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
 import { catalogOf, elementDirOf, entryOf, parseAt, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
 import { CHECK_TIME, MINUTE_FILES_MAX, agenda, bindExisting, coreDelivered, isCheck, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
-import { addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
+import { STATES, addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
+import { isClosed, overviewOf } from '../lib/projects/overview.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile } from '../lib/projects/next.mjs'
 import { elementEnv, graphFor, sqlFor, storageFor, vectorsFor } from '../lib/projects/store.mjs'
@@ -355,6 +359,8 @@ if (cmd === 'find') {
     }
     console.log(`places that fit: ${words.join(' · ')}`)
   }
+  // 993-13: the live files come first; a closed one only fills what they leave
+  if (r.candidates.some((c) => isClosed(c.thread.state))) console.log('a done or cancelled one is closed — say so; it opens again only on their word: npm run projects -- state <id> open')
   if (!r.candidates.length) console.log('nothing close enough: a new file — add it at the place that fits, and say where it went')
   else if (r.candidates.length > 1) console.log('two or more close: ask the person one question with their titles, never guess')
   process.exit(0)
@@ -370,6 +376,25 @@ if (cmd === 'show') {
   console.log(`===PROJECTS_SHOW=== ${folder ? await at(folder) : placeOf(project)} · ${numbers(n)} · page ${href(project, folder)}`)
   for (const t of list) console.log(t.kind === 'folder' ? `▸ ${t.title} · folder · id ${t.id}` : `- ${t.title} · ${t.state} · ${dateOf(t.last_event)} · id ${t.id}`)
   if (!list.length) console.log('empty: npm run projects -- folder … or add …')
+  process.exit(0)
+}
+
+// 993-13 (Roma 3519: «список существующих проектов, сколько там всего было дел, сколько из них совершены сколько в активной фазе»):
+// the whole tree in one call — two queries, no model; the live matters with their ids, newest first (`--json`: every one of them)
+const OVERVIEW_LIVE = 5
+if (cmd === 'overview') {
+  const items = SECTIONS.flatMap((s) => (s.groups ?? []).flatMap((g) => itemsOf(s.slug, g.slug).map((i) => ({ project: `${g.slug}/${i.slug}`, place: `${titleIn(s.title)} › ${titleIn(g.title)} › ${titleIn(i.title)}` }))))
+  let o
+  try { o = await overviewOf(sql, items) } catch (e) { fail(`the database does not answer: ${clip(e.message, 200)}`) }
+  if (has('json')) { console.log(JSON.stringify(o)); process.exit(0) }
+  const by = (c) => STATES.filter((st) => c[st]).map((st) => `${st} ${c[st]}`).join(' · ') || 'none'
+  console.log(`===PROJECTS_OVERVIEW=== ${o.totals.all} matter(s): ${by(o.totals)} · in ${o.items.length} item(s)${o.empty ? `; ${o.empty} of ${o.listed} item(s) hold none` : ''}`)
+  for (const it of o.items) {
+    console.log(`${it.place === it.project ? it.project : `${it.place} (${it.project})`} · ${it.counts.all}: ${by(it.counts)}`)
+    for (const m of it.live.slice(0, OVERVIEW_LIVE)) console.log(`  - «${clip(m.title, 100)}» · ${m.state} · ${dateOf(m.last)}${m.next ? ` · next: ${clip(m.next, 80)}` : ''} · id ${m.id}`)
+    if (it.live.length > OVERVIEW_LIVE) console.log(`  … ${it.live.length - OVERVIEW_LIVE} more live: npm run projects -- show ${it.project}`)
+  }
+  console.log(o.totals.all ? 'a live matter: npm run projects -- brief <id>; an item: show <group>/<item>; every live id: overview --json' : 'no matter yet: a trouble that lives in time — propose it (npm run projects -- propose …)')
   process.exit(0)
 }
 
