@@ -78,6 +78,10 @@
 //   npm run projects -- drafts                                                 the newest proposals: taken (and their files) or dropped
 //                          912-4: your answer through your own bot with a button into the Mini App for each --open (at most three)
 //                          950-6: --open design | design:site | design:<file id> — a design answer opens its canvas, the studio
+//                          996: --open maps | maps:<a town or an island> — a road or a map is asked and its area is not on this computer:
+//                          the button «🗺 Загрузить карту» opens «Карты» with the place filled in; you never load an area yourself
+//   npm run projects -- maps                                                     996: which street maps the person has loaded, and whether the
+//                          engine that keeps them answers now
 //                          971-4: a matter with no cover gets its cover run once (the core starts it; its card is edited when it ends)
 //   npm run projects -- cover <file id> --svg <file>                           971-4: the matter's drawn cover — only its cover run calls it:
 //                          the drawing checked and kept, the matter's last card shows it, the card's picture printed to look at
@@ -127,6 +131,7 @@ import { BUILD_COLORS, buildCardOf, labelOf } from '../lib/projects/build-card.m
 import { cardRowsOf, feedButtons, feedCardOf, placeAskOf } from '../lib/projects/feed-card.mjs'
 import { attrsOfArgs, keepNote, noteOfArgs, remindLine, shapeAnswer, takeNote, timeOfArgs } from '../lib/matters/attrs.mjs'
 import { askPlace } from '../lib/projects/my-places.mjs'
+import { loadButton, sizeWords } from '../lib/maps/words.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
@@ -428,6 +433,15 @@ if (cmd === 'show') {
 // 993-13 (Roma 3519: «список существующих проектов, сколько там всего было дел, сколько из них совершены сколько в активной фазе»):
 // the whole tree in one call — two queries, no model; the live matters with their ids, newest first (`--json`: every one of them)
 const OVERVIEW_LIVE = 5
+if (cmd === 'maps') {
+  const { mapsNow } = await import('../lib/maps/areas.mjs')
+  const { areas, away } = await mapsNow(sql, { lang: LANG })
+  const line = (a) => `«${a.name}» ${a.state}${a.state === 'loading' ? ` ${a.percent} %` : a.state === 'failed' ? ` (${a.why ?? '?'})` : ''}${a.bytes ? `, ${sizeWords(a.bytes, 'en')}` : ''}`
+  console.log(`===PROJECTS_MAPS=== ${areas.length ? areas.map(line).join(' · ') : 'no street map is loaded'}${away === 'none' ? ' · this node has no maps engine (provides: areas) — npm run need' : away ? ' · the engine does not answer now, the list is the last known' : ''}`)
+  if (!areas.length && away !== 'none') console.log('a road or a map is asked — say in one line that it needs a map and give the button: npm run projects -- reply "<…>" --chat <chat id> --open "maps:<the smallest area that is enough>"')
+  process.exit(0)
+}
+
 if (cmd === 'overview') {
   const items = SECTIONS.flatMap((s) => (s.groups ?? []).flatMap((g) => itemsOf(s.slug, g.slug).map((i) => ({ project: `${g.slug}/${i.slug}`, place: `${titleIn(s.title)} › ${titleIn(g.title)} › ${titleIn(i.title)}` }))))
   let o
@@ -466,6 +480,9 @@ if (cmd === 'reply') {
       other = true
       continue
     }
+    // core step 996 (Roma, 2026-12-22, Telegram 3703: «отвечать пользователю требованием установить нужные карты»): the person loads a map, with
+    // its weight before their eyes — the answer only opens the screen with the place filled in
+    if (/^maps(:|$)/.test(o)) { buttons.push(loadButton(LANG, clip(o.slice('maps:'.length), 80) || null)); other = true; continue }
     const project = projectOf(o)
     if (project) { buttons.push({ label: `＋ ${placeOf(project)}`, href: href(project) }); other = true; continue }
     const node = isId(o) ? await getNode(sql, o) : null

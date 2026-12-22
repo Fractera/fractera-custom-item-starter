@@ -1,5 +1,6 @@
 // Words of the Mini App's «Настройки» — what the element knows about itself (node step 821; the owner, Telegram 412). `en` base, `ru`.
 import type { Plural } from "../../../_libs/words"
+import type { MapsRowUi } from "./maps-row.client"
 
 export type SettingsUi = {
   title: string; line: string; soon: string; how: string
@@ -9,6 +10,8 @@ export type SettingsUi = {
   skills: string; skillsN: Plural; subscriptions: string; noSubscriptions: string; example: string; until: string; mcp: string; noMcp: string
   /** 927: the row into «Ключи» */
   keys: string; keysHint: string
+  /** core step 996: the row into «Карты» and what its quiet line says */
+  maps: MapsRowUi
 }
 
 const en: SettingsUi = {
@@ -20,6 +23,7 @@ const en: SettingsUi = {
   skills: "Skills", skillsN: { one: "{n} skill", other: "{n} skills" }, subscriptions: "Subscriptions", noSubscriptions: "none yet",
   example: "none yet — an example: {names}", until: "until {date}", mcp: "MCP connectors", noMcp: "none",
   keys: "Keys", keysHint: "third-party keys — enter or replace in a secure form",
+  maps: { title: "Maps", hint: "streets on your own computer", none: "None yet", loading: "Loading {name}", many: { one: "{n} map", other: "{n} maps" }, line: "{maps}, {size}" },
 }
 
 const ru: SettingsUi = {
@@ -32,6 +36,7 @@ const ru: SettingsUi = {
   subscriptions: "Подписки", noSubscriptions: "пока нет", example: "пока нет — пример: {names}", until: "до {date}",
   mcp: "MCP-коннекторы", noMcp: "нет",
   keys: "Ключи", keysHint: "сторонние ключи — ввести или заменить в защищённой форме",
+  maps: { title: "Карты", hint: "улицы на твоём компьютере", none: "Пока ни одной", loading: "Загружается {name}", many: { one: "{n} карта", few: "{n} карты", many: "{n} карт", other: "{n} карты" }, line: "{maps}, {size}" },
 }
 
 const ALL: Record<string, SettingsUi> = { en, ru }

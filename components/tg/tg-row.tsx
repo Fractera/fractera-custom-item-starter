@@ -6,6 +6,7 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { ChevronRight } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { cn } from "@/lib/utils"
 import { TILE, type TgTone } from "./tg-tone"
@@ -38,9 +39,13 @@ export type TgRowViewProps = {
   dim?: boolean
   /** core step 993-11-4: a long title takes two lines at most (a proposal's words, up to 160 characters) */
   clamp?: boolean
+  /** core step 996: a press in place, not an address (an area to choose, the window of a map) — a real button in the same look */
+  onPress?: () => void
+  /** one of several to choose from: is it the chosen one — its mark is the caller's (`marks`), and no chevron promises another screen */
+  pressed?: boolean
 }
 
-export function TgRowView({ media, picture, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim, clamp }: TgRowViewProps) {
+export function TgRowView({ media, picture, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim, clamp, onPress, pressed }: TgRowViewProps) {
   const body = (
     <>
       {media ? <ItemMedia className={cn("size-9 rounded-[10px]", picture ? "bg-muted" : tone ? `${TILE[tone]} text-(--tg-tile-fg)` : "bg-muted text-foreground")} variant={picture ? "image" : "default"}>{media}</ItemMedia> : null}
@@ -58,7 +63,7 @@ export function TgRowView({ media, picture, tone, title, hint, aside, marks, hre
         {soon ? <Badge data-block="qbjpk" variant="secondary">{soon}</Badge> : null}
         {marks}
         {aside ? <span className="text-[length:var(--fs-small)] tabular-nums">{aside}</span> : null}
-        {href ? <ChevronRight aria-hidden className="size-4 opacity-60" /> : null}
+        {href || (onPress && pressed === undefined) ? <ChevronRight aria-hidden className="size-4 opacity-60" /> : null}
       </ItemActions>
     </>
   )
@@ -68,6 +73,13 @@ export function TgRowView({ media, picture, tone, title, hint, aside, marks, hre
     divided && "before:pointer-events-none before:absolute before:top-0 before:right-0 before:h-px before:bg-border",
     divided && (media ? "before:left-16" : "before:left-4"),
   )
+  if (onPress) {
+    return (
+      <Item asChild className={cn(row, "h-auto w-full justify-start whitespace-normal text-left font-normal hover:bg-muted/60 active:bg-muted")} size="sm">
+        <Button aria-pressed={pressed} onClick={onPress} type="button" variant="ghost">{body}</Button>
+      </Item>
+    )
+  }
   if (!href) return <Item className={cn(row, soon && "opacity-70")} size="sm">{body}</Item>
   return (
     <Item asChild className={cn(row, "hover:bg-muted/60 active:bg-muted")} size="sm">

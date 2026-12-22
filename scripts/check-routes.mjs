@@ -122,6 +122,8 @@ const ALLOWED = new Map([
   ['app/[lang]/(protectedLayer)/tg/api/start/route.ts', 'начало ссылки Mini App: t.me/<бот>?startapp=f_<дело> или p_<предложение> открывает именно это дело — только администратору элемента и архитектору (ядро, шаг 974-2; Рома, Telegram 1531)'],
   ['app/[lang]/(protectedLayer)/tg/api/next/route.ts', 'дверь следующего контакта дела в Mini App: «Другое время» переносит его минуту, «Не напоминать» делает дело тихим — только администратору элемента и архитектору (ядро, шаг 917-8; Рома, Telegram 4004, 4056)'],
   ['app/[lang]/(protectedLayer)/tg/api/choice/route.ts', 'дверь окна старта предложенного дела в Mini App: «В работу / Позже / Обсудить» рождают дело нажатием, «Удалить» отклоняет предложение — только администратору элемента и архитектору, нажатие только со своей страницы (ядро, шаг 972; Рома, Telegram 1437, 1478–1483)'],
+  ['app/[lang]/(protectedLayer)/tg/api/maps/route.ts', 'the Mini App\'s «Карты»: the areas the person chose, a search with sizes, load and delete by their press only — asked of the node\'s maps engine with this element\'s own key; admin only (core step 996; Roma, Telegram 3675, 3703, 3722)'],
+  ['app/[lang]/(protectedLayer)/tg/api/maps/picture/[...path]/route.ts', 'the pieces of a loaded area\'s street map for the phone, from the node\'s maps engine on this computer, never from the internet; admin only (core step 996)'],
   ['app/[lang]/(protectedLayer)/tg/api/keys/route.ts', 'дверь «Ключи» Mini App: сторонние ключи, объявленные элементом, и одноразовый адрес защищённой формы ядра — значение ключа через неё не идёт, только администратору элемента и архитектору (ядро, шаг 927; Рома, Telegram 4483)'],
   ['app/[lang]/(protectedLayer)/design/api/studio/route.ts', 'дверь мастерской дизайна: заходы до пяти навыков, библиотека по десять, прототипы по одному, утверждение — ядро своим ключом, только администратору элемента и архитектору (ядро, шаг 950-2)'],
   ['app/[lang]/(protectedLayer)/tg/api/build/route.ts', 'дверь GitHub и «Развёртывания» Mini App: состояние репозитория и сайта, отправить, забрать, подключить, выкатить, откатить — функции пульта через ядро, только администратору элемента и архитектору (ядро, шаг 929; Рома, Telegram 4517)'],
@@ -143,6 +145,7 @@ const ALLOWED = new Map([
   ['app/api/pages/route.ts', 'door pages: list this element\'s pages and who may open each one (door:add, node step 548-16)'],
   ['app/api/reminder-done/route.ts', 'door reminder-done: Marks a matter reminder done, or says which reminders are settled (door:add, node step 548-16)'],
   ['app/api/hq/route.ts', 'door hq: The core finds a matter or proposes one in these Projects (door:add, node step 548-16)'],
+  ['app/api/maps-ready/route.ts', 'door maps-ready: hear from the maps engine that an area is loaded (door:add, node step 548-16)'],
 ])
 
 const found = []

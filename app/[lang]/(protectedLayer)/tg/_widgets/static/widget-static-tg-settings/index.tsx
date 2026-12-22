@@ -12,6 +12,7 @@ import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
 import { APP_KINDS, elementApps, placeOf } from "@/lib/tg-apps.mjs"
 import { elementFacts, settingsFilled } from "../../../_libs/element-facts"
 import { fill, plural } from "../../../_libs/words"
+import { TgMapsRow } from "./maps-row.client"
 import { settingsUi } from "./ui.i18n"
 
 /** 951: the same tiles as home and the drawer; the gadgets in Roma's order. */
@@ -42,6 +43,7 @@ export function Widget({ lang }: { lang: string }) {
               { icon: "key-round", title: ui.keys, hint: ui.keysHint, href: `/${lang}/tg/keys` },
             ]}
           />
+          <TgMapsRow lang={lang} ui={ui.maps} />
         </TgGroup>
         {kinds.length ? (
           <TgGroup title={ui.apps}>

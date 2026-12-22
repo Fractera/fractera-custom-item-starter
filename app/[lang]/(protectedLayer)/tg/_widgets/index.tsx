@@ -4,6 +4,7 @@ import { projectScreen } from './dynamic/widget-dynamic-tg-projects/screens'
 import { Widget as Build } from './dynamic/widget-dynamic-tg-build'
 import { Widget as Geo } from './dynamic/widget-dynamic-tg-geo'
 import { Widget as Keys } from './dynamic/widget-dynamic-tg-keys'
+import { Widget as Maps } from './dynamic/widget-dynamic-tg-maps'
 import { Widget as Github } from './dynamic/widget-dynamic-tg-github'
 import { Widget as Deploy } from './dynamic/widget-dynamic-tg-deploy'
 import { Widget as Domain } from './dynamic/widget-dynamic-tg-domain'
@@ -34,6 +35,8 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
   'widget-dynamic-tg-geo': (lang) => <Geo lang={lang} />,
   // 927 (core; Roma, Telegram 4483): «Ключи» — the third-party keys this element declares, each into the core's secure form.
   'widget-dynamic-tg-keys': (lang) => <Keys lang={lang} />,
+  // core step 996 (Roma, 2026-12-22, Telegram 3675, 3703, 3722): «Карты» — the street maps of the areas the person chose; the engine keeps them.
+  'widget-dynamic-tg-maps': (lang) => <Maps lang={lang} />,
   // 929 (core; Roma, Telegram 4517; mocks approved b9a43714): GitHub and «Развёртывание» of «Строительство».
   'widget-dynamic-tg-github': (lang) => <Github lang={lang} />,
   'widget-dynamic-tg-deploy': (lang) => <Deploy lang={lang} />,

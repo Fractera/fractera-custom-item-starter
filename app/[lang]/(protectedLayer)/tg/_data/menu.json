@@ -250,6 +250,7 @@
               },
               "rows": [
                 "keys",
+                "maps",
                 "apps-telegram",
                 "apps-android",
                 "apps-ios"

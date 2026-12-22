@@ -1,0 +1,10 @@
+{
+  "title": "Maps",
+  "description": "The street maps of the areas you chose: find a city or an island, see its weight, load it onto your computer, delete what you do not need.",
+  "body": [
+    {
+      "kind": "widget-dynamic-tg-maps",
+      "bid": "m4p7s"
+    }
+  ]
+}

@@ -285,6 +285,32 @@
                 "422": "no-place"
               },
               "callers": []
+            },
+            {
+              "skill": "maps-ready",
+              "protocol": "http",
+              "method": "POST",
+              "path": "/api/maps-ready",
+              "key": "node-key",
+              "input": {
+                "area": "r1159102853",
+                "state": "ready",
+                "why": null
+              },
+              "output": {
+                "ok": true,
+                "told": [
+                  "r1159102853"
+                ]
+              },
+              "errors": {
+                "400": "bad_request",
+                "401": "bad_key",
+                "422": "bad_input"
+              },
+              "callers": [
+                "*"
+              ]
             }
           ],
           "consumes": [
@@ -342,6 +368,33 @@
                 "key": "X-Node-Key (SETTINGS_SECRET)",
                 "also": "POST /api/agents/wake, POST /api/agents/done"
               }
+            },
+            {
+              "skill": "areas",
+              "from": "provides:areas",
+              "why": "the street maps of the areas the person chose — found by words or a point, weighed, loaded and deleted by their press (the screen «Карты»)",
+              "protocol": "i2i",
+              "via": {
+                "kind": "http",
+                "method": "POST",
+                "path": "/api/areas",
+                "base": "the core (GET /api/node/pair-key?provides=areas)",
+                "key": "X-Node-Key (the pair key of that neighbour)",
+                "also": "it calls this element back: POST /api/maps-ready"
+              }
+            },
+            {
+              "skill": "picture",
+              "from": "provides:areas",
+              "why": "the pieces of a loaded area's map for the phone — style, tiles, letters, signs; never from the internet",
+              "protocol": "i2i",
+              "via": {
+                "kind": "http",
+                "method": "GET",
+                "path": "/api/picture/[...path]",
+                "base": "the core (GET /api/node/pair-key?provides=areas)",
+                "key": "X-Node-Key (the pair key of that neighbour)"
+              }
             }
           ],
           "process": [
@@ -392,6 +445,8 @@
             "/[lang]/tg/api/start",
             "/[lang]/tg/api/choice",
             "/[lang]/tg/api/keys",
+            "/[lang]/tg/api/maps",
+            "/[lang]/tg/api/maps/picture/[...path]",
             "/[lang]/tg/api/build",
             "/[lang]/tg/api/domain",
             "/[lang]/tg/api/place",
@@ -644,6 +699,27 @@
       ],
       "examples": [
         "The core's main agent hands the person's «сломалась посудомойка» to these Projects as a proposal, with the button that opens it"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    },
+    {
+      "id": "maps-ready",
+      "name": "A street map is loaded",
+      "description": "hears from the node's maps engine that an area it loads for this element ended: { area, state: ready | failed, why }. Nothing in the call is believed: this element asks the engine itself and tells the person who pressed «Загрузить», once. Not over A2A: an HTTP door — POST /api/maps-ready (extension https://fractera.ai/a2a/ext/node/v1, «doors»)",
+      "tags": [
+        "map",
+        "area",
+        "offline-map",
+        "http-door"
+      ],
+      "examples": [
+        "The map of Tenerife is loaded",
+        "The map of London did not load: the network went away"
       ],
       "inputModes": [
         "application/json"
