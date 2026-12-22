@@ -68,6 +68,9 @@
 //                          983-5: --kind build goes to the BUILDER (its own copy of the code); more words of a build that runs — the same
 //                          993-10 item 7: `--attrs=<json>` with a time ahead the router read ({ at, wall }) — the matter's next time is set
 //                          by code before its executor runs, and its task says so
+//   node scripts/projects.mjs note <file id> "<their words>" --attrs=<json>
+//                          993-10 item 11: for the node's code, never yours — what its ears heard in the words of the matter's OWN chat (a
+//                          place, a time ahead, displeasure); it waits for the matter's one answer, where `reply` acts on it
 //   npm run projects -- build <group>/<item> "<title>" "<their words>" --chat <chat id> [--whole "<their whole phrase>"] [--msg <id>]
 //                          [--pass main|design|texts|study] [--force]      983-5 (Roma 2004: «сделай кнопку» → «передал строителю»):
 //                          a clear order of a change in the code — its file is born at once and the builder starts; you tell the person
@@ -103,8 +106,8 @@ import { homedir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
-import { catalogOf, elementDirOf, entryOf, parseAt, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
-import { CHECK_TIME, MINUTE_FILES_MAX, agenda, bindExisting, coreDelivered, isCheck, isQuiet, planNext, planStep, switchOff, timeLost } from '../lib/projects/clock.mjs'
+import { catalogOf, elementDirOf, entryOf, parseAt, passed, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
+import { CHECK_TIME, MINUTE_FILES_MAX, agenda, bindExisting, coreDelivered, isCheck, isQuiet, planNext, planStep, switchOff, timeLost, timeNamedSince } from '../lib/projects/clock.mjs'
 import { STATES, addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, newId, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { isClosed, overviewOf } from '../lib/projects/overview.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
@@ -122,7 +125,7 @@ import { coverStep } from '../lib/covers/step.mjs'
 import { getMessage, lastCard, markCardBuild, replaceParts } from '../lib/chat/store.mjs'
 import { BUILD_COLORS, buildCardOf, labelOf } from '../lib/projects/build-card.mjs'
 import { cardRowsOf, feedButtons, feedCardOf, placeAskOf } from '../lib/projects/feed-card.mjs'
-import { attrsOfArgs, keepNote, shapeAnswer, takeNote, timeOfArgs } from '../lib/matters/attrs.mjs'
+import { attrsOfArgs, keepNote, noteOfArgs, remindLine, shapeAnswer, takeNote, timeOfArgs } from '../lib/matters/attrs.mjs'
 import { askPlace } from '../lib/projects/my-places.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
@@ -222,6 +225,35 @@ async function nextAt(id, step, when, { mode = 'nudge', say = null, repeat = 'on
   const ended = (await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: id, kinds: ['plan'], why: 'time' }))
     .map((x) => ` · the place plan ${x} gave way`).join('')
   return { ...r, ended }
+}
+/** 912-5: a planned step on its own clock — the calendar first (its entry names the step's id, born here), the step second. One writer for
+ *  `event --at` and for a time the ears heard beside an agreed one (993-10 item 11). */
+async function stepAt(id, fields, when, { mode = 'nudge', say = null, repeat = 'once', until = null } = {}) {
+  const plan = readSchedule(CAL)
+  const r = await planStep(sql, plan, id, { text: fields.text, at: when, mode, say, repeat, until }, { events: catalogOf(CAL) })
+  saveSchedule(CAL, plan)
+  try { await addEvent(sql, { ...fields, thread: id, id: r.stepId, status: 'planned', entry: r.entry.id }) } catch (e) { rollback(plan, r.entry); throw e }
+  return r
+}
+/** Core step 993-10 item 11: the time the person named in the matter's own chat, set by code at the matter's one answer — never when somebody
+ *  named a time after those words (the executor in this run may know better: «напомни за час до»), the matter is closed, or it was made quiet
+ *  after them. 🔒 An agreed time ahead is never replaced (no matter is lost): the new one stands beside it as a planned step.
+ *  → { line, said }: the line under the answer, or null, and the words for the run's own output. */
+async function heardTime(node, { at: raw, wall, since, said }) {
+  const left = (why) => ({ line: null, said: ` · the time in their words is left alone: ${why}` })
+  const when = parseAt(raw.length === 10 ? `${raw} ${CHECK_TIME}` : raw)
+  if (!when) return left('it is no minute')
+  if (isClosed(node.state)) return left(`the matter is ${node.state}`)
+  const plan = readSchedule(CAL)
+  if (timeNamedSince(plan, node.id, since)) return left('a time was set after them')
+  if (isQuiet(node) && (await listEvents(sql, node.id)).some((e) => e.kind === 'decided' && e.at >= Math.floor(since / 1000))) return left('the matter was made quiet after them')
+  const words = clip(said || node.title, 200)
+  const own = entryOf(plan, node.next_entry)
+  const agreed = Boolean(own && own.thread === node.id && !isCheck(own) && own.enabled !== false && !passed(own))
+  try {
+    const { entry } = agreed ? await stepAt(node.id, { kind: 'said', text: words, source: { channel: 'agent', session: env.CLAUDE_SESSION_ID ?? null } }, when) : await nextAt(node.id, words, when)
+    return { line: remindLine(LANG, wall.length === 10 ? `${wall} ${CHECK_TIME}` : wall), said: ` · their time set by code: ${whenOf(entry)}${agreed ? ', a step beside the agreed next one' : ''} · calendar entry ${entry.id}` }
+  } catch (e) { return left(clip(e?.message ?? e, 160)) }
 }
 /** 914: the file's check on the clock now — tomorrow at 10:00, the file's unfired next entry gives way; the calendar first, the file
  *  second, the calendar rolled back when the file refuses. Returns the entry. */
@@ -494,6 +526,7 @@ if (cmd === 'reply') {
     // core step 993-10: the router's note for this answer (taken once) — code, not the executor, asks the place and «когда?», and says
     // sorry with «⬆️ Подумать глубже» first when the person was displeased; an executor's own --place-ask still counts
     const note = secretary ? takeNote(env.SERVICE_DATA_DIR, files[0]) : null
+    const timed = note?.time && node ? await heardTime(node, note.time) : null
     const kind = one('place-ask') || note?.place || null
     let ask = null
     let askId = null
@@ -503,13 +536,14 @@ if (cmd === 'reply') {
       if (a) { askId = a.id; ask = placeAskOf({ lang: LANG, ask: a.id, kind: a.kind }); asked = ` · the place question «${a.kind}» (${a.id})${one('place-ask') ? '' : ', read by the router'}` }
       else asked = ' · no place question: that place is kept or was declined'
     }
-    const shaped = shapeAnswer({ lang: LANG, text, buttons: into, note, asked: ask })
+    const shaped = shapeAnswer({ lang: LANG, text, buttons: into, note, asked: ask, told: timed?.line ?? null })
+    asked += timed?.said ?? ''
     const said = shaped.said
     into = shaped.buttons
     if (note?.place && !note.timed) asked += ' · «когда?» asked: no time was said'
     if (note?.displeased) asked += ' · a short apology and «⬆️» first: the router read displeasure'
     const r = await sendWithButtons(env, { chat, text: said, buttons: into, voice, max: 4 })
-    if (!r.ok) fail(`not sent — ${r.detail}; answer in plain words with the reply tool instead`)
+    if (!r.ok) fail(`not sent — ${r.detail}; answer in plain words with the reply tool instead${timed?.line ? `, with this line: ${timed.line}` : ''}`)
     // core step 993-11-1: the answer's keyboard kept with it — the matter's chat in Projects draws it under the bubble
     const k = await keepReply(sql, { files, chat, messageId: r.messageId, text: said, run, gist, rows: rowsOf(into, 4) })
     // core step 993-15 (Roma 3524: «интерактивные кнопки нужно отправлять вторым сообщением»): the place question is its OWN message right
@@ -605,6 +639,21 @@ if (cmd === 'hand') {
   const ran = r.run.ok ? (r.run.started ? 'its executor started' : `its executor is queued (${r.run.queued})`) : `NOT started — ${r.run.reason}`
   console.log(`===PROJECTS_HANDED=== «${clip(node.title, 80)}» · ${r.route.model} · ${r.route.effort} (${who}) · ${ran} — its executor answers the person with the matter's card; you name this matter in your one answer, never its work`)
   process.exit(r.run.ok ? 0 : 1)
+}
+
+// core step 993-10 item 11 (Roma 3497: «внутри чата с секретарём должны работать те же слушатели»; 3499: «Хорошо это мы утвердили»): the words
+// of a matter's own chat never pass the router — the node's ears beside the run hand what they heard here. The moment of the words is kept
+// with it: a time somebody names after it is left as it is.
+if (cmd === 'note') {
+  const [file, ...words] = plain
+  const heard = noteOfArgs(rest)
+  if (!file || !heard) fail('note <file id> "<their words>" --attrs=<json> — for the node\'s code: what its ears heard in the matter\'s own chat', 2)
+  const node = isId(file) ? await getNode(sql, file) : null
+  if (!node || node.kind !== 'file' || isClosed(node.state)) fail(`no open file «${clip(file, 60)}»`, 2)
+  const { wordsAt } = await import('../lib/matters/dispatch.mjs')
+  if (!keepNote(env.SERVICE_DATA_DIR, node.id, heard, { said: words.join(' '), since: await wordsAt(sql, node.id) })) fail('the note was not kept (SERVICE_DATA_DIR)')
+  console.log(`===PROJECTS_NOTE=== ${node.id} · heard: ${Object.keys(heard).join(', ')} — it waits for this matter's answer`)
+  process.exit(0)
 }
 
 // 972 (Roma 1478: «на этом этапе дело ещё не должно быть заведено»; 1480): a matter PROPOSED — a draft the start window decides. The
@@ -903,10 +952,7 @@ try {
       // 912-5: a step on its own clock — the calendar first (its entry names the step's id, born here), the step second
       if ((one('status') ?? 'planned') !== 'planned') fail('--at belongs to a planned step (--status planned)', 2)
       if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
-      const plan = readSchedule(CAL)
-      const r = await planStep(sql, plan, id, { text: fields.text, at: when, mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until') }, { events: catalogOf(CAL) })
-      saveSchedule(CAL, plan)
-      try { await addEvent(sql, { ...fields, id: r.stepId, status: 'planned', entry: r.entry.id }) } catch (e) { rollback(plan, r.entry); throw e }
+      const r = await stepAt(id, fields, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until') })
       console.log(`===PROJECTS_EVENT=== ${r.stepId} · file ${id} · planned on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id} — say the minute to the person in words`)
     } else {
       const entryId = one('entry')

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { readTicket, ticketOfCookie } from "@/lib/auth/telegram-ticket.mjs"
 import { chatSql } from "@/lib/chat/server"
 import { inputOf, pageOf, stateOf } from "@/lib/chat/doors.mjs"
-import { personChat, runMatter, runNow, wordsTask } from "@/lib/matters/dispatch.mjs"
+import { linesBefore, personChat, runMatter, runNow, wordsTask } from "@/lib/matters/dispatch.mjs"
 import { byOf } from "@/lib/matters/choice.mjs"
 import { keepRaise, lastRunModel, raiseOf } from "@/lib/matters/raises.mjs"
 import { storageFor } from "@/lib/projects/store.mjs"
@@ -53,11 +53,15 @@ export async function POST(req: NextRequest) {
   }
   // the answer goes to the very person who wrote — the Telegram id of this screen's signed ticket, never «the first one admitted»
   const tg = personChat(readTicket(ticketOfCookie(req.headers.get("cookie")), (process.env.SETTINGS_SECRET ?? "").trim()))
+  const said = typeof input?.text === "string" ? input.text.trim() : ""
+  const branch = typeof input?.branch === "string" ? input.branch : null
   const run = await runMatter(chatSql, {
     chat,
     title: typeof input?.title === "string" ? input.title.slice(0, 160) : "",
-    text: wordsTask({ chat, message: String(body.id), text: typeof input?.text === "string" ? input.text.trim() : "", files, branch: typeof input?.branch === "string" ? input.branch : null, tg }),
+    text: wordsTask({ chat, message: String(body.id), text: said, files, branch, tg }),
     why: "words", model, effort, by,
+    // core step 993-10 item 11 (Roma 3497, 3499): their own words and the lines before them — for the node's ears beside the run
+    said, recent: await linesBefore(chatSql, chat, String(body.id), { branch }),
   })
   return NextResponse.json({ ...body, run }, { status, headers: NO_STORE })
 }
