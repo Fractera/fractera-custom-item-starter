@@ -336,6 +336,7 @@
   "app/[lang]/(protectedLayer)/tg/_components/tg-home-agent.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_components/tg-intro.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_components/tg-intro.i18n.ts",
+  "app/[lang]/(protectedLayer)/tg/_components/tg-location-settings.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_components/tg-location.client.ts",
   "app/[lang]/(protectedLayer)/tg/_components/tg-model-pick.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_components/tg-numbers.tsx",
