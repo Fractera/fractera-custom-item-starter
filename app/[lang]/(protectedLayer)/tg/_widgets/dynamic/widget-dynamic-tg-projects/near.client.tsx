@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
-import { currentPoint, keepPoint, type LocationState, openLocationSettings, type Point } from "../../../_components/tg-location.client"
+import { currentPoint, keepPoint, type LocationState, type Point } from "../../../_components/tg-location.client"
+import { TgLocationSettings } from "../../../_components/tg-location-settings.client"
 import type { TreeUi } from "./ui.i18n"
 
 export type NearFrom = "first" | "last"
@@ -55,7 +56,7 @@ export function TgNearLine({ near, ui }: { near: NearState; ui: TreeUi["near"] }
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl bg-[var(--tg-card)] px-4 py-2.5 text-[length:var(--fs-small)] text-muted-foreground" data-block="tg-near-line" role="status">
       <span className="min-w-0">{text}</span>
-      {near.status === "denied" ? <Button onClick={() => openLocationSettings()} size="sm" variant="secondary">{ui.settings}</Button> : null}
+      {near.status === "denied" ? <TgLocationSettings label={ui.settings} /> : null}
     </div>
   )
 }

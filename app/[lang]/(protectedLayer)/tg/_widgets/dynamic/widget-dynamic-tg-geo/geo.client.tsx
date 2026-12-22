@@ -7,7 +7,8 @@ import { FileText, Flag } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { distanceM, far, RADII } from "@/lib/projects/geo.mjs"
-import { currentPoint, keepPoint, type LocationState, openLocationSettings, type Point } from "../../../_components/tg-location.client"
+import { currentPoint, keepPoint, type LocationState, type Point } from "../../../_components/tg-location.client"
+import { TgLocationSettings } from "../../../_components/tg-location-settings.client"
 import { TgGroup, TgNote } from "@/components/tg/tg-list"
 import { TgNumberCells } from "../../../_components/tg-numbers"
 import { TgPillTabs } from "../../../_components/tg-pill-tabs.client"
@@ -33,7 +34,7 @@ function Here({ point, status, ask, ui }: { point: Point | null; status: Status;
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-[var(--tg-card)] px-4 py-3" data-block="tg-geo-here" role="status">
       {text ? <span className="min-w-0 flex-1 text-[length:var(--fs-small)] text-muted-foreground">{text}</span> : null}
       {status === "idle" ? <Button data-block="tg-geo-ask" onClick={ask} size="sm">{ui.ask}</Button> : null}
-      {status === "denied" ? <Button onClick={() => openLocationSettings()} size="sm" variant="secondary">{ui.settings}</Button> : null}
+      {status === "denied" ? <TgLocationSettings label={ui.settings} /> : null}
     </div>
   )
 }

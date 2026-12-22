@@ -22,6 +22,7 @@ Delete the branch folder and nothing else in the element breaks: then the compon
 - The Telegram bridge moved to `components/tg/tg-bridge.client.tsx` (core step 950-4): the design studio mounts it too. It tells
   Telegram the app is ready, expands it, paints its header with the element's background. The layout gives it the menu's `rows`.
 - `tg-place.client.tsx` — the place at every opening (917, 918): kept silently in the mode «open», a check while a reminder by place waits.
+- `tg-location-settings.client.tsx` — «Открыть настройки», an underlined link: the way back after Telegram refused the place (3837); one for every screen that asks for it.
 - `tg-shell.client.tsx` — the frame: the top bar (☰ and the current screen's title), the left drawer (the element, the two modes,
   groups, categories opening downward, «Open the element's site»). It draws `../_data/menu.json`; it never holds a menu of its own —
   the same file feeds the core's «Working process» (`../README.md`, «One menu — two windows»).
