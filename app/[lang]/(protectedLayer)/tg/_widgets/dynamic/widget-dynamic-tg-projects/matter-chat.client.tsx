@@ -22,10 +22,11 @@
 // tool 1.7.0's `thinking.lines`); its end reloads the talk, so the answer stands where the cloud stood.
 // core step 993-11-5: what stands in the agent's way — the subscription, Claude's question, the person's card — is the talk's last message with
 // «📲 Открыть» and a window that comes up here (matter-stands).
+// core step 993-11-4: the secretary's morning question is a message of this talk with its two keys (review.client).
 // core step 993-11-3: a build's card (`data-card`) is drawn at the top of its bubble — state, model, bar, steps ✅ ⏳ ○ — and moves in place:
 // while a build card stands at work, the talk reads itself again every 10 s while visible; its words (the order) give way to the card.
 
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
 import type { ChatAttachment, ChatCard, ChatMessage } from "@/_tools/chat/types/chat"
 import { TG_DOCK } from "@/components/tg/tg-dock"
@@ -36,10 +37,11 @@ import { TgBranchHead, TgBranchTiles, TgClosedNotice, useBranchHash, useBranchSt
 import { useMatterField, useStayAtEnd } from "./matter-field.client"
 import { useMatterRun } from "./matter-run.client"
 import { type StandWords, useMatterStands } from "./matter-stands.client"
+import { type MatterReview, useMatterReview } from "./review.client"
 import type { TreeUi } from "./ui.i18n"
 
 type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string; data?: { rows?: { label: string; href: string }[][] } & Partial<ChatCard> }
-type Stored = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string; build?: { state?: string } } }
+type Stored = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string; review?: string; build?: { state?: string } } }
 type Page = { ok?: boolean; messages?: Stored[]; before?: boolean }
 export type MatterChatState = "loading" | "empty" | "ready" | "failed"
 
@@ -103,10 +105,8 @@ export function toChatMessage(m: Stored, lang: string, ui: TreeUi["chat"]): Chat
   }
 }
 
-export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands: standWords, decide = null }: {
-  lang: string; chat: string; matter: string; ui: TreeUi["chat"]; dialogUi: AppDialogUi; onState: (s: MatterChatState) => void; stands: StandWords
-  /** 990-2: the secretary's question's «Закрыть» / «Отложить» — the last thing above the field */
-  decide?: ReactNode
+export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands: standWords, review }: {
+  lang: string; chat: string; matter: string; ui: TreeUi["chat"]; dialogUi: AppDialogUi; onState: (s: MatterChatState) => void; stands: StandWords; review: MatterReview
 }) {
   const branch = useBranchHash()
   const [rows, setRows] = useState<Stored[]>([])
@@ -185,6 +185,7 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands
   const onRun = useCallback(() => { void reload() }, [reload])
   const thinking = useMatterRun({ lang, chat, ui, onStart: onRun, onEnd: onRun })
   const stands = useMatterStands({ lang, ui, words: standWords, dialogUi })
+  const question = useMatterReview({ file: chat, matter, inside: branch !== null, lang, review, reload: onRun })
   // 993-11-3: a build card at work moves in place — the talk reads itself again while the screen is visible
   const moving = rows.some((m) => AT_WORK.includes(m.metadata?.build?.state ?? ""))
   useEffect(() => {
@@ -197,16 +198,16 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands
   const writable = here?.state !== "closed"
   if (!loaded) return null
   return (
-    <div className="flex flex-1 flex-col gap-4" data-block="tg-matter-chat" data-tg-branch={branch ?? ""} onClickCapture={stands.onOpen} ref={box}>
+    <div className="flex flex-1 flex-col gap-4" data-block="tg-matter-chat" data-tg-branch={branch ?? ""} onClickCapture={(e) => { stands.onOpen(e); question.onOpen(e) }} ref={box}>
       {here ? <TgBranchHead here={here} lang={lang} matter={matter} onClose={() => state.ask(here)} ui={ui.branch} /> : null}
       {here?.state === "closed" ? <TgClosedNotice busy={state.busy} here={here} lang={lang} onReopen={() => void state.reopen(here)} ui={ui.branch} /> : null}
       {state.error && here?.state === "closed" ? <p className="text-[length:var(--fs-small)] text-destructive" data-block="tg-branch-failed">{state.error}</p> : null}
       {/* the page scrolls, not a box inside it (the mock r1): ten messages read top to bottom, the newest last, the tiles under them */}
       <Chat
-        bottom={<>{thinking ? null : field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />{here ? null : decide}</>}
+        bottom={<>{thinking ? null : field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />{question.failed}</>}
         className="flex-1"
         composerClassName={FIELD}
-        messages={oneKeyboard([...rows.map((m) => toChatMessage(m, lang, ui)), ...(stands.message ? [stands.message] : [])])}
+        messages={oneKeyboard(question.place(rows, rows.map((m) => toChatMessage(m, lang, ui)), stands.message))}
         onSend={writable ? field.onSend : undefined}
         pickers={field.pickers}
         voice={field.voice}
@@ -223,6 +224,7 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands
       />
       {state.dialog}
       {stands.windows}
+      {question.sheet}
     </div>
   )
 }

@@ -7,7 +7,8 @@ import type { GroupHelpUi } from "../../../_components/tg-help.client"
 /** 912-2 (Roma 3614, 3624): the tree below an item — every level one screen, a file with its steps (their words — the tool
  *  `thread-timeline`, 912-3). */
 export type TreeUi = {
-  numbers: { records: string; withTasks: string; today: string; loading: string }
+  /** the words follow the number (993-11-4: «1 записей», «2 задач сегодня» stood on the screen) — `Plural` with no `{n}`: the number is the cell's own */
+  numbers: { records: Plural; withTasks: string; today: Plural; loading: string }
   /** 916: the status marks of a row, for a screen reader — `{n}` the count */
   marks: { overdue: string; active: string; done: string; none: string }
   /** 917: «Рядом» — the person's point, the choice of the first or last event, «где я был» */
@@ -67,6 +68,9 @@ export type TreeUi = {
     days: { d1: string; d2: string; d3: string; week: string; month: string }
     /** the story's line of the press; `{when}` — the day the matter comes back */
     closedSaid: string; movedSaid: string
+    /** core step 993-11-4: the question as a message of this chat — who asks, its words when it was not kept (an older core), and what it
+     *  becomes after the press: `{at}` — the minute of the press, `{when}` — the day and hour the matter comes back */
+    who: string; ask: string; closedOut: string; movedOut: string
   }
   /** 968-B1: the matter's chat on top of its screen — the core's chat tool's words plus ours */
   chat: {
@@ -171,6 +175,8 @@ export type ProjectsUi = {
   tasks: Plural
   today: Plural
   homeEmpty: string
+  /** core step 993-11-4 (Roma 3499): the proposals nobody pressed yet, on top of the home — the same «— уточнить» as in Telegram */
+  waiting: { title: string; clarify: string }
   statPages: string
   statActive: string
   statToday: string
@@ -198,6 +204,7 @@ const en: ProjectsUi = {
   tasks: { one: "{n} task in Cron", other: "{n} tasks in Cron" },
   today: { one: "{n} task today", other: "{n} tasks today" },
   homeEmpty: "No matters yet. Tell the agent about a task or a trouble — it takes it on and it appears here. Or open a direction below.",
+  waiting: { title: "Waiting for your decision", clarify: "Clarify" },
   statPages: "pages on the site",
   statActive: "active in Cron",
   statToday: "tasks today",
@@ -242,7 +249,7 @@ const en: ProjectsUi = {
     ],
   },
   tree: {
-    numbers: { records: "records", withTasks: "with tasks", today: "tasks today", loading: "Loading" },
+    numbers: { records: { one: "record", other: "records" }, withTasks: "with tasks", today: { one: "task today", other: "tasks today" }, loading: "Loading" },
     marks: { overdue: "{n} overdue", active: "{n} in progress", done: "{n} done", none: "nothing yet" },
     near: {
       asking: "Finding where you are…",
@@ -292,6 +299,8 @@ const en: ProjectsUi = {
       close: "✅ Close", later: "⏰ Postpone", when: "Remind me when?", failed: "Did not work — try again",
       days: { d1: "1 day", d2: "2 days", d3: "3 days", week: "a week", month: "a month" },
       closedSaid: "Closed from the morning review", movedSaid: "Postponed from the morning review until {when}",
+      who: "📅 Secretary · the morning question", ask: "⏰ Is this matter still alive?",
+      closedOut: "✅ Closed at {at} — the matter is done. No more reminders of it.", movedOut: "⏰ Postponed until {when}",
     },
     chat: {
       emptyTitle: "No talk kept yet", emptyNote: "Write here — this matter's own agent answers.", placeholder: "Message to this matter…", send: "Send", attach: "Photo, video or file", place: "Place", event: "Event",
@@ -376,6 +385,7 @@ const ru: ProjectsUi = {
   tasks: { one: "{n} задача в Cron", few: "{n} задачи в Cron", many: "{n} задач в Cron", other: "{n} задачи в Cron" },
   today: { one: "{n} задача сегодня", few: "{n} задачи сегодня", many: "{n} задач сегодня", other: "{n} задачи сегодня" },
   homeEmpty: "Дел пока нет. Расскажите агенту о задаче или проблеме — он возьмёт её в работу, и она появится здесь. Или откройте направление ниже.",
+  waiting: { title: "Ждёт вашего решения", clarify: "Уточнить" },
   statPages: "страниц на сайте",
   statActive: "активных в Cron",
   statToday: "задач сегодня",
@@ -420,7 +430,7 @@ const ru: ProjectsUi = {
     ],
   },
   tree: {
-    numbers: { records: "записей", withTasks: "с задачами", today: "задач сегодня", loading: "Загружаю" },
+    numbers: { records: { one: "запись", few: "записи", other: "записей" }, withTasks: "с задачами", today: { one: "задача сегодня", few: "задачи сегодня", other: "задач сегодня" }, loading: "Загружаю" },
     marks: { overdue: "просрочено: {n}", active: "в работе: {n}", done: "завершено: {n}", none: "пока пусто" },
     near: {
       asking: "Узнаю, где ты…",
@@ -470,6 +480,8 @@ const ru: ProjectsUi = {
       close: "✅ Закрыть", later: "⏰ Отложить", when: "Когда напомнить?", failed: "Не получилось — попробуй ещё раз",
       days: { d1: "1 день", d2: "2 дня", d3: "3 дня", week: "неделя", month: "месяц" },
       closedSaid: "Закрыто из утреннего разбора", movedSaid: "Отложено из утреннего разбора до {when}",
+      who: "📅 Секретарь · утренний вопрос", ask: "⏰ Это дело ещё живо?",
+      closedOut: "✅ Закрыто в {at} — дело выполнено. Напоминаний о нём больше не будет.", movedOut: "⏰ Отложено до {when}",
     },
     chat: {
       emptyTitle: "Переписки пока нет", emptyNote: "Напишите сюда — ответит агент этого дела.", placeholder: "Сообщение в дело…", send: "Отправить", attach: "Фото, видео или файл", place: "Место", event: "Событие",

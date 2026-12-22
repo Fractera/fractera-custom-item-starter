@@ -89,7 +89,7 @@ export function TgGeo({ lang, ui }: { lang: string; ui: GeoUi }) {
   return (
     <>
       <TgNumberCells
-        cells={[{ value: list?.length, label: ui.numbers.total }, { value: list ? (point ? inside.length : "—") : null, label: ui.numbers.inRadius }, { value: today, label: ui.numbers.today }]}
+        cells={[{ value: list?.length, label: plural(ui.numbers.total, list?.length ?? 0, lang) }, { value: list ? (point ? inside.length : "—") : null, label: ui.numbers.inRadius }, { value: today, label: plural(ui.numbers.today, today ?? 0, lang) }]}
         loading={ui.loading}
       />
       <TgPillTabs items={pills} label={ui.radiiLabel} onChange={setRadius} value={radius} />

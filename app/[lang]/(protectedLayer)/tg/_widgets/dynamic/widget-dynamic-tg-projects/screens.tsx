@@ -49,7 +49,7 @@ function SectionScreen({ section, ui, lang }: { section: ProjectSection; ui: Pro
       <TgHead back={{ href: `/${lang}/tg/projects`, label: ui.title }} line={`${plural(ui.directions, section.groups.length, lang)} · ${fill(ui.started, { n: started, of: section.groups.length })}`} title={section.title} />
       <div className="flex flex-col gap-5 px-3" data-block="tg-section-list">
         <TgPlaceData at={section.slug} lang={lang}>
-          <TgPlaceNumbers ui={ui.tree.numbers} />
+          <TgPlaceNumbers lang={lang} ui={ui.tree.numbers} />
           <TgPlaceSortTabs dialogUi={appDialogUi(lang)} ui={ui.tree} />
           <TgGroup>
             <TgOrderedRows media rows={section.groups.map((g) => ({ key: g.slug, pages: g.pages, node: <TgRow {...groupRow(g, ui, lang)} divided={false} /> }))} />
@@ -66,7 +66,7 @@ function GroupScreen({ section, group, ui, lang }: { section: ProjectSection; gr
       <TgHead back={{ href: section.href, label: section.title }} line={group.line} title={group.title} />
       <div className="flex flex-col gap-5 px-3" data-block="tg-group-body">
         <TgPlaceData at={group.slug} lang={lang}>
-          <TgPlaceNumbers ui={ui.tree.numbers} />
+          <TgPlaceNumbers lang={lang} ui={ui.tree.numbers} />
           <TgPlaceSortTabs dialogUi={appDialogUi(lang)} ui={ui.tree} />
           <TgGroup>
             <TgOrderedRows rows={group.items.map((it) => ({ key: it.slug, pages: it.pages, node: <TgRow divided={false} hint={it.line} href={it.href} marks={<TgRowMarks k={it.slug} ui={ui.tree} />} title={it.title} /> }))} />

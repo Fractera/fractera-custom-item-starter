@@ -36,9 +36,11 @@ export type TgRowViewProps = {
   stamp?: string | null
   /** 912-2: a finished thing — quieter */
   dim?: boolean
+  /** core step 993-11-4: a long title takes two lines at most (a proposal's words, up to 160 characters) */
+  clamp?: boolean
 }
 
-export function TgRowView({ media, picture, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim }: TgRowViewProps) {
+export function TgRowView({ media, picture, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim, clamp }: TgRowViewProps) {
   const body = (
     <>
       {media ? <ItemMedia className={cn("size-9 rounded-[10px]", picture ? "bg-muted" : tone ? `${TILE[tone]} text-(--tg-tile-fg)` : "bg-muted text-foreground")} variant={picture ? "image" : "default"}>{media}</ItemMedia> : null}
@@ -48,7 +50,7 @@ export function TgRowView({ media, picture, tone, title, hint, aside, marks, hre
             <ItemTitle className="block min-w-0 flex-1 truncate text-[length:var(--fs-body)] leading-snug">{title}</ItemTitle>
             <span className="shrink-0 text-[length:var(--fs-small)] text-muted-foreground tabular-nums">{stamp}</span>
           </div>
-        ) : <ItemTitle className="text-[length:var(--fs-body)] leading-snug">{title}</ItemTitle>}
+        ) : <ItemTitle className={cn("text-[length:var(--fs-body)] leading-snug", clamp && "line-clamp-2")}>{title}</ItemTitle>}
         {hint ? <ItemDescription className="line-clamp-1 text-[length:var(--fs-small)]">{hint}</ItemDescription> : null}
         {children}
       </ItemContent>

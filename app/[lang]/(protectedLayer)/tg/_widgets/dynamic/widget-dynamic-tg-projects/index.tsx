@@ -2,7 +2,7 @@
 // sections, 46 directions, all visible from the first day. 917 (Roma, Telegram 4032, the mock approved in 4043): the home lists the
 // directions that hold something, in one of the four orders of every screen (🔥 Актуальные by default · 🕘 Последние · 📈 Популярные ·
 // 📍 Рядом); «Все» is gone — the whole catalog is reached by «Все направления», a link per section. Drawn here on the server; the order
-// and the numbers come from the screen's one island (`TgPlaceData`).
+// and the numbers come from the screen's one island (`TgPlaceData`). core step 993-11-4: what waits for the person's decision stands first.
 
 import Link from "next/link"
 import { appDialogUi } from "@/components/dialog/app-dialog.i18n"
@@ -17,6 +17,7 @@ import { TgPlaceNumbers } from "./numbers.client"
 import { groupRow } from "./rows"
 import { TgOrderedRows, TgPlaceSortTabs } from "./sorts.client"
 import { projectsUi } from "./ui.i18n"
+import { TgWaiting } from "./waiting.client"
 
 export function Widget({ lang }: { lang: string }) {
   const ui = projectsUi(lang)
@@ -26,8 +27,9 @@ export function Widget({ lang }: { lang: string }) {
     <div className="flex flex-col gap-4 pb-10" data-block="tg-projects" data-app-column="">
       <TgHead line={plural(ui.line, groups.length, lang)} title={ui.title} />
       <div className="flex flex-col gap-5 px-3" data-block="tg-projects-lists">
+        <TgWaiting lang={lang} ui={ui.waiting} yesterday={ui.tree.yesterday} />
         <TgPlaceData at="projects" lang={lang}>
-          <TgPlaceNumbers ui={ui.tree.numbers} />
+          <TgPlaceNumbers lang={lang} ui={ui.tree.numbers} />
           <TgPlaceSortTabs dialogUi={appDialogUi(lang)} ui={ui.tree} />
           <TgGroup>
             <TgOrderedRows

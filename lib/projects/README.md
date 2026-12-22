@@ -51,4 +51,10 @@ proposal («Удалить»), once, through the window's door only.
 
 `feed-card.mjs` — the caption, the path, the buttons, the Bot API form (pure); `telegram.mjs` — `sendCard`, `editCard`, `removeCard`;
 `one-card.mjs` — the earlier cards leave; `scripts/projects.mjs` `reply` — the decision and `matterCard`. `choices.mjs` — the start choice.
+
+**What waits for the person, inside Projects too** (core step 993-11-4). Proposals nobody pressed yet stand on the home of Projects under «Ждёт
+вашего решения» — `openDrafts` through `tg/api/choice?open=1`; a row opens the same start window. The morning question (`projects ask`) is kept
+in each asked matter's own chat (`review.mjs` `keepQuestion`: the secretary's message with «✅ Закрыть · ⏰ Отложить», `metadata.review` — the
+notice's id from the core); this morning's takes the place of yesterday's unanswered one. The press goes to `tg/api/next` with `review` and
+`outcome`, and `settleQuestion` rewrites the message once into those words. Where it stands in the talk — `review-place.mjs`, pure.
 Tests: `feed-card.test.mjs`, `one-card.test.mjs`, `choices.test.mjs`. The router of the main feed (970) will reuse the same card.

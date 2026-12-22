@@ -101,7 +101,7 @@ export function TgLevel({ lang, at, base, place, ui, dialogUi }: { lang: string;
 
   return (
     <div className="flex flex-col gap-5" data-block="tg-level" data-tg-level={rows ? "ready" : failed ? "failed" : "loading"}>
-      <TgNumbers numbers={numbers} ui={ui.numbers} />
+      <TgNumbers lang={lang} numbers={numbers} ui={ui.numbers} />
       <TgSortTabs onActivePress={(k) => { if (k === "near") setNearOpen(true) }} onChange={(v) => { setSort(v); if (v === "near" && !near.point) void near.ask(); else again(v) }} ui={ui} value={sort} />
       {sort === "near" ? <TgNearLine near={near} ui={ui.near} /> : null}
       <TgNearDialog dialogUi={dialogUi} lang={lang} near={near} onOpenChange={setNearOpen} open={nearOpen} ui={ui.near} />

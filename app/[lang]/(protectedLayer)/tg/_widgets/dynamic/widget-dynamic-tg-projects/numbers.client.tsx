@@ -7,15 +7,16 @@
 
 import { TgNumberCells } from "../../../_components/tg-numbers"
 import type { Numbers } from "../../../_libs/threads"
+import { plural } from "../../../_libs/words"
 import { usePlaceData } from "./marks.client"
 import type { TreeUi } from "./ui.i18n"
 
 /** The three cells; no numbers yet — a spinner in each, the labels already in place (the look — `TgNumberCells`, 918). */
-export function TgNumbers({ numbers, ui }: { numbers: Numbers | null; ui: TreeUi["numbers"] }) {
-  return <TgNumberCells cells={[{ value: numbers?.records, label: ui.records }, { value: numbers?.withTasks, label: ui.withTasks }, { value: numbers?.today, label: ui.today }]} loading={ui.loading} />
+export function TgNumbers({ numbers, ui, lang }: { numbers: Numbers | null; ui: TreeUi["numbers"]; lang: string }) {
+  return <TgNumberCells cells={[{ value: numbers?.records, label: plural(ui.records, numbers?.records ?? 0, lang) }, { value: numbers?.withTasks, label: ui.withTasks }, { value: numbers?.today, label: plural(ui.today, numbers?.today ?? 0, lang) }]} loading={ui.loading} />
 }
 
 /** A section's or a group's numbers — from the screen's one answer (`TgPlaceData`); not answered yet — the spinners. */
-export function TgPlaceNumbers({ ui }: { ui: TreeUi["numbers"] }) {
-  return <TgNumbers numbers={usePlaceData()?.numbers ?? null} ui={ui} />
+export function TgPlaceNumbers({ ui, lang }: { ui: TreeUi["numbers"]; lang: string }) {
+  return <TgNumbers lang={lang} numbers={usePlaceData()?.numbers ?? null} ui={ui} />
 }
