@@ -182,7 +182,7 @@
         "en": "Chat",
         "ru": "Чат"
       },
-      "version": "1.7.0",
+      "version": "1.7.1",
       "parts": [
         {
           "id": "tool-voice-input",
@@ -193,8 +193,8 @@
       "source": {
         "from": "core",
         "tool": "tool-chat",
-        "version": "1.7.0",
-        "bodyHash": "53b7a117d373d72a"
+        "version": "1.7.1",
+        "bodyHash": "101ec3cd64c20d21"
       },
       "what": {
         "en": "One conversation for the whole project, in two states. Given a send handler it is a full chat — a feed plus an input field with file attachment; without one it is a read-only feed, which is exactly what a log needs. A message carries text, who wrote it, when, an optional mark of which channel made it, and up to six kinds of attachment: four the library knows by itself — audio, image, video, document — and two of ours, a place and a calendar event.",
@@ -222,7 +222,8 @@
       "usedBy": [
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-chat.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-field.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-run.client.ts"
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-run.client.ts",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-stands.client.tsx"
       ],
       "body": [
         "_tools/chat/client/chat-attachments.client.tsx",
@@ -247,7 +248,7 @@
         "components/ui/spinner",
         "lib/utils"
       ],
-      "bodyHash": "53b7a117d373d72a"
+      "bodyHash": "101ec3cd64c20d21"
     },
     {
       "id": "tool-flow-view",
@@ -711,10 +712,11 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-add-item.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-help.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-soon.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-wait-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-stands.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx",
         "components/agent-kit/client/claude-subscription.client.tsx",
@@ -1153,6 +1155,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-domain/domain.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-github/github.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/place.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-stands.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/review.client.tsx",
         "app/[lang]/(protectedLayer)/tg/layout.tsx"
       ]
@@ -1574,6 +1577,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-model-pick.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-to-chat.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-wait-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/dials.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/open-browser.client.tsx",
@@ -2638,6 +2642,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-home-agent.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-search.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-wait-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/dials.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/growth.tsx",

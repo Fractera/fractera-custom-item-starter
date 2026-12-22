@@ -41,6 +41,7 @@ import { useNextContact } from "./next.client"
 import { TgNumbers } from "./numbers.client"
 import { TgMarkPlace, TgStepMap } from "./step-place.client"
 import { TgMatterChat, type MatterChatState } from "./matter-chat.client"
+import type { StandWords } from "./matter-stands.client"
 import { TgReviewDecide, useReviewOf } from "./review.client"
 import { useBranchHash } from "./matter-branches.client"
 import { TgMatterSheet, TgMatterStrip, type StripSide } from "./matter-strip.client"
@@ -87,8 +88,8 @@ function Artifacts({ list, href, lang, ui }: { list: TreeArtifact[] | null; href
   )
 }
 
-export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }: {
-  lang: string; at: string; path: string[]; href: string; ui: TreeUi; timeline: ThreadTimelineUi; toChat: string; dialogUi: AppDialogUi
+export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi, stands }: {
+  lang: string; at: string; path: string[]; href: string; ui: TreeUi; timeline: ThreadTimelineUi; toChat: string; dialogUi: AppDialogUi; stands: StandWords
 }) {
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
@@ -174,7 +175,7 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi }:
       {chat && !inBranch ? (
         <TgMatterStrip artifacts={data ? data.artifacts.length : null} matter={title} next={next} onOpen={setSheet} steps={data ? data.steps.length : null} ui={{ ...ui.chat.strip, steps: ui.chat.steps, artifacts: ui.artifacts }} />
       ) : null}
-      <TgMatterChat chat={thread} decide={decide} dialogUi={dialogUi} lang={lang} matter={title} onState={setTalk} ui={ui.chat} />
+      <TgMatterChat chat={thread} decide={decide} dialogUi={dialogUi} lang={lang} matter={title} onState={setTalk} stands={stands} ui={ui.chat} />
       {inBranch || chat || talk === "loading" ? null : steps}
       <TgMatterSheet count={data ? data.steps.length : null} matter={title} onClose={() => setSheet(null)} open={sheet === "steps"} title={ui.chat.steps}>
         {chronology}

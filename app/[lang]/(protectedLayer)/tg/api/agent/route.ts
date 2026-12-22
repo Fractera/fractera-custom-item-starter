@@ -18,10 +18,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ lang
   if (!core || !key) return NextResponse.json({ ok: false, reason: "no-core" }, { status: 503, headers: NO_STORE })
   try {
     const { lang } = await params
-    const r = await fetch(`${core}/api/node/my-agent?lang=${lang === "ru" ? "ru" : "en"}`, { headers: { "x-node-key": key }, cache: "no-store", signal: AbortSignal.timeout(8_000) })
+    // core step 993-11-5: the node's question about this element's terminal — asked for and pressed only when the signed viewer is the architect
+    const viewer = await viewerOfMiniApp(req)
+    const r = await fetch(`${core}/api/node/my-agent?lang=${lang === "ru" ? "ru" : "en"}${viewer === "architect" ? "&questions=1" : ""}`, { headers: { "x-node-key": key }, cache: "no-store", signal: AbortSignal.timeout(8_000) })
     const b = (await r.json().catch(() => null)) as { ok?: boolean; reason?: string; agent?: unknown; live?: boolean; context?: unknown; limits?: unknown; asks?: unknown; notices?: unknown; natives?: unknown } | null
     if (!r.ok || !b?.ok) return NextResponse.json({ ok: false, reason: b?.reason ?? `core-${r.status}` }, { status: 502, headers: NO_STORE })
-    return NextResponse.json({ ok: true, viewer: await viewerOfMiniApp(req), agent: b.agent, live: b.live === true, context: b.context ?? null, limits: b.limits ?? null, asks: b.asks ?? [], notices: b.notices ?? [], natives: b.natives ?? [] }, { headers: NO_STORE })
+    return NextResponse.json({ ok: true, viewer, agent: b.agent, live: b.live === true, context: b.context ?? null, limits: b.limits ?? null, asks: b.asks ?? [], notices: b.notices ?? [], natives: b.natives ?? [] }, { headers: NO_STORE })
   } catch {
     return NextResponse.json({ ok: false, reason: "core-silent" }, { status: 502, headers: NO_STORE })
   }
@@ -42,7 +44,7 @@ export async function POST(req: NextRequest) {
   // (`reply`) with «done», a file (`file`, base64 ≤ 7 MB) or its removal (`name`)
   if (typeof body?.act === "string") {
     try {
-      const r = await fetch(`${core}/api/node/my-agent`, { method: "POST", headers: { "x-node-key": key, "content-type": "application/json" }, body: JSON.stringify({ act: body.act, id: body.id, lang: body.lang, reply: body.reply, option: body.option, file: body.file, name: body.name }), cache: "no-store", signal: AbortSignal.timeout(15_000) })
+      const r = await fetch(`${core}/api/node/my-agent`, { method: "POST", headers: { "x-node-key": key, "content-type": "application/json" }, body: JSON.stringify({ act: body.act, id: body.id, lang: body.lang, reply: body.reply, option: body.option, file: body.file, name: body.name , architect: (await viewerOfMiniApp(req)) === "architect" }), cache: "no-store", signal: AbortSignal.timeout(15_000) })
       const b = (await r.json().catch(() => null)) as Record<string, unknown> | null
       return NextResponse.json(b ?? { ok: false, reason: `core-${r.status}` }, { status: r.status, headers: NO_STORE })
     } catch {

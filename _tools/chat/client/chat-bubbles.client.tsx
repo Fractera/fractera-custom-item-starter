@@ -42,7 +42,7 @@ function Tail({ out }: { out: boolean }) {
 }
 
 /** 1.5.0: облачко того, кто сейчас работает, — входящий пузырь с хвостиком и мерцающей строкой; живое, в ленту не входит. 1.7.0: шаги
- *  (`lines`) — блоком кода во всю ширину пузыря, как черновик Telegram; кто работает, сказано в каждой строке. */
+ *  (`lines`) — моноширинными строками во всю ширину пузыря, как черновик Telegram; кто работает, сказано в каждой строке. */
 export function ChatThinkingBubble({ thinking, large, copy }: { thinking: ChatThinking; large: boolean; copy?: string }) {
   const steps = thinking.lines?.length ? thinking.lines : null;
   return (

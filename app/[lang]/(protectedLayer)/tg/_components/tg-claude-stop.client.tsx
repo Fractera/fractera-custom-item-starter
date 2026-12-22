@@ -12,7 +12,7 @@ import { tgPost } from "@/components/tg/tg-bridge.client"
 import type { TgClaudeStopUi } from "./tg-claude-stop.i18n"
 
 export type ClaudeStop = { kind: "five" | "week" | "inactive" | "none"; until: string | null; login: "node" | "own"; plan: string | null; together: number; mainBot: string | null }
-type Got = { stop: ClaudeStop; signIn: string | null; email: string | null; viewer: "architect" | "admin" | null }
+export type ClaudeStopGot = { stop: ClaudeStop; signIn: string | null; email: string | null; viewer: "architect" | "admin" | null }
 
 const pad = (v: number) => String(v).padStart(2, "0")
 function left(ms: number, days: string): string {
@@ -23,12 +23,12 @@ function left(ms: number, days: string): string {
 
 /** The home, or — while the account stands — its one screen. */
 export function TgStopGate({ lang, ui, children }: { lang: string; ui: TgClaudeStopUi; children: React.ReactNode }) {
-  const [got, setGot] = useState<Got | null>(null)
+  const [got, setGot] = useState<ClaudeStopGot | null>(null)
   useEffect(() => {
     let live = true
     fetch(`/${lang}/tg/api/agent`, { cache: "no-store" })
       .then((r) => r.json())
-      .then((b: { ok?: boolean; viewer?: Got["viewer"]; agent?: { stop?: ClaudeStop | null; signIn?: string | null; email?: string | null } }) => {
+      .then((b: { ok?: boolean; viewer?: ClaudeStopGot["viewer"]; agent?: { stop?: ClaudeStop | null; signIn?: string | null; email?: string | null } }) => {
         if (live && b?.ok && b.agent?.stop) setGot({ stop: b.agent.stop, signIn: b.agent.signIn ?? null, email: b.agent.email ?? null, viewer: b.viewer ?? null })
       })
       .catch(() => {})
@@ -37,7 +37,8 @@ export function TgStopGate({ lang, ui, children }: { lang: string; ui: TgClaudeS
   return got ? <TgClaudeStop got={got} ui={ui} /> : <>{children}</>
 }
 
-function TgClaudeStop({ got, ui }: { got: Got; ui: TgClaudeStopUi }) {
+/** `onSignIn` (993-11-5): a matter's chat opens the core's sign-in in its own window; without it the page is left for the core's. */
+export function TgClaudeStop({ got, ui, onSignIn }: { got: ClaudeStopGot; ui: TgClaudeStopUi; onSignIn?: (url: string) => void }) {
   const { stop } = got
   const limit = stop.kind === "five" || stop.kind === "week"
   const node = stop.login === "node"
@@ -72,7 +73,7 @@ function TgClaudeStop({ got, ui }: { got: Got; ui: TgClaudeStopUi }) {
         <Button data-block="tg-claude-stop-main" onClick={() => tgPost("web_app_open_tg_link", { path_full: `/${String(stop.mainBot).split("t.me/").pop()}` })} size="lg" type="button">{ui.toMain}</Button>
       ) : null}
       {!node && got.signIn ? (
-        <Button data-block="tg-claude-stop-go" onClick={() => window.location.assign(`${got.signIn}${window.location.hash}`)} size="lg" type="button">{limit ? ui.switchAccount : ui.signIn}</Button>
+        <Button data-block="tg-claude-stop-go" onClick={() => { const url = got.signIn ?? ""; if (onSignIn) onSignIn(url); else window.location.assign(`${url}${window.location.hash}`) }} size="lg" type="button">{limit ? ui.switchAccount : ui.signIn}</Button>
       ) : null}
       {!node && limit ? (
         <Small data-block="tgcs4" className="px-1 text-pretty">
