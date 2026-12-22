@@ -3,7 +3,7 @@
 // where the site answers, a readable name instead of the id, a domain of the node's list. The state comes from the branch's door.
 
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgDomain } from "./domain.client"
+import { TgDomainLazy as TgDomain } from "./lazy.client" // 995-2: this screen's code comes with this screen only
 import { domainUi } from "./ui.i18n"
 
 export function Widget({ lang }: { lang: string }) {

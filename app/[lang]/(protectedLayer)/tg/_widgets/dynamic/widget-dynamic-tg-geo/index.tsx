@@ -4,7 +4,7 @@
 // the agent sets a reminder from the chat (`npm run projects -- near`). The list comes from the place door after hydration.
 
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgGeo } from "./geo.client"
+import { TgGeoLazy as TgGeo } from "./lazy.client" // 995-2: this screen's code comes with this screen only
 import { geoUi } from "./ui.i18n"
 
 export function Widget({ lang }: { lang: string }) {

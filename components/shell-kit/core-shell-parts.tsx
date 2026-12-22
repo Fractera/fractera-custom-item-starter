@@ -2,6 +2,7 @@ import { TopMenu } from "@/components/menu/top/top-menu.server"
 import { FooterMenu } from "@/components/menu/footer/footer-menu.server"
 import { loadCoreShell, propsJson } from "./core-shell"
 import { DrawerBridge } from "./drawer-bridge.client"
+import { shellLoader } from "./mini-app.mjs"
 
 // ШАПКА И ПОДВАЛ ИЗ ИНСТРУМЕНТА ЯДРА (узел, шаг 727-2) — две части макета вместо `TopMenu` / `FooterMenu`. Ядро ответило — фрагмент
 // ядра как есть (React элемента его не трогает: внутри `dangerouslySetInnerHTML`), пакет ядра оживляет его своим React. Ядро
@@ -26,7 +27,8 @@ export async function CoreShellFooter({ lang }: { lang: string }) {
     <>
       <div data-block="shell-kit-footer" data-shell-kit="footer" data-shell-kit-version={kit.version} dangerouslySetInnerHTML={{ __html: kit.html.footer }} />
       <script type="application/json" id="shell-kit-props" dangerouslySetInnerHTML={{ __html: propsJson(kit.props) }} />
-      <script src={`/shell-kit/${kit.assets.js}`} async />
+      {/* 995-1 (Roma 3467): the Mini App hides this header and footer — its addresses never fetch their script (342 KB, a React of its own) */}
+      <script dangerouslySetInnerHTML={{ __html: shellLoader(`/shell-kit/${kit.assets.js}`) }} />
     </>
   )
 }

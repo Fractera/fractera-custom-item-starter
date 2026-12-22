@@ -34,3 +34,11 @@ How to make one, its door and its skeleton — skill `build-widget`.
 ## Rule of thumb
 
 A widget is a whole piece a person can point at on the page and say «change this one».
+
+## A screen's code comes with its screen (core step 995; Roma, Telegram 3467)
+
+One route `[...slug]` draws every screen of the Mini App, and Turbopack puts the client code of everything its server files import into
+the entry of EVERY screen — `next/dynamic` in a server file splits nothing (measured: the entry stayed 1442 KB raw). A widget whose
+screen has a client part of weight imports it through its own `lazy.client.tsx` (`"use client"` + `dynamic(() => import("./x.client"))`):
+the server still renders the screen, the browser fetches that code with that screen only. Done for the matter, the artifact, Geo,
+keys, GitHub, deploy and domain: the entry fell to 1154 KB raw (337 KB gzip). Light rows and the home stay as they are.

@@ -3,7 +3,7 @@
 // «Ввести» into the core's secure form — the key never passes this element's code or the chat. The list comes from the keys door.
 
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgKeys } from "./keys.client"
+import { TgKeysLazy as TgKeys } from "./lazy.client" // 995-2: this screen's code comes with this screen only
 import { keysUi } from "./ui.i18n"
 
 export function Widget({ lang }: { lang: string }) {

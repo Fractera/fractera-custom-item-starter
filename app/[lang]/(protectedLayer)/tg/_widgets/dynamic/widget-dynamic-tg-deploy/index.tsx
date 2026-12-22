@@ -3,7 +3,7 @@
 // the core (`tg/api/build`). The state comes from the door after hydration.
 
 import { TgHead } from "../../../_components/tg-head.client"
-import { TgDeploy } from "./deploy.client"
+import { TgDeployLazy as TgDeploy } from "./lazy.client" // 995-2: this screen's code comes with this screen only
 import { deployUi } from "./ui.i18n"
 
 export function Widget({ lang }: { lang: string }) {
