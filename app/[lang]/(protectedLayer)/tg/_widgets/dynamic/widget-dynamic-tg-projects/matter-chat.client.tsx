@@ -16,6 +16,8 @@
 // field — the person starts it here (B1 kept the old screen for it only because nobody could write there). A closed branch has no field.
 // core step 993-11-1 (Roma 3499, the mock 3564–3567): a message kept with the keyboard it carried in Telegram (`data-buttons`) shows it under
 // its bubble — the chat tool 1.4.0 draws Telegram's inline keyboard; a key opens the same window it opens in Telegram, in place.
+// core step 993-11-2: while the matter's executor works, the talk ends with its live bubble «✨ читает…» (matter-run, the chat tool 1.5.0's
+// `thinking`); its end reloads the talk, so the answer stands where the bubble stood.
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
@@ -25,6 +27,7 @@ import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Button } from "@/components/ui/button"
 import { TgBranchHead, TgBranchTiles, TgClosedNotice, useBranchHash, useBranchState, type Here, type Tile } from "./matter-branches.client"
 import { useMatterField, useStayAtEnd } from "./matter-field.client"
+import { useMatterRun } from "./matter-run.client"
 import type { TreeUi } from "./ui.i18n"
 
 type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string; data?: { rows?: { label: string; href: string }[][] } }
@@ -163,6 +166,8 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, decide
 
   const state = useBranchState({ lang, chat, ui: ui.branch, dialogUi, onDone: () => setTick((n) => n + 1) })
   const field = useMatterField({ lang, chat, matter, branch, ui, rows, reload })
+  const onRunEnd = useCallback(() => { void reload() }, [reload])
+  const thinking = useMatterRun({ lang, chat, ui, onEnd: onRunEnd })
   const box = useRef<HTMLDivElement>(null)
   useStayAtEnd(box, loaded)
   const writable = here?.state !== "closed"
@@ -174,7 +179,7 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, decide
       {state.error && here?.state === "closed" ? <p className="text-[length:var(--fs-small)] text-destructive" data-block="tg-branch-failed">{state.error}</p> : null}
       {/* the page scrolls, not a box inside it (the mock r1): ten messages read top to bottom, the newest last, the tiles under them */}
       <Chat
-        bottom={<>{field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />{here ? null : decide}</>}
+        bottom={<>{thinking ? null : field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />{here ? null : decide}</>}
         className="flex-1"
         composerClassName={FIELD}
         messages={rows.map((m) => toChatMessage(m, lang, ui))}
@@ -189,6 +194,7 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, decide
         ) : null}
         look="bubbles"
         size="large"
+        thinking={thinking}
         ui={ui}
       />
       {state.dialog}

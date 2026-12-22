@@ -73,6 +73,8 @@ export type TreeUi = {
     who: { you: string; agent: string; executor: string; clock: string; node: string; party: string }
     /** 989-3 (the owner of the node, 2026-12-19, Telegram 2962–2963): who spoke an agent's message — the same words as its first line in Telegram */
     voice: { hq: string; secretary: string; builder: string; matter: string; reminder: string; node: string }
+    /** core step 993-11-2 (Roma 3499, the mock 3564–3567) — what the matter's executor does now, the words of the core's progress dictionary */
+    acts: { think: string; read: string; search: string; web: string; edit: string; run: string; push: string; browse: string; answer: string; remember: string; remind: string }
     /** 968-B3 — the field (Roma 1265): the × of an attached file; the model and effort of this matter's agent; what its run is doing */
     remove: string
     field: {
@@ -298,6 +300,7 @@ const en: ProjectsUi = {
       steps: "Steps",
       who: { you: "You", agent: "Agent", executor: "Executor", clock: "Reminder", node: "Node", party: "{name} · via the agent" },
       voice: { hq: "🗂 Personal HQ", secretary: "📅 Secretary", builder: "🛠 Builder", matter: "📁 Matter", reminder: "⏰ Reminder", node: "⚙️ Node" },
+      acts: { think: "is thinking", read: "is reading", search: "is searching", web: "is searching the web", edit: "is making changes", run: "is working", push: "is sending to GitHub", browse: "is working in the browser", answer: "is writing the answer", remember: "is remembering", remind: "is recalling" },
       strip: { label: "Steps and artifacts of the matter", planned: "the next contact is planned", late: "the next contact is late", none: "No artifacts yet — the matter's results will appear here." },
       branch: {
         tiles: "Branches · {n}", variants: "Options · {n}", active: "active · {at}", closedOn: "closed {at}", closedHint: "Closed: {reason}",
@@ -472,6 +475,7 @@ const ru: ProjectsUi = {
       steps: "Шаги",
       who: { you: "Вы", agent: "Агент", executor: "Исполнитель", clock: "Напоминание", node: "Узел", party: "{name} · через агента" },
       voice: { hq: "🗂 Личный Штаб", secretary: "📅 Секретарь", builder: "🛠 Строитель", matter: "📁 Дело", reminder: "⏰ Напоминание", node: "⚙️ Узел" },
+      acts: { think: "думает", read: "читает", search: "ищет", web: "ищет в интернете", edit: "вносит правки", run: "работает", push: "отправляет в GitHub", browse: "работает в браузере", answer: "пишет ответ", remember: "запоминает", remind: "вспоминает" },
       strip: { label: "Шаги и артефакты дела", planned: "следующий контакт запланирован", late: "следующий контакт просрочен", none: "Артефактов пока нет — итоги дела появятся здесь." },
       branch: {
         tiles: "Ветки · {n}", variants: "Варианты · {n}", active: "активна · {at}", closedOn: "закрыта {at}", closedHint: "Закрыта: {reason}",

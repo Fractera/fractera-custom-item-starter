@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { readTicket, ticketOfCookie } from "@/lib/auth/telegram-ticket.mjs"
 import { chatSql } from "@/lib/chat/server"
 import { inputOf, pageOf, stateOf } from "@/lib/chat/doors.mjs"
-import { personChat, runMatter, wordsTask } from "@/lib/matters/dispatch.mjs"
+import { personChat, runMatter, runNow, wordsTask } from "@/lib/matters/dispatch.mjs"
 import { byOf } from "@/lib/matters/choice.mjs"
 import { keepRaise, lastRunModel, raiseOf } from "@/lib/matters/raises.mjs"
 import { storageFor } from "@/lib/projects/store.mjs"
@@ -14,12 +14,18 @@ import { adminOfMiniApp, adminSessionOfMiniApp } from "../../_libs/admin-only"
 // 968-B3 (Roma 1209, 1265: the field on the matter's screen): the words may carry files (data: URLs of the library's field → «Хранилище»)
 // and the model and effort the person chose; once kept, they go to the matter's OWN executor (`lib/matters/dispatch.mjs`, why `words`) —
 // never to the face. The answer carries `run`: started · queued · { ok: false, reason } — the words are in the chat whatever happened.
+// core step 993-11-2 (Roma 3499, the mock 3564–3567): GET `?chat=<id>&run=1` → `{ ok, run }` — what the matter's executor does at this
+// minute (`runNow`: running with its act, queued, or not), for the chat's live bubble; asked by the open screen, never kept.
 export const dynamic = "force-dynamic"
 const NO_STORE = { "Cache-Control": "no-store" }
 
 export async function GET(req: NextRequest) {
   const who = await adminOfMiniApp(req)
   if (who !== 200) return NextResponse.json({ ok: false }, { status: who, headers: NO_STORE })
+  if (req.nextUrl.searchParams.get("run") === "1") {
+    const run = await runNow(req.nextUrl.searchParams.get("chat") ?? "")
+    return NextResponse.json({ ok: run !== null, run }, { headers: NO_STORE })
+  }
   const { status, body } = await pageOf(chatSql, Object.fromEntries(req.nextUrl.searchParams))
   return NextResponse.json(body, { status, headers: NO_STORE })
 }

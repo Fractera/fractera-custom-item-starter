@@ -182,7 +182,7 @@
         "en": "Chat",
         "ru": "Чат"
       },
-      "version": "1.4.0",
+      "version": "1.5.0",
       "parts": [
         {
           "id": "tool-voice-input",
@@ -193,14 +193,14 @@
       "source": {
         "from": "core",
         "tool": "tool-chat",
-        "version": "1.4.0",
-        "bodyHash": "93fc9e25b1d3860e"
+        "version": "1.5.0",
+        "bodyHash": "86392681724edb0c"
       },
       "what": {
         "en": "One conversation for the whole project, in two states. Given a send handler it is a full chat — a feed plus an input field with file attachment; without one it is a read-only feed, which is exactly what a log needs. A message carries text, who wrote it, when, an optional mark of which channel made it, and up to six kinds of attachment: four the library knows by itself — audio, image, video, document — and two of ours, a place and a calendar event.",
         "ru": "Одна переписка на весь проект, в двух состояниях. Дан обработчик отправки — это чат целиком: лента и поле ввода с прикреплением файла; не дан — лента только на чтение, ровно то, что нужно журналу. Сообщение несёт текст, автора, время, необязательную пометку канала и до шести родов вложений: четыре библиотека узнаёт сама — аудио, изображение, видео, документ — и два наших, место и календарное событие."
       },
-      "how": "The feed, the message and the input field come from AI Elements, vendored into `components/ai-elements/` in 80-2; this tool only decides what appears in them. Four kinds of attachment the library recognises by media type on its own, the two of ours are drawn here in the same row shape, so a person sees one list under a message rather than two. Scrolling belongs to `Conversation`: it holds the bottom and offers a way back, and no hand-written scroll work is allowed to appear here again. The tool never talks to the network — it takes messages as a prop and hands sent ones back out, so polling and cursors stay with whoever owns the storage. 1.1.0 (968-B1): photos=\"large\" draws pictures that have an address at the full width of the bubble (client/chat-photo.client.tsx — the library has only 96-px squares and 48-px rows); top and bottom are the consumer's places inside the feed (a «show earlier» button, rows of branches); userClassName is the surface of the person's bubble when the page's background swallows it. Without them the feed is the same as before. 1.2.0 (968-B4): size=\"large\" sets the message text one step up (--fs-lead, 18 px instead of 14) and the who · when line to --fs-small; with photos=\"large\" a video is the platform's own <video> showing its first frame, its length and its play button, a voice or a sound the platform's own <audio>, a document a card with its name and its kind — no words of the tool's own. 1.3.0 (968-B3): the input field is its own file (client/chat-composer.client.tsx) built from the library's own parts as in its sample: what is attached shows above the line BEFORE sending (Attachments inline, its × always visible — a phone has no hover); voice={ lang, url } gives a microphone on the voice-input engine (hold to talk, the level bar with the time, the transcript straight into the line at the caret — the line is the draft); pickers draw the library's select under the line (an agent's model and effort); composerClassName places the field (a messenger keeps it at the bottom). Without them the field is as before. 1.3.1: a long choice under the line shrinks with an ellipsis — it never runs under the send button on a narrow phone. 1.4.0 (993-11-1): buttons — rows of { label, href } under a message, Telegram’s inline keyboard (client/chat-keyboard.client.tsx): the bubble and its keyboard share one width, the keys of a row split it evenly, their colours are the roles --chat-kb-bg and --chat-kb-fg (without them the theme’s secondary); a key is a link to an own path (/…) and opens the same window its button opens in Telegram, in place — an address with a scheme or // is not drawn. Without buttons a message is as before.",
+      "how": "The feed, the message and the input field come from AI Elements, vendored into `components/ai-elements/` in 80-2; this tool only decides what appears in them. Four kinds of attachment the library recognises by media type on its own, the two of ours are drawn here in the same row shape, so a person sees one list under a message rather than two. Scrolling belongs to `Conversation`: it holds the bottom and offers a way back, and no hand-written scroll work is allowed to appear here again. The tool never talks to the network — it takes messages as a prop and hands sent ones back out, so polling and cursors stay with whoever owns the storage. 1.1.0 (968-B1): photos=\"large\" draws pictures that have an address at the full width of the bubble (client/chat-photo.client.tsx — the library has only 96-px squares and 48-px rows); top and bottom are the consumer's places inside the feed (a «show earlier» button, rows of branches); userClassName is the surface of the person's bubble when the page's background swallows it. Without them the feed is the same as before. 1.2.0 (968-B4): size=\"large\" sets the message text one step up (--fs-lead, 18 px instead of 14) and the who · when line to --fs-small; with photos=\"large\" a video is the platform's own <video> showing its first frame, its length and its play button, a voice or a sound the platform's own <audio>, a document a card with its name and its kind — no words of the tool's own. 1.3.0 (968-B3): the input field is its own file (client/chat-composer.client.tsx) built from the library's own parts as in its sample: what is attached shows above the line BEFORE sending (Attachments inline, its × always visible — a phone has no hover); voice={ lang, url } gives a microphone on the voice-input engine (hold to talk, the level bar with the time, the transcript straight into the line at the caret — the line is the draft); pickers draw the library's select under the line (an agent's model and effort); composerClassName places the field (a messenger keeps it at the bottom). Without them the field is as before. 1.3.1: a long choice under the line shrinks with an ellipsis — it never runs under the send button on a narrow phone. 1.4.0 (993-11-1): buttons — rows of { label, href } under a message, Telegram’s inline keyboard (client/chat-keyboard.client.tsx): the bubble and its keyboard share one width, the keys of a row split it evenly, their colours are the roles --chat-kb-bg and --chat-kb-fg (without them the theme’s secondary); a key is a link to an own path (/…) and opens the same window its button opens in Telegram, in place — an address with a scheme or // is not drawn. Without buttons a message is as before. 1.5.0 (993-11-2): thinking={ who?, text } — the bubble of whoever works now, the last of the feed with a shimmering line («✨ is reading…», AI Elements Shimmer): a live state of the consumer, never a message, never kept; without it the feed is as before.",
       "words": {
         "en": [
           "chat",
@@ -221,7 +221,8 @@
       ],
       "usedBy": [
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-chat.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-field.client.tsx"
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-field.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-run.client.ts"
       ],
       "body": [
         "_tools/chat/client/chat-attachments.client.tsx",
@@ -237,12 +238,13 @@
         "components/ai-elements/conversation",
         "components/ai-elements/message",
         "components/ai-elements/prompt-input",
+        "components/ai-elements/shimmer",
         "components/ui/button",
         "components/ui/select",
         "components/ui/spinner",
         "lib/utils"
       ],
-      "bodyHash": "93fc9e25b1d3860e"
+      "bodyHash": "86392681724edb0c"
     },
     {
       "id": "tool-flow-view",

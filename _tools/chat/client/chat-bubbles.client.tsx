@@ -2,11 +2,12 @@
 // @local — a file of the tool chat, not a part of its own: the messenger's look of its feed (1.2.0, node step 968-B4)
 
 import { Message, MessageContent } from "@/components/ai-elements/message";
+import { Shimmer } from "@/components/ai-elements/shimmer";
 import { cn } from "@/lib/utils";
 import { ChatAttachments } from "./chat-attachments.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
-import type { ChatMessage, ChatUi } from "../types/chat";
+import type { ChatMessage, ChatThinking, ChatUi } from "../types/chat";
 
 // ВИД МЕССЕНДЖЕРА (узел 968-B4; Рома 1225 со снимком обычного чата Telegram: «стилизовать наш дизайн под Telegram … сообщения одного
 // собеседника сообщения другого собеседника … закругления и какой background … Включая хвостики на углах окошек чатов»).
@@ -35,6 +36,23 @@ function Tail({ out }: { out: boolean }) {
     >
       <path d={out ? "M0 0C1 9 5 15 11 17H0Z" : "M11 0C10 9 6 15 0 17H11Z"} fill="currentColor" />
     </svg>
+  );
+}
+
+/** 1.5.0: облачко того, кто сейчас работает, — входящий пузырь с хвостиком и мерцающей строкой; живое, в ленту не входит. */
+export function ChatThinkingBubble({ thinking, large }: { thinking: ChatThinking; large: boolean }) {
+  return (
+    <Message className="mt-2 max-w-[85%] gap-0" data-chat-thinking="" from="assistant">
+      <MessageContent className={cn("relative gap-1 overflow-visible rounded-2xl rounded-bl-[4px] px-3 py-1.5", IN)}>
+        {thinking.who ? (
+          <div className="font-semibold text-[length:var(--fs-small)] text-[var(--chat-name,var(--primary))]" data-chat-meta="">{thinking.who}</div>
+        ) : null}
+        <p aria-live="polite" className={large ? "text-[length:var(--fs-lead)] leading-normal" : "text-sm"}>
+          <Shimmer as="span">{thinking.text}</Shimmer>
+        </p>
+        <Tail out={false} />
+      </MessageContent>
+    </Message>
   );
 }
 

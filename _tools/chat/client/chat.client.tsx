@@ -8,13 +8,14 @@ import {
   ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
 import { Message, MessageContent } from "@/components/ai-elements/message";
+import { Shimmer } from "@/components/ai-elements/shimmer";
 import type { ReactNode } from "react";
 import { ChatAttachments } from "./chat-attachments.client";
-import { ChatBubbles } from "./chat-bubbles.client";
+import { ChatBubbles, ChatThinkingBubble } from "./chat-bubbles.client";
 import { ChatComposer } from "./chat-composer.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
-import type { ChatMessage, ChatPicker, ChatSendPayload, ChatUi, ChatVoice } from "../types/chat";
+import type { ChatMessage, ChatPicker, ChatSendPayload, ChatThinking, ChatUi, ChatVoice } from "../types/chat";
 
 // ЧАТ — ЕДИНСТВЕННАЯ РЕАЛИЗАЦИЯ ПЕРЕПИСКИ В ПРОЕКТЕ (шаг 80-4).
 //
@@ -46,6 +47,8 @@ import type { ChatMessage, ChatPicker, ChatSendPayload, ChatUi, ChatVoice } from
 // 1.4.0 (узел 993-11-1; Рома 3499, макет 3564–3567): `buttons` сообщения — ряды кнопок под ним, встроенная клавиатура Telegram
 // (chat-keyboard): ширина пузыря, кнопки ряда поровну, цвета `--chat-kb-bg` / `--chat-kb-fg`; кнопка — ссылка на свой путь. Без них
 // сообщение прежнее.
+// 1.5.0 (узел 993-11-2; Рома 3499, макет 3564–3567): `thinking` — облачко того, кто сейчас работает: последний пузырь ленты с мерцающей
+// строкой («✨ читает…»); живое состояние потребителя — не сообщение, не хранится. Без него лента прежняя.
 
 export default function Chat({
   messages,
@@ -62,6 +65,7 @@ export default function Chat({
   voice,
   pickers,
   composerClassName,
+  thinking,
 }: {
   messages: ChatMessage[];
   ui: ChatUi;
@@ -88,6 +92,8 @@ export default function Chat({
   pickers?: ChatPicker[];
   /** 1.3.0: место поля у потребителя (например, прилипает к низу экрана). */
   composerClassName?: string;
+  /** 1.5.0: облачко того, кто сейчас работает; null — его нет. */
+  thinking?: ChatThinking | null;
 }) {
   const large = size === "large";
   const bubbles = look === "bubbles";
@@ -130,6 +136,16 @@ export default function Chat({
               );
             })
           )}
+          {thinking ? (
+            bubbles ? <ChatThinkingBubble large={large} thinking={thinking} /> : (
+              <Message data-chat-thinking="" from="assistant">
+                <MessageContent>
+                  {thinking.who ? <div className={large ? "text-muted-foreground text-[length:var(--fs-small)]" : "text-muted-foreground text-xs"} data-chat-meta="">{thinking.who}</div> : null}
+                  <p aria-live="polite"><Shimmer as="span">{thinking.text}</Shimmer></p>
+                </MessageContent>
+              </Message>
+            )
+          ) : null}
           {bottom}
         </ConversationContent>
         <ConversationScrollButton />
