@@ -1620,6 +1620,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-help.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-home-agent.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-intro.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-location-settings.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-model-pick.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-to-chat.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx",
