@@ -56,14 +56,11 @@ export function siteShellData(lang: string): ShellData {
           links: accountLinks(lang).map((l) => ({ href: l.href, label: l.label, ...(l.roles ? { roles: [...l.roles] } : {}), ...(l.children?.length ? { children: l.children.map((c) => ({ href: c.href, label: c.label })) } : {}) })),
         }
       : null,
-    toggles: { theme: featureOn("themeToggle"), width: featureOn("widthToggle"), language: featureOn("languageSwitcher") },
+    toggles: { width: featureOn("widthToggle"), language: featureOn("languageSwitcher") },
     words: {
       menu: topMenuUi(lang).menu,
       footerPages: ui.footerPages,
       rights: ui.rights,
-      system: ui.system,
-      light: ui.light,
-      dark: ui.dark,
       social: ui.social,
       wide: width.wide,
       normal: width.normal,

@@ -1,69 +1,23 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { readPref, writePref } from './shared-prefs';
+import { useEffect } from 'react';
 
-export type ThemeMode = 'system' | 'light' | 'dark';
+// THE DAY THEME ONLY (core step 1004; Roma, the owner of Fractera, 2026-12-23: «Не нужно использовать ночную тему … переключение на ночную
+// тему текущий версии давай уберём вообще»). One place decides for every page that wears this shell — the site, the Mini App, the sign-in,
+// the architect's pages: the server never writes `.dark` on <html>, and whatever puts it there in the browser (an older shell still on the
+// page, somebody else's script) loses it before the next paint. No cookie, no media query and no env names a theme. The dark half of the
+// design's tokens stays written and unused. Guard: `check:day-theme` of each template.
 
-const THEME_CYCLE: ThemeMode[] = ['system', 'light', 'dark'];
-const THEME_KEY = 'fractera-theme';
-
-function applyTheme(mode: ThemeMode) {
+function dayOnly() {
   const root = document.documentElement;
-  if (mode === 'dark') {
-    root.classList.add('dark');
-  } else if (mode === 'light') {
-    root.classList.remove('dark');
-  } else {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    root.classList.toggle('dark', prefersDark);
-  }
+  const strip = () => { if (root.classList.contains('dark')) root.classList.remove('dark'); };
+  strip();
+  const watch = new MutationObserver(strip);
+  watch.observe(root, { attributes: true, attributeFilter: ['class'] });
+  return () => watch.disconnect();
 }
-
-type ThemeContextValue = {
-  mode: ThemeMode;
-  cycleTheme: () => void;
-};
-
-const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setMode] = useState<ThemeMode>('light');
-
-  useEffect(() => {
-    const envDefault = (process.env.NEXT_PUBLIC_DEFAULT_THEME as ThemeMode | undefined) ?? 'dark';
-    const saved = readPref(THEME_KEY) as ThemeMode | null;
-    const active = saved ?? envDefault;
-    setMode(active);
-    applyTheme(active);
-  }, []);
-
-  useEffect(() => {
-    if (mode !== 'system') return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = () => applyTheme('system');
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, [mode]);
-
-  const cycleTheme = useCallback(() => {
-    setMode((prev) => {
-      const next = THEME_CYCLE[(THEME_CYCLE.indexOf(prev) + 1) % THEME_CYCLE.length];
-      writePref(THEME_KEY, next);
-      applyTheme(next);
-      return next;
-    });
-  }, []);
-
-  return (
-    <ThemeContext.Provider value={{ mode, cycleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
-}
-
-export function useTheme(): ThemeContextValue {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error('useTheme must be used inside ThemeProvider');
-  return ctx;
+  useEffect(dayOnly, []);
+  return children;
 }

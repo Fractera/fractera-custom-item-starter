@@ -30,10 +30,8 @@ export function temporaryAddressPage(lang: string, backHref: string): string {
 <meta name="robots" content="noindex">
 <title>${esc(s.title)}</title>
 <style>
-  :root { color-scheme: light dark;
+  :root { color-scheme: only light;
     --bg:#f6f6f7; --card:#fff; --ink:#18181b; --dim:#52525b; --line:#e4e4e7; --accent:#2563eb; }
-  @media (prefers-color-scheme: dark) { :root {
-    --bg:#0b0b0c; --card:#141416; --ink:#f4f4f5; --dim:#a1a1aa; --line:#27272a; --accent:#60a5fa; } }
   * { box-sizing: border-box; }
   body { margin:0; min-height:100dvh; display:grid; place-items:center; padding:24px;
     background:var(--bg); color:var(--ink);

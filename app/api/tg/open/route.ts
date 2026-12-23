@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   const lang = /^\/ru(\/|$|\?)/.test(next) ? "ru" : "en"
   const w = WORDS[lang]
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>${w.wait}</title>
-<style>:root{color-scheme:light dark}body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;font:15px/1.45 system-ui,-apple-system,sans-serif;padding:24px;text-align:center}</style></head><body data-block="tg-open"><p id="m">${w.wait}</p>
+<style>:root{color-scheme:only light}body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;font:15px/1.45 system-ui,-apple-system,sans-serif;padding:24px;text-align:center}</style></head><body data-block="tg-open"><p id="m">${w.wait}</p>
 <script>(function(){var next=${js(next)};var W=${js(w)};
 function frag(){try{return new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||''}catch(e){return ''}}
 var init=frag()||(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||'';

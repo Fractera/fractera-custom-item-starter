@@ -53,12 +53,6 @@ const around = ([w, s, e, n]: number[]): [number, number, number, number] => [w 
 const roomIn = (el: HTMLElement) => Math.min(48, Math.max(28, Math.round(el.clientHeight / 6)))
 const boundsOf = (list: Point[]): [number, number, number, number] => [Math.min(...list.map((p) => p.lon)), Math.min(...list.map((p) => p.lat)), Math.max(...list.map((p) => p.lon)), Math.max(...list.map((p) => p.lat))]
 
-/** Telegram's own light or dark (its bridge writes it), else the page's. */
-const themeOf = () => {
-  const root = document.documentElement
-  return (root.getAttribute("data-tg-scheme") ?? (root.classList.contains("dark") ? "dark" : "light")) === "dark" ? "dark" : "light"
-}
-
 /** The faces of the pins: the map takes a copy of one, so the library may carry it over its canvas and React keeps the originals. */
 const FACE = "flex items-center justify-center rounded-full text-(--tg-tile-fg) shadow-md"
 const FACES: { look: PinLook; className: string; icon: typeof House | null }[] = [
@@ -100,7 +94,7 @@ export function StreetMap({ base, lang, label, box, eye, zoom = STREETS, pins, f
       const l = JSON.parse(first.current) as { eye: Point | null; zoom: number; all: [number, number, number, number] | null }
       const map = new ml.Map({
         container: el,
-        style: `${door}/style.json?${new URLSearchParams({ lang, theme: themeOf(), base: door })}`,
+        style: `${door}/style.json?${new URLSearchParams({ lang, theme: "light", base: door })}`,
         ...(l.eye ? { center: [l.eye.lon, l.eye.lat] as [number, number], zoom: l.zoom } : l.all ? { bounds: l.all, fitBoundsOptions: { padding: roomIn(el), maxZoom: l.zoom } } : b ? { bounds: b, fitBoundsOptions: { padding: sea ? 12 : 0 } } : {}),
         ...(b ? { maxBounds: sea ? around(b) : b } : {}), // the library keeps the frame inside it: neither the first look nor a finger leaves the area
         interactive,

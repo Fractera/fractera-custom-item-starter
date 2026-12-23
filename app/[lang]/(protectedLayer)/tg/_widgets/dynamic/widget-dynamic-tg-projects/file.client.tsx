@@ -36,7 +36,6 @@ import { TgToChat, useInsideTelegram } from "../../../_components/tg-to-chat.cli
 import type { Numbers, TreeArtifact, TreeFile, TreeStep } from "../../../_libs/threads"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { far } from "@/lib/projects/geo.mjs"
-import { lightOnly } from "@/lib/tg-light-only.mjs"
 import { useNextContact } from "./next.client"
 import { TgNumbers } from "./numbers.client"
 import { TgMarkPlace, TgStepMap } from "./step-place.client"
@@ -109,8 +108,6 @@ export function TgFile({ lang, at, path, href, ui, timeline, toChat, dialogUi, s
     return () => { live = false }
   }, [lang, at])
   useEffect(() => load(), [load])
-  // Roma 2026-12-17 (through kub97): a matter's screen is light only — the element's dark theme stays off while it is open
-  useEffect(() => lightOnly(), [])
 
   // 916: a step's photo or video through the Mini App's locked door (the same one as an artifact's pictures)
   const mediaSrc = useCallback((id: string) => `/${lang}/tg/api/artifact?media=${encodeURIComponent(id)}`, [lang])

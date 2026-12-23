@@ -1,6 +1,5 @@
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/providers/theme-provider.client";
-import { ThemeInit } from "@/components/theme-init";
 import { bodyFontClass } from "@/lib/fonts";
 import { NotFoundContent } from "@/components/not-found-content";
 
@@ -13,9 +12,6 @@ import { NotFoundContent } from "@/components/not-found-content";
 export default function GlobalNotFound() {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <ThemeInit />
-      </head>
       <body className={bodyFontClass}>
         <ThemeProvider>
           <NotFoundContent />

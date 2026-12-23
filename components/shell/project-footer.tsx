@@ -3,20 +3,19 @@ import { Boxes } from "lucide-react"
 import type { ShellData, ShellSurface } from "./shell-types"
 import { isAbsolute, shellHref } from "./shell-href"
 import { findSocialIcon } from "./socials"
-import { AppWidthToggle, FooterSocialDropdown, ThemeToggle } from "./shell-toggles.client"
+import { AppWidthToggle, FooterSocialDropdown } from "./shell-toggles.client"
 import { LanguageSwitcher } from "./language-switcher.client"
 
 // ПОДВАЛ ПРОЕКТА — ОДИН У САЙТА, ВХОДА, ЯДРА И КАЖДОЙ НОВОЙ СЛУЖБЫ (285-3). Вид перенесён из подвала сайта
 // (`components/menu/footer/footer-menu.server.tsx`) без изменений: страницы подвала (когда архитектор включил
 // их в панели — страницы публичные, закон к ним тот же, что к обычному сайту), имя проекта ссылкой в корень
-// проекта, адрес, соцсети, ширина, тема, язык. Переключатели пишут выбор в cookie проекта — на все страницы.
+// проекта, адрес, соцсети, ширина, язык. Переключатели пишут выбор в cookie проекта — на все страницы.
 //
 // 🔒 ПОДВАЛ ПЕРЕКЛЮЧАТЕЛЮ ШИРИНЫ НЕ ПОДЧИНЯЕТСЯ (2026-08-15): он мебель и занимает всю ширину, как шапка.
 export function ProjectFooter({ data, surface = {} }: { data: ShellData; surface?: ShellSurface }) {
   const { lang, words, toggles } = data
   const languages = surface.languages ? data.languages.filter((l) => surface.languages!.includes(l.code)) : data.languages
   const langSwitch = toggles.language ? <LanguageSwitcher languages={languages} regions={data.regions} defaultLang={data.defaultLang} /> : null
-  const theme = toggles.theme ? <ThemeToggle labels={{ system: words.system, light: words.light, dark: words.dark }} /> : null
   const home = isAbsolute(data.home) ? (
     <a href={data.home} className="hover:text-primary transition-colors">{data.brand}</a>
   ) : (
@@ -43,7 +42,7 @@ export function ProjectFooter({ data, surface = {} }: { data: ShellData; surface
         )}
 
         {/* © + имя слева, переключатели справа — одна строка на любой ширине. Телефон: без «rights», порядок
-            тема · язык · соцсети (крайняя справа, открывается вверх). */}
+            язык · соцсети (крайняя справа, открывается вверх). */}
         <div className="flex flex-row items-center justify-between gap-3 text-sm">
           <div className="flex flex-col gap-1 min-w-0">
             <span className="truncate">
@@ -76,12 +75,10 @@ export function ProjectFooter({ data, surface = {} }: { data: ShellData; surface
               )
             })}
             {toggles.width && <AppWidthToggle labels={{ wide: words.wide, normal: words.normal }} />}
-            {theme}
             {langSwitch}
           </div>
 
           <div className="flex sm:hidden items-center gap-2 shrink-0">
-            {theme}
             {langSwitch}
             <FooterSocialDropdown socials={data.socials} label={words.social} />
           </div>

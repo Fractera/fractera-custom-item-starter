@@ -30,9 +30,9 @@ npm run eyes -- <address> [--click "<text or css>"]… [--measure "<css>"]… [-
 - It prints the browser, the answer, the title, the screenshot path in `logs/eyes/` (outside git), every console and page error, and
   for each `--measure`: the box and «виден», «ПЕРЕКРЫТ: <who>» or «вне экрана».
 - **Open the PNG and look at it** — the Read tool shows images. A number does not see a broken rhythm, a hole, an item that fell to a
-  second row, a colour lost in the dark theme.
+  second row, a colour lost on its background.
 - `--click` opens what a person opens (a menu, a drawer, a tab) before the screenshot; several clicks run in order.
-- `--width 390` — a phone; `--dark` — the dark theme; `--top` — scroll to the start (a page that scrolls itself on load hides what is
+- `--width 390` — a phone; `--dark` — a device in its night mode: the page must stay in the day theme; `--top` — scroll to the start (a page that scrolls itself on load hides what is
   above); `--full` — the whole page.
 - `--telegram` — the page believes it runs inside Telegram's WebView: what only Telegram shows is drawn (your Mini App's «Перейти в
   чат»). Shoot the Mini App with it — a shot without it shows the person a screen without the button they asked for (node step 912-3;

@@ -70,14 +70,11 @@ export type ShellData = {
     labels: { signIn: string; account: string; signOut: string }
     links: ShellLink[]
   }
-  toggles: { theme: boolean; width: boolean; language: boolean }
+  toggles: { width: boolean; language: boolean }
   words: {
     menu: string
     footerPages: string
     rights: string
-    system: string
-    light: string
-    dark: string
     social: string
     wide: string
     normal: string

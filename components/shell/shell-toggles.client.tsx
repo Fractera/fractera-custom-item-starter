@@ -1,25 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { FoldHorizontal, Menu, Monitor, Moon, Sun, UnfoldHorizontal, X } from "lucide-react"
+import { FoldHorizontal, Menu, UnfoldHorizontal, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useTheme } from "./theme-provider.client"
 import { readPref, writePref } from "./shared-prefs"
 import { socialIcon } from "./socials"
 
-// ПЕРЕКЛЮЧАТЕЛИ ПОДВАЛА — тема, ширина, соцсети на телефоне. Перенесено из сайта без изменения вида. Выбор
-// темы и ширины пишется в cookie проекта (`shared-prefs`, 285-2): сделанный на любой странице — на всех.
-
-export function ThemeToggle({ labels }: { labels: { system: string; light: string; dark: string } }) {
-  const { mode, cycleTheme } = useTheme()
-  const Icon = mode === "light" ? Sun : mode === "dark" ? Moon : Monitor
-  const label = mode === "light" ? labels.light : mode === "dark" ? labels.dark : labels.system
-  return (
-    <Button type="button" variant="ghost" size="icon" onClick={cycleTheme} aria-label={label} title={label}>
-      <Icon />
-    </Button>
-  )
-}
+// ПЕРЕКЛЮЧАТЕЛИ ПОДВАЛА — ширина, соцсети на телефоне. Перенесено из сайта без изменения вида. Выбор ширины пишется в cookie проекта
+// (`shared-prefs`, 285-2): сделанный на любой странице — на всех. Переключателя темы нет: тема одна, дневная (шаг ядра 1004).
 
 const WIDTH_KEY = "fractera-app-width"
 
@@ -28,8 +16,7 @@ export function AppWidthToggle({ labels }: { labels: { wide: string; normal: str
 
   // 🔒 ВЫБОР ПРИМЕНЯЕТСЯ ЗАНОВО ПРИ МОНТИРОВАНИИ, А НЕ ТОЛЬКО СКРИПТОМ ДО ОТРИСОВКИ (285-7, измерено в браузере
   // владельца): на сайте атрибут, поставленный скриптом, пропадал — корень страницы перерисовывался, и ширина
-  // возвращалась к обычной при cookie `narrow`. Тема это переживала, потому что провайдер темы применяет её при
-  // монтировании; ширина теперь делает то же.
+  // возвращалась к обычной при cookie `narrow`; поэтому ширина применяется и при монтировании.
   useEffect(() => {
     const isNarrow = readPref(WIDTH_KEY) === "narrow" // заодно поднимает прежний выбор адреса в cookie проекта
     const el = document.documentElement

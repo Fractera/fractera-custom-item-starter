@@ -65,7 +65,7 @@ same thing on the computer.
 
 - Screens are pages of this branch (`_pages/<slug>/`) built from the element's own sections and widgets — the same frame as every
   branch; data comes only through the element's own doors under `/api/*`, each asking `requireRoles(req, PROTECTED_GROUP_ROLES.admin)`.
-- Design for a phone: 390 px first, both themes, one hand; short «do / show» stays a bot command, cards and dashboards come here.
+- Design for a phone: 390 px first, the day theme, one hand; short «do / show» stays a bot command, cards and dashboards come here.
 - The node's skill `telegram-mini-app` (in the element's skills) says when a job wants a Mini App and when a command.
 
 ## The rule of the frame

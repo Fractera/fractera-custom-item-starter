@@ -1,8 +1,8 @@
 "use client"
 // @part tg-bridge — the Telegram side of every branch that opens inside this element's Mini App (node step 778; core step 950-4: the
 // Mini App `/tg` and the design studio `/design` mount the same bridge): tells Telegram the screen is loaded, expands it and paints
-// Telegram's own header and background with the page. 821: Telegram's theme becomes the element's tokens (`data-tg-theme`,
-// styles/globals.css), and Telegram's own Back button walks back — where each screen opens from (`lib/tg-back.mjs`). Renders nothing.
+// Telegram's own header and background with the page. 821: Telegram's day theme becomes the element's tokens (`data-tg-theme`,
+// styles/globals.css; 1004 — its night never does), and Telegram's own Back button walks back — where each screen opens from (`lib/tg-back.mjs`). Renders nothing.
 
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect } from "react"
@@ -43,18 +43,23 @@ function hexOf(css: string): string | null {
   return `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")}`
 }
 
-/** Telegram's theme → `--tg-theme-<name>` on <html> and the mark `data-tg-theme`; the element's tokens follow it (globals.css). */
+/** A surface of Telegram's theme is light: every one it names; its page's colour must be named. */
+function isDay(theme: Record<string, unknown>): boolean {
+  if (typeof theme.bg_color !== "string") return false
+  return [theme.bg_color, theme.secondary_bg_color, theme.section_bg_color].filter((v) => v !== undefined).every((v) => {
+    if (typeof v !== "string" || !/^#[0-9a-f]{6}$/i.test(v)) return false
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16) / 255)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b >= 0.5
+  })
+}
+
+/** Telegram's DAY theme → `--tg-theme-<name>` on <html> and the mark `data-tg-theme`; the element's tokens follow it (globals.css). A night
+ *  one is not taken at all (core step 1004; Roma, 2026-12-23: «Не нужно использовать ночную тему»): the Mini App keeps its own day colours. */
 function applyTheme(theme: unknown) {
-  if (!theme || typeof theme !== "object") return
+  if (!theme || typeof theme !== "object" || !isDay(theme as Record<string, unknown>)) return
   const root = document.documentElement
   for (const [k, v] of Object.entries(theme)) if (typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v)) root.style.setProperty(`--tg-theme-${k.replace(/_/g, "-")}`, v)
   root.setAttribute("data-tg-theme", "")
-  // 968-B4: Telegram's light or dark — by its background's luminance — for the colours with no theme parameter (the chat's bubbles)
-  const bg = (theme as Record<string, unknown>).bg_color
-  if (typeof bg === "string" && /^#[0-9a-f]{6}$/i.test(bg)) {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16) / 255)
-    root.setAttribute("data-tg-scheme", 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5 ? "dark" : "light")
-  }
 }
 
 /** Telegram's launch parameters (the hash of the first address: tgWebAppThemeParams …) outlive the Mini App's own navigation. */
@@ -118,9 +123,9 @@ export function TgBridge({ home, under = NONE, top = null }: { home: string; und
       tgPost("web_app_set_background_color", { color })
     }
     paint()
-    // The element's theme switch (light ⇄ dark) and Telegram's theme both change <html>: Telegram's header follows the page.
+    // Telegram's theme changes <html>: Telegram's header follows the page.
     const watch = new MutationObserver(paint)
-    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-tg-theme"] })
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-tg-theme"] })
     return () => watch.disconnect()
   }, [])
   // 821: Telegram's own Back button — on every screen but the branch's home, and there too when the home opens from elsewhere (`top`).

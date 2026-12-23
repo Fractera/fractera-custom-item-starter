@@ -59,11 +59,6 @@ const WORDS: Record<'en' | 'ru', Words> = {
         "hint": "The FAQ section on the pages that have it."
       },
       {
-        "key": "themeToggle",
-        "label": "Theme switch",
-        "hint": "Light and dark theme for the visitor."
-      },
-      {
         "key": "widthToggle",
         "label": "Width switch",
         "hint": "Narrow or wide page for the visitor."
@@ -154,11 +149,6 @@ const WORDS: Record<'en' | 'ru', Words> = {
         "key": "faq",
         "label": "Вопросы и ответы",
         "hint": "Раздел вопросов на страницах, где он есть."
-      },
-      {
-        "key": "themeToggle",
-        "label": "Переключатель темы",
-        "hint": "Светлая и тёмная тема для посетителя."
       },
       {
         "key": "widthToggle",

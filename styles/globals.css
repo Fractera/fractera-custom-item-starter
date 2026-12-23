@@ -21,6 +21,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* 1004 (Roma, the owner of Fractera, 2026-12-23: «Не нужно использовать ночную тему … во все приложения»): THE DAY THEME ONLY. Nothing puts
+   `.dark` on <html> any more (components/shell/theme-provider.client.tsx takes it off), so the dark half of the tokens stays written and
+   unused; the browser's own controls, scrollbars and its forced night look follow this line. Guard: scripts/check-day-theme.mjs. */
+:root {
+  color-scheme: only light;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -1141,19 +1148,19 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
 }
 
 /* 821 (node step): the Mini App's two surfaces — the page and the cards on it (Telegram's grouped lists, the Pult's family; the owner,
-   Telegram 429, 438). Outside Telegram they are the element's own tokens: in light the cards stand white on the muted page, in dark on
-   the background. Inside Telegram the bridge (tg/_components/tg-bridge.client.tsx) writes Telegram's theme on <html> as
-   `--tg-theme-*` with `data-tg-theme`, and the element's tokens follow Telegram — the Mini App looks native in every theme. */
+   Telegram 429, 438). Outside Telegram they are the element's own tokens: the cards stand white on the muted page. Inside Telegram the
+   bridge (components/tg/tg-bridge.client.tsx) writes Telegram's day theme on <html> as `--tg-theme-*` with `data-tg-theme`, and the
+   element's tokens follow it; Telegram's night theme is never taken (1004) — the Mini App stays in its own day colours. */
 :root:has([data-tg-app]) {
   --tg-page: var(--muted);
   --tg-card: var(--card);
   /* 996 (Roma, 2026-12-22, Telegram 3837): the fill of a quiet button is seen on the page AND on a card. ✗ It was the page's own colour, so on
-     the page «Открыть настройки», «Остановить» and «Ещё раз» read as plain text. Translucent, from the text's colour: every theme at once. */
+     the page «Открыть настройки», «Остановить» and «Ещё раз» read as plain text. Translucent, from the text's colour. */
   --secondary: color-mix(in srgb, var(--foreground) 9%, transparent);
   /* 840-4 (the owner's mock A–D, Telegram 942, 968): the saturated tiles of Telegram's own settings — a white glyph on a colour per row.
      The palette of this branch lives here only; rows name a tone (tg/_components/tg-tone.ts), never a colour. */
   --tg-tile-fg: #ffffff;
-  /* 972-6: dark words on a vivid tile (the artifact's badge) — the same in both themes; white ones on this green and orange stay under 3:1 */
+  /* 972-6: dark words on a vivid tile (the artifact's badge); white ones on this green and orange stay under 3:1 */
   --tg-tile-ink: #1c1c1e;
   --tg-tile-blue: #2f80ed;
   --tg-tile-orange: #f59e0b;
@@ -1171,15 +1178,10 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --timeline-planned: var(--tg-tile-gray);
   --timeline-late: var(--tg-tile-red);
 }
-.dark:has([data-tg-app]):not(:has([data-tg-file])) {
-  --tg-page: var(--background);
-  --tg-card: var(--card);
-}
 /* 968-B4 (Roma 1225, a screenshot of a plain Telegram chat: «стилизовать наш дизайн под Telegram … какой у них дизайн закругления и какой
    background … Включая хвостики на углах окошек чатов»): the matter's talk as a messenger. The chat tool (1.2.0, look="bubbles") names
    roles; the Mini App gives them Telegram's light look — the others' bubbles white, the person's light green with a green time, a blue
-   name, a dark translucent day line — over a soft green wallpaper of our own (Telegram's pattern is its artwork and is not copied).
-   Dark — the element's own dark theme and Telegram's dark one (the bridge marks it `data-tg-scheme="dark"` by its background). */
+   name, a dark translucent day line — over a soft green wallpaper of our own (Telegram's pattern is its artwork and is not copied). */
 :root:has([data-tg-app]) {
   --chat-wallpaper: linear-gradient(160deg, #d3e6ae 0%, #b2d597 48%, #8fc08c 100%);
   --chat-in: var(--tg-card);
@@ -1200,17 +1202,6 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --chat-pre-bg: #f3ebf6;
   --chat-pre-icon: #7a4bb0;
 }
-.dark:has([data-tg-app]):not(:has([data-tg-file])),
-:root[data-tg-scheme="dark"]:has([data-tg-app]):not(:has([data-tg-file])) {
-  --chat-wallpaper: linear-gradient(160deg, #1f2c21 0%, #16221a 50%, #0f1913 100%);
-  --chat-out: #2b4f33;
-  --chat-out-meta: #8fd18a;
-  --chat-day: rgb(0 0 0 / 0.38);
-  --chat-kb-bg: rgb(255 255 255 / 0.14);
-  --chat-pre-bar: #a98be0;
-  --chat-pre-bg: rgb(169 139 224 / 0.16);
-  --chat-pre-icon: #b9a0ea;
-}
 /* The screen under a talk wears the wallpaper (TgFile marks itself `data-tg-wallpaper`): a fixed layer of the Mini App's wrapper — iOS
    ignores `background-attachment: fixed`, a fixed box it keeps — with the wrapper's children above it. */
 :root:has([data-tg-wallpaper]) [data-tg-app] {
@@ -1226,13 +1217,7 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
 :root:has([data-tg-wallpaper]) [data-tg-app] > * {
   position: relative;
 }
-/* A matter's screen (TgFile, `data-tg-file`) is LIGHT ONLY (Roma, 2026-12-17, through kub97: a dark title on the dark green talk was
-   unreadable; «тёмная тема в чате и делах строго запрещена»): Telegram's dark theme never reaches it, and `lib/tg-light-only.mjs` keeps
-   the element's own `.dark` off <html> while it is open. Guard: scripts/check-tg-light.mjs. */
-:root:has([data-tg-file]) {
-  color-scheme: light;
-}
-:root[data-tg-theme]:has([data-tg-app]):is(:not([data-tg-scheme="dark"]), :not(:has([data-tg-file]))) {
+:root[data-tg-theme]:has([data-tg-app]) {
   --tg-page: var(--tg-theme-secondary-bg-color);
   --tg-card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color));
   --background: var(--tg-theme-bg-color);

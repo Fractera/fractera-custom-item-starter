@@ -207,13 +207,9 @@ export const SECTIONS: readonly Section[] = [
       { path: "iconMark", type: "image", crop: "square" },
       { path: "images.ogImage", type: "image", crop: "horizontal" },
       { path: "images.homePage-light", type: "image" },
-      { path: "images.homePage-dark", type: "image" },
       { path: "images.loading-light", type: "image" },
-      { path: "images.loading-dark", type: "image" },
       { path: "images.notFound-light", type: "image" },
-      { path: "images.notFound-dark", type: "image" },
       { path: "images.error500-light", type: "image" },
-      { path: "images.error500-dark", type: "image" },
     ],
   },
   {
@@ -240,7 +236,6 @@ export const SECTIONS: readonly Section[] = [
       { path: "pwa.startUrl", type: "text" },
       { path: "pwa.scope", type: "text" },
       { path: "themeColors.light", type: "color" },
-      { path: "themeColors.dark", type: "color" },
     ],
   },
   {
