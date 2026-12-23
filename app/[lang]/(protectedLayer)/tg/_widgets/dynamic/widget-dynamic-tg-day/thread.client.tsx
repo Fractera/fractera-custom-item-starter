@@ -27,7 +27,7 @@ const LINE: Record<StopState, string> = {
 /** The tiles' colours are too light for words: deepened toward the text they read in both themes (the same mix as the timeline tool). */
 const RED = "text-[color-mix(in_oklab,var(--tg-tile-red)_72%,var(--foreground))]"
 const BLUE = "text-[color-mix(in_oklab,var(--tg-tile-blue)_72%,var(--foreground))]"
-const QUIET = "text-foreground/65" // the muted token is the text's own colour in this design: quiet is said by opacity
+const QUIET = "text-(--tg-quiet)" // the muted token is the text's own colour in this design: quiet is said by opacity
 const COLUMNS = "grid grid-cols-[3rem_2rem_minmax(0,1fr)_1rem] gap-x-3 px-4"
 /** The accordion's own trigger, laid on the thread's columns: its chevron is the last of them. */
 const PRESS = "items-stretch rounded-none py-0 text-left font-normal hover:no-underline active:bg-muted [&>svg]:translate-y-0 [&>svg]:self-center"

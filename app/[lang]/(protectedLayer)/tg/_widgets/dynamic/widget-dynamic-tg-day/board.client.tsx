@@ -43,18 +43,18 @@ export function DayBoard({ day, at, now, words, lang, onGo, timeless, onTimeless
   const beside = day.filter((m) => m !== current && runsAt(m, at)).length
   const next = nextAfter(day, at)
   const i = Math.max(0, current ? day.indexOf(current) : next ? day.indexOf(next) : day.length - 1)
-  const foot = <><Clock aria-hidden className="size-4 text-foreground/65" /><span className="min-w-0 flex-1 truncate text-left">{timeless.length === 1 ? words.timeless.replace("{m}", timeless[0].title) : plural(words.timelessMany, timeless.length, lang)}</span><ChevronRight aria-hidden className="size-4 text-foreground/65" /></>
+  const foot = <><Clock aria-hidden className="size-4 text-(--tg-quiet)" /><span className="min-w-0 flex-1 truncate text-left">{timeless.length === 1 ? words.timeless.replace("{m}", timeless[0].title) : plural(words.timelessMany, timeless.length, lang)}</span><ChevronRight aria-hidden className="size-4 text-(--tg-quiet)" /></>
   return (
     <div className="relative mx-3 mb-3 flex min-h-96 flex-1 flex-col overflow-hidden rounded-xl bg-[var(--tg-card)]" data-block="tg-board" ref={box}>
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-0.5 -translate-x-1/2 bg-foreground" />
       <div className={cn("relative z-20 m-3 mb-0 flex shrink-0 flex-col gap-3 rounded-2xl border-2 bg-[var(--tg-card)] p-4 shadow-lg", hot ? "border-(--tg-now)" : "border-border")} data-block="tg-board-card">
-        <div className="flex items-baseline justify-between gap-3 text-[length:var(--fs-small)] text-foreground/65" data-block="tg-board-when">
+        <div className="flex items-baseline justify-between gap-3 text-[length:var(--fs-small)] text-(--tg-quiet)" data-block="tg-board-when">
           <span className="tabular-nums">{current ? `${clockOf(current.from)}–${clockOf(current.to)}${at === now ? ` · ${words.now}` : ""}` : next ? words.until.replace("{t}", clockOf(next.leave ?? next.from)) : ""}</span>
           {beside ? <span>{words.beside.replace("{n}", String(beside))}</span> : null}
         </div>
         <div className="flex flex-col gap-0.5" data-block="tg-board-what">
           <p data-block="cq3xr" className="line-clamp-2 font-semibold text-[length:var(--fs-h4)] leading-tight">{current ? current.title : words.free}</p>
-          {current ? <MatterPath path={current.path} place={current.place} /> : <p data-block="pbssi" className="truncate text-[length:var(--fs-small)] text-foreground/65">{next ? words.next.replace("{m}", next.title) : words.freeHint}</p>}
+          {current ? <MatterPath path={current.path} place={current.place} /> : <p data-block="pbssi" className="truncate text-[length:var(--fs-small)] text-(--tg-quiet)">{next ? words.next.replace("{m}", next.title) : words.freeHint}</p>}
         </div>
         {current ? <MatterActs {...acting} matter={current} words={words} /> : offer}
       </div>

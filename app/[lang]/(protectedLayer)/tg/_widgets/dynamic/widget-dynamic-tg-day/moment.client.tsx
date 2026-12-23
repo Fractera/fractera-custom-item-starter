@@ -11,7 +11,7 @@ import { TgRowView } from "@/components/tg/tg-row"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Eyebrow } from "@/components/ui/typography"
+import { Eyebrow, H2 } from "@/components/ui/typography"
 import { clockOf } from "@/lib/day-words.mjs"
 import type { DayTimeless } from "../../../_libs/day"
 import { type Acting, MatterActs, MatterPath, MatterSign } from "./acts.client"
@@ -50,7 +50,7 @@ export function MomentSheet({ matter, icons, lang, beside, words, children, ...a
       <div className="flex items-center gap-3" data-block="tg-moment-head">
         <MatterSign icons={icons} lang={lang} matter={matter} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5" data-block="tg-moment-title">
-          <h2 data-block="c030v" className="line-clamp-2 font-semibold text-[length:var(--fs-h4)] leading-tight">{matter.title}</h2>
+          <H2 data-block="c030v" className="line-clamp-2 text-[length:var(--fs-h4)] leading-tight md:text-[length:var(--fs-h4)]" variant="ui">{matter.title}</H2>
           <MatterPath path={matter.path} />
         </div>
         <More beside={beside} words={words} />
@@ -69,10 +69,10 @@ export function FreeSheet({ next, timeless, beside, words, onGo, offer }: { next
   return (
     <div className={`${SHEET} pb-10`} data-block="tg-moment" data-free="">
       <div className="flex items-center gap-3" data-block="tg-moment-head">
-        <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-xl bg-muted text-foreground/65"><Coffee className="size-7" /></span>
+        <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-xl bg-muted text-(--tg-quiet)"><Coffee className="size-7" /></span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5" data-block="tg-moment-title">
-          <h2 data-block="o2rnq" className="font-semibold text-[length:var(--fs-h4)] leading-tight">{words.free}</h2>
-          <span className="truncate text-[length:var(--fs-small)] text-foreground/65 tabular-nums">{next ? words.until.replace("{t}", clockOf(next.leave ?? next.from)) : words.freeHint}</span>
+          <H2 data-block="o2rnq" className="text-[length:var(--fs-h4)] leading-tight md:text-[length:var(--fs-h4)]" variant="ui">{words.free}</H2>
+          <span className="truncate text-[length:var(--fs-small)] text-(--tg-quiet) tabular-nums">{next ? words.until.replace("{t}", clockOf(next.leave ?? next.from)) : words.freeHint}</span>
         </div>
         <More beside={beside} words={words} />
       </div>
@@ -80,7 +80,7 @@ export function FreeSheet({ next, timeless, beside, words, onGo, offer }: { next
         <Button className="h-auto min-h-14 w-full justify-start gap-3 whitespace-normal rounded-xl px-4 py-2.5 text-left font-normal" data-block="tg-moment-next" onClick={() => onGo(next.from)} variant="secondary">
           <span className="font-semibold tabular-nums">{clockOf(next.from)}</span>
           <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-medium">{next.title}</span><MatterPath path={next.path} place={next.place} /></span>
-          <ChevronRight aria-hidden className="size-4 shrink-0 text-foreground/65" />
+          <ChevronRight aria-hidden className="size-4 shrink-0 text-(--tg-quiet)" />
         </Button>
       ) : offer}
       {timeless.length ? (

@@ -37,7 +37,7 @@ export function MatterPath({ path, place }: { path: string; place?: string }) {
   const [group, ...rest] = path.split(" › ")
   const tail = [rest.join(" › "), place].filter(Boolean).join(" · ")
   return (
-    <span className="flex min-w-0 text-[length:var(--fs-small)] text-foreground/65" data-block="tg-day-path">
+    <span className="flex min-w-0 text-[length:var(--fs-small)] text-(--tg-quiet)" data-block="tg-day-path">
       <span className="min-w-0 truncate">{group}</span>
       {tail ? <span className="max-w-full shrink-0 truncate whitespace-pre">{group ? (rest.length ? " › " : " · ") : ""}{tail}</span> : null}
     </span>

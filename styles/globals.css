@@ -1173,6 +1173,9 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --tg-tile-gray: #8e8e93;
   /* 984 (Roma, 2026-12-18, Telegram 2508–2548): the matter of this minute, and nothing else, wears this yellow; its words are the ink above */
   --tg-now: #ffd60a;
+  /* 1006 (the stills Roma agreed, Telegram 3955): the quiet words beside a title — a colour of its own, not a share of the text's; two thirds of the
+     text on the card keep 4.5:1 there and on the page (measured by logs/1006/quiet.mjs) */
+  --tg-quiet: color-mix(in oklab, var(--foreground) 66%, var(--card));
   /* 917-8 (the matter card Roma approved, Telegram 4004, 4056): the timeline tool names roles, the Mini App gives them its tiles — the
      same green, orange and red as the status marks of Projects (916); planned steps wait in gray. */
   --timeline-done: var(--tg-tile-green);

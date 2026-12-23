@@ -39,7 +39,7 @@ export function TgDial({ value, onChange, marks, now, words }: { value: number; 
         {press(words.prev, ChevronLeft, at.findLast((m) => m < value))}
         <Button className="h-14 flex-1 flex-col gap-0 px-0" onClick={() => now !== null && go(now)} variant="ghost">
           <span className="font-mono text-[2.5rem] tabular-nums leading-none tracking-tight">{clockOf(value)}</span>
-          <span className="font-normal text-[length:var(--fs-eyebrow)] text-foreground/65 leading-none">{now === null ? " " : value === now ? words.now : words.toNow}</span>
+          <span className="font-normal text-[length:var(--fs-eyebrow)] text-(--tg-quiet) leading-none">{now === null ? " " : value === now ? words.now : words.toNow}</span>
         </Button>
         {press(words.next, ChevronRight, at.find((m) => m > value))}
         {press(words.last, ChevronsRight, at.at(-1), true)}
@@ -64,7 +64,7 @@ export function TgDial({ value, onChange, marks, now, words }: { value: number; 
               <span className={cn("absolute bottom-0 w-px bg-foreground/45", i % 2 ? "h-1.5" : "h-3")} key={i} style={{ left: `calc(50cqw + ${i * 30 * MINUTE}px)` }} />
             ))}
             {Array.from({ length: 25 }, (_, h) => (
-              <span className="absolute bottom-3.5 -translate-x-1/2 text-[length:var(--fs-small)] text-foreground/80 tabular-nums leading-none" key={h} style={{ left: `calc(50cqw + ${h * 60 * MINUTE}px)` }}>{clockOf(h * 60 === 1440 ? 0 : h * 60)}</span>
+              <span className="absolute bottom-3.5 -translate-x-1/2 text-[length:var(--fs-small)] text-(--tg-quiet) tabular-nums leading-none" key={h} style={{ left: `calc(50cqw + ${h * 60 * MINUTE}px)` }}>{clockOf(h * 60 === 1440 ? 0 : h * 60)}</span>
             ))}
             {marks.map((m) => (
               <span aria-hidden className={cn("absolute top-1.5 size-2.5 -translate-x-1/2 rounded-full", m.past ? "bg-foreground/30" : "bg-(--tg-tile-orange)")} key={m.at} style={{ left: `calc(50cqw + ${m.at * MINUTE}px)` }} />

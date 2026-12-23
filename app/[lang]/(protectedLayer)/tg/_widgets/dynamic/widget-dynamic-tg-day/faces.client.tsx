@@ -25,7 +25,7 @@ export type TalkWords = ChatMessageWords & ChatUi
 export type Road = { to: Stop; before: Stop | null }
 
 const LAST = 6 // the messages a glance needs
-const QUIET = "text-[length:var(--fs-small)] text-foreground/65"
+const QUIET = "text-[length:var(--fs-small)] text-(--tg-quiet)"
 const talks = new Map<string, StoredMessage[]>()
 const artifacts = new Map<string, OwnArtifact>()
 

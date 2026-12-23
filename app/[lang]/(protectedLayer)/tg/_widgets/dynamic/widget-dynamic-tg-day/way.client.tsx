@@ -74,7 +74,7 @@ export function Way({ lang, to, before, ui, big = false }: { lang: string; to: S
           />
         </div>
       ) : null}
-      <figcaption data-block="xm6vv" className="text-[length:var(--fs-small)] text-foreground/65">{said}</figcaption>
+      <figcaption data-block="xm6vv" className="text-[length:var(--fs-small)] text-(--tg-quiet)">{said}</figcaption>
       {big ? <Button className="mt-1 h-11 w-full" onClick={() => openOutside(googleMapsUrl(to.lat, to.lon))} variant="secondary"><Navigation aria-hidden className="size-4" />{ui.google}</Button> : null}
       {big && ground && !mapped ? <div className="-mx-4" data-block="tg-moment-way-load"><TgRowView hint={ui.loadHint} href={mapsHref(lang)} media={<MapIcon aria-hidden className="size-[18px]" />} title={ui.load} tone="green" /></div> : null}
     </figure>

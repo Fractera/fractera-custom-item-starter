@@ -15,7 +15,7 @@ export type DayBeside = { id: string; title: string; why: string; chat: string }
 export type DayOpen = { label: string; beside: DayBeside[]; note?: string | null }
 export type DayWords = { done: string; chat: string }
 
-const QUIET = "text-foreground/65"
+const QUIET = "text-(--tg-quiet)"
 const TRACK = "text-(--tg-tile-blue)/55"
 
 /** Leaves the thread (28 px to the left of the words) and becomes the track beside it; upside down — comes back. */
