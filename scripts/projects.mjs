@@ -435,7 +435,11 @@ if (cmd === 'show') {
 const OVERVIEW_LIVE = 5
 if (cmd === 'maps') {
   const { mapsNow } = await import('../lib/maps/areas.mjs')
-  const { areas, away } = await mapsNow(sql, { lang: LANG })
+  const { askAreas } = await import('../lib/maps/engine.mjs')
+  // an agent's shell holds none of the element's keys (✗ 2026-12-23: «this node has no maps engine» beside a loaded map): the engine is
+  // asked with the element's own environment
+  const ask = (action, input) => askAreas(action, input, { env })
+  const { areas, away } = await mapsNow(sql, { ask, lang: LANG })
   const line = (a) => `«${a.name}» ${a.state}${a.state === 'loading' ? ` ${a.percent} %` : a.state === 'failed' ? ` (${a.why ?? '?'})` : ''}${a.bytes ? `, ${sizeWords(a.bytes, 'en')}` : ''}`
   console.log(`===PROJECTS_MAPS=== ${areas.length ? areas.map(line).join(' · ') : 'no street map is loaded'}${away === 'none' ? ' · this node has no maps engine (provides: areas) — npm run need' : away ? ' · the engine does not answer now, the list is the last known' : ''}`)
   if (!areas.length && away !== 'none') console.log('a road or a map is asked — say in one line that it needs a map and give the button: npm run projects -- reply "<…>" --chat <chat id> --open "maps:<the smallest area that is enough>"')
