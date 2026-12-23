@@ -1,0 +1,29 @@
+// @local — the rows of the day's door as «План», «Дела» and «Карта дня» draw them (core step 1006-4): in the minutes of the day on this phone's
+// wall, the moved ones with the words of where they stand now. Pure; bound to this widget.
+
+import type { TgTone } from "@/components/tg/tg-tone"
+import { clockOf, dayWords, isoOf } from "@/lib/day-words.mjs"
+import { inMinutes, minuteIn, spanOf } from "@/lib/day/shown.mjs"
+import type { Day } from "../../../_libs/day"
+
+/** A matter of a day, in its minutes. `leave` — when to set off for it; `itself` — it runs without the person; `movedTo` — it was to be then and
+ *  stands elsewhere now, in words (`movedAt` — its minute when it is this same day); `entry` — what «Выполнено» closes, none — nothing to close. */
+export type DayMatter = {
+  id: string; title: string; path: string; from: number; to: number; tone: TgTone; chat: string
+  leave?: number; itself?: boolean; done?: boolean; assumed?: boolean; place?: string; point?: { lat: number; lon: number } | null; text?: string
+  entry?: string | null; file?: string | null; icon?: string; movedTo?: string | null; movedAt?: number | null
+  art?: string | null; arts?: number; cover?: string | null
+}
+
+export function mattersOf(day: Day, iso: string, today: string, lang: string): DayMatter[] {
+  const span = spanOf(iso)
+  return inMinutes(day.matters, span).map(({ place, text, movedTo, ...r }) => {
+    const here = movedTo !== null && movedTo >= span.from && movedTo < span.to
+    const to = movedTo === null ? null : new Date(movedTo * 1000)
+    const clock = to ? clockOf(to.getHours() * 60 + to.getMinutes()) : ""
+    return {
+      ...r, text: text ?? undefined, place: place?.name, point: place?.lat !== undefined && place.lon !== undefined ? { lat: place.lat, lon: place.lon } : null,
+      movedTo: to ? (here ? clock : `${dayWords(isoOf(to), today, lang)}, ${clock}`) : null, movedAt: here && movedTo !== null ? minuteIn(movedTo, span) : null,
+    }
+  })
+}

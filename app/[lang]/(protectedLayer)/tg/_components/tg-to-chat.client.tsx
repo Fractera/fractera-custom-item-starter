@@ -19,7 +19,7 @@ type Section = { path: string[]; href: string; ask?: string | null; thread?: str
 
 /** Tell the element's door which section the person comes from (its agent hears it with their next words), then close the Mini App.
  *  A door that does not answer in two seconds never keeps the person: the chat opens anyway. */
-async function go(lang: string, section?: Section | null) {
+export async function toTgChat(lang: string, section?: Section | null) {
   if (section) {
     await fetch(`/${lang}/tg/api/context`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(section), signal: AbortSignal.timeout(2_000) }).catch(() => null)
   }
@@ -41,14 +41,14 @@ export function TgToChat({ label, hint, lang, section, compact = false }: { labe
   if (!inside) return null
   if (compact) {
     return (
-      <Button className="h-10 w-full rounded-lg" data-block="tg-to-chat-step" onClick={() => go(lang, section)}>
+      <Button className="h-10 w-full rounded-lg" data-block="tg-to-chat-step" onClick={() => toTgChat(lang, section)}>
         <MessageCircle aria-hidden className="size-4" />{label}
       </Button>
     )
   }
   return (
     <div className="flex flex-col gap-1.5" data-block="tg-to-chat">
-      <Button className="h-12 w-full rounded-xl text-[length:var(--fs-body)]" onClick={() => go(lang, section)}>
+      <Button className="h-12 w-full rounded-xl text-[length:var(--fs-body)]" onClick={() => toTgChat(lang, section)}>
         <MessageCircle aria-hidden className="size-5" />{label}
       </Button>
       {hint ? <p data-block="qzrt4" className="px-4 text-center text-[length:var(--fs-small)] text-muted-foreground">{hint}</p> : null}

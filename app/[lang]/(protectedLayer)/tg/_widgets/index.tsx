@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Widget as Projects } from './dynamic/widget-dynamic-tg-projects'
 import { projectScreen } from './dynamic/widget-dynamic-tg-projects/screens'
+import { projectsUi } from './dynamic/widget-dynamic-tg-projects/ui.i18n'
+import { Widget as Day } from './dynamic/widget-dynamic-tg-day'
 import { Widget as Build } from './dynamic/widget-dynamic-tg-build'
 import { Widget as Geo } from './dynamic/widget-dynamic-tg-geo'
 import { Widget as Keys } from './dynamic/widget-dynamic-tg-keys'
@@ -49,10 +51,11 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
   'widget-static-tg-apps-telegram': (lang) => <Apps kind="telegram" lang={lang} />,
   'widget-static-tg-apps-android': (lang) => <Apps kind="android" lang={lang} />,
   'widget-static-tg-apps-ios': (lang) => <Apps kind="ios" lang={lang} />,
-  // 987-0 (Roma, Telegram 2580): «Сегодня» of the home — «План», «Дела», «Геохрон»; each screen says «Скоро появится» until it is built.
-  'widget-static-tg-plan': (lang) => <Today lang={lang} which="plan" />,
-  'widget-static-tg-deeds': (lang) => <Today lang={lang} which="deeds" />,
-  'widget-static-tg-geochron': (lang) => <Today lang={lang} which="geochron" />,
+  // 987-0 (Roma, Telegram 2580): «Сегодня» of the home — «План», «Дела», «Карта дня». 1006-4: the first two on the person's real day; the talk's
+  // words are given here — no widget reads another's. «Карта дня» says «Скоро появится» until step 1006-6.
+  'widget-dynamic-tg-plan': (lang) => <Day lang={lang} talk={projectsUi(lang).tree.chat} which="plan" />,
+  'widget-dynamic-tg-deeds': (lang) => <Day lang={lang} talk={projectsUi(lang).tree.chat} which="deeds" />,
+  'widget-static-tg-geochron': (lang) => <Today lang={lang} />,
   // 821: «Настройки» — инструкция, владелец, проект, навыки, подписки, MCP.
   'widget-static-tg-settings': (lang) => <Settings lang={lang} />,
   // 840-4: «Как начать» — the first text of the Mini App, always reachable from the drawer.

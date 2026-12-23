@@ -1,6 +1,6 @@
 {
-  "title": "Geochron",
-  "description": "Geochron — coming soon.",
+  "title": "Day map",
+  "description": "Day map — coming soon.",
   "body": [
     {
       "kind": "widget-static-tg-geochron",

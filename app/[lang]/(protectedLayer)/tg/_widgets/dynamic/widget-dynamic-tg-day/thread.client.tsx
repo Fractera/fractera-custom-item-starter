@@ -69,7 +69,7 @@ function Trip({ trip, words, id }: { trip: DayTrip; words: DayWords; id: string 
   )
   if (!trip.open) return <div className={cn(COLUMNS, height)} data-block="tg-day-trip" data-state={trip.state}>{body}</div>
   return (
-    <AccordionItem className="border-b-0" value={id}>
+    <AccordionItem data-block="uf87g" className="border-b-0" value={id}>
       <AccordionTrigger className={cn(COLUMNS, PRESS, height)}>{body}</AccordionTrigger>
       <Inside state={trip.state}><BesideTrack open={trip.open} words={words} /></Inside>
     </AccordionItem>
@@ -103,7 +103,7 @@ function Stop({ stop, before, after, words }: { stop: DayStop; before: StopState
   )
   if (!stop.chat) return <div className={cn(COLUMNS, "min-h-13 items-stretch")} data-block="tg-day-stop">{body}</div>
   return (
-    <AccordionItem className="border-b-0" value={stop.id}>
+    <AccordionItem data-block="k0l0s" className="border-b-0" value={stop.id}>
       <AccordionTrigger className={cn(COLUMNS, PRESS, "min-h-13")}>{body}</AccordionTrigger>
       <Inside state={after ?? stop.state}>
         <OwnActs chat={stop.chat} words={words} />

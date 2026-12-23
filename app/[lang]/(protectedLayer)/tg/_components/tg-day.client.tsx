@@ -13,11 +13,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Eyebrow } from "@/components/ui/typography"
 import { dateOf, dayLine, dayWords, isoOf, weekStart } from "@/lib/day-words.mjs"
 import { cn } from "@/lib/utils"
+import type { TgDayUi } from "./tg-day.i18n"
 
 // the month is a library of its own weight: it comes with the first press, never with the home
 const Calendar = dynamic(() => import("@/components/ui/calendar").then((m) => m.Calendar), { ssr: false, loading: () => <div className="h-[21rem] w-[19.25rem]" data-block="tg-day-wait" /> })
 
-export type TgDayWords = { pick: string; back: string; legend: string; next: string; prev: string }
+export type TgDayWords = Pick<TgDayUi, "pick" | "back" | "legend" | "next" | "prev">
 
 let chosen: string | null = null // the window's own memory: gone with the window
 
@@ -86,7 +87,7 @@ export function TgDayBar({ title, back, ...p }: PickerProps & { title: string; b
     <div className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3" data-block="tg-day-bar" data-tg-head="">
       <Link className="flex h-11 min-w-0 items-center gap-0.5 text-[length:var(--fs-body)] text-primary" href={back.href}><ChevronLeft aria-hidden className="-ml-1.5 size-5 shrink-0" /><span className="truncate">{back.label}</span></Link>
       <div className="flex min-w-0 flex-col items-center text-center" data-block="tg-day-title">
-        <h1 className="truncate font-semibold text-[length:var(--fs-body)] leading-tight">{title}</h1>
+        <h1 data-block="z62km" className="truncate font-semibold text-[length:var(--fs-body)] leading-tight">{title}</h1>
         <span aria-live="polite" className="truncate text-[length:var(--fs-small)] text-foreground/65 leading-tight">{dayLine(day, today, lang)}</span>
       </div>
       <div className="-mr-2 flex items-center justify-end" data-block="tg-day-bar-acts">

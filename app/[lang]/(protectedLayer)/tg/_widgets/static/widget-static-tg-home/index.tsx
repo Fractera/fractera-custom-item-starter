@@ -4,8 +4,8 @@
 // 951 (Roma, Telegram 580–608, the mocks approved in 608): the home is the drawer 1:1 — «Ваш сайт • Приложение» (one row → the site's
 // screen of two cards), «Проекты», Cron, Geo, «Telegram-боты», «Пользователи», «Настройки»; a kind of apps stands here only once it has
 // an app (`lib/tg-apps.mjs`), until then in «Настройки». «Элемент» and the node's native elements are gone from an element's remote.
-// 987-0 (Roma, Telegram 2508, 2527, 2580; the mock approved 2538): «Сегодня» opens the home — «План», «Дела», «Геохрон» — right above
-// today's notices; the same three items stand in the drawer, first after «Главная».
+// 987-0 (Roma, Telegram 2508, 2527, 2580; the mock approved 2538): «Сегодня» opens the home — «План», «Дела», «Карта дня» — right above
+// today's notices; the same three items stand in the drawer, first after «Главная». 1006-3: another day by the calendar beside it.
 
 import { elementName } from "../../../_libs/element-name"
 import { TgHomeAgent } from "../../../_components/tg-home-agent.client"
@@ -19,6 +19,7 @@ import { appDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { TgHead } from "../../../_components/tg-head.client"
 import { TgIntro } from "../../../_components/tg-intro.client"
 import { TgSearch } from "../../../_components/tg-search.client"
+import { tgDayUi } from "../../../_components/tg-day.i18n"
 import { tgIntroUi } from "../../../_components/tg-intro.i18n"
 import { TgGeoHint } from "../../../_components/tg-geo-hint.client"
 import { TgGroup, TgIcon, TgRow } from "@/components/tg/tg-list"
@@ -27,7 +28,6 @@ import { calendarFacts, elementFacts, settingsFilled } from "../../../_libs/elem
 import { projectsSummary } from "../../../_libs/projects"
 import { fill, plural } from "../../../_libs/words"
 import { homeUi } from "./ui.i18n"
-import { DAY_STILL, WORDS_STILL } from "../../../day-mock/example-days"
 import { TgToday } from "./today.client"
 
 /** 951: the tile of a kind of apps — the same on home, in the drawer and in «Настройки». */
@@ -50,16 +50,14 @@ export function Widget({ lang }: { lang: string }) {
         <TgSearch lang={lang} ui={ui.search} />
         <TgToday
           base={base}
-          chat={`${base}/projects`}
-          days={DAY_STILL}
           lang={lang}
           tiles={[
             { slug: "plan", media: <TgIcon className="size-6" name="calendar-clock" />, tone: "indigo", title: ui.plan, hint: ui.planHint },
             { slug: "deeds", media: <TgIcon className="size-6" name="list-checks" />, tone: "orange", title: ui.deeds, hint: ui.deedsHint },
-            { slug: "day-mock", media: <TgIcon className="size-6" name="map" />, tone: "teal", title: "Карта дня", hint: "выезд 09:07" },
+            { slug: "geochron", media: <TgIcon className="size-6" name="map" />, tone: "teal", title: ui.dayMap, hint: ui.dayMapHint },
           ]}
           title={ui.today}
-          words={WORDS_STILL}
+          words={tgDayUi(lang)}
         />
         <TgHomeAgent dialogUi={appDialogUi(lang)} lang={lang} ui={tgAgentUi(lang)} waitUi={tgWaitUi(lang)} />
         <TgIntro ui={tgIntroUi(lang)} />

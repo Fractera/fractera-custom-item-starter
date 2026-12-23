@@ -1,9 +1,9 @@
 {
   "title": "Дела",
-  "description": "Дела — скоро появится.",
+  "description": "Дела — что идёт в этот день.",
   "body": [
     {
-      "kind": "widget-static-tg-deeds",
+      "kind": "widget-dynamic-tg-deeds",
       "bid": "d3eds"
     }
   ]

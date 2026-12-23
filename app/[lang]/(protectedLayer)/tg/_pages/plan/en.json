@@ -1,9 +1,9 @@
 {
   "title": "Plan",
-  "description": "Plan — coming soon.",
+  "description": "Plan — the day by its hours.",
   "body": [
     {
-      "kind": "widget-static-tg-plan",
+      "kind": "widget-dynamic-tg-plan",
       "bid": "p7lan"
     }
   ]

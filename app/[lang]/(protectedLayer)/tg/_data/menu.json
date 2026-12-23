@@ -79,14 +79,14 @@
             {
               "slug": "geochron",
               "kind": "schedule",
-              "icon": "compass",
+              "icon": "map",
               "title": {
-                "en": "Geochron",
-                "ru": "Геохрон"
+                "en": "Day map",
+                "ru": "Карта дня"
               },
               "hint": {
-                "en": "Soon",
-                "ru": "Скоро"
+                "en": "Where to go",
+                "ru": "Куда ехать"
               }
             }
           ]

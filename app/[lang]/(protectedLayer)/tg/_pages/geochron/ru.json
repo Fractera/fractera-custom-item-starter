@@ -1,6 +1,6 @@
 {
-  "title": "Геохрон",
-  "description": "Геохрон — скоро появится.",
+  "title": "Карта дня",
+  "description": "Карта дня — скоро появится.",
   "body": [
     {
       "kind": "widget-static-tg-geochron",

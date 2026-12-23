@@ -1,7 +1,7 @@
 import "server-only"
 import { toneOf, type TgTone } from "@/components/tg/tg-tone"
 import { readSchedule, elementDirOf } from "@/lib/cron/pen.mjs"
-import { dayOf, plannedIn } from "@/lib/day/day.mjs"
+import { dayOf, facesOf, plannedIn } from "@/lib/day/day.mjs"
 import { db } from "@/lib/db"
 import { runningNow } from "@/lib/matters/dispatch.mjs"
 import { projects } from "./projects"
@@ -18,8 +18,11 @@ export type DayPlace = { name: string; id?: string; lat?: number; lon?: number }
 export type DayRow = {
   id: string; entry: string | null; file: string | null; title: string; path: string; tone: TgTone; icon: string; chat: string; done: boolean
   from: number; to: number; assumed: boolean; itself: boolean; running?: boolean; movedTo: number | null; text: string | null; place: DayPlace | null
+  /** what «План» draws of its matter: the freshest artifact, how many there are, the drawn cover */
+  art: string | null; arts: number; cover: string | null
 }
-export type DayTimeless = Pick<DayRow, "id" | "title" | "path" | "tone" | "icon" | "chat" | "done">
+/** `check` — the code asks about it this day, nobody planned it */
+export type DayTimeless = Pick<DayRow, "id" | "title" | "path" | "tone" | "icon" | "chat" | "done"> & { check?: boolean }
 export type Day = { now: number; matters: DayRow[]; timeless: DayTimeless[]; planned?: number[] }
 
 type Person = { who: string | null; alone: boolean }
@@ -30,6 +33,7 @@ export async function dayFor(lang: string, person: Person, span: Span, months: S
   const now = Math.floor(Date.now() / 1000)
   const runs = now >= span.from && now < span.to ? await runningNow() : []
   const [day, planned] = await Promise.all([dayOf(sql, plan, { ...span, now, person, runs }), months ? plannedIn(sql, plan, months) : undefined])
+  const faces = await facesOf(sql, day.matters.map((r: Row) => r.file))
   const groups = new Map(projects(lang).flatMap((s) => s.groups.map((g) => [g.slug, g] as const)))
   const dress = (r: Row) => {
     const [g, i] = String(r.project ?? "").split("/")
@@ -44,6 +48,7 @@ export async function dayFor(lang: string, person: Person, span: Span, months: S
   const matters = day.matters.map((r: Row) => ({
     ...dress(r), entry: r.file ? r.entry : null, file: r.file, from: r.from, to: r.to, assumed: r.assumed, itself: r.itself,
     ...(r.running ? { running: true } : {}), movedTo: r.movedTo, text: r.text, place: r.place,
+    ...(faces.get(r.file) ?? { art: null, arts: 0, cover: null }),
   }))
-  return { now, matters, timeless: day.timeless.map(dress), ...(planned ? { planned } : {}) }
+  return { now, matters, timeless: day.timeless.map((r: Row) => ({ ...dress(r), ...(r.check ? { check: true } : {}) })), ...(planned ? { planned } : {}) }
 }

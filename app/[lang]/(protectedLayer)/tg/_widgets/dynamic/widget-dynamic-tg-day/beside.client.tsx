@@ -47,7 +47,7 @@ export function BesideTrack({ open, words }: { open: DayOpen; words: DayWords })
   return (
     <div className="relative pb-6" data-block="tg-day-beside">
       <Turn />
-      <p className={cn("pl-5 text-[length:var(--fs-small)] leading-6", QUIET)}>{open.label}</p>
+      <p data-block="zv271" className={cn("pl-5 text-[length:var(--fs-small)] leading-6", QUIET)}>{open.label}</p>
       <ul className="relative flex flex-col before:absolute before:inset-y-0 before:left-1 before:w-0.5 before:bg-(--tg-tile-blue)/55" data-block="tg-day-track">
         {open.beside.map((m) => (
           <li className="relative flex items-center gap-2 py-2 pl-5" data-block="tg-day-beside-row" key={m.id}>

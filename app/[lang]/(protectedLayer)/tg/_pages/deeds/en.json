@@ -1,9 +1,9 @@
 {
   "title": "Matters",
-  "description": "Matters — coming soon.",
+  "description": "Matters — what goes on in a day.",
   "body": [
     {
-      "kind": "widget-static-tg-deeds",
+      "kind": "widget-dynamic-tg-deeds",
       "bid": "d3eds"
     }
   ]

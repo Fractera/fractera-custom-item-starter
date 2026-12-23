@@ -92,6 +92,31 @@
       }
     },
     {
+      "id": "ui-calendar",
+      "kind": "primitive",
+      "path": "components/ui/calendar.tsx",
+      "export": "Calendar, CalendarDayButton",
+      "what": {
+        "en": "A month to pick a day from: arrows, weekdays in the person's language, days marked by a modifier (react-day-picker 10).",
+        "ru": "Месяц, в котором выбирают день: стрелки, дни недели на языке человека, отмеченные дни (react-day-picker 10)."
+      },
+      "how": "import { Calendar } from \"@/components/ui/calendar\" — by next/dynamic behind a button: the month is a library of its own weight.",
+      "words": {
+        "en": [
+          "calendar",
+          "date picker",
+          "pick a day",
+          "month grid"
+        ],
+        "ru": [
+          "календарь",
+          "выбор даты",
+          "выбор дня",
+          "сетка месяца"
+        ]
+      }
+    },
+    {
       "id": "ui-card",
       "kind": "primitive",
       "path": "components/ui/card.tsx",
