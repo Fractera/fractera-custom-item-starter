@@ -19,16 +19,17 @@ export function TgIcon({ name, className }: { name: string; className?: string }
   return <I aria-hidden className={cn("size-[18px]", className)} />
 }
 
-/** A group: its head on the left, a quiet note on the right, the card of rows, and an optional line under the card. */
-export function TgGroup({ title, aside, foot, children }: { title?: string | null; aside?: string | null; foot?: ReactNode; children: ReactNode }) {
+/** A group: its head on the left, a quiet note on the right, the card of rows, and an optional line under the card. `head` — a head of
+ *  its own instead of the title (984: the day with its calendar, `tg-day.client.tsx`). */
+export function TgGroup({ title, aside, foot, head, children }: { title?: string | null; aside?: string | null; foot?: ReactNode; head?: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-1.5" data-block="tg-group">
-      {title ? (
+      {head ?? (title ? (
         <div className="flex items-baseline justify-between gap-3 px-4" data-block="tg-group-head">
           <Eyebrow data-block="zk9y8" className="text-muted-foreground tracking-wider">{title}</Eyebrow>
           {aside ? <span className="text-[length:var(--fs-eyebrow)] text-muted-foreground uppercase tracking-wider tabular-nums">{aside}</span> : null}
         </div>
-      ) : null}
+      ) : null)}
       <ItemGroup className="overflow-hidden rounded-xl bg-[var(--tg-card)]" data-block="tg-group-card">{children}</ItemGroup>
       {foot}
     </section>

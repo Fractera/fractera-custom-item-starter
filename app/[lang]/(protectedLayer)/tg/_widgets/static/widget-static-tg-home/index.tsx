@@ -27,7 +27,8 @@ import { calendarFacts, elementFacts, settingsFilled } from "../../../_libs/elem
 import { projectsSummary } from "../../../_libs/projects"
 import { fill, plural } from "../../../_libs/words"
 import { homeUi } from "./ui.i18n"
-import { TgToday } from "./today"
+import { DAY_STILL, WORDS_STILL } from "../../../day-mock/example-days"
+import { TgToday } from "./today.client"
 
 /** 951: the tile of a kind of apps — the same on home, in the drawer and in «Настройки». */
 const KIND_ICON: Record<string, string> = { telegram: "send", android: "smartphone", ios: "apple" }
@@ -49,12 +50,16 @@ export function Widget({ lang }: { lang: string }) {
         <TgSearch lang={lang} ui={ui.search} />
         <TgToday
           base={base}
+          chat={`${base}/projects`}
+          days={DAY_STILL}
+          lang={lang}
           tiles={[
-            { slug: "plan", icon: "calendar-clock", tone: "indigo", title: ui.plan, hint: ui.planHint },
-            { slug: "deeds", icon: "list-checks", tone: "orange", title: ui.deeds, hint: ui.deedsHint },
-            { slug: "day-mock", icon: "map", tone: "teal", title: "Карта дня", hint: "выезд 09:07" },
+            { slug: "plan", media: <TgIcon className="size-6" name="calendar-clock" />, tone: "indigo", title: ui.plan, hint: ui.planHint },
+            { slug: "deeds", media: <TgIcon className="size-6" name="list-checks" />, tone: "orange", title: ui.deeds, hint: ui.deedsHint },
+            { slug: "day-mock", media: <TgIcon className="size-6" name="map" />, tone: "teal", title: "Карта дня", hint: "выезд 09:07" },
           ]}
           title={ui.today}
+          words={WORDS_STILL}
         />
         <TgHomeAgent dialogUi={appDialogUi(lang)} lang={lang} ui={tgAgentUi(lang)} waitUi={tgWaitUi(lang)} />
         <TgIntro ui={tgIntroUi(lang)} />
