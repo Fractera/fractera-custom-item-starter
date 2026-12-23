@@ -26,8 +26,8 @@ Telegram бота если существует если не существуе
    back up the data»): you put the entry yourself; the core's main agent is not asked.
 2. **The orchestrator's task.** The core's main agent gives you a task with a time (`npm run task`): the same entry.
 At its minute a `node-notice` puts the words into the node's main chat, and — if you have your own bot — into your bot too: the person
-gets two messages for now («Пусть будет пока так», the owner). An `agent-task` wakes you; words the work ends with go to the main chat
-through `npm run tell-core -- --alarm`.
+gets two messages for now («Пусть будет пока так», the owner). An `agent-task` wakes you; words the work ends with go to the
+architect's Pult through `npm run tell-core -- --alarm`.
 
 ## Who does what (owner of the node, 2026-10-20)
 
@@ -127,7 +127,7 @@ Your input opens with «Your alarm fired — the calendar entry «…»» and th
 1. Do the work the entry names (a check, a copy, a report) as it says, and nothing more. An alarm of a file carries its brief: go on
    from it and write what came of it into that file (`npm run projects -- step <id> done --result "…"`) — the alarm says the command.
 2. The work ends with words the person must hear now → `npm run tell-core -- --alarm "<the words, in the person's language, as they
-   are>"`; the core's main agent passes them on. A plain reminder never comes here — it is `node-notice`.
+   are>"`; they stand in the architect's Pult. What must come whole at its minute never comes here — it is `node-notice`.
 3. Never another agent's bot or door, never a neighbour woken by you for it: only agents talk to agents (`CLAUDE.md`, section 7).
 4. Then finish as usual. A `once` entry stays in the calendar as done; nothing to delete.
 

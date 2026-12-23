@@ -36,11 +36,13 @@ tells the architect, then turns you off. Only what you found; a guess is named a
 
 ## Telling the architect (`tell-core`)
 
-Words for the person that the person is not reading from you right now — first of all your alarm («Your alarm fired — …», skill
-`schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks`): `npm run tell-core -- --alarm "<the words, in the person's
-language>"`. The core's main agent tells the architect where they read it, naming you; `===TELL_CORE_OK===` — done. Without `--alarm`
-(your own initiative, rare) the node first asks the person whether to turn the main agent on. Never another agent's bot or door:
-only agents talk to agents (`CLAUDE.md`, section 7).
+Words for the architect that they are not reading from you right now — what your alarm brought («Your alarm fired — …», skill
+`schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks`, `--alarm` then), a defect, a decision you need: `npm run
+tell-core -- [--alarm] "<the words, in the person's language>"`. They stand in the architect's Pult, «Элементы пишут»; their chat shows one
+short line about the words of all elements, never the words (core step 1002; the owner of the node, 2026-12-22: «представь что у нас сотни
+или 1000 элементов и каждой шлёт уведомление»). The core's main agent judges them: a decision becomes its card, a defect its work.
+`===TELL_CORE_OK===` — done, never send them twice. Words that must come whole at their minute are a `node-notice` entry of your calendar.
+Never another agent's bot or door: only agents talk to agents (`CLAUDE.md`, section 7).
 
 ## The person's hands (`ask-person`, core step 761-16d)
 

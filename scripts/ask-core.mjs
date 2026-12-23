@@ -13,10 +13,11 @@
 // main agent gives comes under its lead (supervision) — `--reply` only saves the result into this element's data
 // (`SERVICE_DATA_DIR/core-report.json`); the element's usual «done» wakes the main agent with no question, and it reads the result
 // with `npm run state` and tells the architect.
-// Words for the architect (node step 636; the owner, 2026-11-03: a first contact always goes only through the orchestrator agent — «у
-// меня тут будильник сработал кстати говоря если ты общаешься с кем-то можешь сказать бла-бла-бла»): `tell-core` wakes the core's main
-// agent, and it passes the words to the person, naming this element (its skill answer-element). `--alarm` — your own clock woke you
-// for them: the node does not ask the person first (owner: «Не спрашивать»). Never another agent's bot or door.
+// Words for the architect (node steps 636, 1002; the owner, 2026-11-03: a first contact always goes only through the orchestrator agent):
+// `tell-core` gives them to the core — they stand in the architect's Pult, whose chat shows one short line about the words of all elements
+// (2026-12-22: «представь что у нас сотни или 1000 элементов и каждой шлёт уведомление»), and the core's main agent judges them (its skill
+// answer-element). `--alarm` — your own clock woke you for them: nobody is asked first (owner: «Не спрашивать»). Never another agent's bot
+// or door.
 // 🔒 The core is reached on the machine's loopback, its port asked from the node (NODE_DOMAIN_FILE → logs/runtime.json), never
 // remembered: the public address of the core asks for a sign-in.
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -178,8 +179,9 @@ try {
   if (!b.ok) fail(`the core answered ${r.status}: ${b.reason ?? 'no reason'}`)
   const how = b.pending ? 'the person is asked in Telegram to turn the main agent on' : b.already ? 'pasted into the main agent\'s live session' : 'the main agent woke'
   if (tell) {
-    console.log(`===TELL_CORE_OK=== ${how} with your words`)
-    console.log('The core\'s main agent passes them to the architect, naming you. Nothing comes back unless the person answers.')
+    // core step 1002: the words stand in the architect's Pult, their chat gets one line about all elements; `kept` — the main agent sleeps
+    console.log(`===TELL_CORE_OK=== ${b.kept ? 'your words stand in the architect\'s Pult; the main agent sleeps and reads them when it wakes' : `${how} with your words`}`)
+    console.log('The main agent judges them: a decision becomes its card for the architect, a defect its work. What comes of it reaches your input; do not send them again.')
     process.exit(0)
   }
   console.log(`===ASK_CORE_OK=== ${how} with your question`)
