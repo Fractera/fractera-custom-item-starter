@@ -1,0 +1,48 @@
+// @api what the day asks the person — an hour that does not fit and the ones that do; one press moves the matter, leaves it, or takes the press back
+import { NextRequest, NextResponse } from "next/server"
+import { elementDirOf } from "@/lib/cron/pen.mjs"
+import { leaveTime, takeTime } from "@/lib/day/answer.mjs"
+import { getDayAsk } from "@/lib/day/asks.mjs"
+import { NextRefused } from "@/lib/projects/next.mjs"
+import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
+import { sql } from "../../_libs/day"
+import { personOf } from "../../_libs/person"
+
+// THE DAY'S QUESTION (core step 1009; Roma, 2026-12-23, Telegram 4069: «полноценному завершению полного цикла планирования»). The buttons under the
+// message open the window `tg/day/<id>`, and the window presses here:
+//   GET ?id=                    → { ok, ask: { id, kind, state, title, line, at, to, free } }   `at` — the hour it was set to, `to` — where a press moved it
+//   POST { id, do: "take", to } → { ok, line, to, was }   the matter to this hour, unix seconds; the message in the chat says the same
+//   POST { id, do: "leave" }    → { ok, line }            it stays where the person put it; after a take — back again
+// Refusals: 400 a bad body · 404 no such question · 409 the hour is behind, the matter is closed or went another way (`error` names it). No model;
+// locked as every door of the Mini App, never cached.
+export const dynamic = "force-dynamic"
+
+const answer = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } })
+const langOf = (req: NextRequest) => req.nextUrl.pathname.split("/")[1] || "en"
+
+export async function GET(req: NextRequest) {
+  const who = await adminOfMiniApp(req)
+  if (who !== 200) return answer({ ok: false }, who)
+  const a = await getDayAsk(sql, req.nextUrl.searchParams.get("id") ?? "")
+  if (!a) return answer({ ok: false, error: "no-ask" }, 404)
+  const { title, line, at, to, free } = a.data
+  return answer({ ok: true, ask: { id: a.id, kind: a.kind, state: a.state, title, line, at, to: to ?? null, free: (free ?? []).filter((t: number) => t * 1000 > Date.now()) } })
+}
+
+export async function POST(req: NextRequest) {
+  const who = await adminOfMiniApp(req)
+  if (who !== 200) return answer({ ok: false }, who)
+  if (!fromOwnPage(req)) return answer({ ok: false, error: "not-here" }, 403)
+  const b = (await req.json().catch(() => null)) as { id?: unknown; do?: unknown; to?: unknown } | null
+  const id = typeof b?.id === "string" ? b.id : ""
+  const how = { lang: langOf(req), person: personOf(req) }
+  try {
+    if (b?.do === "leave") return answer({ ok: true, ...(await leaveTime(sql, elementDirOf(), { id }, how)) })
+    if (b?.do === "take" && Number.isInteger(b.to)) return answer({ ok: true, ...(await takeTime(sql, elementDirOf(), { id, to: b.to as number }, how)) })
+    return answer({ ok: false, error: "bad-body" }, 400)
+  } catch (err) {
+    if (err instanceof NextRefused) return answer({ ok: false, error: err.code }, err.code === "no-ask" ? 404 : 409)
+    console.error("[tg] the day's question was not answered:", err)
+    return answer({ ok: false, error: "failed" }, 500)
+  }
+}

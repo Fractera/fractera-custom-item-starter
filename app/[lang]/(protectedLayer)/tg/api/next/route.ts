@@ -1,17 +1,20 @@
 // @api the next contact of a matter — the Mini App's «Другое время» moves its minute, «Не напоминать» makes the matter quiet
 import { NextRequest, NextResponse } from "next/server"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
+import { saidNow } from "@/lib/day/say.mjs"
 import { db } from "@/lib/db"
 import { closeFile, moveNext, NextRefused, quietFile } from "@/lib/projects/next.mjs"
 import { selfId, settleCore } from "@/lib/projects/ask.mjs"
 import { settleQuestion } from "@/lib/projects/review.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
+import { personOf } from "../../_libs/person"
 
 // THE NEXT CONTACT'S ONE DOOR (node step 917-8; the matter card Roma approved, Telegram 4004, its look asked again in 4056). The two
 // buttons of the card on top of a matter's timeline press here; the rule is the same as the agent's command (lib/projects/next.mjs):
-//   POST { file, do: "move", when, said }  → { ok, moved, at }   another minute (unix seconds, the person's choice in their own clock);
-//                                                                  `said` — the step the matter keeps of it, in the person's words
+//   POST { file, do: "move", when, said }  → { ok, moved, at, ask? }   another minute (unix seconds, the person's choice in their own clock);
+//                                                                  `said` — the step the matter keeps of it, in the person's words; `ask` (1009) — they
+//                                                                  do not make it at that minute: the window `tg/day/<ask>` has the hours that fit
 //   POST { file, do: "quiet", said }       → { ok, off }         «Не напоминать»: every entry of the matter off, it waits, quiet
 //   POST { file, do: "close", said }       → { ok, off }         990-2: «Закрыть» from the secretary's question — the matter done
 //   `review: "<notice id>"` with close or move (990-3): the press came from that question's matter — the core is asked to rewrite its card now;
@@ -57,7 +60,8 @@ export async function POST(req: NextRequest) {
       if (typeof b.when !== "number" || !Number.isFinite(b.when)) return answer({ ok: false, error: "bad-when" }, 400)
       const r = await moveNext(sql, elementDirOf(), file, Math.floor(b.when), said)
       await settle()
-      return answer({ ok: true, moved: r.moved, at: `${r.entry.start} ${r.entry.time}` })
+      const day = await saidNow([sql, elementDirOf(), r.entry.id, { lang: req.nextUrl.pathname.split("/")[1] ?? "en", person: personOf(req) }])
+      return answer({ ok: true, moved: r.moved, at: `${r.entry.start} ${r.entry.time}`, ...(day?.alarm ? { ask: day.ask } : {}) })
     }
     return answer({ ok: false, error: "bad-do" }, 400)
   } catch (err) {

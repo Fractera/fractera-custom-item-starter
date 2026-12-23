@@ -2,12 +2,13 @@
 import { NextRequest, NextResponse } from "next/server"
 import { ticketOfCookie, readTicket } from "@/lib/auth/telegram-ticket.mjs"
 import { elementDirOf, readSchedule, saveSchedule } from "@/lib/cron/pen.mjs"
+import { saidNow } from "@/lib/day/say.mjs"
 import { db } from "@/lib/db"
 import { checkPoint, NEAR_MESSAGE_MAX, nearMessage } from "@/lib/projects/near.mjs"
 import { addPoint, markEventPlace, placeMode, placesOfEvents, PLACE_MODES, pointOf, setSetting } from "@/lib/projects/places.mjs"
 import { askDoneText, declineAsk, getAsk, isAskId, savePlace, usePlace } from "@/lib/projects/my-places.mjs"
 import { joinPlace } from "@/lib/projects/where.mjs"
-import { closeAsk, sendPlace, sendWithButtons } from "@/lib/projects/telegram.mjs"
+import { closeAsk, keepReply, sendPlace, sendWithButtons } from "@/lib/projects/telegram.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
 import { personOf } from "../../_libs/person"
@@ -64,22 +65,36 @@ async function nearOf(req: NextRequest, point: { lat: number; lon: number; accur
   }
 }
 
-/** Core step 1006-1: the place is kept — the steps of that matter that named it and waited without a point take it, on their calendar entries. */
-function joinSteps(ask: { thread: string; kind: string; place: string | null; name: string | null }) {
-  if (!ask.place || !ask.name) return
+/** Core step 1006-1: the place is kept — the steps of that matter that named it and waited without a point take it, on their calendar entries. 1009:
+ *  now the node's map can say whether they make it. → the line about it for the question's outcome; what does not fit goes as a message of its own */
+async function joinSteps(req: NextRequest, ask: { thread: string; kind: string; place: string | null; name: string | null }): Promise<string | null> {
+  if (!ask.place || !ask.name) return null
   try {
     const dir = elementDirOf()
     const plan = readSchedule(dir)
-    if (joinPlace(plan, { thread: ask.thread, said: ask.kind, place: { id: ask.place, name: ask.name } })) saveSchedule(dir, plan)
-  } catch (err) { console.error("[tg] the steps that waited for the place did not take it:", err) }
+    const waited = plan.schedules.filter((s: Row) => s.thread === ask.thread && s.place && !s.place.id).map((s: Row) => s.id)
+    if (!joinPlace(plan, { thread: ask.thread, said: ask.kind, place: { id: ask.place, name: ask.name } })) return null
+    saveSchedule(dir, plan)
+    const lang = req.nextUrl.pathname.split("/")[1] || "en"
+    const chat = chatOf(req)
+    let line: string | null = null
+    for (const s of plan.schedules.filter((x: Row) => waited.includes(x.id) && x.place?.id === ask.place)) {
+      const said = await saidNow([sql, dir, s.id, { lang, person: personOf(req) }])
+      if (!said?.alarm) { line ??= said?.line ?? null; continue }
+      if (!chat || !said.line || !said.ask) continue
+      const m = await sendWithButtons(process.env, { chat, text: said.line, buttons: said.buttons.map((b) => ({ ...b, row: 1 })), max: 2 })
+      if (m.ok) await keepReply(sql, { files: [ask.thread], chat, messageId: m.messageId, text: said.line, rows: [said.buttons], ask: said.ask })
+    }
+    return line
+  } catch (err) { console.error("[tg] the steps that waited for the place did not take it:", err); return null }
 }
 
 /** 993-15: the question answered — its own messages turn into the outcome's words, without buttons; a failure here never loses what the
  *  person saved. → how many messages were closed, or null */
-async function closeQuestion(req: NextRequest, ask: { id: string; kind: string }, state: "saved" | "declined", name: string | null) {
+async function closeQuestion(req: NextRequest, ask: { id: string; kind: string }, state: "saved" | "declined", name: string | null, more: string | null = null) {
   const lang = req.nextUrl.pathname.split("/")[1] || "en"
   try {
-    return (await closeAsk(sql, process.env, { ask: ask.id, text: askDoneText({ lang, state, name, kind: ask.kind }) })).messages
+    return (await closeAsk(sql, process.env, { ask: ask.id, text: [askDoneText({ lang, state, name, kind: ask.kind }), more].filter(Boolean).join("\n") })).messages
   } catch (err) {
     console.error("[tg] the place question's message is not closed:", err)
     return null
@@ -123,8 +138,8 @@ export async function POST(req: NextRequest) {
       if (b.kind === "use-place") {
         if (typeof b.place !== "string" || !b.place) return answer({ ok: false, error: "no-place" }, 400)
         const u = await usePlace(sql, { ask: ask.id, place: b.place, person })
-        if (!u.already) joinSteps(u)
-        const closed = u.already ? 0 : await closeQuestion(req, u, "saved", u.name)
+        const day = u.already ? null : await joinSteps(req, u)
+        const closed = u.already ? 0 : await closeQuestion(req, u, "saved", u.name, day)
         return answer({ ok: true, ask: { id: u.id, kind: u.kind, title: u.title, state: u.state }, closed })
       }
       if (b.kind === "decline") {
@@ -138,8 +153,8 @@ export async function POST(req: NextRequest) {
       // the phone's own point is a point of the track too; a point of the map is never the person's whereabouts
       if (source === "here") await addPoint(sql, { lat: Number(b.lat), lon: Number(b.lon), accuracy: typeof b.accuracy === "number" ? b.accuracy : null, source: "my-place", who: person.who })
       const s = await savePlace(sql, { ask: ask.id, name: b.name, lat: Number(b.lat), lon: Number(b.lon), source, person, address: typeof b.address === "string" ? b.address : null })
-      if (!s.already) joinSteps(s)
-      const closed = s.already ? 0 : await closeQuestion(req, s, "saved", s.name)
+      const day = s.already ? null : await joinSteps(req, s)
+      const closed = s.already ? 0 : await closeQuestion(req, s, "saved", s.name, day)
       return answer({ ok: true, ask: { id: s.id, kind: s.kind, title: s.title, state: s.state }, closed })
     }
     if (b.kind === "send") {

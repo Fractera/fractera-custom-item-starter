@@ -4,6 +4,7 @@
 // напоминать» makes the matter quiet. Both press the door `tg/api/next`, whose rule is the agent's command's (lib/projects/next.mjs);
 // the press stays in the matter as its decided step. Bound to this widget: `useNextContact` gives the tool its buttons and the window.
 
+import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useState } from "react"
 import type { TimelineNextAction } from "@/_tools/thread-timeline/client/timeline-next"
 import { AppDialog } from "@/components/dialog/app-dialog.client"
@@ -36,10 +37,10 @@ const pad = (n: number) => String(n).padStart(2, "0")
 const fieldValue = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 const wordsOf = (d: Date, lang: string) => new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d)
 
-async function pressNext(lang: string, body: object): Promise<{ ok?: boolean; error?: string }> {
+async function pressNext(lang: string, body: object): Promise<{ ok?: boolean; error?: string; ask?: string }> {
   try {
     const r = await fetch(`/${lang}/tg/api/next`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
-    return (await r.json()) as { ok?: boolean; error?: string }
+    return (await r.json()) as { ok?: boolean; error?: string; ask?: string }
   } catch {
     return { ok: false, error: "failed" }
   }
@@ -101,6 +102,7 @@ export function useNextContact({ file, lang, ui, dialogUi, onDone }: { file: str
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState<"move" | "quiet" | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
 
   const quiet = useCallback(async () => {
     if (!file) return
@@ -118,8 +120,13 @@ export function useNextContact({ file, lang, ui, dialogUi, onDone }: { file: str
     setError(null)
     const r = await pressNext(lang, { file, do: "move", when: Math.floor(to.getTime() / 1000), said: ui.moved.replace("{when}", wordsOf(to, lang)) })
     setBusy(null)
-    if (r.ok) { setOpen(false); onDone() } else setError(r.error === "past" ? ui.past : ui.failed)
-  }, [file, lang, ui, onDone])
+    if (r.ok) {
+      setOpen(false)
+      onDone()
+      // core step 1009: they do not make it at that minute — the hours that fit open at once, and lead back here
+      if (r.ask) router.push(`/${lang}/tg/day/${r.ask}?in=app`)
+    } else setError(r.error === "past" ? ui.past : ui.failed)
+  }, [file, lang, ui, onDone, router])
 
   const actions: TimelineNextAction[] = [
     { id: "other", label: ui.other, onPress: () => { setError(null); setOpen(true) }, busy: busy !== null },
