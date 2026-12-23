@@ -13,6 +13,7 @@ export type MapsUi = {
   mine: string; dated: string; add: string; foot: string; mapOf: string
   failedRow: string; goneRow: string; again: string; drop: string; dropNote: string; stopNote: string
   silent: string; noEngine: string; refused: string
+  about: string; places: string; home: string; work: string; more: string; placesCount: Plural; placesNone: string; road: string
 }
 
 const en: MapsUi = {
@@ -39,6 +40,7 @@ const en: MapsUi = {
   silent: "Geochron does not answer now, try in a minute. Your maps are in their place.",
   noEngine: "This computer has no Geochron yet, and it keeps the maps. Tell me «I need maps» in the chat, and I will order it.",
   refused: "Not loaded: {why}.",
+  about: "What the maps know of you", places: "My places", home: "home", work: "work", more: "{n} more", placesCount: { one: "{n} place", other: "{n} places" }, placesNone: "Home, work and where you go", road: "The road",
 }
 
 const ru: MapsUi = {
@@ -66,6 +68,7 @@ const ru: MapsUi = {
   silent: "Геохрон сейчас не отвечает, попробуй через минуту. Твои карты на месте.",
   noEngine: "На этом компьютере ещё нет Геохрона, а карты хранит он. Скажи мне в чате «нужны карты», и я его закажу.",
   refused: "Не загрузил: {why}.",
+  about: "Что карты знают о тебе", places: "Мои места", home: "дом", work: "работа", more: "ещё {n}", placesCount: { one: "{n} место", few: "{n} места", many: "{n} мест", other: "{n} места" }, placesNone: "Дом, работа и куда ты ездишь", road: "Дорога",
 }
 
 const ALL: Record<string, MapsUi> = { en, ru }

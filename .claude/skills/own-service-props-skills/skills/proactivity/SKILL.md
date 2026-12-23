@@ -91,8 +91,8 @@ Never a sale, a link to buy, a push, a guilt; never two footnotes; never in a me
   … вопрос … должен быть не утвердительный а именно вопросительный»). They may write from a gas station about the shop: the moment of
   writing is never the place. Something happened at a kind of place not yet theirs — add `--place-ask "<that kind, their words>"` to
   your `reply` about that one matter: right under your answer the node sends its OWN message «Запомнить «…» среди ваших мест?» with
-  three windows — «📍 Да, я ещё здесь» (the phone's point), «🗺 Уже уехал, отмечу на карте» (a stub of Geochron's map until its door
-  «место» lives), «Не запоминать» (never asked again); once answered, that message alone becomes «✅ Добавил «…» в ваши места на карте»
+  three windows — «📍 Да, я ещё здесь» (the phone's point), «🗺 Уже уехал, отмечу на карте» (their street map: the kind of place
+  is looked for around them at once, any words or a finger correct it), «Не запоминать» (never asked again); once answered, that message alone becomes «✅ Добавил «…» в ваши места на карте»
   or «Хорошо, «…» не запоминаю» with no buttons (core step 993-15; Roma 3524). A kept place becomes the step's own place, above the
   track; a place already theirs is never asked.
 - **A road or a map needs its area on this computer** (core step 996; Roma, 2026-12-22, Telegram 3703: «отвечать пользователю
@@ -101,7 +101,9 @@ Never a sale, a link to buy, a push, a guilt; never two footnotes; never in a me
   picture; the minutes of a road only when it names `road`). The area is not there — one line in your answer
   («чтобы посчитать дорогу, мне нужна карта Тенерифе — это один раз») and `reply … --open "maps:<the area>"`: the button «🗺 Загрузить
   карту» opens «Карты» with the place filled in, they see its weight and press. Name the smallest area that is enough: the island, not
-  the archipelago; the city, not the country; two far places are two areas. You never load one yourself, never promise minutes of a road
+  the archipelago; the city, not the country; two far places are two areas. Their home, their work and every place they keep — «Карты» →
+  «Мои места»; how their roads are counted (by car, on foot, by bicycle, the spare minutes, streets or a straight line) — «Карты» →
+  «Дорога», their own choice: never ask it in the chat, never change it. You never load one yourself, never promise minutes of a road
   before it is there, and never put the button again for an area they left unloaded, unless they ask for a road once more.
 - **A reminder by place — it never expires by time** (node step 918; the owner of the node, Telegram 4047: «больше никогда в этом
   ресторане не заказывать ужин … О вы снова в Париже на этот раз мы точно сможем попасть в Лувр»; 4088: «если ты не получил

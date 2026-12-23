@@ -716,12 +716,14 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-soon.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/area-window.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/place-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-stands.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-road/spare-window.client.tsx",
         "components/agent-kit/client/claude-subscription.client.tsx",
         "components/agent-kit/client/telegram-remove.client.tsx",
         "components/auth/access-gate.client.tsx",
@@ -1127,8 +1129,8 @@
       "path": "components/maps/street-map.client.tsx",
       "export": "StreetMap",
       "what": {
-        "en": "A street map of a loaded area drawn on the phone by MapLibre from this element's own door, never a byte from outside: the whole area, or a point close enough to read the streets, with a mark; still or moved by fingers. No WebGL — nothing is drawn and onFail says so.",
-        "ru": "Карта улиц загруженного района: рисует телефон через MapLibre из двери самого элемента, ни байта снаружи. Весь район или точка так близко, что читаются улицы, с меткой; неподвижная или под пальцами. Нет WebGL — ничего не рисуется, об этом говорит onFail."
+        "en": "A street map of a loaded area drawn on the phone by MapLibre from this element's own door, never a byte from outside: the whole area, a point close enough to read the streets, or all its pins in view (home, work, a place, the person); a road's line; still, or moved by fingers with a tap that gives its point. Nothing drawn — onFail says whose fault it is: the phone (no WebGL) or the door.",
+        "ru": "Карта улиц загруженного района: рисует телефон через MapLibre из двери самого элемента, ни байта снаружи. Весь район, точка так близко, что читаются улицы, или все метки разом (дом, работа, место, сам человек); линия дороги; неподвижная или под пальцами, и тогда касание даёт точку. Не нарисовалась — onFail говорит, кто виноват: телефон (нет WebGL) или дверь."
       },
       "how": "<StreetMap base={`/${lang}/tg/api/maps/picture`} box={area.box} className=\"aspect-[16/10] w-full\" label={…} lang={lang} />",
       "words": {
@@ -1149,8 +1151,13 @@
       },
       "replaces": [],
       "usedBy": [
+        "app/[lang]/(protectedLayer)/tg/_components/tg-place-finder.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/area-window.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/views.client.tsx"
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/views.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/pick.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/place-window.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/places.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-road/road.client.tsx"
       ]
     },
     {
@@ -1196,7 +1203,8 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/place.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-stands.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/review.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/layout.tsx"
+        "app/[lang]/(protectedLayer)/tg/layout.tsx",
+        "components/maps/street-map.client.tsx"
       ]
     },
     {
@@ -1230,7 +1238,8 @@
       "replaces": [],
       "usedBy": [
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/maps.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/place.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/shared.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/places.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-chat.client.tsx"
       ]
     },
@@ -1269,6 +1278,7 @@
         "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-hub/hub.client.tsx",
         "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-projects/projects.client.tsx",
         "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-skills/skills.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-place-finder.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/growth.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/own-screens.tsx",
@@ -1280,13 +1290,20 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-geo/geo.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-github/github.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-keys/keys.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/about.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/maps.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/views.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/new.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/pick.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/place.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/place-window.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/places.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/rows.ts",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/screens.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-road/road.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-road/spare-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-apps/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-bots/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-cron/index.tsx",
@@ -1325,16 +1342,22 @@
       "usedBy": [
         "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-skills/skills.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-agent.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-place-finder.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/deploy-row.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/design-row.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/domain-row.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/repo-row.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-geo/geo.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/about.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/views.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/place-window.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/places.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/waiting.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-road/road.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-road/spare-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-settings/maps-row.client.tsx"
       ]
@@ -1635,7 +1658,11 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-github/github.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/area-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/maps.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/new.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/pick.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/place.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/place-window.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/places.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
@@ -2032,6 +2059,7 @@
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-add-item.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/place-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx",
         "components/agent-kit/client/claude-subscription.client.tsx",
@@ -2067,10 +2095,13 @@
         ]
       },
       "usedBy": [
+        "app/[lang]/(protectedLayer)/tg/_components/tg-place-finder.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-search.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-domain/domain.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/views.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/new.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/place.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/places.client.tsx",
         "components/ai-elements/prompt-input.tsx"
       ]
     },
@@ -2492,9 +2523,11 @@
         "_tools/chat/client/chat-composer.client.tsx",
         "app/[lang]/(architectLayer)/_components/live-log.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-numbers.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-place-finder.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/views.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/level.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-road/road.client.tsx",
         "components/agent-kit/client/claude-subscription.client.tsx",
         "components/agent-kit/client/telegram-channel.client.tsx",
         "components/ai-elements/prompt-input.tsx"
@@ -2527,6 +2560,7 @@
         "app/[lang]/(protectedLayer)/admin/_components/site-settings-editors/features-editor.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-site-settings/field-row.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/place-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx"
       ]
     },
@@ -2709,7 +2743,11 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-domain/domain.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/area-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/views.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/new.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/pick.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/place.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/shared.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/place-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/screens.tsx",

@@ -395,6 +395,32 @@
                 "base": "the core (GET /api/node/pair-key?provides=areas)",
                 "key": "X-Node-Key (the pair key of that neighbour)"
               }
+            },
+            {
+              "skill": "place",
+              "from": "provides:areas",
+              "why": "a place by words, by a map link or by a tap — up to five points with their addresses, around the person; whose place it is never leaves this element (the screens «Новое место», «Мои места»)",
+              "protocol": "i2i",
+              "via": {
+                "kind": "http",
+                "method": "POST",
+                "path": "/api/place",
+                "base": "the core (GET /api/node/pair-key?provides=areas)",
+                "key": "X-Node-Key (the pair key of that neighbour)"
+              }
+            },
+            {
+              "skill": "road",
+              "from": "provides:areas",
+              "why": "the way between two points along the streets of a loaded area — metres, minutes and its line, by car, on foot or by bicycle; the points go bare (the screen «Дорога»)",
+              "protocol": "i2i",
+              "via": {
+                "kind": "http",
+                "method": "POST",
+                "path": "/api/road",
+                "base": "the core (GET /api/node/pair-key?provides=areas)",
+                "key": "X-Node-Key (the pair key of that neighbour)"
+              }
             }
           ],
           "process": [
@@ -450,6 +476,8 @@
             "/[lang]/tg/api/build",
             "/[lang]/tg/api/domain",
             "/[lang]/tg/api/place",
+            "/[lang]/tg/api/places",
+            "/[lang]/tg/api/road",
             "/[lang]/tg/api/quiz",
             "/[lang]/tg/api/search",
             "/[lang]/tg/api/transcribe",

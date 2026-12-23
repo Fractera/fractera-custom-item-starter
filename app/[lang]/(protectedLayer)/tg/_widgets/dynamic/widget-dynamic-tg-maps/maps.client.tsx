@@ -14,6 +14,7 @@ import { TgHead } from "../../../_components/tg-head.client"
 import { currentPoint } from "../../../_components/tg-location.client"
 import { TgLocationSettings } from "../../../_components/tg-location-settings.client"
 import { fill, plural } from "../../../_libs/words"
+import { AboutYou } from "./about.client"
 import { AreaWindow } from "./area-window.client"
 import { type Area, press, useMine, useSearch } from "./door.client"
 import type { MapsUi } from "./ui.i18n"
@@ -117,6 +118,7 @@ export function TgMaps({ lang, ui, dialogUi }: { lang: string; ui: MapsUi; dialo
               <>
                 {field(ui.add)}
                 {trouble}
+                <AboutYou always lang={lang} ui={ui} />
                 {kept.length ? <TgNote>{ui.foot}</TgNote> : null}
               </>
             ) : (
@@ -128,6 +130,7 @@ export function TgMaps({ lang, ui, dialogUi }: { lang: string; ui: MapsUi; dialo
                   {trouble}
                 </div>
                 <Exact ui={ui} />
+                <AboutYou always={false} lang={lang} ui={ui} />
               </>
             )}
             <div className="pb-10" data-block="tg-maps-end" />

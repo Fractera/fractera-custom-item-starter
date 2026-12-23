@@ -4,10 +4,11 @@ import { ticketOfCookie, readTicket } from "@/lib/auth/telegram-ticket.mjs"
 import { db } from "@/lib/db"
 import { checkPoint, NEAR_MESSAGE_MAX, nearMessage } from "@/lib/projects/near.mjs"
 import { addPoint, markEventPlace, placeMode, placesOfEvents, PLACE_MODES, pointOf, setSetting } from "@/lib/projects/places.mjs"
-import { askDoneText, declineAsk, getAsk, isAskId, listMyPlaces, savePlace, stubPoint, usePlace } from "@/lib/projects/my-places.mjs"
+import { askDoneText, declineAsk, getAsk, isAskId, savePlace, usePlace } from "@/lib/projects/my-places.mjs"
 import { closeAsk, sendPlace, sendWithButtons } from "@/lib/projects/telegram.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
+import { personOf } from "../../_libs/person"
 
 // THE PLACES' ONE DOOR (node step 917; Roma, Telegram 4026, 4030, 4034). The Mini App is the only source of a point: Telegram's
 // LocationManager answers it, and the agent's Telegram plugin drops location messages (measured 2026-12-06).
@@ -24,11 +25,10 @@ import { adminOfMiniApp } from "../../_libs/admin-only"
 //   circles it is inside and visits anew fire as ONE message through this element's own bot, a button per matter, to the Telegram id of
 //   the ticket; the matter's reminder step is written only when it reached them. `near` — { due, sent }; no model, nothing resident.
 //   POST { kind: "mode", mode }                → { ok, mode }
-//   993-9 (Roma 3426, 3440) — the place question's window «Новое место»:
-//   POST { kind: "ask", ask }                  → { ok, ask, stub, places } the question, the map's STUB point (Geochron's door to come) and
-//                                                the person's saved places — the window shows those near the point (Roma 3452: no duplicates)
+//   993-9 (Roma 3426, 3440) — the place question's window «Новое место» (the person's places and the map's search — `tg/api/places`):
+//   POST { kind: "ask", ask }                  → { ok, ask }             the question
 //   POST { kind: "use-place", ask, place }     → { ok, ask }             a place already kept: the event takes it, nothing new is written
-//   POST { kind: "save-place", ask, name, lat, lon, source: here|map } → { ok, ask }   one of the person's places, and the event's own place
+//   POST { kind: "save-place", ask, name, lat, lon, address, source: here|map } → { ok, ask }   a place of whoever pressed, and the event's own
 //   POST { kind: "decline", ask }              → { ok, ask }             «Не запоминать» — never asked again
 //   993-15 (Roma 3524): an answer that changed the question — its own message (Telegram and the chat store) becomes the outcome's words
 //                                                with no buttons; a second press of a closed question changes nothing
@@ -94,7 +94,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const who = await adminOfMiniApp(req)
   if (who !== 200) return answer({ ok: false }, who)
-  let b: { kind?: unknown; lat?: unknown; lon?: unknown; accuracy?: unknown; event?: unknown; mode?: unknown; ask?: unknown; name?: unknown; source?: unknown; place?: unknown }
+  let b: { kind?: unknown; lat?: unknown; lon?: unknown; accuracy?: unknown; event?: unknown; mode?: unknown; ask?: unknown; name?: unknown; source?: unknown; place?: unknown; address?: unknown }
   try { b = await req.json() } catch { return answer({ ok: false, error: "bad-body" }, 400) }
   try {
     if (b.kind === "mode") {
@@ -106,13 +106,11 @@ export async function POST(req: NextRequest) {
       if (!isAskId(b.ask)) return answer({ ok: false, error: "no-ask" }, 404)
       const ask = await getAsk(sql, b.ask as string)
       if (!ask) return answer({ ok: false, error: "no-ask" }, 404)
-      if (b.kind === "ask") {
-        const places = (await listMyPlaces(sql)).map((p: Row) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, at: p.at }))
-        return answer({ ok: true, ask: { id: ask.id, kind: ask.kind, title: ask.title, state: ask.state }, stub: stubPoint(), places })
-      }
+      const person = personOf(req)
+      if (b.kind === "ask") return answer({ ok: true, ask: { id: ask.id, kind: ask.kind, title: ask.title, state: ask.state } })
       if (b.kind === "use-place") {
         if (typeof b.place !== "string" || !b.place) return answer({ ok: false, error: "no-place" }, 400)
-        const u = await usePlace(sql, { ask: ask.id, place: b.place })
+        const u = await usePlace(sql, { ask: ask.id, place: b.place, person })
         const closed = u.already ? 0 : await closeQuestion(req, u, "saved", u.name)
         return answer({ ok: true, ask: { id: u.id, kind: u.kind, title: u.title, state: u.state }, closed })
       }
@@ -124,9 +122,9 @@ export async function POST(req: NextRequest) {
       if (!pointOf(b.lat, b.lon)) return answer({ ok: false, error: "bad-point" }, 400)
       if (typeof b.name !== "string" || !b.name.trim()) return answer({ ok: false, error: "no-name" }, 400)
       const source = b.source === "map" ? "map" : "here"
-      // the phone's own point is a point of the track too; a stub of the map is never the person's whereabouts
-      if (source === "here") await addPoint(sql, { lat: Number(b.lat), lon: Number(b.lon), accuracy: typeof b.accuracy === "number" ? b.accuracy : null, source: "my-place" })
-      const s = await savePlace(sql, { ask: ask.id, name: b.name, lat: Number(b.lat), lon: Number(b.lon), source })
+      // the phone's own point is a point of the track too; a point of the map is never the person's whereabouts
+      if (source === "here") await addPoint(sql, { lat: Number(b.lat), lon: Number(b.lon), accuracy: typeof b.accuracy === "number" ? b.accuracy : null, source: "my-place", who: person.who })
+      const s = await savePlace(sql, { ask: ask.id, name: b.name, lat: Number(b.lat), lon: Number(b.lon), source, person, address: typeof b.address === "string" ? b.address : null })
       const closed = s.already ? 0 : await closeQuestion(req, s, "saved", s.name)
       return answer({ ok: true, ask: { id: s.id, kind: s.kind, title: s.title, state: s.state }, closed })
     }
@@ -146,7 +144,7 @@ export async function POST(req: NextRequest) {
     const point = { lat: Number(b.lat), lon: Number(b.lon), accuracy }
     if (b.kind === "mark" && !isId(b.event)) return answer({ ok: false, error: "bad-event" }, 400)
     // a `check` point is for the circles only: the person's track keeps what they pressed for, or every opening in `open` mode
-    if (b.kind !== "check") await addPoint(sql, { ...point, source: b.kind === "mark" ? "mark" : "mini-app" })
+    if (b.kind !== "check") await addPoint(sql, { ...point, source: b.kind === "mark" ? "mark" : "mini-app", who: personOf(req).who })
     if (b.kind === "mark") await markEventPlace(sql, { event: b.event as string, lat: point.lat, lon: point.lon, source: "mark" })
     return answer({ ok: true, near: await nearOf(req, point) })
   } catch (err) {

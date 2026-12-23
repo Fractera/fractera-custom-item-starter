@@ -682,6 +682,8 @@ const LATE_COLUMNS = [
   `ALTER TABLE fact_registry ADD COLUMN lifecycle    TEXT`,
   `ALTER TABLE fact_registry ADD COLUMN schedules    TEXT NOT NULL DEFAULT 'none'`,
   `ALTER TABLE fact_registry ADD COLUMN model        TEXT NOT NULL DEFAULT 'cheap'`,
+  // core step 996-2: whose phone gave a point of the track — two people of one «Личный Штаб» never see each other's
+  `ALTER TABLE tg_places ADD COLUMN who TEXT`,
 ]
 
 async function initRemoteSchema() {

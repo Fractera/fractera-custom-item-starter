@@ -1,32 +1,31 @@
 "use client"
 // @local — «Новое место», the window of the place question (core step 993-9; Roma, Telegram 3426: «Открывается мини приложение где
-// пользователь может отредактировать надписи … я хочу добавить но уже уехал … Или нет не надо это запоминать»; 3440: «вместо карты
-// показываем картинку заглушку и любой клик на эту карту возвращает одно и ту же координату»). Opened by one of the three buttons under the
-// answer: `via=here` — the phone's point (Telegram's LocationManager); `via=map` — a point from the map, today a STUB of Geochron's door
-// «место»; `via=no` — declined at once. The name is editable; a save or a decline says what happened and closes the window by itself.
-// Bound to this screen only: its door is `tg/api/place` (kinds `ask`, `save-place`, `decline`). Drawn in the Mini App's own set (Roma 3447:
-// «ты не использовал тот самый набор дизайна»): grouped cards (TgGroup), rows with a tile (TgRow), the field as on «Домен», one blue button.
+// пользователь может отредактировать надписи … я хочу добавить но уже уехал … Или нет не надо это запоминать»). Opened by one of the three
+// buttons under the answer: `via=here` — the phone's point (Telegram's LocationManager); `via=map` — the map: the kind of place is looked for
+// at once around the person (996-2); `via=no` — declined at once. The name is editable; a save or a decline says what happened and closes the
+// window by itself. Its doors — `tg/api/place` (`ask`, `save-place`, `use-place`, `decline`) and `tg/api/places` (the places, the search).
 
-import { MapPin, Search } from "lucide-react"
 import { useSearchParams } from "next/navigation"
-import { type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
-import { H2, Small } from "@/components/ui/typography"
-import { TgGroup, TgNote, TgRow } from "@/components/tg/tg-list"
-import { TgDock } from "@/components/tg/tg-dock"
+import { Suspense, useCallback, useEffect, useRef, useState } from "react"
+import { TgGroup } from "@/components/tg/tg-list"
+import { TgRow } from "@/components/tg/tg-list"
 import { tgPost } from "@/components/tg/tg-bridge.client"
-import { FAR_SAVED_M, far, findSaved, NEAR_SAVED_M, nearSaved } from "@/lib/projects/geo.mjs"
+import { Button } from "@/components/ui/button"
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group"
+import { Small } from "@/components/ui/typography"
+import { FAR_SAVED_M, far, NEAR_SAVED_M, nearSaved } from "@/lib/projects/geo.mjs"
+import { addressOf, type Spot, TgPlaceFinder } from "../../../_components/tg-place-finder.client"
+import type { PlaceFinderUi } from "../../../_components/tg-place-finder.i18n"
+import { type MapArea, type MyPlace, placesDoor } from "../../../_components/tg-places-door.client"
 import { fill } from "../../../_libs/words"
-import { currentPoint, openLocationSettings, type Point } from "../../../_components/tg-location.client"
-import { TgHead } from "../../../_components/tg-head.client"
+import { PickedPlace } from "./pick.client"
+import { BIG, type Done, Outcome, PlaceScreen, useNear } from "./shared.client"
 import type { PlaceNewUi } from "./ui.i18n"
 
 type Via = "here" | "map" | "no"
 type Ask = { id: string; kind: string; title: string | null; state: string }
-type Done = { title: string; line: string; mark: string }
-type Saved = { id: string; name: string; lat: number; lon: number; at?: number }
-type Answer = { ok?: boolean; error?: string; ask?: Ask; stub?: { lat: number; lon: number }; places?: Saved[] }
+type Answer = { ok?: boolean; error?: string; ask?: Ask }
+type Props = { id: string; lang: string; ui: PlaceNewUi; finderUi: PlaceFinderUi }
 
 async function door(lang: string, body: object): Promise<Answer> {
   try {
@@ -36,87 +35,55 @@ async function door(lang: string, body: object): Promise<Answer> {
     return { ok: false, error: "offline" }
   }
 }
-
-/** The map stub drawn as streets — the «Где» picture and the confirm screen's picture (one literal). */
-const STREETS = "bg-[var(--tg-card)] bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] bg-[size:32px_32px]"
-const dayOf = (unix: number | undefined, lang: string) => (unix ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric" }).format(new Date(unix * 1000)) : "—")
-
 const viaOf = (): Via => { const v = new URLSearchParams(window.location.search).get("via"); return v === "map" || v === "no" ? v : "here" }
 
 /** `useSearchParams` needs its Suspense boundary: without it the server bails out of the whole page — 500 on «Рома 2», v0.3.317
  *  (the same boundary as `tg-soon.client.tsx`). The fallback is the window's own loading line. */
-export function TgPlaceNew(props: { id: string; lang: string; ui: PlaceNewUi }) {
-  return (
-    <Suspense fallback={<div className="px-4 pt-6" data-block="tg-place-new-boot"><Small data-block="pn12sm">{props.ui.loading}</Small></div>}>
-      <PlaceWindow {...props} />
-    </Suspense>
-  )
+export function TgPlaceNew(props: Props) {
+  return <Suspense fallback={<div className="px-4 pt-6" data-block="tg-place-new-boot"><Small data-block="pn12sm">{props.ui.loading}</Small></div>}><PlaceWindow {...props} /></Suspense>
 }
 
-function PlaceWindow({ id, lang, ui }: { id: string; lang: string; ui: PlaceNewUi }) {
+function PlaceWindow({ id, lang, ui, finderUi }: Props) {
   const [via, setVia] = useState<Via | null>(null)
   const [ask, setAsk] = useState<Ask | null>(null)
-  const [stub, setStub] = useState<{ lat: number; lon: number } | null>(null)
-  const [places, setPlaces] = useState<Saved[]>([])
+  const [places, setPlaces] = useState<MyPlace[]>([])
+  const [areas, setAreas] = useState<MapArea[]>([])
   // Roma 3458: 2 km first; scrolled to the end of the list — up to 10 km, no further; beyond it — the search over their own places
   const [reach, setReach] = useState(NEAR_SAVED_M)
-  const [query, setQuery] = useState("")
   // Roma 3461: a place of the list opens its confirm screen (`&pick=<place id>`): the map with it, what it is, one button
   const pick = useSearchParams().get("pick")
   const end = useRef<HTMLDivElement | null>(null)
   const [missing, setMissing] = useState(false)
-  const [name, setName] = useState("")
-  const [point, setPoint] = useState<Point | null>(null)
-  const [where, setWhere] = useState<"wait" | "denied" | "unavailable" | null>(null)
+  const [typed, setTyped] = useState<string | null>(null)
+  const [spot, setSpot] = useState<Spot | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<Done | null>(null)
-
-  const takePoint = useCallback(async () => {
-    setWhere("wait")
-    const p = await currentPoint()
-    if (typeof p === "string") { setWhere(p === "denied" ? "denied" : "unavailable"); return }
-    setPoint(p)
-    setWhere(null)
-  }, [])
+  const near = useNear(places)
 
   const load = useCallback(async () => {
     setError(null)
     const v = viaOf()
-    setVia(v)
-    const r = await door(lang, { kind: "ask", ask: id })
+    const [r, mine] = await Promise.all([door(lang, { kind: "ask", ask: id }), v === "no" ? null : placesDoor(lang)])
     if (!r.ok || !r.ask) { if (r.error === "no-ask") setMissing(true); else setError(fill(ui.failed, { reason: r.error ?? "?" })); return }
+    setPlaces(mine?.places ?? [])
+    setAreas(mine?.areas ?? [])
     setAsk(r.ask)
-    setStub(r.stub ?? null)
-    setPlaces(r.places ?? [])
-    setName(r.ask.kind.charAt(0).toUpperCase() + r.ask.kind.slice(1))
-    if (r.ask.state !== "asked") return
-    if (v === "no") {
-      const d = await door(lang, { kind: "decline", ask: id })
-      if (d.ok) setDone({ title: ui.noTitle, line: ui.noLine, mark: "👌" })
-      else setError(fill(ui.failed, { reason: d.error ?? "?" }))
-    } else if (v === "here") void takePoint()
-  }, [id, lang, takePoint, ui])
+    setVia(v)
+    if (r.ask.state !== "asked" || v !== "no") return
+    const d = await door(lang, { kind: "decline", ask: id })
+    if (d.ok) setDone({ title: ui.noTitle, line: ui.noLine, mark: "👌" })
+    else setError(fill(ui.failed, { reason: d.error ?? "?" }))
+  }, [id, lang, ui])
   useEffect(() => { void load() }, [load])
   useEffect(() => { if (!done) return; const t = setTimeout(() => tgPost("web_app_close"), 1800); return () => clearTimeout(t) }, [done])
 
-  const save = async () => {
-    if (!point || !name.trim()) return
+  const act = async (body: object, said: Done) => {
     setBusy(true)
     setError(null)
-    const r = await door(lang, { kind: "save-place", ask: id, name: name.trim(), lat: point.lat, lon: point.lon, accuracy: point.accuracy, source: via === "map" ? "map" : "here" })
+    const r = await door(lang, { ask: id, ...body })
     setBusy(false)
-    if (r.ok) setDone({ title: fill(ui.savedTitle, { name: name.trim() }), line: ui.savedLine, mark: "📍" })
-    else setError(fill(ui.failed, { reason: r.error ?? "?" }))
-  }
-
-  // Roma 3452: a place kept before, near the point, is offered first — one tap, and nothing new is written
-  const use = async (p: Saved) => {
-    setBusy(true)
-    setError(null)
-    const r = await door(lang, { kind: "use-place", ask: id, place: p.id })
-    setBusy(false)
-    if (r.ok) setDone({ title: fill(ui.usedTitle, { name: p.name }), line: ui.usedLine, mark: "📍" })
+    if (r.ok) setDone(said)
     else setError(fill(ui.failed, { reason: r.error ?? "?" }))
   }
 
@@ -129,114 +96,57 @@ function PlaceWindow({ id, lang, ui }: { id: string; lang: string; ui: PlaceNewU
     return () => seen.disconnect()
   })
 
-  const big = "h-12 w-full rounded-xl text-[length:var(--fs-body)]"
-  // Roma 3456: two containers — what was saved before scrolls above, the field of their own words is pinned at the bottom (TgDock);
-  // the column is at least the phone's height, so a short screen keeps the dock at the bottom too
-  const screen = (children: ReactNode, dock?: ReactNode) => (
-    <div className="flex min-h-dvh flex-col gap-5" data-block="tg-place-new" data-app-column="">
-      <TgHead line={ask?.title ?? undefined} title={ui.title} />
-      <div className="flex flex-1 flex-col gap-6 px-3" data-block="tg-place-new-body">
-        {children}
-        {dock ? <TgDock name="tg-place-new">{dock}</TgDock> : <div className="pb-10" data-block="tg-place-new-end" />}
-      </div>
-    </div>
-  )
-  const outcome = (o: Done) => screen(
-    <div className="flex flex-col items-center gap-2 px-4 py-10 text-center" data-block="tg-place-new-done" data-tg-place-done="">
-      <span aria-hidden className="text-5xl leading-none">{o.mark}</span>
-      <H2 data-block="pn2h2" variant="ui" className="text-balance">{o.title}</H2>
-      <Small data-block="pn2sm" className="text-pretty">{o.line}</Small>
-    </div>,
-  )
-
-  if (done) return outcome(done)
-  if (missing) return outcome({ title: ui.none, line: ui.noneLine, mark: "🤷" })
+  const matter = ask?.title ?? undefined
+  if (done) return <PlaceScreen line={matter} title={ui.title}><Outcome {...done} /></PlaceScreen>
+  if (missing) return <PlaceScreen title={ui.title}><Outcome line={ui.noneLine} mark="🤷" title={ui.none} /></PlaceScreen>
   if (!ask || via === null) {
-    return screen(
-      <div className="flex flex-col gap-3" data-block="tg-place-new-wait">
-        <Small data-block="pn3sm">{error ?? ui.loading}</Small>
-        {error ? <Button onClick={() => { void load() }} type="button" variant="secondary">{ui.again}</Button> : null}
-      </div>,
+    return (
+      <PlaceScreen title={ui.title}>
+        <div className="flex flex-col gap-3" data-block="tg-place-new-wait">
+          <Small data-block="pn3sm">{error ?? ui.loading}</Small>
+          {error ? <Button onClick={() => { void load() }} type="button" variant="secondary">{ui.again}</Button> : null}
+        </div>
+      </PlaceScreen>
     )
   }
-  if (ask.state !== "asked") return outcome({ title: ui.doneTitle, line: ui.doneLine, mark: "✅" })
-  if (via === "no") return outcome({ title: ui.noTitle, line: error ?? ui.loading, mark: "👌" })
+  if (ask.state !== "asked") return <PlaceScreen line={matter} title={ui.title}><Outcome line={ui.doneLine} mark="✅" title={ui.doneTitle} /></PlaceScreen>
+  if (via === "no") return <PlaceScreen line={matter} title={ui.title}><Outcome line={error ?? ui.loading} mark="👌" title={ui.noTitle} /></PlaceScreen>
 
-  const here = via === "here"
-  // Roma 3456: «предыдущих мест может быть много» — every saved place within the circle (at most 20), the list scrolls above the dock
-  const searching = query.trim().length > 0
-  const near = searching ? findSaved(places, query, point).slice(0, 20) : nearSaved(places, point, reach, 20)
-  const pointHint = point ? fill(ui.accuracy, { m: Math.round(point.accuracy ?? 0) }) : where === "wait" ? ui.hereWait : where === "denied" ? ui.denied : where === "unavailable" ? ui.unavailable : ui.hereLine
+  const from = spot ?? near
   const chosen = pick ? places.find((p) => p.id === pick) ?? null : null
   if (chosen) {
-    const m = point ? far(nearSaved([chosen], point, Number.MAX_SAFE_INTEGER, 1)[0]?.m ?? 0, lang) : null
-    return (
-      <div className="flex min-h-dvh flex-col gap-5" data-block="tg-place-pick" data-app-column="">
-        <TgHead back={{ href: `/${lang}/tg/place/${id}?via=${via}`, label: ui.title }} line={m ? fill(here ? ui.pickFromYou : ui.pickFromMap, { m }) : null} title={chosen.name} />
-        <div className="flex flex-1 flex-col gap-6 px-3" data-block="tg-place-pick-body">
-          <div aria-hidden className={`flex h-56 items-center justify-center rounded-xl ${STREETS}`} data-block="tg-place-pick-map"><MapPin className="size-9 text-primary" /></div>
-          <TgGroup title={ui.pickPlace}>
-            {m ? <TgRow aside={m} title={ui.pickDistance} /> : null}
-            <TgRow aside={dayOf(chosen.at, lang)} divided={Boolean(m)} title={ui.pickSaved} />
-          </TgGroup>
-          <TgNote>{fill(ui.pickNote, { matter: ask.title ?? ask.kind })}</TgNote>
-          {error ? <Small data-block="pn11sm" className="px-4 text-destructive" role="alert">{error}</Small> : null}
-          <TgDock name="tg-place-pick">
-            <Button className={big} data-tg-place-use="" disabled={busy} onClick={() => { void use(chosen) }} type="button">{ui.pickUse}</Button>
-          </TgDock>
-        </div>
-      </div>
-    )
+    return <PickedPlace areas={areas} back={`/${lang}/tg/place/${id}?via=${via}`} busy={busy} error={error} lang={lang} mapLabel={fill(finderUi.mapOf, { name: chosen.name })} matter={ask.title ?? ask.kind} onUse={() => void act({ kind: "use-place", place: chosen.id }, { title: fill(ui.usedTitle, { name: chosen.name }), line: ui.usedLine, mark: "📍" })} place={chosen} point={from} ui={ui} />
   }
-  const pointRow = here ? (
-    <TgGroup title={ui.where}>
-      <div data-block="tg-place-new-point" onClickCapture={(e) => { if (point || where === "wait") return; e.preventDefault(); if (where === "denied") openLocationSettings(); else void takePoint() }}>
-        <TgRow aside={point ? "✓" : null} hint={pointHint} href={point || where === "wait" ? null : "#"} icon="locate-fixed" title={point ? ui.pointHere : where === "denied" ? ui.settings : ui.hereAsk} tone={point ? "green" : "blue"} />
-      </div>
-    </TgGroup>
-  ) : (
-    <TgGroup title={ui.where}>
-      <Button
-        aria-label={ui.mapTap}
-        className={`h-48 w-full flex-col gap-2 rounded-none whitespace-normal ${STREETS}`}
-        data-tg-place-map=""
-        onClick={() => { if (stub) setPoint({ ...stub, accuracy: null, at: Date.now() }) }}
-        type="button"
-        variant="bare"
-        size="bare"
-      >
-        <MapPin aria-hidden className="size-8 text-primary" />
-        <span className="rounded-full bg-[var(--tg-card)] px-3 py-1 text-[length:var(--fs-body)] font-medium shadow-[0_0_0_1px_var(--border)]">{point ? ui.mapPicked : ui.mapTap}</span>
-      </Button>
-    </TgGroup>
-  )
-  return screen(
-    <>
-      {places.length ? (
-        <InputGroup className="h-11 rounded-xl border-0 bg-[var(--tg-card)]" data-block="tg-place-new-search">
-          <InputGroupAddon><Search aria-hidden /></InputGroupAddon>
-          <InputGroupInput aria-label={ui.search} className="text-base" onChange={(e) => setQuery(e.target.value)} placeholder={ui.search} type="search" value={query} />
-        </InputGroup>
-      ) : null}
-      {pointRow}
-      {here ? null : <TgNote>{ui.mapStub}</TgNote>}
-      {near.length ? (
-        <TgGroup aside={searching ? null : fill(ui.nearAside, { km: reach / 1000 })} title={searching ? ui.found : ui.near}>
-          {near.map((p, i) => (
-            <TgRow aside={p.m === null ? null : far(p.m, lang)} divided={i > 0} href={`/${lang}/tg/place/${id}?via=${via}&pick=${p.id}`} icon="map-pin" key={p.id} title={p.name} tone="blue" />
-          ))}
+  // the name: the person's own word, else what was found by words («Leroy Merlin»), else the kind they were asked about — never a street's name
+  const kindName = ask.kind.charAt(0).toUpperCase() + ask.kind.slice(1)
+  const name = typed ?? (spot?.how === "words" ? spot.name : null) ?? kindName
+  const close = nearSaved(places, from, reach, 20)
+  const byHome = !spot && Boolean(near?.home) // the phone's point is not known: the list is around the home, and says so
+  const save = () => {
+    if (!spot || !name.trim()) return
+    void act({ kind: "save-place", name: name.trim(), lat: spot.lat, lon: spot.lon, accuracy: spot.accuracy, address: addressOf(spot, name.trim()), source: spot.how === "here" ? "here" : "map" }, { title: fill(ui.savedTitle, { name: name.trim() }), line: ui.savedLine, mark: "📍" })
+  }
+  return (
+    <PlaceScreen
+      dock={
+        <>
+          <InputGroup className="h-11 rounded-[10px]" data-block="tg-place-new-name">
+            <InputGroupInput aria-label={ui.name} className="text-base" onChange={(e) => setTyped(e.target.value)} placeholder={ui.nameHint} value={name} />
+          </InputGroup>
+          <Button className={BIG} data-tg-place-save="" disabled={!spot || !name.trim() || busy} onClick={save} type="button">{close.length ? ui.saveNew : ui.save}</Button>
+        </>
+      }
+      line={matter}
+      title={ui.title}
+    >
+      <TgPlaceFinder areas={areas} lang={lang} near={near} onSpot={setSpot} ownHref={(p) => `/${lang}/tg/place/${id}?via=${via}&pick=${p.id}`} places={places} spot={spot} start={via === "here" ? { here: true } : { words: ask.kind }} ui={finderUi} />
+      {close.length ? (
+        <TgGroup aside={fill(ui.nearAside, { km: reach / 1000 })} title={byHome ? ui.nearHome : ui.near}>
+          {close.map((p, i) => <TgRow aside={byHome && p.m < 1 ? null : far(p.m, lang)} divided={i > 0} href={`/${lang}/tg/place/${id}?via=${via}&pick=${p.id}`} icon="map-pin" key={p.id} title={p.name} tone="blue" />)}
         </TgGroup>
-      ) : searching ? <TgNote>{ui.nothing}</TgNote> : null}
-      {!searching && places.length ? (
-        <div data-block="tg-place-new-end" ref={end}>{reach >= FAR_SAVED_M ? <Small data-block="pn10sm" className="px-4">{ui.farNote}</Small> : null}</div>
       ) : null}
-      {error ? <Small data-block="pn9sm" className="px-4 text-destructive" role="alert">{error}</Small> : null}
-    </>,
-    <>
-      <InputGroup className="h-11 rounded-[10px]" data-block="tg-place-new-name">
-        <InputGroupInput aria-label={ui.name} className="text-base" onChange={(e) => setName(e.target.value)} placeholder={ui.nameHint} value={name} />
-      </InputGroup>
-      <Button className={big} data-tg-place-save="" disabled={!point || !name.trim() || busy} onClick={() => { void save() }} type="button">{near.length ? ui.saveNew : ui.save}</Button>
-    </>,
+      {places.length ? <div data-block="tg-place-new-end" ref={end} /> : null}
+      {error ? <Small className="px-4 text-destructive" data-block="pn9sm" role="alert">{error}</Small> : null}
+    </PlaceScreen>
   )
 }

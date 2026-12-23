@@ -5,6 +5,7 @@ import { areaOf, dropMap, isAreaId, mapsKept, mapsNow, orderMap, withEyes } from
 import { askAreas } from "@/lib/maps/engine.mjs"
 import { mapsSql, tellMaps } from "@/lib/maps/server"
 import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
+import { personOf } from "../../_libs/person"
 
 // «КАРТЫ» — THE ONE DOOR OF THE SCREEN (core step 996, the cabin's part 1; Roma, 2026-12-22, Telegram 3675, 3680, 3703; the five stills 3707–3712).
 //   GET                          → { areas, away }        the chosen areas with the engine's word on each; asked by the open screen, never by a clock
@@ -45,7 +46,7 @@ export async function GET(req: NextRequest) {
   // the open screen saw an area end: whoever closed the screen still hears it in the chat, and nobody hears it twice (areas.mjs)
   const { areas, away, fresh } = await mapsNow(mapsSql, { lang })
   if (fresh.length) await tellMaps(lang)
-  return answer({ ok: true, areas: await withEyes(mapsSql, areas), away })
+  return answer({ ok: true, areas: await withEyes(mapsSql, areas, personOf(req)), away })
 }
 
 export async function POST(req: NextRequest) {

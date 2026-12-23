@@ -8,8 +8,8 @@
       "path": "components/maps/street-map.client.tsx",
       "export": "StreetMap",
       "what": {
-        "en": "A street map of a loaded area drawn on the phone by MapLibre from this element's own door, never a byte from outside: the whole area, or a point close enough to read the streets, with a mark; still or moved by fingers. No WebGL — nothing is drawn and onFail says so.",
-        "ru": "Карта улиц загруженного района: рисует телефон через MapLibre из двери самого элемента, ни байта снаружи. Весь район или точка так близко, что читаются улицы, с меткой; неподвижная или под пальцами. Нет WebGL — ничего не рисуется, об этом говорит onFail."
+        "en": "A street map of a loaded area drawn on the phone by MapLibre from this element's own door, never a byte from outside: the whole area, a point close enough to read the streets, or all its pins in view (home, work, a place, the person); a road's line; still, or moved by fingers with a tap that gives its point. Nothing drawn — onFail says whose fault it is: the phone (no WebGL) or the door.",
+        "ru": "Карта улиц загруженного района: рисует телефон через MapLibre из двери самого элемента, ни байта снаружи. Весь район, точка так близко, что читаются улицы, или все метки разом (дом, работа, место, сам человек); линия дороги; неподвижная или под пальцами, и тогда касание даёт точку. Не нарисовалась — onFail говорит, кто виноват: телефон (нет WebGL) или дверь."
       },
       "how": "<StreetMap base={`/${lang}/tg/api/maps/picture`} box={area.box} className=\"aspect-[16/10] w-full\" label={…} lang={lang} />",
       "words": {

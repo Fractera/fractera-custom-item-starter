@@ -549,7 +549,7 @@ if (cmd === 'reply') {
     let askId = null
     let asked = ''
     if (kind) {
-      const a = await askPlace(sql, { thread: files[0], kind })
+      const a = await askPlace(sql, { thread: files[0], kind, person: { who: chat, alone: (botOf(env)?.allowed.length ?? 0) < 2 } })
       if (a) { askId = a.id; ask = placeAskOf({ lang: LANG, ask: a.id, kind: a.kind }); asked = ` · the place question «${a.kind}» (${a.id})${one('place-ask') ? '' : ', read by the router'}` }
       else asked = ' · no place question: that place is kept or was declined'
     }
