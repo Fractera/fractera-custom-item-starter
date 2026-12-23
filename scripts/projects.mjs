@@ -560,7 +560,8 @@ if (cmd === 'reply') {
   }
   const run = runModelOf(process.env)
   // 1009: what the node's map said about the hours set in this turn — a line under the answer, or a question of its own after it, by code
-  const day = files.length ? await takeSaid(sql, { files, lang: LANG }).catch(() => ({ lines: [], asks: [] })) : { lines: [], asks: [] }
+  const daySaid = async () => (files.length ? await takeSaid(sql, { files, lang: LANG }).catch(() => ({ lines: [], asks: [] })) : { lines: [], asks: [] })
+  let day = await daySaid()
   const under = (words) => [words, ...day.lines].join('\n\n')
   /** The questions of the day, each its own message kept with its id; answered — only that message turns into the outcome (993-15). */
   const askDay = async () => {
@@ -613,6 +614,8 @@ if (cmd === 'reply') {
     // sorry with «⬆️ Подумать глубже» first when the person was displeased; an executor's own --place-ask still counts
     const note = secretary ? takeNote(env.SERVICE_DATA_DIR, files[0]) : null
     const timed = note?.time && node ? await heardTime(node, note.time, note.place) : null
+    // 1009: the hour set a moment ago was asked of the map too — its words go with this very answer
+    if (timed?.line) { const more = await daySaid(); day = { lines: [...day.lines, ...more.lines], asks: more.asks } }
     // core step 1006-1: a step on the clock names a place nobody has on the map — asked once by code, never guessed
     const waits = waitingPlace(readSchedule(CAL), files[0], (s) => !passed(s))
     const kind = one('place-ask') || note?.place || waits
