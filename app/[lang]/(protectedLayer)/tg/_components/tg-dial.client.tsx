@@ -5,7 +5,7 @@
 // stands at goes to the wrapper as `--at`, and the rows of «Дела» move with it. Bound to the /tg branch.
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon } from "lucide-react"
-import { useEffect, useRef } from "react"
+import { memo, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { clockOf } from "@/lib/day-words.mjs"
 import { cn } from "@/lib/utils"
@@ -17,6 +17,23 @@ export type DialMark = { at: number; past: boolean }
 
 /** Ask the dial of this screen to run to a minute (a row of «Дела» that lies outside the view). */
 export const dialTo = (m: number) => window.dispatchEvent(new CustomEvent("tg-dial", { detail: m }))
+
+/** The hours and the dots — drawn once for a day: the scale runs by the phone's own scrolling, and a minute of it redraws nothing here. */
+const Scale = memo(function Scale({ marks }: { marks: DialMark[] }) {
+  return (
+    <div className="relative h-full" data-block="tg-dial-day" style={{ width: `calc(100% + ${24 * 60 * MINUTE}px)` }}>
+      {Array.from({ length: 49 }, (_, i) => (
+        <span className={cn("absolute bottom-0 w-px bg-foreground/45", i % 2 ? "h-1.5" : "h-3")} key={i} style={{ left: `calc(50cqw + ${i * 30 * MINUTE}px)` }} />
+      ))}
+      {Array.from({ length: 25 }, (_, h) => (
+        <span className="absolute bottom-3.5 -translate-x-1/2 text-[length:var(--fs-small)] text-(--tg-quiet) tabular-nums leading-none" key={h} style={{ left: `calc(50cqw + ${h * 60 * MINUTE}px)` }}>{clockOf(h * 60 === 1440 ? 0 : h * 60)}</span>
+      ))}
+      {marks.map((m) => (
+        <span aria-hidden className={cn("absolute top-1.5 size-2.5 -translate-x-1/2 rounded-full", m.past ? "bg-foreground/30" : "bg-(--tg-tile-orange)")} key={m.at} style={{ left: `calc(50cqw + ${m.at * MINUTE}px)` }} />
+      ))}
+    </div>
+  )
+})
 
 export function TgDial({ value, onChange, marks, now, words }: { value: number; onChange: (m: number) => void; marks: DialMark[]; now: number | null; words: DialWords }) {
   const tape = useRef<HTMLDivElement | null>(null)
@@ -59,17 +76,7 @@ export function TgDial({ value, onChange, marks, now, words }: { value: number; 
           role="group"
           tabIndex={0}
         >
-          <div className="relative h-full" data-block="tg-dial-day" style={{ width: `calc(100% + ${24 * 60 * MINUTE}px)` }}>
-            {Array.from({ length: 49 }, (_, i) => (
-              <span className={cn("absolute bottom-0 w-px bg-foreground/45", i % 2 ? "h-1.5" : "h-3")} key={i} style={{ left: `calc(50cqw + ${i * 30 * MINUTE}px)` }} />
-            ))}
-            {Array.from({ length: 25 }, (_, h) => (
-              <span className="absolute bottom-3.5 -translate-x-1/2 text-[length:var(--fs-small)] text-(--tg-quiet) tabular-nums leading-none" key={h} style={{ left: `calc(50cqw + ${h * 60 * MINUTE}px)` }}>{clockOf(h * 60 === 1440 ? 0 : h * 60)}</span>
-            ))}
-            {marks.map((m) => (
-              <span aria-hidden className={cn("absolute top-1.5 size-2.5 -translate-x-1/2 rounded-full", m.past ? "bg-foreground/30" : "bg-(--tg-tile-orange)")} key={m.at} style={{ left: `calc(50cqw + ${m.at * MINUTE}px)` }} />
-            ))}
-          </div>
+          <Scale marks={marks} />
         </div>
         <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-foreground before:absolute before:top-0 before:left-1/2 before:-translate-x-1/2 before:border-[5px] before:border-transparent before:border-t-foreground after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:border-[5px] after:border-transparent after:border-b-foreground" />
       </div>

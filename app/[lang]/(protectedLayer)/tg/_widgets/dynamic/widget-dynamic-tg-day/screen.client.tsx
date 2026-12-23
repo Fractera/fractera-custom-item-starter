@@ -44,6 +44,14 @@ function useMinute(): number {
   return m
 }
 
+/** The road to this matter's place: the stop before it this day, each with its number in the day's order; none — no point on the map. */
+function roadTo(matters: DayMatter[], own: DayMatter | null): Road | null {
+  const stops = stopsOf(matters)
+  const stop = (m: DayMatter | null): Stop | null => (m?.point ? { name: m.place ?? m.title, ...m.point, n: stops.indexOf(m) + 1 } : null)
+  const to = stop(own)
+  return own && to ? { to, before: stop(stopBefore(matters, own)) } : null
+}
+
 /** The minute carried from «План» to «Дела» by «+N», once. */
 let carried: { iso: string; at: number } | null = null
 const takeCarried = (iso: string) => { const at = carried?.iso === iso ? carried.at : null; carried = null; return at }
@@ -70,7 +78,10 @@ function DayBody({ which, lang, ui, talk, icons, iso, over, now, matters, timele
     if (!ok) setFailed(m.id)
   }
   const acting = { busy, failed, onDone: (m: DayMatter) => void onDone(m) }
-  const dial = <TgDial marks={dotsOf(matters, (to) => (now === null ? over : to <= now))} now={now} onChange={set} value={value} words={ui.dial} />
+  const dots = useMemo(() => dotsOf(matters, (to) => (now === null ? over : to <= now)), [matters, now, over])
+  const own = ownAt(matters, value)
+  const road = useMemo(() => roadTo(matters, own), [matters, own])
+  const dial = <TgDial marks={dots} now={now} onChange={set} value={value} words={ui.dial} />
   if (which === "deeds") {
     return (
       <>
@@ -86,12 +97,7 @@ function DayBody({ which, lang, ui, talk, icons, iso, over, now, matters, timele
     )
   }
 
-  const own = ownAt(matters, value)
   const beside = { count: matters.filter((m) => m !== own && runsAt(m, value)).length, href: `/${lang}/tg/deeds`, onGo: () => { carried = { iso, at: value } } }
-  const stops = stopsOf(matters)
-  const stop = (m: DayMatter | null): Stop | null => (m?.point ? { name: m.place ?? m.title, ...m.point, n: stops.indexOf(m) + 1 } : null)
-  const to = stop(own)
-  const road: Road | null = own && to ? { to, before: stop(stopBefore(matters, own)) } : null
   const has: Face[] = own ? [...(own.file ? ["chat" as const] : []), "artifact", ...(road ? ["map" as const] : [])] : []
   const first: Face = own && !own.art && !road && !own.text && own.file ? "chat" : "artifact"
   const face = chosen && has.includes(chosen) ? chosen : has.length ? first : null

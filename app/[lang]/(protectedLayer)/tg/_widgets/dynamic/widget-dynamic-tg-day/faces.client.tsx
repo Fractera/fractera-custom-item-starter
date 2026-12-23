@@ -2,9 +2,11 @@
 // @local — the faces of «План» (core step 1006-4; Roma, 2026-12-18, Telegram 2525: «три кнопки: чат, артефакты, карты … артефакт … преимущественно
 // белого цвета … читаемо текста … название дела включающее небольшую иллюстрацию и фрагмент карты»; the still agreed 2026-12-23). «Артефакты» —
 // the matter's sheet: the fragment of the map, when and where, the words of this step, its freshest artifact whole. «Чат» — the last lines of its
-// talk, drawn by the chat tool, read only: the person writes in the talk itself. «Карты» — the road, large.
+// talk, drawn by the chat tool, read only: the person writes in the talk itself. «Карты» — the road, large. Each is drawn again only for another
+// matter: the minutes that run by under the needle do not touch it.
 
 import Link from "next/link"
+import { memo } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
 import type { ChatUi } from "@/_tools/chat/types/chat"
 import { ArtifactCard } from "@/components/artifacts/artifact-card.client"
@@ -33,7 +35,7 @@ function Lines() {
   return <div className="flex flex-col gap-3" data-block="tg-moment-lines"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-4/5" /></div>
 }
 
-export function ArtifactFace({ lang, matter: m, road, ui }: { lang: string; matter: DayMatter; road: Road | null; ui: DayUi }) {
+export const ArtifactFace = memo(function ArtifactFace({ lang, matter: m, road, ui }: { lang: string; matter: DayMatter; road: Road | null; ui: DayUi }) {
   const at = m.art ? `${m.chat.split("/tg/projects/")[1]}/${m.art}` : null
   const { value: art, failed } = useRested(artifacts, at, async () => {
     const r = await fetch(`/${lang}/tg/api/level?at=${encodeURIComponent(at ?? "")}`, { cache: "no-store" })
@@ -52,9 +54,9 @@ export function ArtifactFace({ lang, matter: m, road, ui }: { lang: string; matt
       {more > 0 ? <Link className={buttonVariants({ variant: "secondary", className: "h-11 w-full" })} href={`${m.chat}?sheet=artifacts`}>{plural(ui.more, more, lang)}</Link> : null}
     </div>
   )
-}
+})
 
-export function TalkFace({ lang, matter, talk, ui }: { lang: string; matter: DayMatter; talk: TalkWords; ui: DayUi }) {
+export const TalkFace = memo(function TalkFace({ lang, matter, talk, ui }: { lang: string; matter: DayMatter; talk: TalkWords; ui: DayUi }) {
   const chat = matter.file ?? null
   const { value: rows, failed } = useRested(talks, chat, async () => {
     const r = await fetch(`/${lang}/tg/api/chat?${new URLSearchParams({ chat: chat ?? "", limit: String(LAST), trunk: "1" })}`, { cache: "no-store" })
@@ -69,8 +71,8 @@ export function TalkFace({ lang, matter, talk, ui }: { lang: string; matter: Day
       <Chat className="shrink-0" look="bubbles" messages={oneKeyboard(rows.map((m) => toChatMessage(m, lang, talk)))} photos="large" size="large" ui={talk} />
     </div>
   )
-}
+})
 
-export function MapFace({ lang, road, ui }: { lang: string; road: Road; ui: DayUi }) {
+export const MapFace = memo(function MapFace({ lang, road, ui }: { lang: string; road: Road; ui: DayUi }) {
   return <Way before={road.before} big lang={lang} to={road.to} ui={ui.way} />
-}
+})

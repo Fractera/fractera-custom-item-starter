@@ -56,11 +56,16 @@ const SECTIONS = (raw as unknown as { sections: { slug: string; title: Words; gr
 const sql = async (text: string, params: unknown[] = []): Promise<Row[]> =>
   /^\s*(select|with|pragma)\b/i.test(text) ? ((await db.prepare(text).all(...params)) as Row[]) : (await db.prepare(text).run(...params), [])
 
-/** When the soonest of these calendar entries fires next (unix seconds), or null — none of them is on or ahead. */
-function soonest(ids: (string | null)[], now = new Date()): number | null {
+/** The calendar read once, for a list of matters: read again for every row, it was half the time of a level of 210 (23 Dec 2026). */
+function calendarNow(now = new Date()) {
   const plan = readPlan()
-  if (!plan) return null
-  const on = entryChecks(plan, now)
+  return plan ? { plan, now, on: entryChecks(plan, now) } : null
+}
+
+/** When the soonest of these calendar entries fires next (unix seconds), or null — none of them is on or ahead. */
+function soonest(ids: (string | null)[], calendar = calendarNow()): number | null {
+  if (!calendar) return null
+  const { plan, now, on } = calendar
   let best: number | null = null
   for (const id of ids) {
     const s = id && on.active(id) ? plan.schedules.find((x) => x.id === id) : null
@@ -208,16 +213,22 @@ export async function levelOf(project: string, folder: string | null, { sort = D
     const marks = files.map(() => "?").join(", ")
     for (const e of await sql(`SELECT thread, entry FROM tg_thread_events WHERE status = 'planned' AND entry IS NOT NULL AND thread IN (${marks})`, files)) entries.get(e.thread)?.push(e.entry)
   }
+  const calendar = calendarNow()
   const rows = nodes.map((n: Row) => ({
     id: n.id, kind: n.kind, title: n.title, when: n.last_event, state: n.state, line: null,
-    soon: n.kind === "file" ? soonest(entries.get(n.id) ?? []) : null,
+    soon: n.kind === "file" ? soonest(entries.get(n.id) ?? [], calendar) : null,
   })) as TreeRow[]
   // 916/917: a folder carries the stats of every file below it, a file its own — every row, so the order sees them all
+  // 1006: the level's own files are read in one go — asked row by row, a level of 210 matters took 0.75 s for every page of ten (23 Dec 2026)
   const stats: Record<string, RowStats> = {}
+  const own = new Map(nodes.filter((n: Row) => n.kind === "file").map((n: Row) => [n.id as string, n]))
+  const ownMarks = await marksOfFiles([...own.values()])
+  const ownDist = near && sort === "near" ? await distancesOf([...own.values()], near) : null
   for (const r of rows) {
-    const below = r.kind === "folder" ? await filesUnder(sql, { folder: r.id }) : nodes.filter((n: Row) => n.id === r.id)
-    const dist = near && sort === "near" ? nearestOf(below.map((f: Row) => f.id), await distancesOf(below, near)) : undefined
-    stats[r.id] = { ...statsOf(below, await marksOfFiles(below)), ...(r.kind === "file" ? { soon: r.soon } : {}), ...(dist !== undefined ? { distance: dist } : {}) }
+    const file = own.get(r.id)
+    const below = file ? [file] : await filesUnder(sql, { folder: r.id })
+    const dist = near && sort === "near" ? nearestOf(below.map((f: Row) => f.id), file && ownDist ? ownDist : await distancesOf(below, near)) : undefined
+    stats[r.id] = { ...statsOf(below, file ? ownMarks : await marksOfFiles(below)), ...(r.kind === "file" ? { soon: r.soon } : {}), ...(dist !== undefined ? { distance: dist } : {}) }
     r.distance = dist ?? null
     r.marks = { overdue: stats[r.id].overdue, active: stats[r.id].active, done: stats[r.id].done }
     r.records = stats[r.id].records
