@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { hm, isOff, occursOn, ymd } from "./occurs.mjs"
+import { dueAs } from "../day/leave.mjs"
 import { join } from "node:path"
 
 // РАСПИСАНИЕ ЭЛЕМЕНТА — ЧТЕНИЕ И «ПОРА ЛИ» (шаг 465). Правило «бывает ли в этот день» то же, что у календаря ядра
@@ -28,6 +29,10 @@ export type CronSchedule = {
   step?: string
   /** 1003: set by the clock on a run after a restart — the hour the entry was meant for (`late.mjs`); never written into the schedule. */
   lateFrom?: string
+  /** 1009: when to set off for it on that day — its reminder comes then, not at its own minute (`lib/day/leave.mjs`, written by `lib/day/keep.mjs`). */
+  leave?: { day: string; for: string; time: string; minutes: number; by: string }
+  /** 1009: set by the clock on a run of that minute; never written into the schedule. */
+  dueFrom?: string
 }
 export type CronPlan = { repeatsPaused: boolean; events: CronEvent[]; schedules: CronSchedule[] }
 
@@ -84,6 +89,5 @@ export { ymd, hm, occursOn, isOff } from "./occurs.mjs"
 
 /** Расписания, которым пора в эту минуту. */
 export function dueAt(plan: CronPlan, minute: Date): CronSchedule[] {
-  const t = hm(minute)
-  return plan.schedules.filter((s) => s.time === t && !isOff(plan, s) && occursOn(s, minute))
+  return plan.schedules.filter((s) => dueAs(s, minute) !== null && !isOff(plan, s) && occursOn(s, minute))
 }

@@ -143,10 +143,11 @@ import { askPlace, listMyPlaces } from '../lib/projects/my-places.mjs'
 import { placeNamed, placeOfEntry, waitingPlace } from '../lib/projects/where.mjs'
 import { loadButton, sizeWords } from '../lib/maps/words.mjs'
 import { placeByName } from '../lib/maps/place.mjs'
-import { turnDayAsk } from '../lib/day/asks.mjs'
 import { KINDS } from '../lib/day/kinds.mjs'
 import { endAsksOf } from '../lib/day/answer.mjs'
+import { tookWords } from '../lib/day/fit-words.mjs'
 import { entrySaid, takeSaid } from '../lib/day/say.mjs'
+import { sendDayAsk } from '../lib/day/send.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
@@ -236,14 +237,14 @@ async function whereOf(said) {
   const found = await placeByName({ words: p.place.name, near: places.find((x) => x.mine && x.kind === 'home') ?? null, lang: LANG }).catch(() => null)
   if (found) {
     const place = { name: p.place.name, lat: found.lat, lon: found.lon }
-    return { place, at: place, told: ` · «${p.place.name}» is taken as ${[found.name, found.address].filter(Boolean).join(', ')} — name it in your answer; another one: the same command with its fuller name` }
+    return { place, at: place, took: tookWords({ lang: LANG, word: p.place.name, name: found.name, address: found.address }), told: ` · «${p.place.name}» is taken as ${[found.name, found.address].filter(Boolean).join(', ')}: the node says it under your answer; another one — the same command with its fuller name` }
   }
   return { place: p.place, at: null, told: ` · «${p.place.name}» is not among their places: your next reply asks them to keep it by itself, never guess where it is` }
 }
 /** 1009: the hour is set as they said it, then the node's map says what comes of it — the words for the person wait for this matter's answer. */
-async function saidOf(entry) {
+async function saidOf(entry, took = null) {
   await endAsksOf(sql, entry.thread, { env, lang: LANG }).catch(() => 0)
-  const r = await entrySaid(sql, CAL, entry.id, { env, lang: LANG }).catch((e) => ({ line: null, alarm: false, away: clip(e?.message ?? e, 80) }))
+  const r = await entrySaid(sql, CAL, entry.id, { env, lang: LANG, took }).catch((e) => ({ line: null, alarm: false, away: clip(e?.message ?? e, 80) }))
   if (!r) return entry.what || entry.timeless || entry.event === 'agent-task' ? '' : `\n===PROJECTS_FIT=== not judged: it names no kind of activity (${KINDS.slice(0, 5).join(', ')} … — --what)`
   if (r.away) return '\n===PROJECTS_FIT=== not checked: the node\'s map did not answer — set as said; never promise they make it'
   if (!r.line) return ''
@@ -268,26 +269,26 @@ const rollback = (plan, entry, back = null) => {
  *  they refuse), and its next contact by place gives way (918). One writer for `next --at` and for a time the router read in the words. */
 async function nextAt(id, step, when, { mode = 'nudge', say = null, repeat = 'once', until = null, minutes = null, where = null, what = null } = {}) {
   const plan = readSchedule(CAL)
-  const { place, at, told } = await whereOf(where)
+  const { place, at, told, took } = await whereOf(where)
   const r = await planNext(sql, plan, id, { step, at: when, mode, say, repeat, until, minutes, place, what }, { events: catalogOf(CAL) })
   saveSchedule(CAL, plan)
   try { await setNext(sql, id, { step, entry: r.entry.id }) } catch (e) { rollback(plan, r.entry, r.dropped); throw e }
   const ended = (await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: id, kinds: ['plan'], why: 'time', keepAt: at }))
     .map((x) => ` · the place plan ${x} gave way`).join('')
-  return { ...r, ended, told: `${told}${await saidOf(r.entry)}` }
+  return { ...r, ended, told: `${told}${await saidOf(r.entry, took)}` }
 }
 /** 912-5: a planned step on its own clock — the calendar first (its entry names the step's id, born here), the step second. One writer for
  *  `event --at` and for a time the ears heard beside an agreed one (993-10 item 11). */
 async function stepAt(id, fields, when, { mode = 'nudge', say = null, repeat = 'once', until = null, minutes = null, where = null, what = null } = {}) {
   const plan = readSchedule(CAL)
-  const { place, at, told } = await whereOf(where)
+  const { place, at, told, took } = await whereOf(where)
   const r = await planStep(sql, plan, id, { text: fields.text, at: when, mode, say, repeat, until, minutes, place, what }, { events: catalogOf(CAL) })
   saveSchedule(CAL, plan)
   try {
     await addEvent(sql, { ...fields, thread: id, id: r.stepId, status: 'planned', entry: r.entry.id })
     if (place) await (await import('../lib/projects/places.mjs')).markEventPlace(sql, { event: r.stepId, name: place.name, ...(at ? { lat: at.lat, lon: at.lon, source: 'my-place' } : { source: 'said' }) })
   } catch (e) { rollback(plan, r.entry); throw e }
-  return { ...r, told: `${told}${await saidOf(r.entry)}` }
+  return { ...r, told: `${told}${await saidOf(r.entry, took)}` }
 }
 /** Core step 993-10 item 11: the time the person named in the matter's own chat, set by code at the matter's one answer — never when somebody
  *  named a time after those words (the executor in this run may know better: «напомни за час до»), the matter is closed, or it was made quiet
@@ -563,15 +564,12 @@ if (cmd === 'reply') {
   const daySaid = async () => (files.length ? await takeSaid(sql, { files, lang: LANG }).catch(() => ({ lines: [], asks: [] })) : { lines: [], asks: [] })
   let day = await daySaid()
   const under = (words) => [words, ...day.lines].join('\n\n')
-  /** The questions of the day, each its own message kept with its id; answered — only that message turns into the outcome (993-15). */
+  /** The questions of the day, each its own message. */
   const askDay = async () => {
     const said = []
-    for (const a of day.asks) {
-      const q = await sendWithButtons(env, { chat, text: a.text, buttons: a.buttons.map((b) => ({ ...b, row: 1 })), max: 2 })
-      if (!q.ok) { said.push(` · the day's question was not sent (${clip(q.detail, 80)}) — say it yourself: ${a.text}`); continue }
-      await turnDayAsk(sql, a.id, 'asked')
-      await keepReply(sql, { files, chat, messageId: q.messageId, text: a.text, rows: rowsOf(a.buttons.map((b) => ({ ...b, row: 1 })), 2), ask: a.id })
-      said.push(` · the day's question under it (${q.detail})`)
+    for (const ask of day.asks) {
+      const q = await sendDayAsk(sql, env, { chat, files, ask })
+      said.push(q.ok ? ` · the day's question under it (${q.detail})` : ` · the day's question was not sent (${clip(q.detail, 80)}) — say it yourself: ${ask.text}`)
     }
     return `${day.lines.length ? ' · the day said under it' : ''}${said.join('')}`
   }

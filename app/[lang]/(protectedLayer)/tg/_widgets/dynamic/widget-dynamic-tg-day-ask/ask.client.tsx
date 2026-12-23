@@ -1,7 +1,7 @@
 "use client"
 // @local — the day's question (core step 1009; Roma, 2026-12-23, Telegram 4069): a matter was set to an hour where the person cannot be, and the node's map
 // found the hours where they can. Opened by the buttons under that message: with `?to=<hour>` the press is done already — the window says what came of
-// it and offers the way back; without it the hours stand here to choose from. One door — `tg/api/day-ask`. Bound to this window.
+// it and offers the way back; with `?keep=1` the hour stays and they leave earlier; without either the hours stand here to choose from. One door — `tg/api/day-ask`. Bound to this window.
 
 import { X } from "lucide-react"
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
@@ -62,8 +62,11 @@ export function TgDayAsk({ id, lang, ui }: { id: string; lang: string; ui: DayAs
     if (opened.current) return
     opened.current = true
     void load().then((a) => {
-      const to = Number(new URLSearchParams(window.location.search).get("to"))
-      if (a && a.state !== "left" && Number.isInteger(to) && to > 0) void press({ do: "take", to })
+      const q = new URLSearchParams(window.location.search)
+      const to = Number(q.get("to"))
+      if (!a || a.state === "left" || a.state === "gone") return
+      if (q.get("keep") === "1") void press({ do: "leave" })
+      else if (Number.isInteger(to) && to > 0) void press({ do: "take", to })
     })
   }, [load, press])
 

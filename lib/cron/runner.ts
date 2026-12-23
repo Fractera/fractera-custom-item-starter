@@ -8,7 +8,9 @@ import { personLang, sendToOwner } from "./telegram"
 import { runMatterClock, wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
 import { ownSiteUrl } from "../own-site"
-import { keepEveryTime, nudgeTogether, runBound, type Bound } from "./events/thread-bound"
+import { keepDayTrue, keepEveryTime, nudgeTogether, runBound, type Bound } from "./events/thread-bound"
+import { atLeave, dueAs, toldAtLeave } from "../day/leave.mjs"
+import { lastsWords } from "../day-words.mjs"
 import { CATCH_UP, CATCH_UP_STOP, firstMinute, lateWords, markLate, MINUTE } from "./late.mjs"
 
 // ИСПОЛНИТЕЛЬ РАСПИСАНИЯ ЭЛЕМЕНТА (шаг 465). Владелец 2026-10-12 подтвердил: «сервер элемента РАЗ В МИНУТУ сверяется с часами и
@@ -107,7 +109,10 @@ async function checkMinute(minute: Date) {
   }
   const late = Date.now() - minute.getTime() >= 2 * MINUTE // 1003: a check armed for a minute already gone would be lost — the next one is counted from now
   // перезапуск сервера в ту же минуту — второго запуска нет
-  const due = dueAt(plan, minute).filter((s) => !ran.has(`${s.id}@${slot}`)).map((s) => markLate(s, minute.getTime(), Date.now()) as CronSchedule)
+  // 1009: a matter with a road is told at the minute to set off; its own minute then only stands in the log
+  const now = dueAt(plan, minute).filter((s) => !ran.has(`${s.id}@${slot}`))
+  for (const s of now.filter((s) => toldAtLeave(s, minute, ran))) record(s, { ok: true, detail: `told at ${s.leave?.time}, the minute to set off` })
+  const due = now.filter((s) => !toldAtLeave(s, minute, ran)).map((s) => markLate(dueAs(s, minute) === "leave" ? atLeave(s, personLang(), lastsWords) : s, minute.getTime(), Date.now()) as CronSchedule)
   const together = due.filter((s) => s.thread && s.event === NODE_NOTICE)
   for (const s of due) {
     if (together.includes(s)) continue
@@ -126,6 +131,13 @@ async function checkMinute(minute: Date) {
     for (const s of together) record(s, results.get(s.id) ?? { ok: false, detail: "no result" })
   }
   if (due.some((s) => s.thread) || minute.getMinutes() === 0 || !keptOnce) await keepTime(slot, late ? new Date() : minute)
+  // 1009: the calendar changed — today's roads are counted again: when to set off, and what the person no longer makes
+  try {
+    const kept = await keepDayTrue(new Date())
+    if (kept) console.log(`[cron] ${slot} the day → ${kept}`)
+  } catch (e) {
+    console.warn(`[cron] the day: ${(e as Error).message}`)
+  }
 }
 
 // 914: the safety line's own line in the run log — `keep-time`, only when it armed something: each file and its next check.

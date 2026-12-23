@@ -8,6 +8,9 @@ import { elementDir, type CronSchedule } from "../due"
 import { noticeCore } from "../notice"
 import { lateWords } from "../late.mjs"
 import { personLang, sendToOwner } from "../telegram"
+import { dayMoved, keepDay } from "../../day/keep.mjs"
+import { entrySaid } from "../../day/say.mjs"
+import { sendDayAsk } from "../../day/send.mjs"
 
 // THE MINUTE OF AN ENTRY THAT NAMES A FILE (node step 912-5; Roma, Telegram 3570: «через четыре часа агент автоматически напоминает
 // предоставляет также ссылку на артефакт»; 3602: «крон первичным а про активность вторично»). The runner hands every entry with `thread`
@@ -110,6 +113,24 @@ async function nudge(through: { s: CronSchedule; file: Row }[]): Promise<Result>
   const buttons = items.slice(0, MINUTE_FILES_MAX).map((it) => ({ label: `💬 ${it.title}`, href: it.href }))
   const own = await nudgeOwnBot(text.own, buttons).catch(() => ({ ok: false, detail: "own bot failed" }))
   return { ok: main.ok || own.ok, detail: `${main.detail}${own.ok ? ` · ${own.detail}` : ""}` }
+}
+
+/** 1009: the calendar changed — today is counted again by the node's engine: each matter with a road learns its minute to set off, and one the person no
+ *  longer makes is asked about once, in the element's own bot, with the hours that fit. → what was done, for the log; null — nothing new to count. */
+export async function keepDayTrue(now: Date): Promise<string | null> {
+  const dir = elementDir()
+  if (!dayMoved(dir, now)) return null
+  const sql = await executor()
+  const r = await keepDay(sql, dir, { now })
+  if (!r) return "the engine of the map is silent"
+  let asked = 0
+  for (const entry of r.late) {
+    const said = await entrySaid(sql, dir, entry, { lang: personLang(), now: Math.floor(now.getTime() / 1000) })
+    const file = readSchedule(dir).schedules.find((s: Row) => s.id === entry)?.thread
+    if (!said?.alarm || !said.ask || !said.line || !file) continue
+    for (const chat of botOf(process.env)?.allowed ?? []) if ((await sendDayAsk(sql, process.env, { chat, files: [file], ask: { id: said.ask, text: said.line, buttons: said.buttons } })).ok) asked += 1
+  }
+  return r.left || asked ? `${r.left} matter(s) learned when to set off${asked ? `, ${asked} question(s) asked` : ""}` : null
 }
 
 /** 914: the safety line — every file that is not closed and not quiet whose time is lost (its check fired with nothing newer, the
