@@ -137,10 +137,12 @@ export function TgDayScreen({ words, ...common }: Common & { words: TgDayUi }) {
   const { ways, away, again: roadsAgain, state: counted } = useDayWays(lang, iso, day)
   const roads = useMemo(() => roadsOf(ways, iso), [ways, iso])
   const matters = useMemo(() => withLeave(day ? mattersOf(day, iso, today, lang) : [], roads), [day, iso, today, lang, roads])
-  const bare = day !== null && !matters.length && !day.timeless.length
+  // a check of the code is no matter of this day: it is on the calendar, and its reminder comes by itself
+  const timeless = useMemo(() => day?.timeless.filter((t) => !t.check) ?? [], [day])
+  const bare = day !== null && !matters.length && !timeless.length
   const ahead = iso >= today
-  // nothing of the person's on a day that is not over: the agents' own work and the code's checks do not fill it
-  const idle = day !== null && ahead && !matters.some((m) => !m.itself && !m.movedTo) && day.timeless.every((t) => t.check)
+  // nothing of the person's on a day that is not over: the agents' own work does not fill it
+  const idle = day !== null && ahead && !matters.some((m) => !m.itself && !m.movedTo) && !timeless.length
   const offer = idle ? <PlanIt iso={iso} lang={lang} today={today} ui={ui} words={words} /> : null
   return (
     <div className={cn("flex flex-col gap-2", which === "deeds" && !bare ? "h-dvh" : "min-h-dvh has-[[data-block=tg-moment-talk]]:h-dvh")} data-app-column="" data-block="tg-day-screen" data-tg-day={bare ? "empty" : state}>
@@ -148,9 +150,9 @@ export function TgDayScreen({ words, ...common }: Common & { words: TgDayUi }) {
       {bare ? (
         <div className="px-3" data-block="tg-day-empty"><EmptyState data-block="lko9e" action={offer ? <div className="mt-2" data-block="tg-day-empty-act">{offer}</div> : undefined} hint={ahead ? words.planHint : undefined} title={ahead ? ui.emptyAhead : ui.emptyPast} /></div>
       ) : day && which === "map" ? (
-        <DayMap again={roadsAgain} away={away} done={done} key={iso} lang={lang} matters={matters} now={minuteOf(iso === today ? minute : null, !ahead)} offer={offer} roads={roads} timeless={day.timeless} today={iso === today} ui={ui} wait={counted === "wait"} />
+        <DayMap again={roadsAgain} away={away} done={done} key={iso} lang={lang} matters={matters} now={minuteOf(iso === today ? minute : null, !ahead)} offer={offer} roads={roads} timeless={timeless} today={iso === today} ui={ui} wait={counted === "wait"} />
       ) : day ? (
-        <DayBody {...common} done={done} iso={iso} key={iso} matters={matters} now={iso === today ? minute : null} offer={offer} over={!ahead} timeless={day.timeless} />
+        <DayBody {...common} done={done} iso={iso} key={iso} matters={matters} now={iso === today ? minute : null} offer={offer} over={!ahead} timeless={timeless} />
       ) : state === "failed" ? (
         <div className="px-3" data-block="tg-day-failed"><EmptyState data-block="hlgll" action={<Button className="mt-2 h-11" onClick={() => void again()} variant="secondary"><RotateCw aria-hidden className="size-4" />{ui.again}</Button>} title={ui.failed} /></div>
       ) : <DayWait label={ui.reading} map={which === "map"} />}

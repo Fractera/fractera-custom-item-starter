@@ -98,8 +98,8 @@ function Stop({ stop, before, after, words, ...acting }: Acting & { stop: DaySto
       </span>
       <span className="flex min-w-0 items-center gap-2" data-block="tg-day-stop-line">
         <span className={cn("flex min-w-0 flex-1 flex-col justify-center py-1.5", quiet && QUIET)} data-block="tg-day-stop-words">
-          <span className="truncate text-[length:var(--fs-body)] font-medium leading-snug" data-block="tg-day-stop-title">{stop.title}</span>
-          {stop.hint ? <span className={cn("truncate text-[length:var(--fs-small)]", !quiet && QUIET)}>{stop.hint}</span> : null}
+          <span className="line-clamp-2 text-[length:var(--fs-body)] font-medium leading-snug" data-block="tg-day-stop-title">{stop.title}</span>
+          {stop.hint ? <span className={cn("line-clamp-2 text-[length:var(--fs-small)] leading-snug", !quiet && QUIET)}>{stop.hint}</span> : null}
           {stop.moved ? <span className={cn("flex items-center gap-1 text-[length:var(--fs-small)] font-medium", BLUE)} data-block="tg-day-moved"><ArrowRight aria-hidden className="size-3.5" />{stop.moved}</span> : null}
         </span>
         <Plus open={stop.open} />
@@ -111,7 +111,7 @@ function Stop({ stop, before, after, words, ...acting }: Acting & { stop: DaySto
     <AccordionItem data-block="k0l0s" className="border-b-0" value={stop.id}>
       <AccordionTrigger className={cn(COLUMNS, PRESS, "min-h-13")}>{body}</AccordionTrigger>
       <Inside state={after ?? stop.state}>
-        <div className="pt-1.5 pb-4" data-block="tg-day-stop-acts"><MatterActs {...acting} matter={stop.matter} words={words} /></div>
+        <div className="pt-1.5 pb-4" data-block="tg-day-stop-acts"><MatterActs {...acting} matter={stop.matter} tight words={words} /></div>
         {stop.open ? <BesideTrack act={words.chat} open={stop.open} /> : null}
       </Inside>
     </AccordionItem>

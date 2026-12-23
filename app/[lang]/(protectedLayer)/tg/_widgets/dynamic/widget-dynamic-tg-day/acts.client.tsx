@@ -28,17 +28,19 @@ export function useActing(done: (entry: string) => Promise<boolean>): Acting {
   return { busy, failed, onDone }
 }
 
-export function MatterActs({ matter, words, busy, failed, onDone }: Acting & { matter: DayMatter; words: DayUi }) {
+/** `tight` — in a column of the thread: smaller words, the same height for a finger. */
+export function MatterActs({ matter, words, busy, failed, onDone, tight }: Acting & { matter: DayMatter; words: DayUi; tight?: boolean }) {
+  const size = cn("h-11", tight && "px-2 text-[length:var(--fs-small)]")
   return (
     <div className="flex flex-col gap-2" data-block="tg-day-acts" data-done={matter.done || undefined}>
       {failed === matter.id ? <p data-block="s8cq4" className="text-[length:var(--fs-small)] text-destructive" role="alert">{words.notDone}</p> : null}
       <div className="grid grid-cols-2 gap-2" data-block="tg-day-acts-row">
         {matter.entry ? (
-          <Button className={cn("h-11", matter.done && "disabled:opacity-100 [&_svg]:text-(--tg-tile-green)")} disabled={busy || matter.done} onClick={() => onDone(matter)} variant="secondary">
+          <Button className={cn(size, matter.done && "disabled:opacity-100 [&_svg]:text-(--tg-tile-green)")} disabled={busy || matter.done} onClick={() => onDone(matter)} variant="secondary">
             {busy ? <Spinner className="size-4" /> : <Check aria-hidden className="size-4" />}{words.done}
           </Button>
         ) : null}
-        <Link className={cn(buttonVariants(), "h-11", !matter.entry && "col-span-2")} href={matter.chat}>
+        <Link className={cn(buttonVariants(), size, !matter.entry && "col-span-2")} href={matter.chat}>
           {matter.file ? <MessageCircle aria-hidden className="size-4" /> : <CalendarDays aria-hidden className="size-4" />}{matter.file ? words.chat : words.open}
         </Link>
       </div>

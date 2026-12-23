@@ -84,7 +84,7 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
 }) {
   const acting = useActing(done)
   const thread = useMemo(() => threadOf<DayMatter, Trip>(matters, roads, now), [matters, roads, now])
-  const w = ui.map
+  const w = roads?.by === "foot" ? { ...ui.map, ...ui.map.walk } : ui.map
   const numbers = new Map(stopsOf(thread.rows.map((r) => r.stop)).map((m, i) => [m.id, i + 1]))
   const lasts = (minutes: number) => lastsWords(minutes, lang)
   const onWay = (r: Way) => (r.trip.rough ? fill(w.rough, { d: lasts(r.trip.minutes) }) : lasts(r.trip.minutes))
@@ -119,7 +119,7 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
   ]
   const off = [
     ...thread.off.map((m) => ({ id: m.id, title: m.title, href: m.chat, hint: fill(w.noPlace, { t: clockOf(m.from) }), Icon: MapPinOff })),
-    ...timeless.filter((m) => !m.check && !m.done).map((m) => ({ id: m.id, title: m.title, href: m.chat, hint: w.noTime, Icon: Clock })),
+    ...timeless.filter((m) => !m.done).map((m) => ({ id: m.id, title: m.title, href: m.chat, hint: w.noTime, Icon: Clock })),
   ]
   const missed = off.length ? (
     <TgGroup title={w.off}>{off.map(({ id, Icon, ...r }, i) => <TgRowView {...r} divided={i > 0} key={id} media={<Icon aria-hidden className={I} />} tone="gray" />)}</TgGroup>
@@ -128,7 +128,7 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
   if (!rows.length) {
     return (
       <div className="flex flex-1 flex-col gap-6 px-3 pb-10" data-block="tg-map" data-roads="none">
-        <EmptyState action={offer ? <div className="mt-2" data-block="tg-map-offer">{offer}</div> : undefined} data-block="n0wh3" hint={w.nowhereHint} title={w.nowhere} />
+        <EmptyState action={offer ? <div className="mt-2" data-block="tg-map-offer">{offer}</div> : undefined} data-block="n0wh3" {...(now > 1440 ? { title: w.nowherePast } : { title: w.nowhere, hint: w.nowhereHint })} />
         {missed}
       </div>
     )
@@ -138,6 +138,8 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
   const Goes = GOES[(roads?.by ?? "car") as RoadBy]
   const soon = next && today ? next.leave - now : null
   const late = soon !== null && soon <= 0
+  // past the last minute to set off in time: the plan has them on the way — «пора выезжать» would be said to a person at the wheel
+  const road = late && next?.on && next.to !== null && now > next.to.from - next.trip.minutes
   const show = (id: string) => document.getElementById(`stop-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })
   return (
     <div className="flex flex-1 flex-col gap-6 px-3 pb-10" data-block="tg-map" data-roads={roads ? "ready" : away ?? "wait"}>
@@ -146,18 +148,19 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
         {wait && !roads ? <Counting label={w.counting} /> : null}
         {next ? (
           <TgRowView
-            divided hint={next.to ? fill(w.to, { d: onWay(next), p: next.to.place ?? next.to.title }) : fill(w.toHome, { d: onWay(next) })} media={<Goes aria-hidden className={I} />} title={late ? w.leaveNow : fill(w.leave, { t: clock(next.leave) })} tone={late ? "orange" : "blue"}
+            divided hint={next.to ? fill(road ? w.by : w.to, { d: onWay(next), p: next.to.place ?? next.to.title, t: clockOf(next.to.from) }) : fill(w.toHome, { d: onWay(next) })} media={<Goes aria-hidden className={I} />}
+            title={road ? w.road : late ? w.leaveNow : fill(w.leave, { t: clock(next.leave) })} tone={late && !road ? "orange" : "blue"}
             marks={soon !== null && soon > 0 ? <span className="text-[length:var(--fs-small)] text-muted-foreground tabular-nums" data-block="tg-map-soon">{fill(w.in, { d: lasts(soon) })}</span> : null}
           />
         ) : null}
-        {verdict === "fits" && tight ? <TgRowView divided hint={fill(w.tightest, { d: lasts(tight.trip.slack ?? 0) })} media={<Check aria-hidden className={I} />} title={w.fits} tone="green" /> : null}
+        {verdict === "fits" && tight ? <TgRowView divided hint={tight.trip.slack ? fill(w.tightest, { d: lasts(tight.trip.slack) }) : w.exact} media={<Check aria-hidden className={I} />} title={w.fits} tone="green" /> : null}
         {verdict !== "fits" && tight?.to ? (
           <TgRowView
             divided hint={fill(verdict === "late" ? w.at : w.thinHint, { m: tight.to.title, t: clockOf(tight.to.from), ...left(tight) })} media={verdict === "late" ? <RouteOff aria-hidden className={I} /> : <TriangleAlert aria-hidden className={I} />}
             onPress={() => show(tight.to?.id ?? "")} title={verdict === "late" ? missing(tight.trip.short) : w.thin} tone={verdict === "late" ? "red" : "orange"}
           />
         ) : null}
-        {away ? <TgRowView divided hint={w.noRoads} media={<RouteOff aria-hidden className={I} />} title={away === "none" ? w.noEngine : w.silent} tone="gray" {...(away === "none" ? {} : { onPress: again })} /> : null}
+        {away ? <TgRowView divided hint={w.noRoads} media={<RouteOff aria-hidden className={I} />} title={away === "none" ? w.noEngine : w.silent} tone="gray" {...(away === "none" ? {} : { aside: w.again, onPress: again })} /> : null}
         {roads && !roads.home ? <TgRowView divided hint={w.noHomeHint} href={`/${lang}/tg/maps/places`} media={<House aria-hidden className={I} />} title={w.noHome} tone="green" /> : null}
       </TgGroup>
       <TgGroup

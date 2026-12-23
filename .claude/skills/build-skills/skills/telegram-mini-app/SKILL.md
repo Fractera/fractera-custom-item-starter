@@ -72,6 +72,11 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   styles of the whole screen (`:root:has([data-tg-app])`) — 23 ms a frame, 70 on a slow phone; after it 1 and 3. What scrolls or runs keeps
   its nodes: a row that leaves becomes the next one (`board.client.tsx`, `slot`), a mark comes and goes by a class. A long list — ten rows a
   page and skeleton rows under them, never a lone wheel (Roma, Telegram 3973).
+- **The day has three screens and one door** (core step 1006; Roma, 2026-12-23, Telegram 3955): «План» — the matter under the needle with
+  its talk, artifact and road, «Дела» — everything that runs beside it, «Карта дня» (`tg/geochron`) — where to be and when to set off. All
+  three and the home's tiles read `GET tg/api/day` (the calendar and the matters, no model). The roads are Geochron's count
+  (`lib/day/ways.mjs`): points and hours go to it, never a title, a place's name or an id; without it, a map or a home the screen says which
+  one is missing and keeps the order. Never a second screen of a day: «когда выезжать» → the words and the button of this one.
 - A screen is seen before it is shown: `npm run eyes -- <the address>/tg/<slug> --width 390 --telegram` (skill
   `use-eyes`); on this computer you pass every lock — check it as the admin role sees it. A NEW or changed screen goes to your person as
   that screenshot BEFORE any deploy, and is built only after their yes (the owner of the node, 2026-12-08, Telegram 4537: «нельзя мне

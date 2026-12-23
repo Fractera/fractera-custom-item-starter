@@ -19,10 +19,14 @@ export type DayUi = {
   map: {
     title: string; counting: string; rough: string
     leave: string; leaveNow: string; in: string; to: string; toHome: string
-    fits: string; tightest: string; late: Plural; lateLong: string; thin: string; thinHint: string; at: string
+    fits: string; tightest: string; exact: string; late: Plural; lateLong: string; thin: string; thinHint: string; at: string
     order: string; go: string; goHome: string; back: string; until: string; about: string; why: string; whyBare: string; less: string
     same: string; itself: string; span: string; closed: string
     off: string; noPlace: string; noTime: string; nowhere: string; nowhereHint: string
+    /** a day behind has no advice; `road` — it is too late to set off in time: the plan has the person on the way */
+    nowherePast: string; road: string; by: string
+    /** on foot nobody «выезжает»: these three stand in place of their namesakes */
+    walk: { leave: string; leaveNow: string; go: string }
     noHome: string; noHomeHint: string; silent: string; noEngine: string; noRoads: string; again: string; noStreets: string; line: string; traffic: string; change: string
   }
 }
@@ -40,11 +44,12 @@ const en: DayUi = {
   map: {
     title: "Day map", counting: "Counting the roads…", rough: "about {d}",
     leave: "Leave at {t}", leaveNow: "Time to leave", in: "in {d}", to: "{d} to {p}", toHome: "{d}, the way home",
-    fits: "You make it everywhere", tightest: "The tightest gap: {d}", late: { one: "{n} minute short", other: "{n} minutes short" }, lateLong: "{d} short", thin: "Just in time", thinHint: "{m}, {t}: {a} to spare, not {b}", at: "{m}, {t}",
+    fits: "You make it everywhere", tightest: "The tightest gap: {d}", exact: "One gap is to the minute", late: { one: "{n} minute short", other: "{n} minutes short" }, lateLong: "{d} short", thin: "Just in time", thinHint: "{a} to spare: {m}, {t}", at: "{m}, {t}",
     order: "In order", go: "leave, {d} on the way", goHome: "home, {d} on the way", back: "At home", until: "{p}, until {t}", about: "{p}, until about {t}", why: "{m} until {t}, the road {d} and {s} to spare", whyBare: "{m} until {t}, the road {d}", less: "{a} to spare, not {b}",
     same: "At the same time", itself: "runs without you, until {t}", span: "{a}–{b}", closed: "{w}, done",
-    off: "Not on the map", noPlace: "{t}, no place", noTime: "no time set", nowhere: "Nowhere to go", nowhereHint: "Give a matter its place, and the road stands here",
-    noHome: "Mark your home", noHomeHint: "The road from home and back will stand here", silent: "Geochron does not answer now", noEngine: "There is no Geochron on this node", noRoads: "The order of the day stands below without roads", again: "Once more",
+    off: "Not on the map", noPlace: "{t}, no place", noTime: "no time set", nowhere: "Nowhere to go", nowhereHint: "Give a matter its place, and the road stands here", nowherePast: "There were no trips",
+    road: "On the way", by: "{p}, by {t}", walk: { leave: "Leave at {t}", leaveNow: "Time to leave", go: "leave, {d} on the way" },
+    noHome: "Mark your home", noHomeHint: "The road from home and back", silent: "Geochron is silent", noEngine: "There is no Geochron on this node", noRoads: "The order of the day, no roads", again: "Once more",
     noStreets: "There is no map of these places, so I count by a straight line.", line: "Counted roughly, in a straight line.", traffic: "The map knows no traffic.", change: "Change",
   },
 }
@@ -61,12 +66,13 @@ const ru: DayUi = {
   way: { label: "Дорога к делу", minutes: { one: "{n} минута", few: "{n} минуты", many: "{n} минут", other: "{n} минуты" }, by: { car: "на машине", foot: "пешком", bicycle: "на велосипеде" }, rough: "примерно, по прямой", google: "Открыть в Google Maps", load: "Загрузить карту этих мест", loadHint: "И здесь встанут улицы" },
   map: {
     title: "Карта дня", counting: "Считаю дороги…", rough: "примерно {d}",
-    leave: "Выезжай в {t}", leaveNow: "Пора выезжать", in: "через {d}", to: "{d} до {p}", toHome: "{d}, домой",
-    fits: "Всё успеваешь", tightest: "Самый тесный переход: {d}", late: { one: "Не хватает {n} минуты", few: "Не хватает {n} минут", many: "Не хватает {n} минут", other: "Не хватает {n} минуты" }, lateLong: "Не хватает {d}", thin: "Впритык", thinHint: "{m}, {t}: запас {a} вместо {b}", at: "{m}, {t}",
+    leave: "Выезжай в {t}", leaveNow: "Пора выезжать", in: "через {d}", to: "{d} в пути, {p}", toHome: "{d} в пути, домой",
+    fits: "Всё успеваешь", tightest: "Самый тесный переход: {d}", exact: "Один переход минута в минуту", late: { one: "Не хватает {n} минуты", few: "Не хватает {n} минут", many: "Не хватает {n} минут", other: "Не хватает {n} минуты" }, lateLong: "Не хватает {d}", thin: "Впритык", thinHint: "Запас {a}: {m}, {t}", at: "{m}, {t}",
     order: "По порядку", go: "выехать, {d} в пути", goHome: "домой, {d} в пути", back: "Дома", until: "{p}, до {t}", about: "{p}, примерно до {t}", why: "{m} до {t}, дорога {d} и запас {s}", whyBare: "{m} до {t}, дорога {d}", less: "запас {a} вместо {b}",
     same: "В это же время", itself: "идёт без тебя, до {t}", span: "{a}–{b}", closed: "{w}, закрыто",
-    off: "Не попали на карту", noPlace: "{t}, места нет", noTime: "времени нет", nowhere: "Ехать некуда", nowhereHint: "Назови делу место, и здесь встанет дорога",
-    noHome: "Отметь свой дом", noHomeHint: "Здесь встанет дорога от дома и домой", silent: "Геохрон сейчас не отвечает", noEngine: "На этом узле нет Геохрона", noRoads: "Ниже порядок дня, пока без дорог", again: "Ещё раз",
+    off: "Не попали на карту", noPlace: "{t}, места нет", noTime: "времени нет", nowhere: "Ехать некуда", nowhereHint: "Назови делу место, и здесь встанет дорога", nowherePast: "Поездок не было",
+    road: "В дороге", by: "{p}, к {t}", walk: { leave: "Выходи в {t}", leaveNow: "Пора выходить", go: "выйти, {d} в пути" },
+    noHome: "Отметь свой дом", noHomeHint: "Дорога от дома и домой", silent: "Геохрон молчит", noEngine: "На этом узле нет Геохрона", noRoads: "Порядок дня без дорог", again: "Ещё раз",
     noStreets: "Карты этих мест нет, поэтому считаю по прямой.", line: "Считаю примерно, по прямой.", traffic: "Пробок карта не знает.", change: "Изменить",
   },
 }

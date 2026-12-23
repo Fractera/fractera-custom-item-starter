@@ -30,7 +30,7 @@ export function TgGroup({ title, aside, foot, head, children }: { title?: string
           {aside ? <span className="text-[length:var(--fs-eyebrow)] text-muted-foreground uppercase tracking-wider tabular-nums">{aside}</span> : null}
         </div>
       ) : null)}
-      <ItemGroup className="overflow-hidden rounded-xl bg-[var(--tg-card)]" data-block="tg-group-card">{children}</ItemGroup>
+      <ItemGroup className="overflow-hidden rounded-xl bg-[var(--tg-card)] [&>:first-child]:before:hidden" data-block="tg-group-card">{children}</ItemGroup>
       {foot}
     </section>
   )
