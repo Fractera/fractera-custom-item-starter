@@ -467,6 +467,7 @@
             "/[lang]/tg/api/chat",
             "/api/chat",
             "/[lang]/tg/api/level",
+            "/[lang]/tg/api/day-ask",
             "/[lang]/tg/api/next",
             "/[lang]/tg/api/start",
             "/[lang]/tg/api/choice",
