@@ -52,7 +52,7 @@ export function Widget({ lang }: { lang: string }) {
           tiles={[
             { slug: "plan", icon: "calendar-clock", tone: "indigo", title: ui.plan, hint: ui.planHint },
             { slug: "deeds", icon: "list-checks", tone: "orange", title: ui.deeds, hint: ui.deedsHint },
-            { slug: "geochron", icon: "compass", tone: "teal", title: ui.geochron, hint: ui.geochronHint, quiet: true },
+            { slug: "day-mock", icon: "map", tone: "teal", title: "Карта дня", hint: "выезд 09:07" },
           ]}
           title={ui.today}
         />
