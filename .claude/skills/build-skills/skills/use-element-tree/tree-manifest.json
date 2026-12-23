@@ -1,7 +1,7 @@
 {
  "_": "Starting tree of a Fractera element (node step 462). Written by scripts/tree-manifest.mjs in fractera-custom-item-starter; checked by scripts/check-tree.mjs. Never edit by hand.",
  "template": "fractera-custom-item-starter",
- "after": "v0.3.329",
+ "after": "after v0.3.329",
  "files": [
   "app/.well-known/agent-card.json/route.ts",
   "app/[lang]/(architectLayer)/_components/live-log.client.tsx",
@@ -621,6 +621,9 @@
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-choice/choice.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-choice/screens.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-choice/ui.i18n.ts",
+  "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day-ask/ask.client.tsx",
+  "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day-ask/screens.tsx",
+  "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day-ask/ui.i18n.ts",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/acts.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/beside.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/board.client.tsx",
@@ -728,6 +731,7 @@
   "app/[lang]/(protectedLayer)/tg/api/chat/route.ts",
   "app/[lang]/(protectedLayer)/tg/api/choice/route.ts",
   "app/[lang]/(protectedLayer)/tg/api/context/route.ts",
+  "app/[lang]/(protectedLayer)/tg/api/day-ask/route.ts",
   "app/[lang]/(protectedLayer)/tg/api/day/route.ts",
   "app/[lang]/(protectedLayer)/tg/api/domain/route.ts",
   "app/[lang]/(protectedLayer)/tg/api/items/route.ts",
