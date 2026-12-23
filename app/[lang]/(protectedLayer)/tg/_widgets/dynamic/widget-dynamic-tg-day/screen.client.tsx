@@ -6,7 +6,7 @@
 
 import { MessageCirclePlus, RotateCw } from "lucide-react"
 import Link from "next/link"
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -19,6 +19,7 @@ import { useDayData } from "../../../_components/tg-day-data.client"
 import type { TgDayUi } from "../../../_components/tg-day.i18n"
 import { dialTo, TgDial } from "../../../_components/tg-dial.client"
 import { toTgChat, useInsideTelegram } from "../../../_components/tg-to-chat.client"
+import type { Acting } from "./acts.client"
 import { DayBoard } from "./board.client"
 import { ArtifactFace, MapFace, type Road, TalkFace, type TalkWords } from "./faces.client"
 import { type DayMatter, mattersOf } from "./matters"
@@ -42,6 +43,13 @@ function useMinute(): number {
     return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", back) }
   }, [])
   return m
+}
+
+/** One function for the whole life of the screen, with the newest values inside: what is kept by `memo` never wakes for it. */
+function useStable<A extends unknown[]>(fn: (...a: A) => void): (...a: A) => void {
+  const kept = useRef(fn)
+  useEffect(() => { kept.current = fn })
+  return useCallback((...a: A) => kept.current(...a), [])
 }
 
 /** The road to this matter's place: the stop before it this day, each with its number in the day's order; none — no point on the map. */
@@ -69,15 +77,14 @@ function DayBody({ which, lang, ui, talk, icons, iso, over, now, matters, timele
     if (now !== null && stood.current !== null && now !== stood.current && value === stood.current) dialTo(now)
     stood.current = now
   }, [now, value])
-  const onDone = async (m: DayMatter) => {
+  const onDone = useStable((m: DayMatter) => {
     if (!m.entry) return
     setBusy(true)
     setFailed(null)
-    const ok = await done(m.entry)
-    setBusy(false)
-    if (!ok) setFailed(m.id)
-  }
-  const acting = { busy, failed, onDone: (m: DayMatter) => void onDone(m) }
+    void done(m.entry).then((ok) => { setBusy(false); if (!ok) setFailed(m.id) })
+  })
+  const carry = useStable(() => { carried = { iso, at: value } })
+  const openTimeless = useStable(() => setSheet(true))
   const dots = useMemo(() => dotsOf(matters, (to) => (now === null ? over : to <= now)), [matters, now, over])
   const own = ownAt(matters, value)
   const road = useMemo(() => roadTo(matters, own), [matters, own])
@@ -86,7 +93,7 @@ function DayBody({ which, lang, ui, talk, icons, iso, over, now, matters, timele
     return (
       <>
         {dial}
-        <DayBoard {...acting} at={value} day={matters} lang={lang} now={now} offer={offer} onGo={dialTo} onTimeless={() => setSheet(true)} timeless={timeless} words={ui} />
+        <DayBoard at={value} busy={busy} day={matters} lang={lang} failed={failed} now={now} offer={offer} onDone={onDone} onGo={dialTo} onTimeless={openTimeless} timeless={timeless} words={ui} />
         <Sheet onOpenChange={setSheet} open={sheet}>
           <SheetContent className="max-h-[86dvh] gap-0 rounded-t-2xl border-0 bg-[var(--tg-card)] p-0" data-block="tg-day-timeless" onOpenAutoFocus={(e) => e.preventDefault()} side="bottom">
             <SheetHeader className="gap-0.5 px-4 pt-4 pb-2"><SheetTitle className="text-[length:var(--fs-h3)]">{ui.timelessTitle}</SheetTitle><SheetDescription className="text-[length:var(--fs-small)]">{ui.timelessLine}</SheetDescription></SheetHeader>
@@ -97,22 +104,30 @@ function DayBody({ which, lang, ui, talk, icons, iso, over, now, matters, timele
     )
   }
 
-  const beside = { count: matters.filter((m) => m !== own && runsAt(m, value)).length, href: `/${lang}/tg/deeds`, onGo: () => { carried = { iso, at: value } } }
   const has: Face[] = own ? [...(own.file ? ["chat" as const] : []), "artifact", ...(road ? ["map" as const] : [])] : []
   const first: Face = own && !own.art && !road && !own.text && own.file ? "chat" : "artifact"
   const face = chosen && has.includes(chosen) ? chosen : has.length ? first : null
+  const count = matters.filter((m) => m !== own && runsAt(m, value)).length
   return (
     <>
       <FaceTabs has={has} onChange={setFace} value={face} words={ui.faces} />
       {dial}
-      {own ? (
-        <MomentSheet {...acting} beside={beside} icons={icons} lang={lang} matter={own} words={ui}>
-          {face === "chat" ? <TalkFace lang={lang} matter={own} talk={talk} ui={ui} /> : face === "map" && road ? <MapFace lang={lang} road={road} ui={ui} /> : <ArtifactFace lang={lang} matter={own} road={road} ui={ui} />}
-        </MomentSheet>
-      ) : <FreeSheet beside={beside} next={nextAfter(matters, value)} offer={offer} onGo={dialTo} timeless={timeless} words={ui} />}
+      <PlanSheet busy={busy} count={count} failed={failed} face={face} icons={icons} lang={lang} next={own ? null : nextAfter(matters, value)} offer={offer} onBeside={carry} onDone={onDone} own={own} road={road} talk={talk} timeless={timeless} ui={ui} />
     </>
   )
 }
+
+type SheetProps = Pick<Common, "lang" | "ui" | "talk" | "icons"> & Acting & { own: DayMatter | null; next: DayMatter | null; face: Face | null; road: Road | null; count: number; timeless: DayTimeless[]; offer: ReactNode; onBeside: () => void }
+/** What stands under the dial of «План»: kept while the same matter stands under the needle. */
+const PlanSheet = memo(function PlanSheet({ own, next, face, road, count, timeless, offer, onBeside, lang, ui, talk, icons, ...acting }: SheetProps) {
+  const beside = { count, href: `/${lang}/tg/deeds`, onGo: onBeside }
+  if (!own) return <FreeSheet beside={beside} next={next} offer={offer} onGo={dialTo} timeless={timeless} words={ui} />
+  return (
+    <MomentSheet {...acting} beside={beside} icons={icons} lang={lang} matter={own} words={ui}>
+      {face === "chat" ? <TalkFace lang={lang} matter={own} talk={talk} ui={ui} /> : face === "map" && road ? <MapFace lang={lang} road={road} ui={ui} /> : <ArtifactFace lang={lang} matter={own} road={road} ui={ui} />}
+    </MomentSheet>
+  )
+})
 
 /** A day is planned in words: the chat opens with that day in the bot's line; outside Telegram — the projects, where a matter is born. */
 function PlanIt({ lang, iso, today, ui, words }: { lang: string; iso: string; today: string; ui: DayUi; words: TgDayUi }) {
@@ -134,7 +149,7 @@ export function TgDayScreen({ words, ...common }: Common & { words: TgDayUi }) {
   const idle = day !== null && ahead && !matters.some((m) => !m.itself && !m.movedTo) && day.timeless.every((t) => t.check)
   const offer = idle ? <PlanIt iso={iso} lang={lang} today={today} ui={ui} words={words} /> : null
   return (
-    <div className={cn("flex flex-col gap-2", which === "deeds" && !bare ? "h-dvh" : "min-h-dvh has-[[data-block=tg-moment-talk]]:h-dvh")} data-app-column="" data-block="tg-day-screen" data-tg-day={bare ? "empty" : state} data-tg-dialled="">
+    <div className={cn("flex flex-col gap-2", which === "deeds" && !bare ? "h-dvh" : "min-h-dvh has-[[data-block=tg-moment-talk]]:h-dvh")} data-app-column="" data-block="tg-day-screen" data-tg-day={bare ? "empty" : state}>
       <TgDayBar back={{ href: `/${lang}/tg`, label: ui.home }} day={iso} lang={lang} onPick={pick} planned={planned} title={ui[which]} today={today} words={words} />
       {bare ? (
         <div className="px-3" data-block="tg-day-empty"><EmptyState data-block="lko9e" action={offer ? <div className="mt-2" data-block="tg-day-empty-act">{offer}</div> : undefined} hint={ahead ? words.planHint : undefined} title={ahead ? ui.emptyAhead : ui.emptyPast} /></div>

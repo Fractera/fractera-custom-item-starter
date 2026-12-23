@@ -15,7 +15,7 @@ import { nextAfter, ownAt, runsAt } from "@/lib/day/shown.mjs"
 import { cn } from "@/lib/utils"
 import type { DayTimeless } from "../../../_libs/day"
 import { plural } from "../../../_libs/words"
-import { MINUTE } from "../../../_components/tg-dial.client"
+import { MINUTE, rideDial } from "../../../_components/tg-dial.client"
 import { type Acting, MatterActs, MatterPath } from "./acts.client"
 import type { DayMatter } from "./matters"
 import type { DayUi } from "./ui.i18n"
@@ -32,12 +32,12 @@ const HATCH = "[background-image:repeating-linear-gradient(-45deg,transparent_0_
 const FOOT = "relative z-20 flex h-11 w-full shrink-0 items-center gap-2 rounded-none border-0 border-border border-t bg-[var(--tg-card)] px-4 font-normal text-[length:var(--fs-small)]"
 const AT_RIGHT = "absolute inset-y-0 right-0 h-full gap-0.5 rounded-none px-2 font-normal text-[length:var(--fs-small)] tabular-nums"
 
-/** One matter's row. Drawn again only when something of its own changes: the tape under it is moved by CSS (`--at`), never by React. */
+/** One matter's row. Drawn again only when something of its own changes: the tape under it rides the scale by itself, never by React. */
 const Row = memo(function Row({ m, top, on, live, ahead, moved, onGo }: { m: DayMatter; top: number; on: boolean; live: boolean; ahead: boolean; moved: string; onGo: (m: number) => void }) {
   const { movedAt } = m
   return (
     <div className={cn("absolute inset-x-0 overflow-hidden", on ? "bg-(--tg-now)" : !live && "opacity-60")} data-block="tg-board-row" data-live={live || undefined} data-own={on || undefined} style={{ height: ROW, top }}>
-      <div className="absolute inset-y-0 left-1/2 will-change-transform" data-block="tg-board-tape" style={{ transform: "translateX(calc(-1 * var(--at, 0px)))" }}>
+      <div className="absolute inset-y-0 left-1/2 will-change-transform" data-block="tg-board-tape" ref={rideDial}>
         {m.leave !== undefined ? <span aria-hidden className="absolute top-1/2 border-foreground/40 border-t-2 border-dotted" style={{ left: m.leave * MINUTE, width: (m.from - m.leave) * MINUTE }} /> : null}
         {m.movedTo ? null : <span aria-hidden className={cn("absolute inset-y-2 rounded-full", on ? "bg-(--tg-tile-ink)/15" : BAR[m.tone], m.itself && HATCH)} style={{ left: m.from * MINUTE, width: Math.max((m.to - m.from) * MINUTE, 10) }} />}
       </div>
@@ -50,6 +50,23 @@ const Row = memo(function Row({ m, top, on, live, ahead, moved, onGo }: { m: Day
         movedAt == null ? <span className="absolute top-1/2 right-3 -translate-y-1/2 text-[length:var(--fs-small)] tabular-nums">{m.movedTo}</span>
           : <Button aria-label={moved.replace("{t}", m.movedTo)} className={AT_RIGHT} onClick={() => onGo(movedAt)} variant="ghost"><ArrowRight aria-hidden className="size-3.5" />{m.movedTo}</Button>
       ) : ahead ? <Button className={AT_RIGHT} onClick={() => onGo(m.from)} variant="ghost">{clockOf(m.from)}<ChevronRight aria-hidden className="size-4" /></Button> : null}
+    </div>
+  )
+})
+
+/** The card of the matter under the needle, or of the free hour. Drawn again when the matter changes, not with every minute that runs by. */
+const NeedleCard = memo(function NeedleCard({ current, next, beside, onNow, words, offer, ...acting }: Acting & { current: DayMatter | null; next: DayMatter | null; beside: number; onNow: boolean; words: DayUi; offer: ReactNode }) {
+  return (
+    <div className={cn("relative z-20 m-3 mb-0 flex shrink-0 flex-col gap-3 rounded-2xl border-2 bg-[var(--tg-card)] p-4 shadow-lg", current && !current.done ? "border-(--tg-now)" : "border-border")} data-block="tg-board-card">
+      <div className="flex items-baseline justify-between gap-3 text-[length:var(--fs-small)] text-(--tg-quiet)" data-block="tg-board-when">
+        <span className="tabular-nums">{current ? `${clockOf(current.from)}–${clockOf(current.to)}${onNow ? ` · ${words.now}` : ""}` : next ? words.until.replace("{t}", clockOf(next.leave ?? next.from)) : ""}</span>
+        {beside ? <span>{words.beside.replace("{n}", String(beside))}</span> : null}
+      </div>
+      <div className="flex flex-col gap-0.5" data-block="tg-board-what">
+        <p data-block="cq3xr" className="line-clamp-2 font-semibold text-[length:var(--fs-h4)] leading-tight">{current ? current.title : words.free}</p>
+        {current ? <MatterPath path={current.path} place={current.place} /> : <p data-block="pbssi" className="truncate text-[length:var(--fs-small)] text-(--tg-quiet)">{next ? words.next.replace("{m}", next.title) : words.freeHint}</p>}
+      </div>
+      {current ? <MatterActs {...acting} matter={current} words={words} /> : offer}
     </div>
   )
 })
@@ -72,17 +89,7 @@ export function DayBoard({ day, at, now, words, lang, onGo, timeless, onTimeless
   return (
     <div className="relative mx-3 mb-3 flex min-h-96 flex-1 flex-col overflow-hidden rounded-xl bg-[var(--tg-card)]" data-block="tg-board" ref={box}>
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-0.5 -translate-x-1/2 bg-foreground" />
-      <div className={cn("relative z-20 m-3 mb-0 flex shrink-0 flex-col gap-3 rounded-2xl border-2 bg-[var(--tg-card)] p-4 shadow-lg", hot ? "border-(--tg-now)" : "border-border")} data-block="tg-board-card">
-        <div className="flex items-baseline justify-between gap-3 text-[length:var(--fs-small)] text-(--tg-quiet)" data-block="tg-board-when">
-          <span className="tabular-nums">{current ? `${clockOf(current.from)}–${clockOf(current.to)}${at === now ? ` · ${words.now}` : ""}` : next ? words.until.replace("{t}", clockOf(next.leave ?? next.from)) : ""}</span>
-          {beside ? <span>{words.beside.replace("{n}", String(beside))}</span> : null}
-        </div>
-        <div className="flex flex-col gap-0.5" data-block="tg-board-what">
-          <p data-block="cq3xr" className="line-clamp-2 font-semibold text-[length:var(--fs-h4)] leading-tight">{current ? current.title : words.free}</p>
-          {current ? <MatterPath path={current.path} place={current.place} /> : <p data-block="pbssi" className="truncate text-[length:var(--fs-small)] text-(--tg-quiet)">{next ? words.next.replace("{m}", next.title) : words.freeHint}</p>}
-        </div>
-        {current ? <MatterActs {...acting} matter={current} words={words} /> : offer}
-      </div>
+      <NeedleCard {...acting} beside={beside} current={current} next={current ? null : next} offer={offer} onNow={at === now} words={words} />
       {/* the rows go under the card and never come out above it */}
       <div className="relative min-h-0 flex-1 [clip-path:inset(-4rem_0_0_0)]" data-block="tg-board-field">
         <div className="absolute inset-x-0 transition-transform duration-300 motion-reduce:transition-none" data-block="tg-board-rows" style={{ top: GAP * ROW + 6, transform: `translateY(${-i * ROW}px)` }}>
