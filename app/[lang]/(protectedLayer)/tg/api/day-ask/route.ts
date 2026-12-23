@@ -10,7 +10,8 @@ import { personOf } from "../../_libs/person"
 
 // THE DAY'S QUESTION (core step 1009; Roma, 2026-12-23, Telegram 4069: «полноценному завершению полного цикла планирования»). The buttons under the
 // message open the window `tg/day/<id>`, and the window presses here:
-//   GET ?id=                    → { ok, ask: { id, kind, state, title, line, at, to, free } }   `at` — the hour it was set to, `to` — where a press moved it
+//   GET ?id=                    → { ok, ask: { id, kind, state, title, line, at, to, leave, free } }   `at` — the hour it was set to, `to` — where a press moved it, `leave` — the
+//                                 minute they set off to keep `at` (null — an hour of their own simply moves)
 //   POST { id, do: "take", to } → { ok, line, to, was }   the matter to this hour, unix seconds; the message in the chat says the same
 //   POST { id, do: "leave" }    → { ok, line }            it stays where the person put it; after a take — back again
 // Refusals: 400 a bad body · 404 no such question · 409 the hour is behind, the matter is closed or went another way (`error` names it). No model;
@@ -25,8 +26,9 @@ export async function GET(req: NextRequest) {
   if (who !== 200) return answer({ ok: false }, who)
   const a = await getDayAsk(sql, req.nextUrl.searchParams.get("id") ?? "")
   if (!a) return answer({ ok: false, error: "no-ask" }, 404)
-  const { title, line, at, to, free } = a.data
-  return answer({ ok: true, ask: { id: a.id, kind: a.kind, state: a.state, title, line, at, to: to ?? null, free: (free ?? []).filter((t: number) => t * 1000 > Date.now()) } })
+  const { title, line, at, to, leave, free } = a.data
+  const ahead = (t: number) => t * 1000 > Date.now()
+  return answer({ ok: true, ask: { id: a.id, kind: a.kind, state: a.state, title, line, at, to: to ?? null, leave: leave && ahead(leave) ? leave : null, free: (free ?? []).filter(ahead) } })
 }
 
 export async function POST(req: NextRequest) {

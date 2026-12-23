@@ -3,16 +3,16 @@
 export type DayAskUi = {
   title: string; loading: string; failed: string; again: string; close: string; none: string; noneLine: string
   /** `{h}` — an hour */
-  set: string; others: string; keep: string; back: string; ok: string; gone: string; behind: string
+  set: string; others: string; off: string; shift: string; keep: string; back: string; ok: string; gone: string; behind: string
 }
 
 const en: DayAskUi = {
   title: "The hour of a matter", loading: "Opening…", failed: "It did not work: {reason}", again: "Once more", close: "Close", none: "This question is gone", noneLine: "The matter has another hour, or it is closed.",
-  set: "Move to {h}", others: "You also make it at", keep: "Leave {h}", back: "Back to {h}", ok: "Done", gone: "Decided already", behind: "That hour is behind already. Choose another one.",
+  set: "Move to {h}", others: "You also make it at", off: "I will leave at {h}", shift: "If its hour can be moved", keep: "Leave {h}", back: "Back to {h}", ok: "Done", gone: "Decided already", behind: "That hour is behind already. Choose another one.",
 }
 const ru: DayAskUi = {
   title: "Время дела", loading: "Открываю…", failed: "Не вышло: {reason}", again: "Ещё раз", close: "Закрыть", none: "Этот вопрос уже снят", noneLine: "У дела другое время, или оно закрыто.",
-  set: "Поставить на {h}", others: "Ещё успеваешь в", keep: "Оставить {h}", back: "Вернуть {h}", ok: "Готово", gone: "Уже решено", behind: "Этот час уже прошёл. Выбери другой.",
+  set: "Поставить на {h}", others: "Ещё успеваешь в", off: "Выеду в {h}", shift: "Если время можно сдвинуть", keep: "Оставить {h}", back: "Вернуть {h}", ok: "Готово", gone: "Уже решено", behind: "Этот час уже прошёл. Выбери другой.",
 }
 
 const ALL: Record<string, DayAskUi> = { en, ru }

@@ -77,6 +77,8 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   three and the home's tiles read `GET tg/api/day` (the calendar and the matters, no model). The roads are Geochron's count
   (`lib/day/ways.mjs`): points and hours go to it, never a title, a place's name or an id; without it, a map or a home the screen says which
   one is missing and keeps the order. Never a second screen of a day: «когда выезжать» → the words and the button of this one.
+  An hour is asked of the same engine the moment anybody sets it, and code says when to leave or asks with the hours that fit (window
+  `tg/day/<id>`, core step 1009); the reminder of a matter with a road comes at the minute to set off. All of it — `lib/day/README.md`.
 - A screen is seen before it is shown: `npm run eyes -- <the address>/tg/<slug> --width 390 --telegram` (skill
   `use-eyes`); on this computer you pass every lock — check it as the admin role sees it. A NEW or changed screen goes to your person as
   that screenshot BEFORE any deploy, and is built only after their yes (the owner of the node, 2026-12-08, Telegram 4537: «нельзя мне
@@ -174,7 +176,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   meaningful step, never per click: a step you will do later is `--status planned` with its calendar entry; one under way — `active`;
   when it is done — `step <id> done --result "…"`. At the end of a turn that moved the file — `summary` and, if it changed, `state`.
 - **Time is the calendar's — and its minute moves the file** (Roma 3602: «крон первичным а про активность вторично»; 3570; 912-5). A
-  time goes with the step itself: `next <id> "<step>" --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <n>]` (the file's next step; a new one replaces the unfired
+  time goes with the step itself: `next <id> "<step>" --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <n>] [--what <kind>]` (the file's next step; a new one replaces the unfired
   one) or `event <id> <kind> "<words>" --status planned --at …` (a sub-task of a branch on its own clock); `--say "<words>"` — what the
   person reads, in their language; `--work` — you wake for it instead, with the file's brief. The entry names the file and the step, they
   hold only its id — never `npm run calendar -- add` for a file (the calendar refuses to change a bound entry). At its minute — the

@@ -12,7 +12,7 @@ import { H2, Small } from "@/components/ui/typography"
 import { fill } from "../../../_libs/words"
 import type { DayAskUi } from "./ui.i18n"
 
-type Ask = { id: string; state: string; title: string; line: string; at: number; to: number | null; free: number[] }
+type Ask = { id: string; state: string; title: string; line: string; at: number; to: number | null; leave: number | null; free: number[] }
 type Answer = { ok?: boolean; error?: string; line?: string; to?: number; gone?: boolean; ask?: Ask }
 type Done = { mark: string; line: string; to: number | null }
 
@@ -93,13 +93,15 @@ export function TgDayAsk({ id, lang, ui }: { id: string; lang: string; ui: DayAs
       </>,
     )
   }
-  if (missing || (ask && (ask.state === "gone" || (!ask.free.length && ask.state !== "taken")))) {
+  if (missing || (ask && (ask.state === "gone" || (!ask.free.length && !ask.leave && ask.state !== "taken")))) {
     return sheet(<div className="flex flex-col gap-1.5 pb-4" data-block="tg-day-ask-none"><H2 data-block="da5h2" variant="ui">{ui.none}</H2><Small className="text-pretty" data-block="da6sm">{ui.noneLine}</Small></div>)
   }
   if (!ask || busy === "keep" || (busy !== null && !ask)) {
     return sheet(<div className="flex flex-col gap-3 pb-4" data-block="tg-day-ask-wait"><Small data-block="da7sm">{error ?? ui.loading}</Small>{error ? <Button onClick={() => void load()} type="button" variant="secondary">{ui.again}</Button> : null}</div>)
   }
-  const [first, ...others] = ask.free
+  // an hour agreed with others stays: the first press is to leave earlier, another hour — only if it can be moved; one of their own simply moves
+  const [first, others] = ask.leave ? [null, ask.free] : [ask.free[0], ask.free.slice(1)]
+  const big = (name: string, on: () => void, look: "default" | "ghost" = "default") => <Button className={`${BIG} tabular-nums`} disabled={busy !== null} onClick={on} type="button" variant={look}>{name}</Button>
   return sheet(
     <>
       <div className="flex flex-col gap-1.5" data-block="tg-day-ask-words">
@@ -108,16 +110,16 @@ export function TgDayAsk({ id, lang, ui }: { id: string; lang: string; ui: DayAs
       </div>
       {wrong}
       <div className="flex flex-col gap-2" data-block="tg-day-ask-hours">
-        <Button className={`${BIG} tabular-nums`} disabled={busy !== null} onClick={() => void press({ do: "take", to: first })} type="button">{fill(ui.set, { h: hour(first) })}</Button>
+        {first ? big(fill(ui.set, { h: hour(first) }), () => void press({ do: "take", to: first })) : big(fill(ui.off, { h: hour(ask.leave ?? ask.at) }), () => void press({ do: "leave" }))}
         {others.length ? (
           <div className="flex flex-col gap-2 pt-2" data-block="tg-day-ask-others">
-            <Small className="text-muted-foreground" data-block="da10sm">{ui.others}</Small>
+            <Small className="text-muted-foreground" data-block="da10sm">{first ? ui.others : ui.shift}</Small>
             <div className="grid grid-cols-2 gap-2" data-block="tg-day-ask-grid">
               {others.map((at) => <Button className="h-12 rounded-xl tabular-nums" disabled={busy !== null} key={at} onClick={() => void press({ do: "take", to: at })} type="button" variant="secondary">{hour(at)}</Button>)}
             </div>
           </div>
         ) : null}
-        <Button className={`${BIG} tabular-nums`} disabled={busy !== null} onClick={() => void press({ do: "leave" })} type="button" variant="ghost">{fill(ui.keep, { h: hour(ask.at) })}</Button>
+        {first ? big(fill(ui.keep, { h: hour(ask.at) }), () => void press({ do: "leave" }), "ghost") : null}
       </div>
     </>,
   )
