@@ -165,7 +165,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   meaningful step, never per click: a step you will do later is `--status planned` with its calendar entry; one under way — `active`;
   when it is done — `step <id> done --result "…"`. At the end of a turn that moved the file — `summary` and, if it changed, `state`.
 - **Time is the calendar's — and its minute moves the file** (Roma 3602: «крон первичным а про активность вторично»; 3570; 912-5). A
-  time goes with the step itself: `next <id> "<step>" --at "YYYY-MM-DD HH:MM"` (the file's next step; a new one replaces the unfired
+  time goes with the step itself: `next <id> "<step>" --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <n>]` (the file's next step; a new one replaces the unfired
   one) or `event <id> <kind> "<words>" --status planned --at …` (a sub-task of a branch on its own clock); `--say "<words>"` — what the
   person reads, in their language; `--work` — you wake for it instead, with the file's brief. The entry names the file and the step, they
   hold only its id — never `npm run calendar -- add` for a file (the calendar refuses to change a bound entry). At its minute — the

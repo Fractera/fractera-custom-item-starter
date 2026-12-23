@@ -123,6 +123,8 @@ Never a sale, a link to buy, a push, a guilt; never two footnotes; never in a me
   Telegram 3748: «лучше как говорится перестраховаться и поставить на будущее дату»). `npm run projects -- add` puts its first check
   on the calendar — tomorrow at 10:00, a reminder with the file's button. Say it in your answer and offer their own time — «напомню
   завтра в 10:00 — спрошу, как ремонт; или назови своё время» — the time they name replaces it (`next <id> "<the step>" --at …`);
+  their day is drawn from it: the place they named — `--place "<their words>"`, how long — `--minutes <n>`, a day with no hour —
+  `--at "YYYY-MM-DD"`; never guess a place or ask for the minutes: an unknown place your next `reply` asks about by itself;
   later times inside the matter follow the plan they agreed («через два дня спрошу ещё раз»), each said in your answer.
 - A check that brought nothing new comes again by itself — after 1, 3, 7 and 30 days, then every 30; their answer starts the pause
   at one day again. The reminders of one minute arrive as ONE message, each file with its button; the code's own checks come to you

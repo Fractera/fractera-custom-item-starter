@@ -1,10 +1,12 @@
 // @api where the person is and where a step happened — the Mini App sends a point, marks a step, sets «где я был», sends a place to the chat
 import { NextRequest, NextResponse } from "next/server"
 import { ticketOfCookie, readTicket } from "@/lib/auth/telegram-ticket.mjs"
+import { elementDirOf, readSchedule, saveSchedule } from "@/lib/cron/pen.mjs"
 import { db } from "@/lib/db"
 import { checkPoint, NEAR_MESSAGE_MAX, nearMessage } from "@/lib/projects/near.mjs"
 import { addPoint, markEventPlace, placeMode, placesOfEvents, PLACE_MODES, pointOf, setSetting } from "@/lib/projects/places.mjs"
 import { askDoneText, declineAsk, getAsk, isAskId, savePlace, usePlace } from "@/lib/projects/my-places.mjs"
+import { joinPlace } from "@/lib/projects/where.mjs"
 import { closeAsk, sendPlace, sendWithButtons } from "@/lib/projects/telegram.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
@@ -62,6 +64,16 @@ async function nearOf(req: NextRequest, point: { lat: number; lon: number; accur
   }
 }
 
+/** Core step 1006-1: the place is kept — the steps of that matter that named it and waited without a point take it, on their calendar entries. */
+function joinSteps(ask: { thread: string; kind: string; place: string | null; name: string | null }) {
+  if (!ask.place || !ask.name) return
+  try {
+    const dir = elementDirOf()
+    const plan = readSchedule(dir)
+    if (joinPlace(plan, { thread: ask.thread, said: ask.kind, place: { id: ask.place, name: ask.name } })) saveSchedule(dir, plan)
+  } catch (err) { console.error("[tg] the steps that waited for the place did not take it:", err) }
+}
+
 /** 993-15: the question answered — its own messages turn into the outcome's words, without buttons; a failure here never loses what the
  *  person saved. → how many messages were closed, or null */
 async function closeQuestion(req: NextRequest, ask: { id: string; kind: string }, state: "saved" | "declined", name: string | null) {
@@ -111,6 +123,7 @@ export async function POST(req: NextRequest) {
       if (b.kind === "use-place") {
         if (typeof b.place !== "string" || !b.place) return answer({ ok: false, error: "no-place" }, 400)
         const u = await usePlace(sql, { ask: ask.id, place: b.place, person })
+        if (!u.already) joinSteps(u)
         const closed = u.already ? 0 : await closeQuestion(req, u, "saved", u.name)
         return answer({ ok: true, ask: { id: u.id, kind: u.kind, title: u.title, state: u.state }, closed })
       }
@@ -125,6 +138,7 @@ export async function POST(req: NextRequest) {
       // the phone's own point is a point of the track too; a point of the map is never the person's whereabouts
       if (source === "here") await addPoint(sql, { lat: Number(b.lat), lon: Number(b.lon), accuracy: typeof b.accuracy === "number" ? b.accuracy : null, source: "my-place", who: person.who })
       const s = await savePlace(sql, { ask: ask.id, name: b.name, lat: Number(b.lat), lon: Number(b.lon), source, person, address: typeof b.address === "string" ? b.address : null })
+      if (!s.already) joinSteps(s)
       const closed = s.already ? 0 : await closeQuestion(req, s, "saved", s.name)
       return answer({ ok: true, ask: { id: s.id, kind: s.kind, title: s.title, state: s.state }, closed })
     }

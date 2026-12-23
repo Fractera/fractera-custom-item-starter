@@ -6,7 +6,7 @@
 
 import { Briefcase, Check, House, LocateFixed, Map as MapIcon, MapPin, Search, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { type Pin, type PinLook, StreetMap } from "@/components/maps/street-map.client"
+import { type Pin, StreetMap } from "@/components/maps/street-map.client"
 import { TgGroup, TgNote } from "@/components/tg/tg-list"
 import { TgRowView } from "@/components/tg/tg-row"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
@@ -35,7 +35,7 @@ type Props = {
   /** `here` — the phone's point is asked at once; words — they are looked for at once */
   start?: { here?: boolean; words?: string }
   /** what the chosen point is to the person: its pin looks so */
-  look?: Exclude<PinLook, "you">
+  look?: keyof typeof ICON
 }
 /** From closer than this a tap is a door; from farther the map comes closer first, and the next tap corrects it. */
 const CLOSE = 14

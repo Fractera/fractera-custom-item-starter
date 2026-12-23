@@ -31,13 +31,17 @@
 //   npm run projects -- quiet <id> ["<their words>"]
 //                          914: «не напоминай про …» — the file waits with no next entry, every entry of it off; nothing re-arms it until
 //                          a time is set again (`next … --at`) or it is opened (`state <id> open`)
-//   npm run projects -- next <id> "<the next step>" --at "YYYY-MM-DD HH:MM" [--work] [--say "<words>"] [--repeat <r>] [--until <date>]
+//   npm run projects -- next <id> "<the next step>" --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <how long>] [--work] [--say "<words>"]
+//                          [--repeat <r>] [--until <date>]
 //                          912-5: the file's next step on the clock — `nudge` (default: the words and the file's link reach the person,
 //                          no model) or `--work` (you wake for it with the file's brief); the unfired previous one is replaced
+//                          core step 1006-1: their day shows it — `--place` as they called it (one of their places is found by its words, an
+//                          unknown one is asked in your next `reply` by code), `--minutes` when they said how long (else 30, shown as
+//                          assumed); a day with no minute — `--at "YYYY-MM-DD"`: the reminder at 10:00, the day shows it without a time
 //   npm run projects -- next <id> "<the next step>" [--entry <calendar entry id>]      an entry written earlier joins the file
 //   npm run projects -- next <id> --clear                                               no next step: its unfired entry gives way to
 //                          the file's check (tomorrow 10:00) — a file that is not closed always holds a time (914); a quiet one stays quiet
-//   npm run projects -- event <id> <kind> "<words>" --status planned --at "YYYY-MM-DD HH:MM" [--work] [--say "<words>"] [--parent <id>]
+//   npm run projects -- event <id> <kind> "<words>" --status planned --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <n>] [--work] [--say "<words>"] [--parent <id>]
 //                          912-5: a step on its own clock — at its minute the reminder, the step «в процессе»
 //   npm run projects -- check <id> --at "YYYY-MM-DD HH:MM"
 //                          989-14: the morning review moves a moving matter's CHECK on — the code's own check at that minute, nothing
@@ -110,7 +114,7 @@ import { homedir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
-import { catalogOf, elementDirOf, entryOf, parseAt, passed, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
+import { catalogOf, dayLineOf, elementDirOf, entryOf, parseAt, passed, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
 import { CHECK_TIME, MINUTE_FILES_MAX, agenda, bindExisting, coreDelivered, isCheck, isQuiet, planNext, planStep, switchOff, timeLost, timeNamedSince } from '../lib/projects/clock.mjs'
 import { STATES, addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, newId, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
 import { isClosed, overviewOf } from '../lib/projects/overview.mjs'
@@ -130,7 +134,8 @@ import { getMessage, lastCard, markCardBuild, replaceParts } from '../lib/chat/s
 import { BUILD_COLORS, buildCardOf, labelOf } from '../lib/projects/build-card.mjs'
 import { cardRowsOf, feedButtons, feedCardOf, placeAskOf } from '../lib/projects/feed-card.mjs'
 import { attrsOfArgs, keepNote, noteOfArgs, remindLine, shapeAnswer, takeNote, timeOfArgs } from '../lib/matters/attrs.mjs'
-import { askPlace } from '../lib/projects/my-places.mjs'
+import { askPlace, listMyPlaces } from '../lib/projects/my-places.mjs'
+import { placeNamed, placeOfEntry, waitingPlace } from '../lib/projects/where.mjs'
 import { loadButton, sizeWords } from '../lib/maps/words.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
@@ -207,12 +212,26 @@ function placeOf(project) {
 const CAL = elementDirOf(ROOT)
 const checks = () => entryChecks(readSchedule(CAL))
 const modeOf = () => (has('work') ? 'work' : 'nudge')
-const whenOf = (s) => `${s.start} ${s.time}${s.repeat !== 'once' ? ` · ${s.repeat}${s.until ? ` until ${s.until}` : ''}` : ''}`
+const whenOf = (s) => `${s.start} ${s.time}${s.repeat !== 'once' ? ` · ${s.repeat}${s.until ? ` until ${s.until}` : ''}` : ''}${dayLineOf(s)}`
+/** Core step 1006-1: where the step is — one of the person's own places by the words said, or the words alone. → the entry's part, its point
+ *  of today and what the agent is told. */
+async function whereOf(said) {
+  const places = said ? await listMyPlaces(sql) : []
+  const p = placeNamed(places, said)
+  if (!p) return { place: null, at: null, told: '' }
+  const at = placeOfEntry({ place: p.place }, places)
+  const told = p.why === 'kept' ? '' : p.why === 'several' ? ` · «${p.place.name}» may be ${p.like.map((x) => `«${x}»`).join(', ')}: ask which one, then the same command with its whole name`
+    : ` · «${p.place.name}» is not among their places: your next reply asks them to keep it by itself, never guess where it is`
+  return { place: p.place, at: at?.lat === undefined ? null : at, told }
+}
+/** What the person said about how long it takes — whole minutes, or nothing. */
+const minutesSaid = () => (one('minutes') === null ? null : Number(one('minutes')))
 const MODE_WORDS = { nudge: 'the person gets the words and the file\'s link (node-notice, no model)', work: 'you wake for it with the file\'s brief (agent-task)' }
 const atOf = () => {
   const raw = one('at')
   if (raw === null) return null
-  return parseAt(raw) ?? fail('--at "YYYY-MM-DD HH:MM" — the minute on this computer\'s clock (count «tomorrow», «in two days» from `date`)', 2)
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(raw.trim()) ? parseAt(`${raw.trim()} ${CHECK_TIME}`) : null // 1006-1: a day named with no minute
+  return (day ? { ...day, timeless: true } : parseAt(raw)) ?? fail('--at "YYYY-MM-DD HH:MM" — the minute on this computer\'s clock, or a day alone (count «tomorrow», «in two days» from `date`)', 2)
 }
 /** The plan saved again without the entry the tables refused (the calendar first, the tables second). */
 const rollback = (plan, entry, back = null) => {
@@ -222,31 +241,37 @@ const rollback = (plan, entry, back = null) => {
 }
 /** 912-5, core step 993-10 item 7: the file's next step on the clock — the calendar first, the tables second (the entry rolled back when
  *  they refuse), and its next contact by place gives way (918). One writer for `next --at` and for a time the router read in the words. */
-async function nextAt(id, step, when, { mode = 'nudge', say = null, repeat = 'once', until = null } = {}) {
+async function nextAt(id, step, when, { mode = 'nudge', say = null, repeat = 'once', until = null, minutes = null, where = null } = {}) {
   const plan = readSchedule(CAL)
-  const r = await planNext(sql, plan, id, { step, at: when, mode, say, repeat, until }, { events: catalogOf(CAL) })
+  const { place, at, told } = await whereOf(where)
+  const r = await planNext(sql, plan, id, { step, at: when, mode, say, repeat, until, minutes, place }, { events: catalogOf(CAL) })
   saveSchedule(CAL, plan)
   try { await setNext(sql, id, { step, entry: r.entry.id }) } catch (e) { rollback(plan, r.entry, r.dropped); throw e }
-  const ended = (await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: id, kinds: ['plan'], why: 'time' }))
+  const ended = (await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: id, kinds: ['plan'], why: 'time', keepAt: at }))
     .map((x) => ` · the place plan ${x} gave way`).join('')
-  return { ...r, ended }
+  return { ...r, ended, told }
 }
 /** 912-5: a planned step on its own clock — the calendar first (its entry names the step's id, born here), the step second. One writer for
  *  `event --at` and for a time the ears heard beside an agreed one (993-10 item 11). */
-async function stepAt(id, fields, when, { mode = 'nudge', say = null, repeat = 'once', until = null } = {}) {
+async function stepAt(id, fields, when, { mode = 'nudge', say = null, repeat = 'once', until = null, minutes = null, where = null } = {}) {
   const plan = readSchedule(CAL)
-  const r = await planStep(sql, plan, id, { text: fields.text, at: when, mode, say, repeat, until }, { events: catalogOf(CAL) })
+  const { place, at, told } = await whereOf(where)
+  const r = await planStep(sql, plan, id, { text: fields.text, at: when, mode, say, repeat, until, minutes, place }, { events: catalogOf(CAL) })
   saveSchedule(CAL, plan)
-  try { await addEvent(sql, { ...fields, thread: id, id: r.stepId, status: 'planned', entry: r.entry.id }) } catch (e) { rollback(plan, r.entry); throw e }
-  return r
+  try {
+    await addEvent(sql, { ...fields, thread: id, id: r.stepId, status: 'planned', entry: r.entry.id })
+    if (place) await (await import('../lib/projects/places.mjs')).markEventPlace(sql, { event: r.stepId, name: place.name, ...(at ? { lat: at.lat, lon: at.lon, source: 'my-place' } : { source: 'said' }) })
+  } catch (e) { rollback(plan, r.entry); throw e }
+  return { ...r, told }
 }
 /** Core step 993-10 item 11: the time the person named in the matter's own chat, set by code at the matter's one answer — never when somebody
  *  named a time after those words (the executor in this run may know better: «напомни за час до»), the matter is closed, or it was made quiet
  *  after them. 🔒 An agreed time ahead is never replaced (no matter is lost): the new one stands beside it as a planned step.
  *  → { line, said }: the line under the answer, or null, and the words for the run's own output. */
-async function heardTime(node, { at: raw, wall, since, said }) {
+async function heardTime(node, { at: raw, wall, since, said }, where = null) {
   const left = (why) => ({ line: null, said: ` · the time in their words is left alone: ${why}` })
-  const when = parseAt(raw.length === 10 ? `${raw} ${CHECK_TIME}` : raw)
+  const minute = parseAt(raw.length === 10 ? `${raw} ${CHECK_TIME}` : raw)
+  const when = minute && raw.length === 10 ? { ...minute, timeless: true } : minute
   if (!when) return left('it is no minute')
   if (isClosed(node.state)) return left(`the matter is ${node.state}`)
   const plan = readSchedule(CAL)
@@ -256,7 +281,7 @@ async function heardTime(node, { at: raw, wall, since, said }) {
   const own = entryOf(plan, node.next_entry)
   const agreed = Boolean(own && own.thread === node.id && !isCheck(own) && own.enabled !== false && !passed(own))
   try {
-    const { entry } = agreed ? await stepAt(node.id, { kind: 'said', text: words, source: { channel: 'agent', session: env.CLAUDE_SESSION_ID ?? null } }, when) : await nextAt(node.id, words, when)
+    const { entry } = agreed ? await stepAt(node.id, { kind: 'said', text: words, source: { channel: 'agent', session: env.CLAUDE_SESSION_ID ?? null } }, when, { where }) : await nextAt(node.id, words, when, { where })
     return { line: remindLine(LANG, wall.length === 10 ? `${wall} ${CHECK_TIME}` : wall), said: ` · their time set by code: ${whenOf(entry)}${agreed ? ', a step beside the agreed next one' : ''} · calendar entry ${entry.id}` }
   } catch (e) { return left(clip(e?.message ?? e, 160)) }
 }
@@ -547,15 +572,17 @@ if (cmd === 'reply') {
     // core step 993-10: the router's note for this answer (taken once) — code, not the executor, asks the place and «когда?», and says
     // sorry with «⬆️ Подумать глубже» first when the person was displeased; an executor's own --place-ask still counts
     const note = secretary ? takeNote(env.SERVICE_DATA_DIR, files[0]) : null
-    const timed = note?.time && node ? await heardTime(node, note.time) : null
-    const kind = one('place-ask') || note?.place || null
+    const timed = note?.time && node ? await heardTime(node, note.time, note.place) : null
+    // core step 1006-1: a step on the clock names a place nobody has on the map — asked once by code, never guessed
+    const waits = waitingPlace(readSchedule(CAL), files[0], (s) => !passed(s))
+    const kind = one('place-ask') || note?.place || waits
     let ask = null
     let askId = null
     let asked = ''
     if (kind) {
       const a = await askPlace(sql, { thread: files[0], kind, person: { who: chat, alone: (botOf(env)?.allowed.length ?? 0) < 2 } })
-      if (a) { askId = a.id; ask = placeAskOf({ lang: LANG, ask: a.id, kind: a.kind }); asked = ` · the place question «${a.kind}» (${a.id})${one('place-ask') ? '' : ', read by the router'}` }
-      else asked = ' · no place question: that place is kept or was declined'
+      if (a && !(a.again && a.kind === waits)) { askId = a.id; ask = placeAskOf({ lang: LANG, ask: a.id, kind: a.kind }); asked = ` · the place question «${a.kind}» (${a.id})${one('place-ask') ? '' : a.kind === note?.place ? ', read by the router' : ', the next step names it'}` }
+      else asked = ` · no place question: that place ${a ? 'is asked about already' : 'is kept or was declined'}`
     }
     const shaped = shapeAnswer({ lang: LANG, text, buttons: into, note, asked: ask, told: timed?.line ?? null })
     asked += timed?.said ?? ''
@@ -973,8 +1000,8 @@ try {
       // 912-5: a step on its own clock — the calendar first (its entry names the step's id, born here), the step second
       if ((one('status') ?? 'planned') !== 'planned') fail('--at belongs to a planned step (--status planned)', 2)
       if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
-      const r = await stepAt(id, fields, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until') })
-      console.log(`===PROJECTS_EVENT=== ${r.stepId} · file ${id} · planned on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id} — say the minute to the person in words`)
+      const r = await stepAt(id, fields, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place') })
+      console.log(`===PROJECTS_EVENT=== ${r.stepId} · file ${id} · planned on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.told} — say the minute to the person in words`)
     } else {
       const entryId = one('entry')
       const plan = entryId ? readSchedule(CAL) : null
@@ -1042,7 +1069,7 @@ try {
       r = await addReminder(sql, { ...input, kind: 'note' })
     }
     const more = kind === 'plan'
-      ? ` · the matter's next contact is this place now${r.dropped ? ` (its time entry ${r.dropped} left the calendar)` : ''}${r.replaced ? ` · the earlier plan ${r.replaced} gave way` : ''}`
+      ? ` · ${r.both ? 'beside its time on the clock, at the same place' : 'the matter\'s next contact is this place now'}${r.dropped ? ` (its time entry ${r.dropped} left the calendar)` : ''}${r.replaced ? ` · the earlier plan ${r.replaced} gave way` : ''}`
       : ''
     console.log(`===PROJECTS_NEAR=== ${r.reminder.id} · «${clip(r.reminder.name, 80)}» · ${far(radius)} · ${kind} · file ${file.id} «${clip(file.title, 60)}» · the point ${point.lat.toFixed(5)},${point.lon.toFixed(5)} from ${from}${more} — it fires once per visit when the person opens the Mini App within ${far(radius)} (no timer, no model); say it in one line, in their words: «напомню, когда будешь рядом с …»`)
   } else if (cmd === 'near-list') {
@@ -1174,9 +1201,10 @@ try {
       }
     } else if (when) {
       if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
-      const r = await nextAt(id, step, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until') })
-      console.log(`===PROJECTS_NEXT=== ${id} · next: ${clip(step, 120)} · on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.dropped ? ` (replaced ${r.dropped.id})` : ''}${r.ended} — say the minute to the person in words`)
+      const r = await nextAt(id, step, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place') })
+      console.log(`===PROJECTS_NEXT=== ${id} · next: ${clip(step, 120)} · on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.dropped ? ` (replaced ${r.dropped.id})` : ''}${r.ended}${r.told} — say the minute to the person in words`)
     } else {
+      if (one('place') || one('minutes')) fail('--place and --minutes belong to a step on the clock: name its day or its minute too, --at "YYYY-MM-DD[ HH:MM]"', 2)
       const entryId = one('entry')
       if (entryId) {
         const file = await getNode(sql, id)
