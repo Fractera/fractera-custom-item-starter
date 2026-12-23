@@ -80,7 +80,10 @@ function Stop({ stop, before, after, words }: { stop: DayStop; before: StopState
   const quiet = stop.state === "done" || stop.state === "moved"
   const body = (
     <>
-      <span className={cn("self-center text-right text-[length:var(--fs-body)] font-semibold tabular-nums", stop.state === "late" && RED, quiet && QUIET, stop.state === "moved" && "line-through")}>{stop.time}</span>
+      <span className="flex flex-col justify-center text-right" data-block="tg-day-stop-time">
+        <span className={cn("text-[length:var(--fs-body)] font-semibold leading-tight tabular-nums", stop.state === "late" && RED, quiet && QUIET, stop.state === "moved" && "line-through")}>{stop.time}</span>
+        {stop.now ? <span className={cn("text-[length:var(--fs-eyebrow)] leading-none", BLUE)} data-block="tg-day-now">{stop.now}</span> : null}
+      </span>
       <span className="relative flex items-center justify-center self-stretch" data-block="tg-day-face">
         {before ? <Line className="top-0 h-1/2" state={before} /> : null}
         {after ? <Line className="bottom-0 h-1/2" state={after} /> : null}
@@ -90,10 +93,7 @@ function Stop({ stop, before, after, words }: { stop: DayStop; before: StopState
       </span>
       <span className="flex min-w-0 items-center gap-2" data-block="tg-day-stop-line">
         <span className={cn("flex min-w-0 flex-1 flex-col justify-center py-1.5", quiet && QUIET)} data-block="tg-day-stop-words">
-          <span className="flex min-w-0 items-center gap-2" data-block="tg-day-stop-title">
-            <span className="truncate text-[length:var(--fs-body)] font-medium leading-snug">{stop.title}</span>
-            {stop.now ? <Badge data-block="tg-day-now" variant="secondary">{stop.now}</Badge> : null}
-          </span>
+          <span className="truncate text-[length:var(--fs-body)] font-medium leading-snug" data-block="tg-day-stop-title">{stop.title}</span>
           {stop.hint ? <span className={cn("truncate text-[length:var(--fs-small)]", !quiet && QUIET)}>{stop.hint}</span> : null}
           {stop.moved ? <span className={cn("flex items-center gap-1 text-[length:var(--fs-small)] font-medium", BLUE)} data-block="tg-day-moved"><ArrowRight aria-hidden className="size-3.5" />{stop.moved}</span> : null}
         </span>

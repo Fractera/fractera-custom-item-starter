@@ -1164,6 +1164,8 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --tg-tile-indigo: #6366f1;
   --tg-tile-red: #ef4444;
   --tg-tile-gray: #8e8e93;
+  /* 984 (Roma, 2026-12-18, Telegram 2508–2548): the matter of this minute, and nothing else, wears this yellow; its words are the ink above */
+  --tg-now: #ffd60a;
   /* 917-8 (the matter card Roma approved, Telegram 4004, 4056): the timeline tool names roles, the Mini App gives them its tiles — the
      same green, orange and red as the status marks of Projects (916); planned steps wait in gray. */
   --timeline-done: var(--tg-tile-green);

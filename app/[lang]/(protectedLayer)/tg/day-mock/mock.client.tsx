@@ -9,7 +9,10 @@ import { TgHead } from "../_components/tg-head.client"
 import { TgPillTabs } from "../_components/tg-pill-tabs.client"
 import type { DayOpen } from "../_widgets/dynamic/widget-dynamic-tg-day/beside.client"
 import { DayThread, type StopState, type ThreadRow } from "../_widgets/dynamic/widget-dynamic-tg-day/thread.client"
+import { TgDayBar, useTgDay } from "../_components/tg-day.client"
 import day from "./day.json"
+import { DAY_STILL, WORDS_STILL } from "./example-days"
+import { Trio } from "./trio.client"
 
 const I = "size-[18px]"
 const at = (k: string) => { const [lat, lon] = (day.points as unknown as Record<string, [number, number]>)[k]; return { lat, lon } }
@@ -21,6 +24,7 @@ const SAME = "В это же время"
 const WAITING: DayOpen = { label: SAME, beside: [
   { id: "call", title: "Звонок в страховую", why: "10 мин. Пока ждёшь, голос и уши свободны", chat: "#call" },
   { id: "wash", title: "Стирка", why: "Дома, идёт сама до 10:20", chat: "#wash" },
+  { id: "landing", title: "Лендинг мастерской", why: "Строит агент до 11:40, ты не нужен", chat: "#landing" },
 ] }
 const DRIVING: DayOpen = { label: SAME, beside: [{ id: "spanish", title: "Урок испанского", why: "12 мин. За рулём уши свободны", chat: "#spanish" }], note: "Звонок сюда не ставлю: разговор уводит внимание с дороги." }
 const FREE: DayOpen = { label: "Успеешь до выезда", beside: [{ id: "call", title: "Звонок в страховую", why: "10 мин, и ещё 15 в запасе", chat: "#call" }] }
@@ -31,6 +35,8 @@ export function DayMock() {
   const q = useSearchParams()
   const scene = q.get("s") ?? "late"
   const late = scene === "late"
+  if (scene === "plan" || scene === "deeds") return <Trio minute={Number(q.get("at") ?? 581)} which={scene} />
+  if (scene === "now") return <PlusMock moved={false} now opened={[]} />
   if (scene === "plus" || scene === "moved") return <PlusMock moved={scene === "moved"} opened={(q.get("open") ?? "").split(",").filter(Boolean)} />
   const s = (i: number): StopState => (late ? (i === 5 ? "late" : "ahead") : i < 3 ? "done" : "ahead") // the stop's own state
   const t = (i: number): StopState => (late ? (i === 4 ? "late" : "ahead") : i < 3 ? "done" : "ahead") // the road after stop i
@@ -76,35 +82,32 @@ export function DayMock() {
 }
 
 /** The second set (Roma, 3916): «+2» on a stop, «+1» on a road, what they open to; `moved` — the day after his «Да» in the matter's chat. */
-function PlusMock({ moved, opened }: { moved: boolean; opened: string[] }) {
-  const past: StopState = moved ? "done" : "ahead"
+function PlusMock({ moved, opened, now = false }: { moved: boolean; opened: string[]; now?: boolean }) {
+  const { day: iso, today, pick } = useTgDay()
+  const past: StopState = moved || now ? "done" : "ahead"
   const rows: ThreadRow[] = [
     { stop: { id: "home", n: null, title: "Дом", hint: null, time: null, state: past }, trip: { leave: "09:07", title: "выехать, 13 мин в пути", state: past } },
     moved
       ? { stop: { id: "1", n: 1, title: "Забрать анализы", hint: "Не отдали без документов", time: "09:30", state: "moved", moved: "завтра, 09:30", chat: CHAT }, free: { leave: "09:41", title: "свободно 25 мин", state: "ahead", free: true, now: "сейчас", open: FREE }, trip: { leave: "10:06", title: "выехать, 14 мин в пути", state: "ahead", open: DRIVING } }
-      : { stop: { id: "1", n: 1, title: "Забрать анализы", hint: "Hospiten Sur, до 10:00", time: "09:30", state: "ahead", chat: CHAT, open: WAITING }, trip: { leave: "10:06", title: "выехать, 14 мин в пути", state: "ahead", open: DRIVING } },
+      : { stop: { id: "1", n: 1, title: "Забрать анализы", hint: "Hospiten Sur, до 10:00", time: "09:30", state: "ahead", now: now ? "сейчас" : null, chat: CHAT, open: WAITING }, trip: { leave: "10:06", title: "выехать, 14 мин в пути", state: "ahead", open: DRIVING } },
     { stop: { id: "2", n: 2, title: "Полка в ванную", hint: "Las Chafiras, до 10:50", time: "10:30", state: "ahead", chat: "#2" }, trip: { leave: "11:12", title: "выехать, 8 мин в пути", state: "ahead" } },
     { stop: { id: "3", n: 3, title: "Встретить Анну", hint: "Аэропорт Южный, до 12:00", time: "11:30", state: "ahead", chat: "#3" }, trip: { leave: "12:10", title: "выехать, 10 мин в пути", state: "ahead" } },
     { stop: { id: "4", n: 4, title: "Обед у моря", hint: "El Médano, до 13:30", time: "12:30", state: "ahead", chat: "#4" }, trip: { leave: "14:06", title: "выехать, 44 мин в пути", state: "ahead" } },
     { stop: { id: "5", n: 5, title: "Катер к китам", hint: "Los Gigantes, до 17:00", time: "15:00", state: "ahead", chat: "#5" }, trip: { leave: "17:00", title: "домой, 27 мин в пути", state: "ahead" } },
     { stop: { id: "end", n: null, title: "Дома", hint: null, time: "17:27", state: "ahead" }, trip: null },
   ]
-  const look = (i: number): StopState => (moved && i < 1 ? "done" : "ahead")
+  const look = (i: number): StopState => ((moved || now) && i < 1 ? "done" : "ahead")
   const lines: RoadLine[] = day.trips.map((x, i) => ({ look: look(i), points: x.line as [number, number][] }))
   const pins: Pin[] = ORDER.map((k, i) => ({ id: k, ...at(k), look: i === 0 ? "home" : moved && i === 1 ? "stop-done" : "stop", ...(i ? { text: String(i) } : {}) }))
   return (
-    <div className="flex min-h-dvh flex-col gap-4" data-app-column="" data-block="day11">
-      <TgHead back={{ href: "/ru/tg", label: "Главная" }} line={moved ? "4 дела, в дороге 1 ч 43 мин" : "5 дел, в дороге 1 ч 56 мин"} title="Карта дня" />
+    <div className="flex min-h-dvh flex-col gap-2" data-app-column="" data-block="day11">
+      <TgDayBar back={{ href: "/ru/tg", label: "Главная" }} day={iso} lang="ru" onPick={pick} planned={Object.keys(DAY_STILL)} title="Карта дня" today={today} words={WORDS_STILL} />
       <div className="flex flex-1 flex-col gap-6 px-3 pb-10" data-block="day12">
-        <TgPillTabs items={[
-          { key: "today", label: "Сегодня", short: "Сегодня", long: "Сегодня, 23 декабря" }, { key: "next", label: "Завтра", short: "Завтра", long: "Завтра" },
-          { key: "pick", label: "Другой день", short: <CalendarDays aria-hidden className="size-5" />, long: "Другой день" },
-        ]} label="День" onChange={() => {}} value="today" />
         <TgGroup>
           <StreetMap base="/ru/tg/api/maps/picture" box={BOX} className="h-80 w-full" fit={ORDER.map(at)} label="Карта дня" lang="ru" lines={lines} pins={pins} sea zoom={14} />
           <TgRowView
-            hint={moved ? "14 мин до Las Chafiras" : "13 мин до Hospiten Sur"} media={<CarFront aria-hidden className={I} />} tone="blue" title={moved ? "Выезжай в 10:06" : "Выезжай в 09:07"}
-            marks={<span className="text-[length:var(--fs-small)] text-muted-foreground tabular-nums">{moved ? "через 25 мин" : "через 26 мин"}</span>}
+            hint={moved || now ? "14 мин до Las Chafiras" : "13 мин до Hospiten Sur"} media={<CarFront aria-hidden className={I} />} tone="blue" title={moved || now ? "Выезжай в 10:06" : "Выезжай в 09:07"}
+            marks={<span className="text-[length:var(--fs-small)] text-muted-foreground tabular-nums">{moved || now ? "через 25 мин" : "через 26 мин"}</span>}
           />
           <TgRowView divided hint={moved ? "Самый тесный переход: 10 мин" : "Самый тесный переход: 6 мин"} media={<Check aria-hidden className={I} />} title="Всё успеваешь" tone="green" />
           {moved ? <TgRowView divided hint="09:30, документы взять с собой" href="#tomorrow" media={<CalendarClock aria-hidden className={I} />} title="Завтра забрать анализы" tone="orange" /> : null}
