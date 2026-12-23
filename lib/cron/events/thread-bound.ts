@@ -6,6 +6,7 @@ import { botOf, sendWithButtons, siteOf } from "../../projects/telegram.mjs"
 import { catalogOf, readSchedule, saveSchedule } from "../pen.mjs"
 import { elementDir, type CronSchedule } from "../due"
 import { noticeCore } from "../notice"
+import { lateWords } from "../late.mjs"
 import { personLang, sendToOwner } from "../telegram"
 
 // THE MINUTE OF AN ENTRY THAT NAMES A FILE (node step 912-5; Roma, Telegram 3570: «через четыре часа агент автоматически напоминает
@@ -100,7 +101,9 @@ async function nudge(through: { s: CronSchedule; file: Row }[]): Promise<Result>
     const href = fileHref(file, lang())
     return { s, file, title: String(file.title), href, link: site ? `${site}${href}` : null }
   })
-  const text = minuteText(items, personLang())
+  const said = minuteText(items, personLang())
+  // 1003: the minute was covered by a restart — one line above the matters, never one per matter
+  const text = { main: lateWords(items[0].s, said.main, personLang()), own: lateWords(items[0].s, said.own, personLang()) }
   // Telegram 2109 stays true: one copy of a matter's nudge in this chat — `ownBot: false` for an older core, `own` for a new one
   const main = await noticeCore(text.main, { ownBot: false, own: { text: text.own, files: ownFiles(items, lang()) } })
   if (coreDelivered(main)) return { ok: true, detail: `${main.detail} · own bot by the core, ${Math.min(items.length, MINUTE_FILES_MAX)} file row(s)` }

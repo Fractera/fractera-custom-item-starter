@@ -26,6 +26,8 @@ export type CronSchedule = {
   thread?: string
   /** 912-5: the planned step of that file this entry is the clock of. */
   step?: string
+  /** 1003: set by the clock on a run after a restart — the hour the entry was meant for (`late.mjs`); never written into the schedule. */
+  lateFrom?: string
 }
 export type CronPlan = { repeatsPaused: boolean; events: CronEvent[]; schedules: CronSchedule[] }
 

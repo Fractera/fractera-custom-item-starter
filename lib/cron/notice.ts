@@ -1,7 +1,8 @@
 import { coreUrl } from "../a2a/log"
 import { coreDelivered } from "../projects/clock.mjs"
 import { type CronSchedule } from "./due"
-import { sendToOwner } from "./telegram"
+import { lateWords } from "./late.mjs"
+import { personLang, sendToOwner } from "./telegram"
 import { elementId } from "./wake"
 
 // УВЕДОМЛЕНИЕ В ГЛАВНЫЙ ЧАТ (шаг узла 636-8). Владелец узла 2026-11-03: «события крон должны приходить не затрагивая искусственный
@@ -16,8 +17,9 @@ import { elementId } from "./wake"
 // 912-5, 914: an entry that names a file of Projects never comes here — the nudges of one minute go together, one message each way
 // (`events/thread-bound.ts` → `nudgeTogether`, through `noticeCore` below).
 export async function noticeMainChat(s: CronSchedule): Promise<{ ok: boolean; detail: string }> {
-  const words = s.message?.trim()
-  if (!words) return { ok: false, detail: "no message text" }
+  const said = s.message?.trim()
+  if (!said) return { ok: false, detail: "no message text" }
+  const words = lateWords(s, said, personLang()) // 1003: after a restart — the hour it was meant for
   // 989-10 (node step 989-9; G3 — two copies in this chat since the core's 893-9): the core FIRST — it delivers the copy in this element's
   // own chat itself (the card, «✅ Выполнено», the follow of the talk); an older core does not (no `own` in its answer), and then this
   // element sends its own as before. Свой бот — свой канал; нет бота — `sendToOwner` молча отвечает «не подключён».

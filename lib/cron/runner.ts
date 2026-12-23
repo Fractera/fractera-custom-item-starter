@@ -1,13 +1,15 @@
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs"
+import { appendFileSync, mkdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs"
+import { uptime } from "node:os"
 import { join } from "node:path"
 import { AGENT_TASK, NODE_NOTICE, TELEGRAM_MESSAGE, dueAt, elementDir, hm, readPlan, seedSchedule, ymd, type CronSchedule } from "./due"
 import dailyProjectReminder from "./events/daily-project-reminder"
 import starterPageLetter from "./events/starter-page-letter"
-import { sendToOwner } from "./telegram"
+import { personLang, sendToOwner } from "./telegram"
 import { runMatterClock, wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
 import { ownSiteUrl } from "../own-site"
 import { keepEveryTime, nudgeTogether, runBound, type Bound } from "./events/thread-bound"
+import { CATCH_UP, CATCH_UP_STOP, firstMinute, lateWords, markLate, MINUTE } from "./late.mjs"
 
 // ИСПОЛНИТЕЛЬ РАСПИСАНИЯ ЭЛЕМЕНТА (шаг 465). Владелец 2026-10-12 подтвердил: «сервер элемента РАЗ В МИНУТУ сверяется с часами и
 // запускает событие, чьё время пришло … Новых процессов не будет … Если компьютер выключен, запуск пропускается и потом не
@@ -27,12 +29,14 @@ import { keepEveryTime, nudgeTogether, runBound, type Bound } from "./events/thr
 // 914 (Roma 3744, 3748: «лучше … перестраховаться и поставить на будущее дату»): напоминания по файлам одной минуты уходят ВМЕСТЕ — одно
 // сообщение (`nudgeTogether`); затем страховочная линия (`keepEveryTime`) даёт каждому незакрытому и не «тихому» файлу без времени его
 // следующую проверку — сразу после минуты, где сработала запись файла, в начале каждого часа и в первую минуту после старта сервера.
+// Core step 1003: the minutes this server's own stop covered (a build of the core, a deploy, a fall) are gone through at its start, a late
+// reminder says the hour it was meant for; a computer that was off — skipped, as the owner decided in 465 (`late.mjs`).
 
 type Result = { ok: boolean; detail?: string }
 const EVENTS: Record<string, (s: CronSchedule, bound?: Bound) => Promise<Result>> = {
   // `{address}` в тексте — главный адрес элемента (465-5: «…от вашего календаря расположенного в проекте бла-бла-бла»).
   [TELEGRAM_MESSAGE]: async (s) => (s.message?.trim()
-    ? sendToOwner(s.message.trim().replaceAll("{address}", ownSiteUrl() ?? `http://localhost:${process.env.PORT ?? ""}`))
+    ? sendToOwner(lateWords(s, s.message.trim(), personLang()).replaceAll("{address}", ownSiteUrl() ?? `http://localhost:${process.env.PORT ?? ""}`))
     : { ok: false, detail: "no message text" }),
   // 968-C2: a matter's alarm — its own executor (never pasted into the face); an entry of no file — the face, after its turn
   [AGENT_TASK]: (s, bound) => (bound ? runMatterClock(s, bound) : wakeOwnAgent(s)),
@@ -42,10 +46,16 @@ const EVENTS: Record<string, (s: CronSchedule, bound?: Bound) => Promise<Result>
   "starter-page-letter": starterPageLetter,
 }
 
-const MINUTE = 60_000
-const CATCH_UP = 5 // минут: столько таймер может «проспать» под нагрузкой; запуск после выключения компьютера не догоняется
-
 const logFile = () => join(elementDir(), "data", "cron-runs.jsonl")
+// 1003: the clock's beat — the time of an empty file, touched once a minute; read once, at the start
+const beatFile = () => join(elementDir(), "data", "cron-beat")
+const lastBeat = () => { try { return statSync(beatFile()).mtimeMs } catch { return null } }
+function beat() {
+  const at = new Date()
+  try { utimesSync(beatFile(), at, at) } catch {
+    try { mkdirSync(join(elementDir(), "data"), { recursive: true }); writeFileSync(beatFile(), "") } catch { /* no beat — the next start goes through its own minute only */ }
+  }
+}
 
 // 551-3 (владелец узла 2026-10-20: «switch переключатель использовать автоматизацию или не использовать … В own-service-props должно
 // существовать запись»): поле паспорта `automation.cron`. `false` — ни одна запись расписания не выполняется (записи сохранены);
@@ -95,8 +105,9 @@ async function checkMinute(minute: Date) {
     log({ slot, at: new Date().toISOString(), schedule: s.id, event: s.event, ok: r.ok, detail: r.detail })
     console.log(`[cron] ${slot} ${s.id} → ${r.ok ? "ok" : "ошибка"}${r.detail ? ` (${r.detail})` : ""}`)
   }
+  const late = Date.now() - minute.getTime() >= 2 * MINUTE // 1003: a check armed for a minute already gone would be lost — the next one is counted from now
   // перезапуск сервера в ту же минуту — второго запуска нет
-  const due = dueAt(plan, minute).filter((s) => !ran.has(`${s.id}@${slot}`))
+  const due = dueAt(plan, minute).filter((s) => !ran.has(`${s.id}@${slot}`)).map((s) => markLate(s, minute.getTime(), Date.now()) as CronSchedule)
   const together = due.filter((s) => s.thread && s.event === NODE_NOTICE)
   for (const s of due) {
     if (together.includes(s)) continue
@@ -114,7 +125,7 @@ async function checkMinute(minute: Date) {
     try { results = await nudgeTogether(together) } catch (e) { for (const s of together) results.set(s.id, { ok: false, detail: (e as Error).message }) }
     for (const s of together) record(s, results.get(s.id) ?? { ok: false, detail: "no result" })
   }
-  if (due.some((s) => s.thread) || minute.getMinutes() === 0 || !keptOnce) await keepTime(slot, minute)
+  if (due.some((s) => s.thread) || minute.getMinutes() === 0 || !keptOnce) await keepTime(slot, late ? new Date() : minute)
 }
 
 // 914: the safety line's own line in the run log — `keep-time`, only when it armed something: each file and its next check.
@@ -139,18 +150,23 @@ export function startCron() {
   started = true
   try { seedSchedule() } catch (e) { console.warn(`[cron] пример расписания не создан: ${(e as Error).message}`) }
   const floor = (t: number) => t - (t % MINUTE)
-  let last = floor(Date.now()) - MINUTE // текущая минута проверяется на первом тике
+  const first = firstMinute({ now: Date.now(), beat: lastBeat(), boot: Date.now() - uptime() * 1000 })
+  if (first < floor(Date.now())) console.log(`[cron] сервер стоял: прохожу минуты с ${hm(new Date(first))}`)
+  let last = first - MINUTE // текущая минута проверяется на первом тике
+  let back = CATCH_UP_STOP
   const tick = async () => {
     const now = floor(Date.now())
-    const from = Math.max(last + MINUTE, now - (CATCH_UP - 1) * MINUTE)
-    last = now
+    const from = Math.max(last + MINUTE, now - (back - 1) * MINUTE)
+    last = Math.max(last, now)
+    back = CATCH_UP
+    beat()
     for (let t = from; t <= now; t += MINUTE) await checkMinute(new Date(t))
   }
-  const first = setTimeout(() => {
+  const timer = setTimeout(() => {
     void tick()
     setInterval(() => void tick(), MINUTE).unref()
   }, MINUTE - (Date.now() % MINUTE) + 1_000)
-  first.unref()
+  timer.unref()
   void tick()
   console.log("[cron] расписание data/cron.json: проверка раз в минуту")
 }
