@@ -2,7 +2,7 @@
 // @local — one level of the Mini App's Projects tree below an item (node step 912-2; Roma, Telegram 3614): the same screen at any depth
 // — the three numbers on top, 917: the four orders of every screen (🔥 Актуальные first · 🕘 Последние · 📈 Популярные · 📍 Рядом, sorted
 // by the server with the shared rule), then the list: a folder by its name, a chat with its date, a chip when it waits or is finished, and its newest words. Drawn at
-// once with spinners and a skeleton; the data comes from the tree's door `tg/api/level` after the screen is shown («вместо цифр вращаются
+// once with spinners in the numbers and skeleton rows in the list; the data comes from the tree's door `tg/api/level` after the screen is shown («вместо цифр вращаются
 // индикаторы загрузки»), ten rows a page, the next ten when the end of the list comes into view (3635: «ленивая загрузка по 10 записей»).
 // 916: a folder shows the status marks of every file below it; a file only its red mark when it is overdue (its chip says the rest).
 
@@ -12,7 +12,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { ItemGroup } from "@/components/ui/item"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { TgRowView } from "@/components/tg/tg-row"
 import { DEFAULT_SORT, type SortKey } from "../../../_libs/sort-order"
@@ -39,6 +38,19 @@ const lineWords = (line: string, ui: TreeUi): string => {
 }
 
 type Page = { ok?: boolean; numbers?: Numbers; rows?: TreeRow[]; next?: number | null }
+
+/** Rows on their way: the first ones, and the next ten while a finger goes down (Roma, 2026-12-23, Telegram 3973: a skeleton at every change of a
+ *  list, never an empty place or a lone wheel). */
+const WaitRows = ({ divided = false }: { divided?: boolean }) => (
+  <>
+    {[0, 1, 2].map((i) => (
+      <div className={cn("relative flex min-h-14 flex-col justify-center gap-2 px-4 py-2.5", divided && "before:absolute before:top-0 before:right-0 before:left-4 before:h-px before:bg-border")} data-block="tg-level-skeleton" key={i}>
+        <Skeleton className={cn("h-3.5", ["w-3/5", "w-1/2", "w-7/12"][i])} />
+        <Skeleton className={cn("h-3", ["w-5/6", "w-2/3", "w-3/4"][i])} />
+      </div>
+    ))}
+  </>
+)
 
 export function TgLevel({ lang, at, base, place, ui, dialogUi }: { lang: string; at: string; base: string; place: string; ui: TreeUi; dialogUi: AppDialogUi }) {
   const [numbers, setNumbers] = useState<Numbers | null>(null)
@@ -107,12 +119,7 @@ export function TgLevel({ lang, at, base, place, ui, dialogUi }: { lang: string;
       <TgNearDialog dialogUi={dialogUi} lang={lang} near={near} onOpenChange={setNearOpen} open={nearOpen} ui={ui.near} />
       {failed ? <Alert data-block="tg-level-failed"><AlertDescription>{ui.failed}</AlertDescription></Alert> : null}
       <ItemGroup className="overflow-hidden rounded-xl bg-[var(--tg-card)]" data-block="tg-level-list">
-        {!rows && !failed ? [0, 1, 2].map((i) => (
-          <div className="flex min-h-14 flex-col justify-center gap-2 px-4 py-2.5" data-block="tg-level-skeleton" key={i}>
-            <Skeleton className={cn("h-3.5", ["w-3/5", "w-1/2", "w-7/12"][i])} />
-            <Skeleton className={cn("h-3", ["w-5/6", "w-2/3", "w-3/4"][i])} />
-          </div>
-        )) : null}
+        {!rows && !failed ? <WaitRows /> : null}
         {/* «＋ Добавить» opens the list: with ten rows a page the end of a long list is never reached (Roma 3635) */}
         {rows ? <TgAddNode at={at} dialogUi={dialogUi} divided={false} lang={lang} onAdded={() => { setNumbers(null); again(sort) }} place={place} ui={ui.add} /> : null}
         {rows && !rows.length ? <p className="relative px-4 py-3.5 text-[length:var(--fs-small)] text-muted-foreground leading-normal before:absolute before:top-0 before:right-0 before:left-4 before:h-px before:bg-border" data-block="tg-level-empty">{ui.empty}</p> : null}
@@ -128,11 +135,7 @@ export function TgLevel({ lang, at, base, place, ui, dialogUi }: { lang: string;
             ) : null}
           </TgRowView>
         ))}
-        {rows && next !== null ? (
-          <div className="flex h-12 items-center justify-center text-muted-foreground" data-block="tg-level-more" ref={end}>
-            {busy ? <Spinner aria-label={ui.numbers.loading} className="size-5" /> : null}
-          </div>
-        ) : null}
+        {rows && next !== null ? <div aria-busy={busy} data-block="tg-level-more" ref={end}><WaitRows divided /></div> : null}
       </ItemGroup>
     </div>
   )
