@@ -21,7 +21,6 @@ import { Widget as Apps } from './static/widget-static-tg-apps'
 import { Widget as Home } from './static/widget-static-tg-home'
 import { Widget as Settings } from './static/widget-static-tg-settings'
 import { Widget as Start } from './static/widget-static-tg-start'
-import { Widget as Today } from './static/widget-static-tg-today'
 
 // ВИДЖЕТЫ ВЕТКИ «tg» — Mini App элемента в Telegram (шаг узла 821). Страница ветки называет виджет в своей последовательности `body`;
 // ищется он только здесь. Удалили ветку — список ушёл вместе с ней.
@@ -55,7 +54,7 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
   // words are given here — no widget reads another's. «Карта дня» says «Скоро появится» until step 1006-6.
   'widget-dynamic-tg-plan': (lang) => <Day lang={lang} talk={projectsUi(lang).tree.chat} which="plan" />,
   'widget-dynamic-tg-deeds': (lang) => <Day lang={lang} talk={projectsUi(lang).tree.chat} which="deeds" />,
-  'widget-static-tg-geochron': (lang) => <Today lang={lang} />,
+  'widget-dynamic-tg-day-map': (lang) => <Day lang={lang} talk={projectsUi(lang).tree.chat} which="map" />,
   // 821: «Настройки» — инструкция, владелец, проект, навыки, подписки, MCP.
   'widget-static-tg-settings': (lang) => <Settings lang={lang} />,
   // 840-4: «Как начать» — the first text of the Mini App, always reachable from the drawer.

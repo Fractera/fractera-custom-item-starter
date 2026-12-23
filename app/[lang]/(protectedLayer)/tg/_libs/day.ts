@@ -2,8 +2,11 @@ import "server-only"
 import { toneOf, type TgTone } from "@/components/tg/tg-tone"
 import { readSchedule, elementDirOf } from "@/lib/cron/pen.mjs"
 import { dayOf, facesOf, plannedIn } from "@/lib/day/day.mjs"
+import { waysOf, zoneOf } from "@/lib/day/ways.mjs"
 import { db } from "@/lib/db"
+import { roadKept } from "@/lib/maps/road.mjs"
 import { runningNow } from "@/lib/matters/dispatch.mjs"
+import { listMyPlaces } from "@/lib/projects/my-places.mjs"
 import { projects } from "./projects"
 
 // THE DAY FOR THE SCREENS (core step 1006-2): what `lib/day/day.mjs` gathers, dressed for the Mini App — the path of a matter in the person's
@@ -27,6 +30,16 @@ export type Day = { now: number; matters: DayRow[]; timeless: DayTimeless[]; pla
 
 type Person = { who: string | null; alone: boolean }
 type Span = { from: number; to: number }
+
+/** The roads of a day (1006-6): from the person's home through its stops and back, counted by the node's engine as «Дорога» says. `zone` — the
+ *  phone's own. The phone names the day, never a point: what goes to the engine is gathered here. */
+export async function waysFor(person: Person, span: Span, zone: string | null) {
+  const now = Math.floor(Date.now() / 1000)
+  const [{ matters }, places, road] = await Promise.all([dayOf(sql, readSchedule(elementDirOf()), { ...span, now, person }), listMyPlaces(sql, person), roadKept(sql, person)])
+  const home = places.find((p: Row) => p.mine && p.kind === "home") ?? null
+  const ways = await waysOf(matters, { from: span.from, now, zone: zoneOf(zone), home, road })
+  return ways.ok && home ? { ...ways, homeName: home.name as string } : ways
+}
 
 export async function dayFor(lang: string, person: Person, span: Span, months: Span | null): Promise<Day> {
   const plan = readSchedule(elementDirOf())

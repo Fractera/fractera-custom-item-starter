@@ -4,42 +4,24 @@
 // what is known is said, the rest is left out; a road counted by a straight line says so. `big` — the face «Карты», else a fragment.
 
 import { Navigation, Map as MapIcon } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { type Pin, StreetMap } from "@/components/maps/street-map.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { Button } from "@/components/ui/button"
 import { mapsHref } from "@/lib/maps/words.mjs"
 import { distanceM, far } from "@/lib/projects/geo.mjs"
 import { googleMapsUrl, openOutside } from "../../../_components/tg-location.client"
-import { areaAt, type MapArea, type MyPlace, placesDoor } from "../../../_components/tg-places-door.client"
-import { type Road, roadDoor, type RoadTrip } from "../../../_components/tg-road-door.client"
+import { areaAt } from "../../../_components/tg-places-door.client"
+import { roadDoor, type RoadTrip } from "../../../_components/tg-road-door.client"
 import { plural } from "../../../_libs/words"
+import { useGround, within } from "./ground.client"
 import { useRested } from "./rested.client"
 import type { DayUi } from "./ui.i18n"
 
 /** A stop of the day: `n` — its number in the day's order. */
 export type Stop = { name: string; lat: number; lon: number; n: number }
-type Ground = { places: MyPlace[]; areas: MapArea[]; road: Road | null }
-
 const HERE = 60 // metres: the same place
 const trips = new Map<string, RoadTrip>()
-let kept: Ground | null = null // the person's places, maps and way of going — one reading for the window
-
-function useGround(lang: string): Ground | null {
-  const [, redraw] = useState(0)
-  useEffect(() => {
-    if (kept) return
-    let live = true
-    void Promise.all([placesDoor(lang), roadDoor(lang)]).then(([p, r]) => {
-      if (p.ok) kept = { places: p.places ?? [], areas: p.areas ?? [], road: r.road ?? null }
-      if (live) redraw((n) => n + 1)
-    })
-    return () => { live = false }
-  }, [lang])
-  return kept
-}
-
-const within = (a: MapArea, p: { lat: number; lon: number }) => p.lon >= a.box[0] && p.lon <= a.box[2] && p.lat >= a.box[1] && p.lat <= a.box[3]
 
 export function Way({ lang, to, before, ui, big = false }: { lang: string; to: Stop; before: Stop | null; ui: DayUi["way"]; big?: boolean }) {
   const ground = useGround(lang)

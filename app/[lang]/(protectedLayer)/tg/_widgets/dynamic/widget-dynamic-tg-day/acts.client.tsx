@@ -1,18 +1,32 @@
 "use client"
 // @local — what a person does with the matter under the needle (core step 1006-4): «Выполнено» — closes it for this day by the day's door — and
-// «В чат». «План» wears them at the bottom of its sheet, «Дела» in its card. A row with nothing to close (an agent's run) keeps the way alone.
+// «В чат». «План» wears them at the bottom of its sheet, «Дела» in its card, «Карта дня» under an opened stop. A row with nothing to close (an agent's run) keeps the way alone.
 
 import { CalendarDays, Check, MessageCircle } from "lucide-react"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { type ReactNode, useState } from "react"
 import { TILE } from "@/components/tg/tg-tone"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import type { DayMatter } from "./matters"
+import { useStable } from "./stable.client"
 import type { DayUi } from "./ui.i18n"
 
+/** `failed` — the matter that did not close. */
 export type Acting = { busy: boolean; failed: string | null; onDone: (m: DayMatter) => void }
+/** «Выполнено» of a screen: one at a time. */
+export function useActing(done: (entry: string) => Promise<boolean>): Acting {
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
+  const onDone = useStable((m: DayMatter) => {
+    if (!m.entry) return
+    setBusy(true)
+    setFailed(null)
+    void done(m.entry).then((ok) => { setBusy(false); if (!ok) setFailed(m.id) })
+  })
+  return { busy, failed, onDone }
+}
 
 export function MatterActs({ matter, words, busy, failed, onDone }: Acting & { matter: DayMatter; words: DayUi }) {
   return (

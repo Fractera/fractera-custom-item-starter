@@ -1,4 +1,4 @@
-// Words of «План» and «Дела» (core step 1006-4; the stills agreed on 2026-12-18 and 2026-12-23, Telegram 2538, 3955). `en` is the base, `ru` the
+// Words of «План», «Дела» and «Карта дня» (core steps 1006-4, 1006-6; the stills agreed on 2026-12-18 and 2026-12-23, Telegram 2538, 3955). `en` is the base, `ru` the
 // translation; the server picks one language. The words of the day itself — tg/_components/tg-day.i18n.ts.
 import type { RoadBy } from "../../../_components/tg-road-door.client"
 import type { Plural } from "../../../_libs/words"
@@ -15,6 +15,16 @@ export type DayUi = {
   when: string; where: string; more: Plural; artFailed: string; artUnknown: string; talkNone: string; talkFailed: string
   /** the road to the matter's place, as «Дорога» counts it; `rough` — by a straight line */
   way: { label: string; minutes: Plural; by: Record<RoadBy, string>; rough: string; google: string; load: string; loadHint: string }
+  /** «Карта дня»: `{d}` — a length of time, `{t}` — an hour, `{m}` — a matter, `{p}` — a place */
+  map: {
+    title: string; counting: string; rough: string
+    leave: string; leaveNow: string; in: string; to: string; toHome: string
+    fits: string; tightest: string; late: Plural; lateLong: string; thin: string; thinHint: string; at: string
+    order: string; go: string; goHome: string; back: string; until: string; about: string; why: string; whyBare: string; less: string
+    same: string; itself: string; span: string; closed: string
+    off: string; noPlace: string; noTime: string; nowhere: string; nowhereHint: string
+    noHome: string; noHomeHint: string; silent: string; noEngine: string; noRoads: string; again: string; noStreets: string; line: string; traffic: string; change: string
+  }
 }
 
 const en: DayUi = {
@@ -27,6 +37,16 @@ const en: DayUi = {
   faces: { label: "The faces of the matter", chat: "Chat", artifact: "Artifacts", map: "Maps" },
   when: "When:", where: "Where:", more: { one: "{n} more artifact", other: "{n} more artifacts" }, artFailed: "The artifact did not open", artUnknown: "This screen cannot draw «{tool}»", talkNone: "No talk yet. Write the first words", talkFailed: "The talk was not read",
   way: { label: "The road to the matter", minutes: { one: "{n} minute", other: "{n} minutes" }, by: { car: "by car", foot: "on foot", bicycle: "by bicycle" }, rough: "roughly, in a straight line", google: "Open in Google Maps", load: "Load the map of these places", loadHint: "Then the streets stand here" },
+  map: {
+    title: "Day map", counting: "Counting the roads…", rough: "about {d}",
+    leave: "Leave at {t}", leaveNow: "Time to leave", in: "in {d}", to: "{d} to {p}", toHome: "{d}, the way home",
+    fits: "You make it everywhere", tightest: "The tightest gap: {d}", late: { one: "{n} minute short", other: "{n} minutes short" }, lateLong: "{d} short", thin: "Just in time", thinHint: "{m}, {t}: {a} to spare, not {b}", at: "{m}, {t}",
+    order: "In order", go: "leave, {d} on the way", goHome: "home, {d} on the way", back: "At home", until: "{p}, until {t}", about: "{p}, until about {t}", why: "{m} until {t}, the road {d} and {s} to spare", whyBare: "{m} until {t}, the road {d}", less: "{a} to spare, not {b}",
+    same: "At the same time", itself: "runs without you, until {t}", span: "{a}–{b}", closed: "{w}, done",
+    off: "Not on the map", noPlace: "{t}, no place", noTime: "no time set", nowhere: "Nowhere to go", nowhereHint: "Give a matter its place, and the road stands here",
+    noHome: "Mark your home", noHomeHint: "The road from home and back will stand here", silent: "Geochron does not answer now", noEngine: "There is no Geochron on this node", noRoads: "The order of the day stands below without roads", again: "Once more",
+    noStreets: "There is no map of these places, so I count by a straight line.", line: "Counted roughly, in a straight line.", traffic: "The map knows no traffic.", change: "Change",
+  },
 }
 
 const ru: DayUi = {
@@ -39,6 +59,16 @@ const ru: DayUi = {
   faces: { label: "Лица дела", chat: "Чат", artifact: "Артефакты", map: "Карты" },
   when: "Когда:", where: "Где:", more: { one: "Ещё {n} артефакт", few: "Ещё {n} артефакта", many: "Ещё {n} артефактов", other: "Ещё {n} артефакта" }, artFailed: "Артефакт не открылся", artUnknown: "Этот экран не умеет рисовать «{tool}»", talkNone: "Разговора ещё нет. Напиши первым", talkFailed: "Разговор не прочитался",
   way: { label: "Дорога к делу", minutes: { one: "{n} минута", few: "{n} минуты", many: "{n} минут", other: "{n} минуты" }, by: { car: "на машине", foot: "пешком", bicycle: "на велосипеде" }, rough: "примерно, по прямой", google: "Открыть в Google Maps", load: "Загрузить карту этих мест", loadHint: "И здесь встанут улицы" },
+  map: {
+    title: "Карта дня", counting: "Считаю дороги…", rough: "примерно {d}",
+    leave: "Выезжай в {t}", leaveNow: "Пора выезжать", in: "через {d}", to: "{d} до {p}", toHome: "{d}, домой",
+    fits: "Всё успеваешь", tightest: "Самый тесный переход: {d}", late: { one: "Не хватает {n} минуты", few: "Не хватает {n} минут", many: "Не хватает {n} минут", other: "Не хватает {n} минуты" }, lateLong: "Не хватает {d}", thin: "Впритык", thinHint: "{m}, {t}: запас {a} вместо {b}", at: "{m}, {t}",
+    order: "По порядку", go: "выехать, {d} в пути", goHome: "домой, {d} в пути", back: "Дома", until: "{p}, до {t}", about: "{p}, примерно до {t}", why: "{m} до {t}, дорога {d} и запас {s}", whyBare: "{m} до {t}, дорога {d}", less: "запас {a} вместо {b}",
+    same: "В это же время", itself: "идёт без тебя, до {t}", span: "{a}–{b}", closed: "{w}, закрыто",
+    off: "Не попали на карту", noPlace: "{t}, места нет", noTime: "времени нет", nowhere: "Ехать некуда", nowhereHint: "Назови делу место, и здесь встанет дорога",
+    noHome: "Отметь свой дом", noHomeHint: "Здесь встанет дорога от дома и домой", silent: "Геохрон сейчас не отвечает", noEngine: "На этом узле нет Геохрона", noRoads: "Ниже порядок дня, пока без дорог", again: "Ещё раз",
+    noStreets: "Карты этих мест нет, поэтому считаю по прямой.", line: "Считаю примерно, по прямой.", traffic: "Пробок карта не знает.", change: "Изменить",
+  },
 }
 
 const ALL: Record<string, DayUi> = { en, ru }

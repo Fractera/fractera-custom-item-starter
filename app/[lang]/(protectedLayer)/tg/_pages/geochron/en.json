@@ -1,9 +1,9 @@
 {
   "title": "Day map",
-  "description": "Day map — coming soon.",
+  "description": "Day map — where to be today and when to leave.",
   "body": [
     {
-      "kind": "widget-static-tg-geochron",
+      "kind": "widget-dynamic-tg-day-map",
       "bid": "g3chr"
     }
   ]

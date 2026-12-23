@@ -1,9 +1,9 @@
 {
   "title": "Карта дня",
-  "description": "Карта дня — скоро появится.",
+  "description": "Карта дня — где быть сегодня и когда выезжать.",
   "body": [
     {
-      "kind": "widget-static-tg-geochron",
+      "kind": "widget-dynamic-tg-day-map",
       "bid": "g3chr"
     }
   ]

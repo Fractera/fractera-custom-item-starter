@@ -4,6 +4,7 @@
 import type { TgTone } from "@/components/tg/tg-tone"
 import { clockOf, dayWords, isoOf } from "@/lib/day-words.mjs"
 import { inMinutes, minuteIn, spanOf } from "@/lib/day/shown.mjs"
+import type { DayTrip, Ways } from "../../../_components/tg-day-data.client"
 import type { Day } from "../../../_libs/day"
 
 /** A matter of a day, in its minutes. `leave` — when to set off for it; `itself` — it runs without the person; `movedTo` — it was to be then and
@@ -26,4 +27,16 @@ export function mattersOf(day: Day, iso: string, today: string, lang: string): D
       movedTo: to ? (here ? clock : `${dayWords(isoOf(to), today, lang)}, ${clock}`) : null, movedAt: here && movedTo !== null ? minuteIn(movedTo, span) : null,
     }
   })
+}
+
+/** The roads of the day in its minutes (1006-6); a road out of home may begin before the day does. */
+export type Roads = Omit<Ways, "trips"> & { trips: DayTrip[] }
+export function roadsOf(ways: Ways | null, iso: string): Roads | null {
+  const span = spanOf(iso)
+  return ways && { ...ways, trips: ways.trips.map((t) => ({ ...t, leave: t.leave === null ? null : minuteIn(t.leave, span) })) }
+}
+/** The matters with the minute to set off for each: the dotted line before a row of «Дела», «свободно до» of both. */
+export function withLeave(matters: DayMatter[], roads: Roads | null): DayMatter[] {
+  const leave = new Map((roads?.trips ?? []).flatMap((t) => (t.to !== null && t.leave !== null ? [[t.to, t.leave] as const] : [])))
+  return leave.size ? matters.map((m) => (leave.has(m.id) ? { ...m, leave: leave.get(m.id) } : m)) : matters
 }

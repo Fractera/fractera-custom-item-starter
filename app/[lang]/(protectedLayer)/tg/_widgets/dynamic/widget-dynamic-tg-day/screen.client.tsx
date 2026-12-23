@@ -1,12 +1,13 @@
 "use client"
-// @local — «План» and «Дела» on the person's real day (core step 1006-4; Roma, 2026-12-23, Telegram 3955 to three pictures: «Да это то что нужно»):
-// one day by one door, one clock with its scale, and under it the moment («План») or everything that runs beside it («Дела»). The day opens at
+// @local — «План», «Дела» and «Карта дня» on the person's real day (core steps 1006-4, 1006-6; Roma, 2026-12-23, Telegram 3955 to three pictures: «Да это то что нужно»):
+// one day by one door, one clock with its scale, and under it the moment («План») or everything that runs beside it («Дела»); «Карта дня» has no
+// scale — its roads (map.client.tsx) come after the day, and give the other two their «leave by». The day opens at
 // this minute, another day at its first matter; the needle that stands at «now» goes with the phone's clock — a clock that stood would lie — and
 // nothing is asked of the server for it. «+N» leads to «Дела» at the same minute. Bound to this widget (index.tsx).
 
 import { MessageCirclePlus, RotateCw } from "lucide-react"
 import Link from "next/link"
-import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -15,20 +16,22 @@ import { dotsOf, nextAfter, openAt, ownAt, runsAt, stopBefore, stopsOf } from "@
 import { cn } from "@/lib/utils"
 import type { DayTimeless } from "../../../_libs/day"
 import { TgDayBar, useTgDay } from "../../../_components/tg-day.client"
-import { useDayData } from "../../../_components/tg-day-data.client"
+import { useDayData, useDayWays } from "../../../_components/tg-day-data.client"
 import type { TgDayUi } from "../../../_components/tg-day.i18n"
 import { dialTo, TgDial } from "../../../_components/tg-dial.client"
 import { toTgChat, useInsideTelegram } from "../../../_components/tg-to-chat.client"
-import type { Acting } from "./acts.client"
+import { type Acting, useActing } from "./acts.client"
 import { DayBoard } from "./board.client"
 import { ArtifactFace, MapFace, type Road, TalkFace, type TalkWords } from "./faces.client"
-import { type DayMatter, mattersOf } from "./matters"
+import { DayMap } from "./map.client"
+import { type DayMatter, mattersOf, roadsOf, withLeave } from "./matters"
 import { type Face, FaceTabs, FreeSheet, MomentSheet, TimelessRows } from "./moment.client"
+import { useStable } from "./stable.client"
 import type { DayUi } from "./ui.i18n"
 import { DayWait } from "./wait"
 import type { Stop } from "./way.client"
 
-type Common = { which: "plan" | "deeds"; lang: string; ui: DayUi; talk: TalkWords; icons: Record<string, ReactNode> }
+type Common = { which: "plan" | "deeds" | "map"; lang: string; ui: DayUi; talk: TalkWords; icons: Record<string, ReactNode> }
 
 const minuteNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() }
 /** This phone's minute, moving with its clock while the screen is seen. */
@@ -45,20 +48,16 @@ function useMinute(): number {
   return m
 }
 
-/** One function for the whole life of the screen, with the newest values inside: what is kept by `memo` never wakes for it. */
-function useStable<A extends unknown[]>(fn: (...a: A) => void): (...a: A) => void {
-  const kept = useRef(fn)
-  useEffect(() => { kept.current = fn })
-  return useCallback((...a: A) => kept.current(...a), [])
-}
-
 /** The road to this matter's place: the stop before it this day, each with its number in the day's order; none — no point on the map. */
-function roadTo(matters: DayMatter[], own: DayMatter | null): Road | null {
-  const stops = stopsOf(matters)
+function roadTo(matters: DayMatter[], own: DayMatter | null, now: number): Road | null {
+  const stops = stopsOf(matters, now)
   const stop = (m: DayMatter | null): Stop | null => (m?.point ? { name: m.place ?? m.title, ...m.point, n: stops.indexOf(m) + 1 } : null)
   const to = stop(own)
-  return own && to ? { to, before: stop(stopBefore(matters, own)) } : null
+  return own && to ? { to, before: stop(stopBefore(matters, own, now)) } : null
 }
+
+/** Where the clock stands for a day: this minute — today; before its first — a day ahead; past its last — one behind. */
+const minuteOf = (now: number | null, over: boolean) => now ?? (over ? 1441 : -1)
 
 /** The minute carried from «План» to «Дела» by «+N», once. */
 let carried: { iso: string; at: number } | null = null
@@ -69,25 +68,18 @@ function DayBody({ which, lang, ui, talk, icons, iso, over, now, matters, timele
 }) {
   const [value, set] = useState(() => takeCarried(iso) ?? openAt(matters, now))
   const [chosen, setFace] = useState<Face | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState<string | null>(null)
+  const { busy, failed, onDone } = useActing(done)
   const [sheet, setSheet] = useState(false)
   const stood = useRef(now)
   useEffect(() => {
     if (now !== null && stood.current !== null && now !== stood.current && value === stood.current) dialTo(now)
     stood.current = now
   }, [now, value])
-  const onDone = useStable((m: DayMatter) => {
-    if (!m.entry) return
-    setBusy(true)
-    setFailed(null)
-    void done(m.entry).then((ok) => { setBusy(false); if (!ok) setFailed(m.id) })
-  })
   const carry = useStable(() => { carried = { iso, at: value } })
   const openTimeless = useStable(() => setSheet(true))
   const dots = useMemo(() => dotsOf(matters, (to) => (now === null ? over : to <= now)), [matters, now, over])
   const own = ownAt(matters, value)
-  const road = useMemo(() => roadTo(matters, own), [matters, own])
+  const road = useMemo(() => roadTo(matters, own, minuteOf(now, over)), [matters, own, now, over])
   const dial = <TgDial marks={dots} now={now} onChange={set} value={value} words={ui.dial} />
   if (which === "deeds") {
     return (
@@ -142,7 +134,9 @@ export function TgDayScreen({ words, ...common }: Common & { words: TgDayUi }) {
   const { day: iso, today, pick } = useTgDay()
   const { day, planned, state, again, done } = useDayData(lang, iso)
   const minute = useMinute()
-  const matters = useMemo(() => (day ? mattersOf(day, iso, today, lang) : []), [day, iso, today, lang])
+  const { ways, away, again: roadsAgain, state: counted } = useDayWays(lang, iso, day)
+  const roads = useMemo(() => roadsOf(ways, iso), [ways, iso])
+  const matters = useMemo(() => withLeave(day ? mattersOf(day, iso, today, lang) : [], roads), [day, iso, today, lang, roads])
   const bare = day !== null && !matters.length && !day.timeless.length
   const ahead = iso >= today
   // nothing of the person's on a day that is not over: the agents' own work and the code's checks do not fill it
@@ -150,14 +144,16 @@ export function TgDayScreen({ words, ...common }: Common & { words: TgDayUi }) {
   const offer = idle ? <PlanIt iso={iso} lang={lang} today={today} ui={ui} words={words} /> : null
   return (
     <div className={cn("flex flex-col gap-2", which === "deeds" && !bare ? "h-dvh" : "min-h-dvh has-[[data-block=tg-moment-talk]]:h-dvh")} data-app-column="" data-block="tg-day-screen" data-tg-day={bare ? "empty" : state}>
-      <TgDayBar back={{ href: `/${lang}/tg`, label: ui.home }} day={iso} lang={lang} onPick={pick} planned={planned} title={ui[which]} today={today} words={words} />
+      <TgDayBar back={{ href: `/${lang}/tg`, label: ui.home }} day={iso} lang={lang} onPick={pick} planned={planned} title={which === "map" ? ui.map.title : ui[which]} today={today} words={words} />
       {bare ? (
         <div className="px-3" data-block="tg-day-empty"><EmptyState data-block="lko9e" action={offer ? <div className="mt-2" data-block="tg-day-empty-act">{offer}</div> : undefined} hint={ahead ? words.planHint : undefined} title={ahead ? ui.emptyAhead : ui.emptyPast} /></div>
+      ) : day && which === "map" ? (
+        <DayMap again={roadsAgain} away={away} done={done} key={iso} lang={lang} matters={matters} now={minuteOf(iso === today ? minute : null, !ahead)} offer={offer} roads={roads} timeless={day.timeless} today={iso === today} ui={ui} wait={counted === "wait"} />
       ) : day ? (
         <DayBody {...common} done={done} iso={iso} key={iso} matters={matters} now={iso === today ? minute : null} offer={offer} over={!ahead} timeless={day.timeless} />
       ) : state === "failed" ? (
         <div className="px-3" data-block="tg-day-failed"><EmptyState data-block="hlgll" action={<Button className="mt-2 h-11" onClick={() => void again()} variant="secondary"><RotateCw aria-hidden className="size-4" />{ui.again}</Button>} title={ui.failed} /></div>
-      ) : <DayWait label={ui.reading} />}
+      ) : <DayWait label={ui.reading} map={which === "map"} />}
     </div>
   )
 }

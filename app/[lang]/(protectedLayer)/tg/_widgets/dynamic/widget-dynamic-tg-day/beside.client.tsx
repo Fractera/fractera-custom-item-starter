@@ -1,19 +1,17 @@
 "use client"
-// @local — what one stop (or one road) of the day opens to: the matter's own two acts, and under them the matters that run at the same minutes,
+// @local — what one stop (or one road) of the day opens to under the matter's own two acts: the matters that run at the same minutes,
 // on a track that leaves the thread and comes back to it — each with why it goes together in plain words and its own way into its chat (the
 // owner of the node, 2026-12-23, Telegram 3916: «в это время выполняется три дела, первая показано, второе и третье будет видно если раскрыть
 // аккордеон вниз … возле каждого дела поставить кнопку в чат»). Bound to «Карта дня».
 
-import { Check, MessageCircle } from "lucide-react"
 import Link from "next/link"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 /** A matter of the same minutes: why it goes together with the one it stands beside, and the address of its own chat. */
 export type DayBeside = { id: string; title: string; why: string; chat: string }
 /** `label` — the words over them; `note` — what was NOT put here and why. */
 export type DayOpen = { label: string; beside: DayBeside[]; note?: string | null }
-export type DayWords = { done: string; chat: string }
 
 const QUIET = "text-(--tg-quiet)"
 const TRACK = "text-(--tg-tile-blue)/55"
@@ -25,25 +23,8 @@ const Turn = ({ back }: { back?: boolean }) => (
   </svg>
 )
 
-export function ToChat({ href, word, main }: { href: string; word: string; main?: boolean }) {
-  return (
-    <Link className={cn(buttonVariants({ variant: main ? "default" : "secondary" }), "rounded-full text-[length:var(--fs-small)]", main ? "h-10 flex-1 px-4" : "h-9 px-2.5")} href={href}>
-      {main ? <MessageCircle aria-hidden /> : null}{word}
-    </Link>
-  )
-}
-
-/** The matter's own two acts. */
-export function OwnActs({ chat, words }: { chat: string; words: DayWords }) {
-  return (
-    <div className="flex gap-2 pt-1.5 pb-4" data-block="tg-day-acts">
-      <Button className="h-10 flex-1 rounded-full px-4 text-[length:var(--fs-small)]" type="button" variant="secondary"><Check aria-hidden />{words.done}</Button>
-      <ToChat href={chat} main word={words.chat} />
-    </div>
-  )
-}
-
-export function BesideTrack({ open, words }: { open: DayOpen; words: DayWords }) {
+/** `act` — the word on the way into a matter's own chat. */
+export function BesideTrack({ open, act }: { open: DayOpen; act: string }) {
   return (
     <div className="relative pb-6" data-block="tg-day-beside">
       <Turn />
@@ -56,7 +37,7 @@ export function BesideTrack({ open, words }: { open: DayOpen; words: DayWords })
               <span className="text-[length:var(--fs-small)] font-medium leading-snug">{m.title}</span>
               <span className={cn("text-[length:var(--fs-small)] leading-snug text-pretty", QUIET)}>{m.why}</span>
             </span>
-            <ToChat href={m.chat} word={words.chat} />
+            <Link aria-label={`${act}: ${m.title}`} className={cn(buttonVariants({ variant: "secondary" }), "h-11 rounded-full px-3 text-[length:var(--fs-small)]")} href={m.chat}>{act}</Link>
           </li>
         ))}
       </ul>

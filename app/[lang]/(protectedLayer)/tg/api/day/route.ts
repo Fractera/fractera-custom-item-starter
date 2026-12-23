@@ -1,16 +1,18 @@
-// @api a day of the person — its matters by their minutes, the ones with no minute, the days that hold something; «Выполнено» of a row
+// @api a day of the person — its matters by their minutes, the ones with no minute, the roads between its stops, the days that hold something; «Выполнено» of a row
 import { NextRequest, NextResponse } from "next/server"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { dayDone } from "@/lib/day/done.mjs"
 import { DoneRefused } from "@/lib/projects/reminder-done.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
-import { dayFor, sql } from "../../_libs/day"
+import { dayFor, sql, waysFor } from "../../_libs/day"
 import { personOf } from "../../_libs/person"
 
 // THE DAY'S ONE DOOR (core step 1006-2; Roma, 2026-12-23, Telegram 3955): «План», «Дела», the home's tiles and «Карта дня» read a day here.
 //   GET ?from=&to=[&mfrom=&mto=]   → { ok, now, matters, timeless, planned? }   `from`, `to` — the phone's own midnights of that day, unix
 //                                    seconds (22–26 hours: a day of the changing clocks); `mfrom`, `mto` — the months the calendar shows (≤ 130
 //                                    days): `planned` — the moments something is meant for, the browser makes them days of its own wall
+//   GET ?from=&to=&ways=<the phone's zone>   → { ok, ways }   the roads between the day's stops (1006-6), counted by the node's engine of time and
+//                                    place, which may have to wake: asked after the day itself; `ways.ok: false` — it did not answer
 //   POST { do: "done", entry, from } → { ok, did, why? }   «Выполнено»: the row's own thing closed for the day that began at `from`
 // Refusals: 400 a bad span or body · 404 no such entry · 409 a check. No model; read at the opening of a screen, never on a timer; locked as every
 // door of the Mini App, never cached — the person's own matters.
@@ -32,6 +34,7 @@ export async function GET(req: NextRequest) {
   const months = q.has("mfrom") ? spanOf(q.get("mfrom"), q.get("mto"), 24, 130 * 24) : null
   if (!span || (q.has("mfrom") && !months)) return answer({ ok: false, error: "bad-span" }, 400)
   try {
+    if (q.has("ways")) return answer({ ok: true, ways: await waysFor(personOf(req), span, q.get("ways")) })
     return answer({ ok: true, ...(await dayFor(req.nextUrl.pathname.split("/")[1] || "en", personOf(req), span, months)) })
   } catch (err) {
     console.error("[tg] the day was not read:", err)

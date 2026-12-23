@@ -1,7 +1,7 @@
 "use client"
 // @local — the thread of one day (core step 984, the cabin's half): the person's matters in order as a timetable — times on the left, the thread
 // with the same numbered faces as on the map, the matter on the right; between two of them the road with «leave by». Where they do not make it the
-// thread breaks in red and says how much is missing and why. A stop opens down to its own two acts; «+2» on it (or on a road) — so many matters run
+// thread breaks in red and says how much is missing and why; a road whose spare minutes do not fit is orange. A stop opens down to its own two acts; «+2» on it (or on a road) — so many matters run
 // at the same minutes, and they stand inside (beside.client; Roma, 2026-12-23, Telegram 3916). Bound to «Карта дня».
 
 import { ArrowRight, House, Undo2 } from "lucide-react"
@@ -10,23 +10,27 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Badge } from "@/components/ui/badge"
 import { TILE } from "@/components/tg/tg-tone"
 import { cn } from "@/lib/utils"
-import { BesideTrack, type DayOpen, type DayWords, OwnActs } from "./beside.client"
+import { type Acting, MatterActs } from "./acts.client"
+import { BesideTrack, type DayOpen } from "./beside.client"
+import type { DayMatter } from "./matters"
+import type { DayUi } from "./ui.i18n"
 
-/** `moved` — it was to be today and stands on another day now: the thread keeps its place, quiet. */
-export type StopState = "ahead" | "late" | "done" | "moved"
-/** `now` — its word: the person is here at this minute. `chat` — the address of the matter's own talk. */
-export type DayStop = { id: string; n: number | null; title: string; hint: string | null; time: string | null; state: StopState; now?: string | null; moved?: string | null; chat?: string; open?: DayOpen | null }
+/** `moved` — it was to be today and stands on another day now: the thread keeps its place, quiet; `thin` — a road that fits, its spare minutes do not. */
+export type StopState = "ahead" | "thin" | "late" | "done" | "moved"
+/** `n` — its number, null — home; `now` — its word: the person is here at this minute; `matter` — whose stop it is: it opens to its two acts. */
+export type DayStop = { id: string; n: number | null; title: string; hint: string | null; time: string | null; state: StopState; now?: string | null; moved?: string | null; matter?: DayMatter; open?: DayOpen | null }
 /** A road — or free minutes before it (`free`). */
 export type DayTrip = { leave: string; title: string; hint?: string | null; state: StopState; now?: string | null; free?: boolean; open?: DayOpen | null }
 export type ThreadRow = { stop: DayStop; free?: DayTrip | null; trip: DayTrip | null }
 
-const FACE: Record<StopState, string> = { ahead: TILE.blue, late: TILE.red, done: TILE.gray, moved: TILE.gray }
+const FACE: Record<StopState, string> = { ahead: TILE.blue, thin: TILE.blue, late: TILE.red, done: TILE.gray, moved: TILE.gray }
 const LINE: Record<StopState, string> = {
-  ahead: "border-solid border-(--tg-tile-blue)", late: "border-dashed border-(--tg-tile-red)", done: "border-solid border-(--tg-tile-gray)", moved: "border-solid border-(--tg-tile-gray)",
+  ahead: "border-solid border-(--tg-tile-blue)", thin: "border-solid border-(--tg-tile-orange)", late: "border-dashed border-(--tg-tile-red)", done: "border-solid border-(--tg-tile-gray)", moved: "border-solid border-(--tg-tile-gray)",
 }
 /** The tiles' colours are too light for words: deepened toward the text they read in both themes (the same mix as the timeline tool). */
 const RED = "text-[color-mix(in_oklab,var(--tg-tile-red)_72%,var(--foreground))]"
 const BLUE = "text-[color-mix(in_oklab,var(--tg-tile-blue)_72%,var(--foreground))]"
+const ORANGE = "text-[color-mix(in_oklab,var(--tg-tile-orange)_50%,var(--foreground))]"
 const QUIET = "text-(--tg-quiet)" // the muted token is the text's own colour in this design: quiet is said by opacity
 const COLUMNS = "grid grid-cols-[3rem_2rem_minmax(0,1fr)_1rem] gap-x-3 px-4"
 /** The accordion's own trigger, laid on the thread's columns: its chevron is the last of them. */
@@ -51,16 +55,17 @@ const Inside = ({ state, children }: { state: StopState; children: ReactNode }) 
   </AccordionContent>
 )
 
-function Trip({ trip, words, id }: { trip: DayTrip; words: DayWords; id: string }) {
-  const late = trip.state === "late"
-  const height = late ? "min-h-16" : "min-h-10"
+/** `act` — the word on the way into a matter's chat. */
+function Trip({ trip, act, id }: { trip: DayTrip; act: string; id: string }) {
+  const tight = trip.state === "late" ? RED : trip.state === "thin" ? ORANGE : null
+  const height = tight ? "min-h-16" : "min-h-10"
   const body = (
     <>
-      <span className={cn("self-center text-right text-[length:var(--fs-small)] tabular-nums", late ? cn("font-semibold", RED) : trip.now ? cn("font-semibold", BLUE) : QUIET)}>{trip.leave}</span>
+      <span className={cn("self-center text-right text-[length:var(--fs-small)] tabular-nums", tight ? cn("font-semibold", tight) : trip.now ? cn("font-semibold", BLUE) : QUIET)}>{trip.leave}</span>
       <span className="relative self-stretch" data-block="tg-day-way"><Line className="inset-y-0" state={trip.state} /></span>
       <span className="flex min-w-0 items-center gap-2" data-block="tg-day-trip-line">
         <span className="flex min-w-0 flex-1 flex-col justify-center py-1" data-block="tg-day-trip-words">
-          <span className={cn("text-[length:var(--fs-small)] leading-snug", late ? cn("font-semibold", RED) : trip.free ? "font-medium" : QUIET)}>{trip.title}</span>
+          <span className={cn("text-[length:var(--fs-small)] leading-snug", tight ? cn("font-semibold", tight) : trip.free ? "font-medium" : QUIET)}>{trip.title}</span>
           {trip.hint ? <span className="text-[length:var(--fs-small)] leading-snug text-foreground">{trip.hint}</span> : null}
         </span>
         <Plus open={trip.open} />
@@ -71,12 +76,12 @@ function Trip({ trip, words, id }: { trip: DayTrip; words: DayWords; id: string 
   return (
     <AccordionItem data-block="uf87g" className="border-b-0" value={id}>
       <AccordionTrigger className={cn(COLUMNS, PRESS, height)}>{body}</AccordionTrigger>
-      <Inside state={trip.state}><BesideTrack open={trip.open} words={words} /></Inside>
+      <Inside state={trip.state}><BesideTrack act={act} open={trip.open} /></Inside>
     </AccordionItem>
   )
 }
 
-function Stop({ stop, before, after, words }: { stop: DayStop; before: StopState | null; after: StopState | null; words: DayWords }) {
+function Stop({ stop, before, after, words, ...acting }: Acting & { stop: DayStop; before: StopState | null; after: StopState | null; words: DayUi }) {
   const quiet = stop.state === "done" || stop.state === "moved"
   const body = (
     <>
@@ -101,26 +106,28 @@ function Stop({ stop, before, after, words }: { stop: DayStop; before: StopState
       </span>
     </>
   )
-  if (!stop.chat) return <div className={cn(COLUMNS, "min-h-13 items-stretch")} data-block="tg-day-stop">{body}</div>
+  if (!stop.matter) return <div className={cn(COLUMNS, "min-h-13 items-stretch")} data-block="tg-day-stop">{body}</div>
   return (
     <AccordionItem data-block="k0l0s" className="border-b-0" value={stop.id}>
       <AccordionTrigger className={cn(COLUMNS, PRESS, "min-h-13")}>{body}</AccordionTrigger>
       <Inside state={after ?? stop.state}>
-        <OwnActs chat={stop.chat} words={words} />
-        {stop.open ? <BesideTrack open={stop.open} words={words} /> : null}
+        <div className="pt-1.5 pb-4" data-block="tg-day-stop-acts"><MatterActs {...acting} matter={stop.matter} words={words} /></div>
+        {stop.open ? <BesideTrack act={words.chat} open={stop.open} /> : null}
       </Inside>
     </AccordionItem>
   )
 }
 
-export function DayThread({ rows, words, opened = [] }: { rows: ThreadRow[]; words: DayWords; opened?: string[] }) {
+/** `tied` — the thread goes on from a stop to the next one with no road between them (one place, or the roads are not counted). */
+export function DayThread({ rows, words, ...acting }: Acting & { rows: ThreadRow[]; words: DayUi }) {
+  const tied = (i: number): StopState | null => (i >= 0 && i + 1 < rows.length ? rows[i].trip?.state ?? (rows[i].stop.state === "done" || rows[i].stop.state === "moved" ? "done" : "ahead") : null)
   return (
-    <Accordion className="flex flex-col py-3" data-block="tg-day-thread" defaultValue={opened} type="multiple">
+    <Accordion className="flex flex-col py-3" data-block="tg-day-thread" type="multiple">
       {rows.map(({ stop, free, trip }, i) => (
-        <div className="flex flex-col" data-block="tg-day-row" key={stop.id}>
-          <Stop after={free?.state ?? trip?.state ?? null} before={i ? rows[i - 1].trip?.state ?? null : null} stop={stop} words={words} />
-          {free ? <Trip id={`${stop.id}-free`} trip={free} words={words} /> : null}
-          {trip ? <Trip id={`${stop.id}-trip`} trip={trip} words={words} /> : null}
+        <div className="flex scroll-mt-20 flex-col" data-block="tg-day-row" data-state={stop.state} id={`stop-${stop.id}`} key={stop.id}>
+          <Stop {...acting} after={free?.state ?? tied(i)} before={tied(i - 1)} stop={stop} words={words} />
+          {free ? <Trip act={words.chat} id={`${stop.id}-free`} trip={free} /> : null}
+          {trip ? <Trip act={words.chat} id={`${stop.id}-trip`} trip={trip} /> : null}
         </div>
       ))}
     </Accordion>
