@@ -2244,7 +2244,9 @@
           "плавающая панель"
         ]
       },
-      "usedBy": []
+      "usedBy": [
+        "components/shell/shell-toggles.client.tsx"
+      ]
     },
     {
       "id": "ui-progress",
@@ -2654,7 +2656,8 @@
         "components/ai-elements/message.tsx",
         "components/ai-elements/prompt-input.tsx",
         "components/auth/setup-ladder.client.tsx",
-        "components/form/voice-control.client.tsx"
+        "components/form/voice-control.client.tsx",
+        "components/shell/shell-toggles.client.tsx"
       ]
     },
     {
