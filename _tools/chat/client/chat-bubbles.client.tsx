@@ -9,7 +9,7 @@ import { ChatCardView } from "./chat-card.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
 import { ChatSteps } from "./chat-steps.client";
-import type { ChatMessage, ChatThinking, ChatUi } from "../types/chat";
+import type { ChatMessage, ChatQuote, ChatThinking, ChatUi } from "../types/chat";
 
 // ВИД МЕССЕНДЖЕРА (узел 968-B4; Рома 1225 со снимком обычного чата Telegram: «стилизовать наш дизайн под Telegram … сообщения одного
 // собеседника сообщения другого собеседника … закругления и какой background … Включая хвостики на углах окошек чатов»).
@@ -64,6 +64,24 @@ export function ChatThinkingBubble({ thinking, large, copy }: { thinking: ChatTh
   );
 }
 
+/** 1.8.0: цитата над словами — полоса слева, имя и строка; цвет — имени голоса у входящего, времени у своего пузыря. */
+function ChatQuoteView({ quote, out }: { quote: ChatQuote; out: boolean }) {
+  return (
+    <div
+      className={cn(
+        "mt-1 mb-0.5 flex min-w-0 flex-col rounded-md border-l-[3px] border-current py-1 pr-2.5 pl-2 text-[length:var(--fs-small)] leading-snug",
+        out
+          ? "bg-[color-mix(in_oklab,var(--chat-out-meta,var(--primary))_14%,transparent)] text-[var(--chat-out-meta,var(--primary))]"
+          : "bg-[color-mix(in_oklab,var(--chat-name,var(--primary))_10%,transparent)] text-[var(--chat-name,var(--primary))]",
+      )}
+      data-chat-quote=""
+    >
+      <span className="truncate font-semibold">{quote.title}</span>
+      {quote.text ? <span className="truncate text-foreground">{quote.text}</span> : null}
+    </div>
+  );
+}
+
 /** Где кончается и начинается череда одного голоса: другой голос или другой день её рвут. */
 function runOf(list: ChatMessage[], i: number) {
   const m = list[i];
@@ -107,6 +125,7 @@ export function ChatBubbles({ messages, ui, photos, large }: {
                 {m.forwardedFrom ? <span className="block font-normal">{`${ui.forwarded} ${m.forwardedFrom}`}</span> : null}
               </div>
             ) : null}
+            {m.quote ? <ChatQuoteView out={out} quote={m.quote} /> : null}
             {m.card ? <ChatCardView card={m.card} large={large} /> : null}
             <ChatPhotos photos={split.photos} />
             {split.rest.length ? <ChatAttachments items={split.rest} ui={ui} /> : null}

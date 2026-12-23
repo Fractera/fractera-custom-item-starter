@@ -15,9 +15,12 @@ import { tgPost } from "@/components/tg/tg-bridge.client"
 import { cn } from "@/lib/utils"
 
 type Point = { lat: number; lon: number }
-export type PinLook = "home" | "work" | "place" | "you"
-/** `quiet` — one of several found, not the chosen one. */
-export type Pin = Point & { id: string; look: PinLook; quiet?: boolean }
+export type PinLook = "home" | "work" | "place" | "you" | "stop" | "stop-late" | "stop-done"
+/** `quiet` — one of several found, not the chosen one; `text` — the face says it instead of an icon (a stop of the day: its number). */
+export type Pin = Point & { id: string; look: PinLook; quiet?: boolean; text?: string }
+/** One road among several: the one ahead, the one the person does not make, the one already behind. */
+export type RoadLook = "ahead" | "late" | "done"
+export type RoadLine = { look: RoadLook; points: [number, number][] }
 type Props = {
   /** the door that gives the pieces, from the site's root: `/ru/tg/api/maps/picture` */
   base: string
@@ -35,6 +38,8 @@ type Props = {
   fit?: Point[]
   /** a road: its points, [longitude, latitude] */
   line?: [number, number][] | null
+  /** several roads at once, each in its look (the thread of a day) */
+  lines?: RoadLine[]
   /** an island: the whole of it in view, and beyond its loaded edge — the sea. Without it the area fills the frame, so the edge of what is
    *  loaded is never seen (✗ on the bench: a grey band over London) */
   sea?: boolean
@@ -47,22 +52,37 @@ type Props = {
 }
 
 const STREETS = 13
+/** Several roads: each keeps this far to the right of its own direction, so the way there and the way back over one road are both seen. */
+const SIDE = 2.6
 /** How far from an island its map may be moved: 40 % of its own size, in the sea. */
 const around = ([w, s, e, n]: number[]): [number, number, number, number] => [w - (e - w) * 0.4, s - (n - s) * 0.4, e + (e - w) * 0.4, n + (n - s) * 0.4]
 /** How far the points stay from the edges: a pin is 32 px, and a low map has no more to give. */
 const roomIn = (el: HTMLElement) => Math.min(48, Math.max(28, Math.round(el.clientHeight / 6)))
 const boundsOf = (list: Point[]): [number, number, number, number] => [Math.min(...list.map((p) => p.lon)), Math.min(...list.map((p) => p.lat)), Math.max(...list.map((p) => p.lon)), Math.max(...list.map((p) => p.lat))]
 
+/** A token as the map's library reads a colour: it knows rgb and hex, a theme may speak oklch. */
+function rgbOf(el: HTMLElement, token: string): string {
+  const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true })
+  if (!pen) return "#000"
+  pen.fillStyle = getComputedStyle(el).getPropertyValue(token).trim() || "#000"
+  pen.fillRect(0, 0, 1, 1)
+  const [r, g, b] = pen.getImageData(0, 0, 1, 1).data
+  return `rgb(${r}, ${g}, ${b})`
+}
 /** The faces of the pins: the map takes a copy of one, so the library may carry it over its canvas and React keeps the originals. */
 const FACE = "flex items-center justify-center rounded-full text-(--tg-tile-fg) shadow-md"
+const STOP = "size-8 border-2 border-background text-[length:var(--fs-small)] font-semibold tabular-nums"
 const FACES: { look: PinLook; className: string; icon: typeof House | null }[] = [
   { look: "home", className: cn(FACE, TILE.green, "size-8 border-2 border-background"), icon: House },
   { look: "work", className: cn(FACE, TILE.orange, "size-8 border-2 border-background"), icon: Briefcase },
   { look: "place", className: cn(FACE, TILE.blue, "size-8 border-2 border-background"), icon: MapPin },
+  { look: "stop", className: cn(FACE, TILE.blue, STOP), icon: null },
+  { look: "stop-late", className: cn(FACE, TILE.red, STOP), icon: null },
+  { look: "stop-done", className: cn(FACE, TILE.gray, STOP), icon: null },
   { look: "you", className: cn(FACE, "size-4 border-2 border-background bg-primary ring-4 ring-primary/25"), icon: null },
 ]
 
-export function StreetMap({ base, lang, label, box, eye, zoom = STREETS, pins, fit, line, sea = false, interactive = false, onTap, onFail, className }: Props) {
+export function StreetMap({ base, lang, label, box, eye, zoom = STREETS, pins, fit, line, lines, sea = false, interactive = false, onTap, onFail, className }: Props) {
   const place = useRef<HTMLDivElement | null>(null)
   const faces = useRef<HTMLDivElement | null>(null)
   const hands = useRef({ onTap, onFail })
@@ -75,6 +95,7 @@ export function StreetMap({ base, lang, label, box, eye, zoom = STREETS, pins, f
   useEffect(() => { first.current = look }, [look])
   const marks = JSON.stringify(pins ?? [])
   const road = JSON.stringify(line ?? null)
+  const roads = JSON.stringify(lines ?? null)
 
   // the map itself: born once for an area, a language and a way of use
   useEffect(() => {
@@ -148,6 +169,7 @@ export function StreetMap({ base, lang, label, box, eye, zoom = STREETS, pins, f
         if (!face) return []
         face.setAttribute("data-pin", p.id)
         if (p.quiet) face.style.opacity = "0.55"
+        if (p.text) face.textContent = p.text
         const holder = document.createElement("div") // the library writes its own transform and opacity on the element it is given
         holder.append(face)
         return [new ml.Marker({ element: holder }).setLngLat([p.lon, p.lat]).addTo(drawn)]
@@ -167,6 +189,23 @@ export function StreetMap({ base, lang, label, box, eye, zoom = STREETS, pins, f
     drawn.addSource("road", { type: "geojson", data })
     drawn.addLayer({ id: "road", type: "line", source: "road", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": color, "line-width": 5, "line-opacity": 0.9 } })
   }, [drawn, road])
+
+  useEffect(() => {
+    if (!drawn) return
+    const list = JSON.parse(roads) as RoadLine[] | null
+    const data = { type: "FeatureCollection" as const, features: (list ?? []).map((r) => ({ type: "Feature" as const, properties: { look: r.look }, geometry: { type: "LineString" as const, coordinates: r.points } })) }
+    const was = drawn.getSource("roads") as GeoJSONSource | undefined
+    if (was) { was.setData(data); return }
+    if (!list) return
+    const el = place.current as HTMLElement
+    const layout = { "line-cap": "round" as const, "line-join": "round" as const }
+    drawn.addSource("roads", { type: "geojson", data })
+    drawn.addLayer({ id: "roads-under", type: "line", source: "roads", layout, paint: { "line-color": rgbOf(el, "--background"), "line-width": 8, "line-opacity": 0.85, "line-offset": SIDE } })
+    const draw = (look: RoadLook, color: string, more: object = {}) => drawn.addLayer({ id: `roads-${look}`, type: "line", source: "roads", filter: ["==", ["get", "look"], look], layout, paint: { "line-color": color, "line-width": 4, "line-offset": SIDE, ...more } })
+    draw("done", rgbOf(el, "--tg-tile-gray"))
+    draw("ahead", rgbOf(el, "--tg-tile-blue"))
+    draw("late", rgbOf(el, "--tg-tile-red"), { "line-dasharray": [1.6, 1.3] })
+  }, [drawn, roads])
 
   return (
     <>

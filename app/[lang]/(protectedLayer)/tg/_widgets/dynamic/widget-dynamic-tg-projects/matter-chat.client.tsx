@@ -28,7 +28,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
-import type { ChatAttachment, ChatCard, ChatMessage } from "@/_tools/chat/types/chat"
+import type { ChatAttachment, ChatCard, ChatMessage, ChatQuote } from "@/_tools/chat/types/chat"
 import { TG_DOCK } from "@/components/tg/tg-dock"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Button } from "@/components/ui/button"
@@ -40,7 +40,7 @@ import { type StandWords, useMatterStands } from "./matter-stands.client"
 import { type MatterReview, useMatterReview } from "./review.client"
 import type { TreeUi } from "./ui.i18n"
 
-type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string; data?: { rows?: { label: string; href: string }[][] } & Partial<ChatCard> }
+type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string; data?: { rows?: { label: string; href: string }[][] } & Partial<ChatCard> & Partial<ChatQuote> }
 type Stored = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string; review?: string; build?: { state?: string } } }
 type Page = { ok?: boolean; messages?: Stored[]; before?: boolean }
 export type MatterChatState = "loading" | "empty" | "ready" | "failed"
@@ -102,6 +102,7 @@ export function toChatMessage(m: Stored, lang: string, ui: TreeUi["chat"]): Chat
     attachments: files,
     buttons: keys.length ? keys : undefined,
     card: card?.title ? card : null,
+    quote: (m.parts.find((p) => p.type === "data-quote")?.data ?? null) as ChatQuote | null,
   }
 }
 
