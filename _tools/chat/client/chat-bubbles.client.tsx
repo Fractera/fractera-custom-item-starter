@@ -1,6 +1,7 @@
 "use client";
 // @local — a file of the tool chat, not a part of its own: the messenger's look of its feed (1.2.0, node step 968-B4)
 
+import type { ReactNode } from "react";
 import { Message, MessageContent } from "@/components/ai-elements/message";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { cn } from "@/lib/utils";
@@ -87,6 +88,26 @@ function withBold(text: string) {
   return text.split(/(\*\*[^*\n]+\*\*)/g).map((t, i) => (i % 2 ? <strong className="font-semibold" key={i}>{t.slice(2, -2)}</strong> : t));
 }
 
+/** 1.10.0: строки с «> » подряд — одна цитата, остальные — слова, как были. */
+function Words({ text, large, stamp }: { text: string; large: boolean; stamp: ReactNode }) {
+  const cls = cn("whitespace-pre-wrap break-words", large ? "text-[length:var(--fs-lead)] leading-normal" : "text-sm");
+  if (!/^> /m.test(text)) return <p className={cls}>{withBold(text)}{stamp}</p>;
+  const parts: { quote: boolean; lines: string[] }[] = [];
+  for (const line of text.split("\n")) {
+    const quote = line.startsWith("> "), last = parts.at(-1);
+    if (last?.quote === quote) last.lines.push(quote ? line.slice(2) : line);
+    else parts.push({ quote, lines: [quote ? line.slice(2) : line] });
+  }
+  return (
+    <>
+      {parts.map((p, i) => p.quote ? (
+        <blockquote className={cn(cls, "my-0.5 rounded-md border-l-[3px] border-[var(--chat-name,var(--primary))] bg-[color-mix(in_oklab,var(--chat-name,var(--primary))_10%,transparent)] py-1 pr-2.5 pl-2")} data-chat-blockquote="" key={i}>{withBold(p.lines.join("\n"))}</blockquote>
+      ) : <p className={cls} key={i}>{withBold(p.lines.join("\n"))}</p>)}
+      {stamp ? <div className="self-end" data-block="chat-time-under">{stamp}</div> : null}
+    </>
+  );
+}
+
 const PILL = "my-1.5 max-w-[92%] self-center rounded-full bg-[var(--chat-day,color-mix(in_oklab,var(--foreground)_30%,transparent))] px-3 py-1 text-center text-[length:var(--fs-small)] font-medium text-[var(--chat-day-fg,var(--background))]";
 
 /** 1.9.0: тонкая строка посреди ленты — что случилось; со своим путём она ведёт туда. */
@@ -141,15 +162,19 @@ export function ChatBubbles({ messages, ui, photos, large, onKey, keysBusy }: {
             ) : null}
             {m.quote ? <ChatQuoteView out={out} quote={m.quote} /> : null}
             {m.card ? <ChatCardView card={m.card} large={large} /> : null}
-            <ChatPhotos photos={split.photos} />
+            {m.photoBelow ? null : <ChatPhotos photos={split.photos} />}
             {split.rest.length ? <ChatAttachments items={split.rest} ui={ui} /> : null}
             {m.text ? (
-              <p className={cn("whitespace-pre-wrap break-words", large ? "text-[length:var(--fs-lead)] leading-normal" : "text-sm")}>
-                {withBold(m.text)}
-                {stamp}
-              </p>
-            ) : stamp ? (
+              <Words large={large} stamp={m.photoBelow ? null : stamp} text={m.text} />
+            ) : stamp && !m.photoBelow ? (
               <div className="self-end" data-block="chat-time-alone">{stamp}</div>
+            ) : null}
+            {/* the photo of a card ends the bubble edge to edge, its time lies on it, as in Telegram */}
+            {m.photoBelow && split.photos.length ? (
+              <div className="relative -mx-3 -mb-1.5 mt-1 overflow-hidden rounded-b-[inherit] [&_img]:max-w-none [&_img]:rounded-none [&_img]:border-0" data-block="chat-photo-below">
+                <ChatPhotos photos={split.photos} />
+                {time ? <time className="absolute right-2 bottom-2 rounded-full bg-[color-mix(in_oklab,var(--foreground)_55%,transparent)] px-2 py-1 text-[length:var(--fs-eyebrow)] leading-none text-[var(--background)] tabular-nums" data-chat-time="">{time}</time> : null}
+              </div>
             ) : null}
             {last ? <Tail out={out} /> : null}
           </MessageContent>

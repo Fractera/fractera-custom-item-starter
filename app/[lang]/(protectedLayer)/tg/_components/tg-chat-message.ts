@@ -5,7 +5,7 @@
 import type { ChatAttachment, ChatCard, ChatMessage, ChatQuote } from "@/_tools/chat/types/chat"
 
 type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string; data?: { rows?: { label: string; href: string }[][] } & Partial<ChatCard> & Partial<ChatQuote> }
-export type StoredMessage = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string; review?: string; matter?: string; ask?: string; note?: boolean; href?: string; past?: { text: string; href?: string }; build?: { state?: string } } }
+export type StoredMessage = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string; review?: string; matter?: string; ask?: string; note?: boolean; below?: boolean; href?: string; past?: { text: string; href?: string }; build?: { state?: string } } }
 /** The words it needs: who wrote (the store's closed list of authors) and whose voice an agent spoke with. */
 export type ChatMessageWords = { who: Record<string, string>; voice: Record<string, string> }
 
@@ -64,6 +64,8 @@ export function toChatMessage(m: StoredMessage, lang: string, ui: ChatMessageWor
     card: card?.title ? card : null,
     // 1011-11: what happened rather than what was said — a thin line, with a way when it has one
     note: m.metadata?.note ? { href: m.metadata.href } : null,
+    // 4384: the matter's card wears its words above the photo, as in the bot
+    photoBelow: m.metadata?.below === true,
     quote: (m.parts.find((p) => p.type === "data-quote")?.data ?? null) as ChatQuote | null,
   }
 }
