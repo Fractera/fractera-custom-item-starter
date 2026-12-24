@@ -121,7 +121,8 @@ export default function Chat({
       data-chat-rows={messages.length}
       data-chat-look={look}
     >
-      <Conversation className="min-h-0 flex-1">
+      {/* 1.9.1: короткий разговор стоит у поля, как в мессенджере, а не у верхнего края */}
+      <Conversation className={bubbles && messages.length > 0 ? "flex min-h-0 flex-1 flex-col justify-end" : "min-h-0 flex-1"}>
         <ConversationContent className={bubbles ? "gap-1 px-2.5 py-3" : undefined}>
           {top}
           {messages.length === 0 ? (

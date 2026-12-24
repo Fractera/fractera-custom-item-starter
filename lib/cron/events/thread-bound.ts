@@ -165,8 +165,9 @@ export async function loopTurn(): Promise<string | null> {
     const dir = elementDir(), sql = await executor(), sum = { thought: 0, waits: 0, acts: 0, shown: 0 }
     do {
       again = false
+      const io = liveIo({ sql, dir, lang: personLang() })
       const r = await work(sql, dir, {
-        ...liveIo({ sql, dir, lang: personLang() }),
+        ...io,
         say: (list: { q: Row; file: Row }[]) => {
           const at = new Map(readSchedule(dir).schedules.map((s: Row) => [s.id, s]))
           const through = list.flatMap(({ q, file }) => { const s = at.get(q.entry) ?? (q.kind === "news" ? { id: `news-${q.id}`, event: "node-notice", name: q.text, thread: q.matter, ask: q.id, repeat: "once" } : null); return s ? [{ s: { ...s, message: q.text } as CronSchedule, file }] : [] })
@@ -174,6 +175,8 @@ export async function loopTurn(): Promise<string | null> {
         },
       })
       for (const k of ["thought", "waits", "acts", "shown"] as const) sum[k] += r[k]
+      // 1011-11: whom the deep memory knows is asked beside the talk, once for a plan with guests; nobody waits for it
+      io.recall().catch(() => null)
     } while (again)
     return sum.thought || sum.waits || sum.acts || sum.shown ? `${sum.thought} thought over, ${sum.waits} wait, ${sum.acts} action(s) moved, ${sum.shown} question(s) asked` : null
   } finally { turning = false }

@@ -65,12 +65,12 @@ export function PlanPlaceWindow({ as, at, lang, ui, finder, busy, onAdd, onClose
     <>
       {spot && named ? (
         <>
-          <Field className="gap-1.5">
+          <Field data-block="hyngf" className="gap-1.5">
             <FieldLabel className="text-[length:var(--fs-small)] text-muted-foreground" htmlFor="tg-plan-place-name">{ui.what}</FieldLabel>
             <Input autoComplete="off" className="h-12 rounded-xl text-[length:var(--fs-body)] md:text-[length:var(--fs-body)]" id="tg-plan-place-name" maxLength={80} onChange={(e) => setName(e.target.value)} placeholder={ui.hint} value={name ?? (spot.how === "words" ? spot.name ?? "" : "")} />
           </Field>
           {as === "name" ? null : (
-            <Field className="min-h-11 items-center gap-3" orientation="horizontal">
+            <Field data-block="sb465" className="min-h-11 items-center gap-3" orientation="horizontal">
               <Checkbox checked={keep} className="size-6 rounded-md [&_svg]:size-4" id="tg-plan-place-keep" onCheckedChange={(v) => setKeep(v === true)} />
               <FieldLabel className="font-normal text-[length:var(--fs-body)]" htmlFor="tg-plan-place-keep">{ui.keep}</FieldLabel>
             </Field>

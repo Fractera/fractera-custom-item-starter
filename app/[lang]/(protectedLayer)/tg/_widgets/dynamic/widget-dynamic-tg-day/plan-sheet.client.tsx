@@ -39,10 +39,10 @@ export function PlanSheet({ day, lang, matters, timeless, done, ui, words }: { d
   return (
     <div className="flex flex-1 flex-col gap-3 px-3 pt-1 pb-10" data-block="tg-plan-sheet">
       <article className="flex flex-col gap-4 rounded-xl bg-[var(--tg-card)] px-5 pt-5 pb-6" data-block="tg-plan-sheet-paper">
-        <header className="flex flex-col gap-1" data-block="tg-plan-sheet-head">
+        <div className="flex flex-col gap-1" data-block="tg-plan-sheet-head">
           <H2 className="text-[length:var(--fs-h2)] first-letter:uppercase md:text-[length:var(--fs-h2)]" data-block="ps1h2">{long}</H2>
           {all ? <p className={QUIET} data-block="ps2dn">{fill(ui.done, { n: closed, of: all })}</p> : null}
-        </header>
+        </div>
         {own.length ? (
           <section className="flex flex-col" data-block="tg-plan-sheet-hours">
             <H3 className="text-[length:var(--fs-body)] md:text-[length:var(--fs-body)]" data-block="ps3h3" variant="ui">{ui.byHour}</H3>

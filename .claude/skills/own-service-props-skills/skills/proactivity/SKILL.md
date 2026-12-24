@@ -44,7 +44,8 @@ Never a sale, a link to buy, a push, a guilt; never two footnotes; never in a me
   reminder. A question in it you answer first, short, from what you know. Then the last act of the turn, one for each thing:
   `npm run projects -- plan "<their words>" --title "<what it is, two to four words>" --chat <chat_id> [--msg <their message id>]`.
   The planner is the node's code with a head of its own: it bears the matter in its place of the tree, asks where and when — real places
-  near them, hours that fit their day, «Пока не решил» — with its own buttons, and ends with ONE card. A reminder becomes a line of the
+  near them, hours that fit their day, «Пока не решил» — with its own buttons, and ends with ONE card. It asks
+  in the chat of the day in the Mini App («План»); the bot has one message with «Перейти к планировщику». A reminder becomes a line of the
   calendar with no matter. So beside it nothing of yours: no `propose`, no `add`, no `next`, no question about the place or the hour, no
   «взять в дело?». Its line `===PROJECTS_PLANNED=== {…}` says what the person got; `road` — `none`: nothing to do in the words, answer
   them as talk · `reminder`, `waits`: say its `reply` to them in your answer. `===PROJECTS_FAIL===` — this node has no planner yet: bear

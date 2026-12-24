@@ -166,6 +166,7 @@ import { coverPicture as coverOf, matterCardOf } from '../lib/projects/matter-ca
 import { asksNow, forEngine } from '../lib/engine/answer.mjs'
 import { planned, work } from '../lib/engine/loop.mjs'
 import { liveIo } from '../lib/engine/live.mjs'
+import { deskWords, talkedHere } from '../lib/engine/desk.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
@@ -705,7 +706,8 @@ async function planTurn(fact) {
   }
   const a = f?.state === 'done' ? JSON.parse(f.answer ?? '{}') : { road: 'waits' }, file = f?.matter ? await getNode(sql, f.matter) : null
   if (a.road === 'face') fail('this node has no planner behind its door yet: propose or add the matter as your instruction says')
-  const said = io.heard.length ? io.heard : file ? (await sql("SELECT text FROM tg_questions WHERE matter = ? AND live = 1 AND shown >= ? AND kind != 'card' ORDER BY rowid", [file.id, from])).map((q) => q.text) : []
+  // 1011-11: what is asked stands in the planner's own chat; in the bot the person has only the way in
+  const said = file && await talkedHere(sql, file.id) ? [deskWords(LANG).hello] : io.heard.length ? io.heard : file ? (await sql("SELECT text FROM tg_questions WHERE matter = ? AND live = 1 AND shown >= ? AND kind != 'card' ORDER BY rowid", [file.id, from])).map((q) => q.text) : []
   const reply = a.road === 'reminder' ? io.reminded(a) : a.road === 'waits' ? (LANG === 'ru' ? '🗓 Записал. Подумаю и вернусь с вопросом чуть позже.' : '🗓 Noted. I will think it over and come back with a question a little later.') : null
   if (file) await mirror()
   console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: a.road, matter: file?.id ?? null, title: file?.title ?? null, said, ...(reply ? { reply } : {}) })}`)
