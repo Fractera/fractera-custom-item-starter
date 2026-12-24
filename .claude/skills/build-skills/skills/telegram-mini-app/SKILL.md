@@ -78,7 +78,9 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   (`lib/day/ways.mjs`): points and hours go to it, never a title, a place's name or an id; without it, a map or a home the screen says which
   one is missing and keeps the order. Never a second screen of a day: «когда выезжать» → the words and the button of this one.
   An hour is asked of the same engine the moment anybody sets it, and code says when to leave or asks with the hours that fit (window
-  `tg/day/<id>`, core step 1009); the reminder of a matter with a road comes at the minute to set off. All of it — `lib/day/README.md`.
+  `tg/day/<id>`, core step 1009); the reminder of a matter with a road comes at the minute to set off. What would make a day lighter — one trip
+  for three, a thing for a queue — is one card above the map of «Карта дня» («Принять», «Не надо», the way back) and one line of the chat,
+  its button `tg/geochron?day=YYYY-MM-DD`. All of it — `lib/day/README.md`.
 - A screen is seen before it is shown: `npm run eyes -- <the address>/tg/<slug> --width 390 --telegram` (skill
   `use-eyes`); on this computer you pass every lock — check it as the admin role sees it. A NEW or changed screen goes to your person as
   that screenshot BEFORE any deploy, and is built only after their yes (the owner of the node, 2026-12-08, Telegram 4537: «нельзя мне
