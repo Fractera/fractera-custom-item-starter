@@ -494,6 +494,7 @@
             "/[lang]/tg/api/start",
             "/[lang]/tg/api/choice",
             "/[lang]/tg/api/keys",
+            "/[lang]/tg/api/mail",
             "/[lang]/tg/api/maps",
             "/[lang]/tg/api/maps/picture/[...path]",
             "/[lang]/tg/api/build",

@@ -76,11 +76,12 @@ export function PlanTalk({ lang, day, today, change, ui, way, talk: words, finde
   const onKey = useCallback((k: ChatButton) => {
     const v = k.press ?? "", key = q?.keys.flat().find((x) => x.v === v)
     if (key?.show !== undefined) { setShown(key.show); return }
+    if (v === "box") { window.location.href = `/${lang}/tg/mail`; return } // no mailbox yet: its own screen, the letter goes by itself after it
     if (v === "own") { setAsked({ v, as: "shop", at: null }); return }
     // they have named it already («я дома»): the map is asked for the place of that name
     if (v === "map") { setAsked({ v: q?.as ?? v, as: q?.as ?? (q?.kind === "here" ? "name" : "spot"), at: null }); return }
     void press(v)
-  }, [q, press])
+  }, [q, press, lang])
 
   const onSend = useCallback(async ({ text, files }: ChatSendPayload) => {
     setNote("")

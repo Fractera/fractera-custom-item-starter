@@ -6,6 +6,7 @@ import { Widget as Day } from './dynamic/widget-dynamic-tg-day'
 import { Widget as Build } from './dynamic/widget-dynamic-tg-build'
 import { Widget as Geo } from './dynamic/widget-dynamic-tg-geo'
 import { Widget as Keys } from './dynamic/widget-dynamic-tg-keys'
+import { Widget as Mail } from './dynamic/widget-dynamic-tg-mail'
 import { Widget as Maps } from './dynamic/widget-dynamic-tg-maps'
 import { Widget as Github } from './dynamic/widget-dynamic-tg-github'
 import { Widget as Deploy } from './dynamic/widget-dynamic-tg-deploy'
@@ -40,6 +41,8 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
   'widget-dynamic-tg-geo': (lang) => <Geo lang={lang} />,
   // 927 (core; Roma, Telegram 4483): «Ключи» — the third-party keys this element declares, each into the core's secure form.
   'widget-dynamic-tg-keys': (lang) => <Keys lang={lang} />,
+  // core step 1011-7 (Roma, 2026-12-24, Telegram 4167, 4337): «Почта» — the box letters go from; the box itself lives in the node's mail element.
+  'widget-dynamic-tg-mail': (lang) => <Mail lang={lang} />,
   // core step 996 (Roma, 2026-12-22, Telegram 3675, 3703, 3722): «Карты» — the street maps of the areas the person chose; the engine keeps them.
   'widget-dynamic-tg-maps': (lang) => <Maps lang={lang} />,
   // 929 (core; Roma, Telegram 4517; mocks approved b9a43714): GitHub and «Развёртывание» of «Строительство».

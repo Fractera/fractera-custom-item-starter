@@ -1,0 +1,10 @@
+{
+  "title": "Mail",
+  "description": "The mailbox this element writes from: its address, its password in the secure form, and whether it works this minute.",
+  "body": [
+    {
+      "kind": "widget-dynamic-tg-mail",
+      "bid": "m4q8x"
+    }
+  ]
+}

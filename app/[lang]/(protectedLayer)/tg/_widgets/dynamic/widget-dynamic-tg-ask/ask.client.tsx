@@ -11,7 +11,7 @@ import { H2, Small } from "@/components/ui/typography"
 import { fill } from "../../../_libs/words"
 import type { AskUi } from "./ui.i18n"
 
-type Ask = { id: string; open: boolean; text: string; title: string; href: string | null; options: { v: number; label: string; quiet?: boolean }[] }
+type Ask = { id: string; open: boolean; text: string; title: string; href: string | null; options: { v: number; label: string; quiet?: boolean; /** a screen of its own answers it */ href?: string }[] }
 type Answer = { ok?: boolean; error?: string; label?: string; ask?: Ask }
 
 const BIG = "h-auto min-h-12 w-full whitespace-normal rounded-xl py-3 text-[length:var(--fs-body)]"
@@ -58,7 +58,9 @@ export function TgAsk({ id, lang, ui }: { id: string; lang: string; ui: AskUi })
     opened.current = true
     void load().then((a) => {
       const v = Number(new URLSearchParams(window.location.search).get("v") ?? "none")
-      if (a?.open && a.options.some((o) => o.v === v)) void press(v)
+      const own = a?.open ? a.options.find((o) => o.v === v) : null
+      if (own?.href) window.location.replace(own.href)
+      else if (own) void press(v)
     })
   }, [load, press])
   useEffect(() => {
@@ -93,7 +95,7 @@ export function TgAsk({ id, lang, ui }: { id: string; lang: string; ui: AskUi })
         {error ? <Small className="text-pretty text-destructive" data-block="ta8sm" role="alert">{error}</Small> : null}
         {/* no choice stands out: a colour would advise a shop */}
         <div className="flex flex-col gap-2" data-block="tg-ask-options">
-          {ask.options.map((o) => <Button className={BIG} disabled={busy !== null} key={o.v} onClick={() => void press(o.v)} type="button" variant={o.quiet ? "ghost" : "secondary"}>{o.label}</Button>)}
+          {ask.options.map((o) => <Button className={BIG} disabled={busy !== null} key={o.v} onClick={() => { if (o.href) window.location.href = o.href; else void press(o.v) }} type="button" variant={o.quiet ? "ghost" : "secondary"}>{o.label}</Button>)}
         </div>
         <Small className="text-pretty text-muted-foreground" data-block="ta9sm">{ui.words}</Small>
       </>
