@@ -150,6 +150,7 @@ const ALLOWED = new Map([
   ['app/api/reminder-done/route.ts', 'door reminder-done: Marks a matter reminder done, or says which reminders are settled (door:add, node step 548-16)'],
   ['app/api/hq/route.ts', 'door hq: The core finds a matter or proposes one in these Projects (door:add, node step 548-16)'],
   ['app/api/maps-ready/route.ts', 'door maps-ready: hear from the maps engine that an area is loaded (door:add, node step 548-16)'],
+  ['app/api/job-done/route.ts', 'door job-done: hear from an instrument that the job it carried ended (door:add, node step 548-16)'],
 ])
 
 const found = []

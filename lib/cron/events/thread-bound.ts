@@ -1,11 +1,13 @@
 import { statSync } from "node:fs"
 import { MINUTE_FILES_MAX, alarmBrief, atMinute, coreDelivered, fileHref, isCheck, keepChecks, minuteText, ownFiles, reviewTask, togetherAtMinute } from "../../projects/clock.mjs"
-import { reviewRoute } from "../../matters/hand.mjs"
-import { runMatter } from "../../matters/dispatch.mjs"
+import { reviewRoute, routeOf } from "../../matters/hand.mjs"
+import { matterModel, runMatter, runNow } from "../../matters/dispatch.mjs"
 import { takeInAll } from "../../engine/events.mjs"
 import { finishOwed } from "../../engine/hand.mjs"
 import { work } from "../../engine/loop.mjs"
 import { askCorePack } from "../../engine/think.mjs"
+import { instruments } from "../../engine/tools.mjs"
+import { keepNeed } from "../../engine/need.mjs"
 import { botOf, sendWithButtons, siteOf } from "../../projects/telegram.mjs"
 import { readSchedule, scheduleFileOf } from "../pen.mjs"
 import { elementDir, type CronSchedule } from "../due"
@@ -164,13 +166,22 @@ export async function loopTurn(): Promise<string | null> {
     const r = await work(sql, dir, {
       lang: personLang(),
       think: (pack: string, input: string) => askCorePack(pack, input),
+      // 1011-4: the instruments — a native by what it gives, the secretary by a run of the matter's executor
+      tools: instruments({
+        run: async (a: Row, text: string) => {
+          const route = routeOf({ kind: "research", chosen: await matterModel(sql, String(a.matter)) })
+          return runMatter(sql, { chat: String(a.matter), title: String(a.goal), text, why: "step", model: route.model, effort: route.effort, by: route.by })
+        },
+        now: (a: Row) => runNow(String(a.matter)),
+      }),
+      need: (tool: string) => keepNeed(tool),
       run: (file: Row, text: string) => runMatter(sql, { chat: String(file.id), title: String(file.title), text, why: "words", said: text }),
       say: (list: { q: Row; file: Row }[]) => {
         const at = new Map(readSchedule(dir).schedules.map((s: Row) => [s.id, s]))
-        const through = list.flatMap(({ q, file }) => { const s = at.get(q.entry); return s ? [{ s: { ...s, message: q.text } as CronSchedule, file }] : [] })
+        const through = list.flatMap(({ q, file }) => { const s = at.get(q.entry) ?? (q.kind === "news" ? { id: `news-${q.id}`, event: "node-notice", name: q.text, thread: q.matter, ask: q.id, repeat: "once" } : null); return s ? [{ s: { ...s, message: q.text } as CronSchedule, file }] : [] })
         return through.length ? nudge(through) : Promise.resolve({ ok: false })
       },
     })
-    return r.thought || r.waits || r.shown ? `${r.thought} thought over, ${r.waits} wait, ${r.shown} question(s) asked` : null
+    return r.thought || r.waits || r.acts || r.shown ? `${r.thought} thought over, ${r.waits} wait, ${r.acts} action(s) moved, ${r.shown} question(s) asked` : null
   } finally { turning = false }
 }

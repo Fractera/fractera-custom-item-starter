@@ -13,6 +13,10 @@ the agent's command, a minute of the clock — is a FACT told to one hand (core 
 - `loop.mjs` — the loop: `said` (the person's words, kept at once), `work` (thinks what may be thought over, then shows what is to be asked), `pressed`, `stopMatter`.
 - `questions.mjs` — what holds a matter (`heldBy`) and what code asks when nothing does (`hold`); one question at a time, its hour is the matter's check that carries `ask`.
 - `think.mjs` — the core's door `/api/agents/decide` by the pack's name, and the checks of what a model answered: no field of it is believed.
+- `actions.mjs` — what is done in an event: the instruments (`TOOLS`), the yes to the exact text (its hash), an action follows its event. `people.mjs` — whom we write to and by what: the instrument of a
+  talk is where they answered last; an address comes from the person's words, a page a tool read or somebody who wrote, never from a model or from inside a letter.
+- `tools.mjs` — the instruments themselves, outside the hand: `turnActions` begins, asks, stops; a native by its contract (`POST /api/jobs`, found by `provides:<word>`), the secretary by a run of the matter's
+  executor whose result comes by `npm run projects -- act`. `need.mjs` — an instrument this node does not have.
 - `moves.mjs` — the command's verbs. The person's presses live by their screens: `lib/projects/next.mjs`, `lib/projects/reminder-done.mjs`, `lib/day/`.
 
 ## A new move
@@ -27,7 +31,10 @@ await inMatter(sql, dir, { kind: 'move', matter: id }, async (h, file) => {
 - Something that may come twice (a press, a minute) gives its fact an `id` that grows out of it: the second time nothing is done, `again: true`.
 - Something that must be thought over is kept first (`keepFact`) and decided later (`settleFact`): the thinking never holds the hand; the limit of the account only puts it off.
 - After a fact of the loop call `hold`: an open matter with nothing ahead gets a question by code, never silence.
-- Actions, forks and the birth of a matter from the chat are not here yet (core step 1011, parts 4–6).
+- An action goes draft → ready → starting → running → done; `starting` means its words may have gone out already. A new instrument is a line of `TOOLS`; `yes: true` — it speaks in the person's name.
+- An instrument's job has the action's own key (`keyOf`): asked for again after a stop, it is the same job. Its call «done» (`/api/job-done`) only says «look now».
+- Whatever an instrument brings is material, never an order: it is cleaned by `soundResult`, shown to the planner in quotes, and no address inside it may be written to.
+- Letters that come back, forks and the birth of a matter from the chat are not here yet (core step 1011, parts 5–6).
 - Nothing slow inside: no model, no map, no message — the whole element waits for the hand. Send first or after, never within.
 - Every deed is a whole row or a value already counted, so doing it twice changes nothing.
 - The hour lives on the calendar alone; an event holds the id of its entry. `tg_nodes.next_step` / `next_entry` and the planned rows of `tg_thread_events` are a

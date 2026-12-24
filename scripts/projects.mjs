@@ -32,6 +32,8 @@
 //   npm run projects -- near-list [<id>] [--all]                                918: the armed place reminders (--all: the ones off too)
 //   npm run projects -- near-off <reminder id> ["<their words>"]                918: one place reminder off
 //   npm run projects -- mark <event id> <planned|active|done> [--got "<…>"] [--result "<…>"]      an event moves (Roma 3624)
+//   npm run projects -- act <action id> done|failed "<what came of it>" [--artifact <id>] [--way "<title · price · when>"]…
+//                          1011-4: the result of an action the engine gave you (its task names it, ⟦action …⟧) — nothing else ends it
 //   npm run projects -- state <id> <open|waiting|done|cancelled> ["<why>"]   914: opened again — its check comes back (tomorrow 10:00)
 //   npm run projects -- quiet <id> ["<their words>"]
 //                          914: «не напоминай про …» — the matter waits with no next entry, every entry of it off; nothing re-arms it until
@@ -1166,6 +1168,11 @@ try {
     // 983-7: a build's card follows its steps — the same message, no sound
     const moved = await editBuildCard(r.thread, {}).catch(() => false)
     console.log(`===PROJECTS_MARK=== ${r.id} → ${r.status} · matter ${r.thread}${r.off.length ? ` · calendar entry ${r.off.join(', ')} off` : ''}${moved ? ' · its build card moved' : ''}`)
+  } else if (cmd === 'act') {
+    // 1011-4: the secretary gives what its action of a matter brought; the engine tells the person and goes on
+    const [id, status, ...what] = plain, { actSaid } = await import('../lib/engine/tools.mjs')
+    const r = await actSaid(sql, CAL, id, { status, text: what.join(' '), ways: many('way'), artifact: one('artifact'), lang: LANG })
+    console.log(r.late ? `===PROJECTS_ACT=== ${r.id} is ${r.state} already — nothing changed` : `===PROJECTS_ACT=== ${r.id} → ${r.state} · matter ${r.matter} — the node tells the person and goes on; write nothing more`)
   } else if (cmd === 'state') {
     const [id, state, ...why] = plain
     // no words of the person — the state in their language, never setState's English «state: <state>» on their row (✗ 2026-12-22)

@@ -311,6 +311,26 @@
               "callers": [
                 "*"
               ]
+            },
+            {
+              "skill": "job-done",
+              "protocol": "http",
+              "method": "POST",
+              "path": "/api/job-done",
+              "key": "node-key",
+              "input": {
+                "key": "3f6c1a52-1"
+              },
+              "output": {
+                "ok": true,
+                "known": true
+              },
+              "errors": {
+                "400": "bad_request",
+                "401": "bad_key",
+                "422": "bad_input"
+              },
+              "callers": []
             }
           ],
           "consumes": [
@@ -750,6 +770,27 @@
       "examples": [
         "The map of Tenerife is loaded",
         "The map of London did not load: the network went away"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    },
+    {
+      "id": "job-done",
+      "name": "A job ended",
+      "description": "hears from an instrument of this node (the mail, the browser) that the job it carries for this element ended: { key }. Nothing in the call is believed and no result is taken from it: this element asks the instrument itself, GET /api/jobs/<key>. Not over A2A: an HTTP door — POST /api/job-done (extension https://fractera.ai/a2a/ext/node/v1, «doors»)",
+      "tags": [
+        "jobs",
+        "call-back",
+        "instruments",
+        "http-door"
+      ],
+      "examples": [
+        "The letters are sent",
+        "The browser has the list of excursions"
       ],
       "inputModes": [
         "application/json"
