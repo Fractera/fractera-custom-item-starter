@@ -15,7 +15,7 @@ import type { DayUi } from "./ui.i18n"
 
 /** `failed` — the matter that did not close. */
 export type Acting = { busy: boolean; failed: string | null; onDone: (m: DayMatter) => void }
-/** «Выполнено» of a screen: one at a time; pressed on a done one, it takes the tick back. */
+/** «Выполнено» of a screen: one at a time; the tick of the sheet, touched again, is taken back. */
 export function useActing(done: (entry: string, back?: boolean) => Promise<boolean>): Acting {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
@@ -36,7 +36,7 @@ export function MatterActs({ matter, words, busy, failed, onDone, tight }: Actin
       {failed === matter.id ? <p data-block="s8cq4" className="text-[length:var(--fs-small)] text-destructive" role="alert">{words.notDone}</p> : null}
       <div className="grid grid-cols-2 gap-2" data-block="tg-day-acts-row">
         {matter.entry ? (
-          <Button className={cn(size, matter.done && "[&_svg]:text-(--tg-tile-green)")} aria-pressed={matter.done} disabled={busy} onClick={() => onDone(matter)} variant="secondary">
+          <Button className={cn(size, matter.done && "disabled:opacity-100 [&_svg]:text-(--tg-tile-green)")} disabled={busy || matter.done} onClick={() => onDone(matter)} variant="secondary">
             {busy ? <Spinner className="size-4" /> : <Check aria-hidden className="size-4" />}{words.done}
           </Button>
         ) : null}
