@@ -10,7 +10,7 @@ export type PlanPoint = { lat: number; lon: number; name?: string; address?: str
 export type PlanKey = { v: string; label: string; on?: true; show?: number; to?: string }
 export type PlanShop = { i: number; name: string; address: string | null; lat: number; lon: number; m: number | null; why: { from: string; text: string; sub: string }[]; own: boolean; on: boolean }
 export type PlanQuestion = { id: string; kind: string; as?: "home" | "work"; matter: { id: string; title: string }; keys: PlanKey[][]; places?: PlanShop[]; anchors?: { id: string; lat: number; lon: number; name: string | null }[]; people?: { name: string; text: string; at: number }[] }
-type Read = { day: string; today: string; messages: StoredMessage[]; before: boolean; thinking: boolean; question: PlanQuestion | null; change?: { id: string; title: string } | null }
+type Read = { day: string; today: string; messages: StoredMessage[]; before: boolean; thinking: boolean; question: PlanQuestion | null; how?: { model: string; effort: string }; change?: { id: string; title: string } | null }
 export type PlanAnswer = { ok: boolean; error?: string; as?: string; model?: string }
 
 const LOOK_MS = 2_500

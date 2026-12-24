@@ -45,8 +45,8 @@ export function PlanTalk({ lang, day, today, change, ui, way, talk: words, finde
 
   // the field opens on the choice kept with their last words
   const last = useMemo(() => lastChoice(talk?.messages ?? []), [talk])
-  const how = picked ?? { model: last.model ?? "sonnet", effort: last.effort ?? "high" }
-  const byPerson = picked !== null || last.by === "person"
+  const how = picked ?? talk?.how ?? { model: last.model ?? "sonnet", effort: last.effort ?? "high" }
+  const byPerson = picked !== null || Boolean(talk?.how) || last.by === "person"
   useEffect(() => { setModel(how.model) }, [how.model])
 
   const q = talk?.question ?? null
