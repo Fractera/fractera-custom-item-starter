@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from "next/server"
 import { turnNow } from "@/lib/cron/events/thread-bound"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { personLang } from "@/lib/cron/telegram"
-import { homeCame } from "@/lib/engine/loop.mjs"
 import { mapsKept, withEyes } from "@/lib/maps/areas.mjs"
 import { placesBy } from "@/lib/maps/place.mjs"
 import { mapsSql } from "@/lib/maps/server"
@@ -58,7 +57,6 @@ async function toldBy(q: { words: string; near: Point | null; lang: string; pers
 /** The planner asked where their home is (1011): what waited for it is asked anew, now with the shops near. A place kept is kept whatever happens here. */
 async function homeKept(kind?: string) {
   if (kind !== "home") return
-  try { if (await homeCame(mapsSql, elementDirOf(), { lang: personLang() })) turnNow() } catch (err) { console.error("[tg] the planner did not hear of the home:", err) }
 }
 
 export async function GET(req: NextRequest) {
