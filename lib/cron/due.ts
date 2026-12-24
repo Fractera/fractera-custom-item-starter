@@ -27,6 +27,8 @@ export type CronSchedule = {
   thread?: string
   /** 912-5: the planned step of that file this entry is the clock of. */
   step?: string
+  /** 1011-3: the check carries a question of the engine — its id in `tg_questions`. */
+  ask?: string
   /** 1003: set by the clock on a run after a restart — the hour the entry was meant for (`late.mjs`); never written into the schedule. */
   lateFrom?: string
   /** 1009: when to set off for it on that day — its reminder comes then, not at its own minute (`lib/day/leave.mjs`, written by `lib/day/keep.mjs`). */

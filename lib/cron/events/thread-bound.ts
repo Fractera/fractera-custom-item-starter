@@ -4,6 +4,8 @@ import { reviewRoute } from "../../matters/hand.mjs"
 import { runMatter } from "../../matters/dispatch.mjs"
 import { takeInAll } from "../../engine/events.mjs"
 import { finishOwed } from "../../engine/hand.mjs"
+import { work } from "../../engine/loop.mjs"
+import { askCorePack } from "../../engine/think.mjs"
 import { botOf, sendWithButtons, siteOf } from "../../projects/telegram.mjs"
 import { readSchedule, scheduleFileOf } from "../pen.mjs"
 import { elementDir, type CronSchedule } from "../due"
@@ -75,8 +77,9 @@ export async function nudgeTogether(list: CronSchedule[], minute: Date): Promise
   // 989-14 (Roma, 2026-12-19, Telegram 3013: «Неужели я буду разгребать этот хлам самостоятельно?»; 3017: «давай оставим хайку»): the
   // code's own CHECKS of the minute wake ONE run of the secretary instead of a pile of «Как продвигается…?»; a time the person named
   // comes as itself. No run (an older core, no executor) — the checks come as nudges, as before: never silence.
-  const checks = list.filter((s) => isCheck(s))
-  const named = list.filter((s) => !isCheck(s))
+  // 1011-3: a check that carries a question is the question itself, asked by code
+  const checks = list.filter((s) => isCheck(s) && !s.ask)
+  const named = list.filter((s) => !isCheck(s) || s.ask)
   const out = new Map<string, Result>()
   if (named.length) for (const [k, v] of await togetherAtMinute(sql, elementDir(), named, (through: { s: CronSchedule; file: Row }[]) => nudge(through), minute)) out.set(k, v)
   if (checks.length) {
@@ -137,7 +140,7 @@ export async function keepDayTrue(now: Date): Promise<string | null> {
 
 /** 914: the safety line — every file that is not closed and not quiet whose time is lost (its check fired with nothing newer, the
  *  computer slept through it, an entry removed by hand) gets its next check. Returns the checks armed: [{ file, entry, why }]. */
-export const keepEveryTime = async (now: Date): Promise<{ file: Row; entry: Row; why: string | null }[]> => keepChecks(await executor(), elementDir(), now)
+export const keepEveryTime = async (now: Date): Promise<{ file: Row; entry: Row; why: string | null }[]> => keepChecks(await executor(), elementDir(), now, { lang: personLang() })
 
 const calendarAt = (dir: string) => { try { return statSync(scheduleFileOf(dir)).mtimeMs } catch { return 0 } }
 let seen: number | null = null
@@ -148,4 +151,26 @@ export async function engineMinute(): Promise<string | null> {
   const took = calendarAt(dir) === seen ? 0 : await takeInAll(sql, dir)
   seen = calendarAt(dir)
   return [owed ? `${owed} fact(s) finished after a stop` : "", took ? `${took} matter(s) taken in` : ""].filter(Boolean).join(", ") || null
+}
+
+let turning = false
+/** 1011-3: one turn of the loop, beside the minute and never in it — a thought takes seconds, the clock waits for nobody: the person's words that were kept, then the questions whose
+ *  minute came, one message for all of them. One turn at a time in this server; a second server of a deploy is held off by the facts' lease. */
+export async function loopTurn(): Promise<string | null> {
+  if (turning) return null
+  turning = true
+  try {
+    const dir = elementDir(), sql = await executor()
+    const r = await work(sql, dir, {
+      lang: personLang(),
+      think: (pack: string, input: string) => askCorePack(pack, input),
+      run: (file: Row, text: string) => runMatter(sql, { chat: String(file.id), title: String(file.title), text, why: "words", said: text }),
+      say: (list: { q: Row; file: Row }[]) => {
+        const at = new Map(readSchedule(dir).schedules.map((s: Row) => [s.id, s]))
+        const through = list.flatMap(({ q, file }) => { const s = at.get(q.entry); return s ? [{ s: { ...s, message: q.text } as CronSchedule, file }] : [] })
+        return through.length ? nudge(through) : Promise.resolve({ ok: false })
+      },
+    })
+    return r.thought || r.waits || r.shown ? `${r.thought} thought over, ${r.waits} wait, ${r.shown} question(s) asked` : null
+  } finally { turning = false }
 }
