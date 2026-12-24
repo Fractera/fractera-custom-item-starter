@@ -17,7 +17,7 @@ import { ChatComposer } from "./chat-composer.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
 import { ChatSteps } from "./chat-steps.client";
-import type { ChatMessage, ChatPicker, ChatSendPayload, ChatThinking, ChatUi, ChatVoice } from "../types/chat";
+import type { ChatButton, ChatMessage, ChatPicker, ChatSendPayload, ChatThinking, ChatUi, ChatVoice } from "../types/chat";
 
 // ЧАТ — ЕДИНСТВЕННАЯ РЕАЛИЗАЦИЯ ПЕРЕПИСКИ В ПРОЕКТЕ (шаг 80-4).
 //
@@ -55,6 +55,8 @@ import type { ChatMessage, ChatPicker, ChatSendPayload, ChatThinking, ChatUi, Ch
 // Progress, шаги ✅ ⏳ ○; двигается на месте, когда потребитель переписал её у того же сообщения. Без неё сообщение прежнее.
 // 1.7.0 (узел 993-11-2, второй раунд; Рома 3595, 3596): `thinking.lines` — шаги того, кто работает, моноширинными строками, как черновик Telegram
 // (chat-steps): строка на шаг, растёт, «</>» копирует. Без них облачко прежнее — одна мерцающая строка.
+// 1.9.0 (узел 1011-11; Рома, 2026-12-24, 4252, 4270, 4293): `onKey` — кнопки сообщения с `press` действуют на месте (выбор, «Дальше»), `on` — выбранная,
+// `keysBusy` — пока потребитель занят; `note` сообщения — тонкая строка посреди ленты; **жирное** внутри слов пузыря. Без них лента прежняя.
 
 export default function Chat({
   messages,
@@ -72,6 +74,8 @@ export default function Chat({
   pickers,
   composerClassName,
   thinking,
+  onKey,
+  keysBusy,
 }: {
   messages: ChatMessage[];
   ui: ChatUi;
@@ -100,6 +104,10 @@ export default function Chat({
   composerClassName?: string;
   /** 1.5.0: облачко того, кто сейчас работает; null — его нет. */
   thinking?: ChatThinking | null;
+  /** 1.9.0: нажата кнопка с `press`; не дан — такие кнопки не рисуются. */
+  onKey?: (key: ChatButton, message: ChatMessage) => void;
+  /** 1.9.0: потребитель занят прошлым нажатием — кнопки действия ждут. */
+  keysBusy?: boolean;
 }) {
   const large = size === "large";
   const bubbles = look === "bubbles";
@@ -123,7 +131,7 @@ export default function Chat({
               data-chat-empty=""
             />
           ) : bubbles ? (
-            <ChatBubbles large={large} messages={messages} photos={photos} ui={ui} />
+            <ChatBubbles keysBusy={keysBusy} large={large} messages={messages} onKey={onKey} photos={photos} ui={ui} />
           ) : (
             messages.map(message => {
               const split = photos === "large" ? splitPhotos(message.attachments) : { photos: [], rest: message.attachments ?? [] };
@@ -138,7 +146,7 @@ export default function Chat({
                     ) : null}
                     {split.rest.length ? <ChatAttachments items={split.rest} ui={ui} /> : null}
                   </MessageContent>
-                  <ChatKeyboard large={large} rows={keyboardRows(message.buttons)} />
+                  <ChatKeyboard busy={keysBusy} large={large} onKey={onKey ? (k => onKey(k, message)) : undefined} rows={keyboardRows(message.buttons, Boolean(onKey))} />
                 </Message>
               );
             })

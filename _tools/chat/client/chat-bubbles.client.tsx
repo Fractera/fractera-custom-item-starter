@@ -9,7 +9,7 @@ import { ChatCardView } from "./chat-card.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
 import { ChatSteps } from "./chat-steps.client";
-import type { ChatMessage, ChatQuote, ChatThinking, ChatUi } from "../types/chat";
+import type { ChatButton, ChatMessage, ChatQuote, ChatThinking, ChatUi } from "../types/chat";
 
 // ВИД МЕССЕНДЖЕРА (узел 968-B4; Рома 1225 со снимком обычного чата Telegram: «стилизовать наш дизайн под Telegram … сообщения одного
 // собеседника сообщения другого собеседника … закругления и какой background … Включая хвостики на углах окошек чатов»).
@@ -82,17 +82,31 @@ function ChatQuoteView({ quote, out }: { quote: ChatQuote; out: boolean }) {
   );
 }
 
+/** 1.9.0: **жирное** внутри слов, как пишет его Telegram; незакрытые звёздочки остаются как есть. */
+function withBold(text: string) {
+  return text.split(/(\*\*[^*\n]+\*\*)/g).map((t, i) => (i % 2 ? <strong className="font-semibold" key={i}>{t.slice(2, -2)}</strong> : t));
+}
+
+const PILL = "my-1.5 max-w-[92%] self-center rounded-full bg-[var(--chat-day,color-mix(in_oklab,var(--foreground)_30%,transparent))] px-3 py-1 text-center text-[length:var(--fs-small)] font-medium text-[var(--chat-day-fg,var(--background))]";
+
+/** 1.9.0: тонкая строка посреди ленты — что случилось; со своим путём она ведёт туда. */
+function ChatNote({ text, href }: { text: string; href?: string }) {
+  return href && /^\/(?!\/)/.test(href) ? <a className={cn(PILL, "hover:opacity-90")} data-chat-note="link" href={href}>{text} ›</a> : <div className={PILL} data-block="chat-note" data-chat-note="">{text}</div>;
+}
+
 /** Где кончается и начинается череда одного голоса: другой голос или другой день её рвут. */
 function runOf(list: ChatMessage[], i: number) {
   const m = list[i];
   const prev = list[i - 1];
   const next = list[i + 1];
-  const same = (a: ChatMessage | undefined) => Boolean(a) && a!.from === m.from && (a!.who ?? "") === (m.who ?? "") && (a!.day ?? "") === (m.day ?? "");
+  const same = (a: ChatMessage | undefined) => Boolean(a) && !a!.note && a!.from === m.from && (a!.who ?? "") === (m.who ?? "") && (a!.day ?? "") === (m.day ?? "");
   return { newDay: Boolean(m.day) && m.day !== prev?.day, first: !same(prev), last: !same(next) };
 }
 
-export function ChatBubbles({ messages, ui, photos, large }: {
+export function ChatBubbles({ messages, ui, photos, large, onKey, keysBusy }: {
   messages: ChatMessage[];
+  onKey?: (key: ChatButton, message: ChatMessage) => void;
+  keysBusy?: boolean;
   ui: ChatUi;
   photos: "tiles" | "large";
   large: boolean;
@@ -109,7 +123,7 @@ export function ChatBubbles({ messages, ui, photos, large }: {
           <time className={cn("float-right mt-2 ml-2.5 text-[length:var(--fs-eyebrow)] leading-none tabular-nums", meta)} data-chat-time="">{time}</time>
         ) : null;
         // 1.4.0: a message with buttons — the bubble and its keyboard share one width, the wider of the two (Telegram's own rule)
-        const keys = keyboardRows(m.buttons);
+        const keys = keyboardRows(m.buttons, Boolean(onKey));
         const bubble = (
           <MessageContent
             className={cn(
@@ -131,7 +145,7 @@ export function ChatBubbles({ messages, ui, photos, large }: {
             {split.rest.length ? <ChatAttachments items={split.rest} ui={ui} /> : null}
             {m.text ? (
               <p className={cn("whitespace-pre-wrap break-words", large ? "text-[length:var(--fs-lead)] leading-normal" : "text-sm")}>
-                {m.text}
+                {withBold(m.text)}
                 {stamp}
               </p>
             ) : stamp ? (
@@ -150,14 +164,14 @@ export function ChatBubbles({ messages, ui, photos, large }: {
                 {m.day}
               </div>
             ) : null}
-            <Message className={cn("max-w-[85%] gap-0", first && "mt-2")} data-chat-row="" from={m.from}>
+            {m.note ? <ChatNote href={m.note.href} text={m.text ?? ""} /> : <Message className={cn("max-w-[85%] gap-0", first && "mt-2")} data-chat-row="" from={m.from}>
               {keys.length > 0 ? (
                 <div className="flex w-fit min-w-[min(15.5rem,100%)] max-w-full flex-col gap-1 group-[.is-user]:ml-auto" data-block="chat-bubble-keys">
                   {bubble}
-                  <ChatKeyboard large={large} rows={keys} />
+                  <ChatKeyboard busy={keysBusy} large={large} onKey={onKey ? (k => onKey(k, m)) : undefined} rows={keys} />
                 </div>
               ) : bubble}
-            </Message>
+            </Message>}
           </div>
         );
       })}

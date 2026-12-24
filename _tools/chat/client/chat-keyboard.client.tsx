@@ -1,7 +1,7 @@
 "use client";
-// @local — a file of the tool chat, not a part of its own: Telegram's inline keyboard under a message (1.4.0, node step 993-11-1)
+// @local — a file of the tool chat, not a part of its own: Telegram's inline keyboard under a message (1.4.0, node step 993-11-1; keys that act — 1.9.0)
 
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ChatButton } from "../types/chat";
 
@@ -12,34 +12,54 @@ import type { ChatButton } from "../types/chat";
 // обоях). Без них — `secondary` темы: лента инструмента нигде не остаётся без читаемых кнопок.
 // 🔒 Кнопка — ссылка на СВОЙ путь (`/…`): то же окно, что открыла бы кнопка в Telegram, открывается на месте. Адрес со схемой или `//…`
 // не рисуется — инструмент никого не уводит на чужой сайт.
+// 1.9.0 (узел 1011-11; Рома 4252): кнопка с `press` — действие, а не переход: нажатие отдаётся потребителю (`onKey`); `on` — выбранная (темнее,
+// с рамкой, `aria-pressed`); пока потребитель занят (`keysBusy`), кнопки действия не нажимаются. Без `onKey` они не рисуются вовсе.
 
 const OWN_PATH = /^\/(?!\/)/;
 
-export function keyboardRows(rows: ChatButton[][] | undefined): ChatButton[][] {
-  return (rows ?? []).map(row => row.filter(b => b.label?.trim() && OWN_PATH.test(b.href ?? ""))).filter(row => row.length > 0);
+export function keyboardRows(rows: ChatButton[][] | undefined, acts = false): ChatButton[][] {
+  return (rows ?? []).map(row => row.filter(b => b.label?.trim() && (b.press ? acts : OWN_PATH.test(b.href ?? "")))).filter(row => row.length > 0);
 }
 
-export function ChatKeyboard({ rows, large }: { rows: ChatButton[][]; large: boolean }) {
+export function ChatKeyboard({ rows, large, onKey, busy }: { rows: ChatButton[][]; large: boolean; onKey?: (key: ChatButton) => void; busy?: boolean }) {
   if (rows.length === 0) return null;
+  const look = (on?: boolean) =>
+    cn(
+      "h-auto min-w-0 flex-1 basis-0 whitespace-normal rounded-xl px-2.5 py-2 text-center font-semibold leading-tight hover:opacity-90",
+      "bg-[var(--chat-kb-bg,var(--secondary))] text-[var(--chat-kb-fg,var(--secondary-foreground))]",
+      large ? "min-h-[42px] text-[length:var(--fs-body)]" : "min-h-9 text-sm",
+      on && "bg-[var(--chat-kb-on,var(--primary))] text-[var(--chat-kb-on-fg,var(--primary-foreground))]",
+    );
   return (
     <div className="flex w-full flex-col gap-1" data-block="chat-keyboard" data-chat-keyboard={rows.length}>
       {rows.map((row, i) => (
         <div className="flex w-full gap-1" data-block="chat-keyboard-row" key={i}>
-          {row.map(b => (
-            <a
-              className={cn(
-                buttonVariants({ variant: "bare", size: "bare" }),
-                "h-auto min-w-0 flex-1 basis-0 rounded-xl px-2.5 py-2 text-center font-semibold leading-tight hover:opacity-90",
-                "bg-[var(--chat-kb-bg,var(--secondary))] text-[var(--chat-kb-fg,var(--secondary-foreground))]",
-                large ? "min-h-[42px] text-[length:var(--fs-body)]" : "min-h-9 text-sm",
-              )}
-              data-chat-key=""
-              href={b.href}
-              key={`${b.href}|${b.label}`}
-            >
-              {b.label}
-            </a>
-          ))}
+          {row.map(b =>
+            b.press ? (
+              <Button
+                aria-pressed={b.on === undefined ? undefined : b.on}
+                className={look(b.on)}
+                data-chat-key={b.press}
+                disabled={busy}
+                key={`${b.press}|${b.label}`}
+                onClick={() => onKey?.(b)}
+                size="bare"
+                type="button"
+                variant="bare"
+              >
+                {b.label}
+              </Button>
+            ) : (
+              <a
+                className={cn(buttonVariants({ variant: "bare", size: "bare" }), look())}
+                data-chat-key=""
+                href={b.href}
+                key={`${b.href}|${b.label}`}
+              >
+                {b.label}
+              </a>
+            ),
+          )}
         </div>
       ))}
     </div>
