@@ -9,6 +9,7 @@ import { TgGroup } from "@/components/tg/tg-list"
 import { TgRowView } from "@/components/tg/tg-row"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Skeleton } from "@/components/ui/skeleton"
+import { dayWords } from "@/lib/day-words.mjs"
 import { mapsHref } from "@/lib/maps/words.mjs"
 import { areaOf, useGround, within } from "../../../_components/tg-ground.client"
 import { googleMapsUrl, openOutside } from "../../../_components/tg-location.client"
@@ -42,7 +43,8 @@ export function MatterMapSide({ paper, lang, ui }: { paper: MatterPaper | null; 
   if (!paper) return <Skeleton className="h-[46dvh] w-full rounded-xl" />
   const placed = paper.events.filter((e) => e.place), stops: Stop[] = placed.flatMap((e) => (e.place && e.place.lat !== null && e.place.lon !== null ? [{ event: e, name: e.place.name, lat: e.place.lat, lon: e.place.lon, n: 0 }] : [])).map((s, i) => ({ ...s, n: i + 1 }))
   const off = placed.filter((e) => !stops.some((s) => s.event.id === e.id)), days = [...new Set(stops.map((s) => s.event.day).filter((d): d is string => d !== null && d >= paper.today))]
-  const said = (e: MatterEvent) => [e.title, [e.day ? dayLong(e.day, lang) : null, hoursOf(e)].filter(Boolean).join(", ")].filter(Boolean).join(" · ")
+  // the hour first: a long title may be cut by the screen, the hour never
+  const said = (e: MatterEvent) => [[e.day ? dayWords(e.day, paper.today, lang) : null, hoursOf(e)].filter(Boolean).join(", "), e.title].filter(Boolean).join(" · ")
   if (!placed.length) return <div className="flex flex-1 flex-col pb-10" data-block="tg-matter-map" data-stops="0"><EmptyState data-block="mm1em" hint={ui.noPlacesHint} title={ui.noPlaces} /></div>
   return (
     <div className="flex flex-1 flex-col gap-6 pb-10" data-block="tg-matter-map" data-stops={stops.length}>
