@@ -10,6 +10,7 @@ import type { ChatButton, ChatMessage, ChatPicker, ChatSendPayload, ChatUi, Chat
 import { TG_DOCK } from "@/components/tg/tg-dock"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { oneKeyboard } from "@/lib/chat/one-keyboard.mjs"
 import { lastChoice } from "@/lib/matters/choice.mjs"
 import { type ChatMessageWords, toChatMessage } from "../../../_components/tg-chat-message"
 import { currentPoint } from "../../../_components/tg-location.client"
@@ -99,10 +100,10 @@ export function PlanTalk({ lang, day, today, change, ui, way, talk: words, finde
   ]
   const voice = useMemo<ChatVoice>(() => ({ lang, url: `/${lang}/tg/api/transcribe` }), [lang])
 
-  const messages = useMemo<ChatMessage[]>(() => {
+  const messages = useMemo<(ChatMessage & { past: { text: string; href?: string } | null })[]>(() => {
     const rows = talk?.messages ?? [], at = q ? rows.findLastIndex((m) => m.metadata?.ask === q.id) : -1
     return rows.map((m, i) => ({
-      ...toChatMessage(m, lang, words), who: null, day: null,
+      ...toChatMessage(m, lang, words), who: null, day: null, past: m.metadata?.past ?? null,
       // 🔒 the keys belong to the open question alone: they stand under its message and are kept nowhere
       ...(i === at ? { buttons: q?.keys.map((row) => row.map((k) => ({ label: k.label, press: k.v, ...(k.on ? { on: true } : {}) }))) } : {}),
     }))
@@ -127,7 +128,7 @@ export function PlanTalk({ lang, day, today, change, ui, way, talk: words, finde
         composerClassName={TG_DOCK}
         keysBusy={busy || talk.thinking}
         look="bubbles"
-        messages={messages}
+        messages={oneKeyboard(messages, { closed: talk.thinking })}
         onKey={onKey}
         onSend={behind ? undefined : onSend}
         photos="large"
