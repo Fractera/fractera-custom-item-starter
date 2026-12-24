@@ -75,7 +75,8 @@ export function PlanTalk({ lang, day, today, change, ui, way, talk: words, finde
     const v = k.press ?? "", key = q?.keys.flat().find((x) => x.v === v)
     if (key?.show !== undefined) { setShown(key.show); return }
     if (v === "own") { setAsked({ v, as: "shop", at: null }); return }
-    if (v === "map") { setAsked({ v, as: q?.kind === "here" ? "name" : "spot", at: null }); return }
+    // they have named it already («я дома»): the map is asked for the place of that name
+    if (v === "map") { setAsked({ v: q?.as ?? v, as: q?.as ?? (q?.kind === "here" ? "name" : "spot"), at: null }); return }
     void press(v)
   }, [q, press])
 
@@ -112,7 +113,15 @@ export function PlanTalk({ lang, day, today, change, ui, way, talk: words, finde
   return (
     <div className="flex flex-1 flex-col px-3" data-block="tg-plan-talk" data-tg-thinking={talk.thinking || undefined} ref={box}>
       <Chat
-        bottom={note ? <p className="self-center rounded-xl bg-[var(--tg-card)] px-3 py-2 text-[length:var(--fs-small)] text-destructive" data-block="tg-plan-note" role="alert">{note}</p> : null}
+        bottom={<>
+          {note ? <p className="self-center rounded-xl bg-[var(--tg-card)] px-3 py-2 text-[length:var(--fs-small)] text-destructive" data-block="tg-plan-note" role="alert">{note}</p> : null}
+          {talk.change ? (
+            <div className="flex items-center gap-2 rounded-xl bg-[var(--tg-card)] py-1 pr-1 pl-4" data-block="tg-plan-change">
+              <span className="min-w-0 flex-1 truncate font-medium text-[length:var(--fs-body)] text-primary">{fill(ui.changing, { m: talk.change.title })}</span>
+              <Button aria-label={ui.stopChanging} className="size-11" onClick={onChanged} size="icon" type="button" variant="ghost"><X aria-hidden className="size-4" /></Button>
+            </div>
+          ) : null}
+        </>}
         className="flex-1"
         composerClassName={TG_DOCK}
         keysBusy={busy || talk.thinking}
@@ -125,15 +134,9 @@ export function PlanTalk({ lang, day, today, change, ui, way, talk: words, finde
         size="large"
         thinking={talk.thinking ? { text: ui.thinking } : null}
         top={talk.before ? <Button className="self-center" onClick={() => void earlier()} size="sm" type="button" variant="outline">{ui.earlier}</Button> : null}
-        ui={{ ...words, placeholder: ui.placeholder, emptyTitle: behind ? ui.emptyPast : ui.empty, emptyNote: behind ? "" : ui.emptyNote }}
+        ui={{ ...words, placeholder: ui.placeholder, emptyTitle: behind ? ui.emptyPast : ui.empty, emptyNote: behind ? ui.emptyPastNote : ui.emptyNote }}
         voice={voice}
       />
-      {talk.change ? (
-        <div className="sticky bottom-32 z-10 -mx-1 flex items-center gap-2 rounded-xl bg-[var(--tg-card)] py-1 pr-1 pl-3 shadow-sm" data-block="tg-plan-change">
-          <span className="min-w-0 flex-1 truncate font-medium text-[length:var(--fs-small)] text-primary">{fill(ui.changing, { m: talk.change.title })}</span>
-          <Button aria-label={ui.stopChanging} className="size-11" onClick={onChanged} size="icon" type="button" variant="ghost"><X aria-hidden className="size-4" /></Button>
-        </div>
-      ) : null}
       {behind ? <div className={TG_DOCK} data-block="tg-plan-behind"><Button className="h-12 w-full rounded-xl text-[length:var(--fs-body)]" onClick={onToday}>{ui.toToday}</Button></div> : null}
       {asked ? <PlanPlaceWindow as={asked.as} at={asked.at} busy={busy} finder={finder} lang={lang} onAdd={(p, keep) => void press(asked.v, p, keep)} onClose={() => setAsked(null)} ui={ui.place} /> : null}
       {shop && q ? <PlanShopWindow back={ui.place.back} busy={busy} lang={lang} onChoose={(on) => { if (on === shop.on) setShown(null); else void press(`${on ? "pick" : "drop"}:${shop.i}`) }} onClose={() => setShown(null)} question={q} shop={shop} ui={ui.shop} way={way} /> : null}

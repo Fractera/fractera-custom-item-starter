@@ -14,7 +14,7 @@ import { googleMapsUrl, openOutside } from "../../../_components/tg-location.cli
 import { areaAt } from "../../../_components/tg-places-door.client"
 import { roadDoor, type RoadTrip } from "../../../_components/tg-road-door.client"
 import { plural } from "../../../_libs/words"
-import { useGround, within } from "./ground.client"
+import { useGround, within } from "../../../_components/tg-ground.client"
 import { useRested } from "./rested.client"
 import type { DayUi } from "./ui.i18n"
 

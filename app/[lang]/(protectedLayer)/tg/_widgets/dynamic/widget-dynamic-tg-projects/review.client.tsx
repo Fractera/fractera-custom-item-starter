@@ -15,7 +15,7 @@ import { tgPost } from "@/components/tg/tg-bridge.client"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { placeQuestion } from "@/lib/projects/review-place.mjs"
-import { TgMatterSheet } from "./matter-strip.client"
+import { TgMatterSheet } from "./matter-window.client"
 import type { TreeUi } from "./ui.i18n"
 
 /** What the matter's screen gives its talk: the words, whether the matter is finished, what to read again after a decision. */

@@ -16,6 +16,7 @@ import { TgHelp } from "../../../_components/tg-help.client"
 import { TgHead } from "../../../_components/tg-head.client"
 import { TgGroup, TgRow } from "@/components/tg/tg-list"
 import { type ProjectGroup, type ProjectItem, type ProjectSection, projectPlace } from "../../../_libs/projects"
+import { elementName } from "../../../_libs/element-name"
 import { artifactFor, nodeHead } from "../../../_libs/threads"
 import { TgArtifactBadge, TgArtifactMode } from "./artifact-mode.client"
 // 995-2 (Roma 3467): the matter and the artifact load lazily — their code comes with their screen only (lazy.client.tsx says why)
@@ -135,16 +136,15 @@ async function NodeScreen({ section, group, item, id, ui, lang }: { section: Pro
   const line = [item.title, ...above.map((p) => p.title)].join(" › ")
   const at = `${project}/${id}`
   const isFile = head?.kind === "file"
+  // 1011-11 (Roma 4293): a matter is a screen of its own head — its talk, its artifact, its map
+  if (isFile && head) {
+    return <TgFile at={at} crumb={elementName(lang)} dialogUi={appDialogUi(lang)} href={`${item.href}/${id}`} key={id} lang={lang} path={[ui.title, section.title, group.title, item.title, ...head.path.map((p) => p.title)]} stands={{ wait: tgWaitUi(lang), stop: tgClaudeStopUi(lang) }} timeline={threadTimelineUi(lang)} title={head.title} toChat={ui.toChat} ui={ui.tree} where={`${line} · ${ui.tree.states[head.state as keyof typeof ui.tree.states] ?? head.state}`} />
+  }
   return (
-    // 968-B3: a matter's talk fills the screen — its field stands at the bottom edge even under two short messages
-    <div className="flex flex-col gap-5 pb-10 has-[[data-tg-talk=ready]]:min-h-dvh has-[[data-tg-talk=ready]]:pb-0" data-block="tg-node-screen" data-app-column="">
-      <TgHead back={back} line={isFile && head ? `${line} · ${ui.tree.states[head.state as keyof typeof ui.tree.states] ?? head.state}` : line} title={head?.title ?? item.title} wrap={isFile} />
-      <div className="flex flex-col gap-5 px-3 has-[[data-tg-talk=ready]]:flex-1" data-block="tg-node-body">
-        {isFile && head ? (
-          <TgFile at={at} dialogUi={appDialogUi(lang)} href={`${item.href}/${id}`} lang={lang} path={[ui.title, section.title, group.title, item.title, ...head.path.map((p) => p.title)]} timeline={threadTimelineUi(lang)} toChat={ui.toChat} ui={ui.tree} stands={{ wait: tgWaitUi(lang), stop: tgClaudeStopUi(lang) }} />
-        ) : (
-          <TgLevel at={at} base={item.href} dialogUi={appDialogUi(lang)} lang={lang} place={head?.title ?? item.title} ui={ui.tree} />
-        )}
+    <div className="flex flex-col gap-5 pb-10" data-block="tg-node-screen" data-app-column="">
+      <TgHead back={back} line={line} title={head?.title ?? item.title} />
+      <div className="flex flex-col gap-5 px-3" data-block="tg-node-body">
+        <TgLevel at={at} base={item.href} dialogUi={appDialogUi(lang)} lang={lang} place={head?.title ?? item.title} ui={ui.tree} />
       </div>
     </div>
   )

@@ -6,6 +6,7 @@ import { personLang } from "@/lib/cron/telegram"
 import { dayChat } from "@/lib/engine/day-chat.mjs"
 import { comeIn, press, write } from "@/lib/engine/desk-door.mjs"
 import { isDay, seenNow, stateOf } from "@/lib/engine/desk.mjs"
+import { matterSheet, tickEvent } from "@/lib/engine/matter-sheet.mjs"
 import { personZone } from "@/lib/projects/telegram.mjs"
 import { getNode } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
@@ -15,6 +16,8 @@ import { personOf } from "../../_libs/person"
 // THE DAY'S CHAT (core step 1011-11; Roma, 2026-12-24, Telegram 4252, 4270, 4285, 4293). «План» reads and writes here.
 //   GET ?[day=YYYY-MM-DD][&before=<message>][&model=][&change=<matter>] → { ok, day, today, messages, before, thinking, question, change? }   `day` — today when not named; the cards among the messages are counted at this very reading
 //                                (`lib/engine/day-chat.mjs`); `question` — the open one with its keys, of this very chat; `before` in the answer — there is an older page; `change` — the name of the plan they pressed «Изменить» on
+//   GET ?matter=<id> → { ok, matter: { id, title, state, today, day, draft, events, people } }   the artifact and the map of ONE matter, counted now (`lib/engine/matter-sheet.mjs`)
+//   POST { do: "tick", matter, event }                     → { ok }   a tick on that sheet: the event is done
 //   POST { do: "in", point? }                              → { ok }   they opened it: the bot's button goes, an unanswered question comes over from the day before
 //   POST { do: "write", text, day?, model?, effort?, by?, change? } → { ok, stopped? }   their words, into the chat of today or of a day ahead; never the router's
 //   POST { do: "press", question, v, place?, keep? }       → { ok, picked?, model? }   one key
@@ -38,8 +41,12 @@ export async function GET(req: NextRequest) {
   if (who !== 200) return say({ ok: false }, who)
   const q = req.nextUrl.searchParams, day = q.get("day"), before = q.get("before")
   if ((day !== null && !isDay(day)) || (before !== null && !ID.test(before))) return say({ ok: false, error: "bad-day" }, 400)
-  const lang = personLang(), zone = personZone(process.env)
+  const lang = personLang(), zone = personZone(process.env), of = q.get("matter")
   try {
+    if (of !== null) {
+      const matter = ID.test(of) ? await matterSheet(sql, { dir: elementDirOf(), id: of, zone }) : null
+      return matter ? say({ ok: true, matter }) : say({ ok: false, error: "no-matter" }, 404)
+    }
     const chat = await dayChat(sql, { dir: elementDirOf(), day, before, lang, href: req.nextUrl.pathname.split("/")[1] || "en", zone })
     if (chat.day < chat.today || before) return say({ ok: true, ...chat, thinking: false, question: null })
     seenNow(process.env)
@@ -71,6 +78,10 @@ export async function POST(req: NextRequest) {
       if (!r.ok) return say({ ok: false, error: r.why, ...(r.as ? { as: r.as } : {}) }, 409)
       turnNow()
       return say(r)
+    }
+    if (b?.do === "tick" && ID.test(text(b.matter, 64) ?? "") && ID.test(text(b.event, 64) ?? "")) {
+      const r = await tickEvent(sql, at.dir, { matter: b.matter as string, event: b.event as string, zone: at.zone, lang: at.lang }) as { ok: boolean; why?: string }
+      return r.ok ? say(r) : say({ ok: false, error: r.why ?? "gone" }, 409)
     }
     return say({ ok: false, error: "bad-body" }, 400)
   } catch (err) {

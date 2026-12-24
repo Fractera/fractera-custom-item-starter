@@ -61,7 +61,6 @@ export type TreeUi = {
   gist: string
   next: string
   artifacts: string
-  noArtifacts: string
   /** 990-2 (Roma 3104, 3111): the secretary's morning question opened this matter — «Закрыть» or «Отложить» and its times */
   review: {
     close: string; later: string; when: string; failed: string
@@ -97,8 +96,8 @@ export type TreeUi = {
       /** 970-4 — the card's ⬆️: the words sent for the person when the matter opens one rung up; `{m}` — the model, «Opus max» */
       upAsk: string
     }
-    /** 968-B4 — the strip «Шаги | Артефакты» and its sheets (Roma 1209, the mock round 3) */
-    strip: { label: string; planned: string; late: string; none: string; here: string }
+    /** 1011-11 — the three sides of a matter (Roma 4293): the head's tabs, the sheet of paper, the map. `{n}`, `{of}` — events done and all; `{d}` — a day in words */
+    sides: { label: string; chat: string; artifact: string; map: string; draft: string; count: string; history: string; noDay: string; people: string; empty: string; emptyHint: string; none: string; failed: string; again: string; notDone: string; noPlaces: string; noPlacesHint: string; noPoint: string; google: string; roads: string; dayMap: string; load: string; loadHint: string }
     /** core step 993-11-5 (Roma, 2026-12-22, Telegram 3611) — what stands in the agent's way, at the end of the talk: its button, the account's window */
     stands: { open: string; openPlan: string; account: string }
     /** 968-D2 — branches (Roma 1151, the mock round 2) */
@@ -294,7 +293,6 @@ const en: ProjectsUi = {
     gist: "Gist",
     next: "Next",
     artifacts: "Artifacts",
-    noArtifacts: "No artifacts yet — the dialog is below.",
     review: {
       close: "✅ Close", later: "⏰ Postpone", when: "Remind me when?", failed: "Did not work — try again",
       days: { d1: "1 day", d2: "2 days", d3: "3 days", week: "a week", month: "a month" },
@@ -319,7 +317,7 @@ const en: ProjectsUi = {
       voice: { hq: "🗂 Personal HQ", secretary: "📅 Secretary", builder: "🛠 Builder", matter: "📁 Matter", reminder: "⏰ Reminder", node: "⚙️ Node" },
       acts: { think: "is thinking", read: "is reading", search: "is searching", web: "is searching the web", edit: "is making changes", run: "is working", push: "is sending to GitHub", browse: "is working in the browser", answer: "is writing the answer", remember: "is remembering", remind: "is recalling" },
       run: { head: "🧠 thinking {at} {who}:", who: "secretary", copy: "Copy the steps", steps: { think: "thinks", read: "reads the matter", file: "looks at the attachment", note: "writes into the matter", page: "prepares a page", hand: "hands it to the builder", need: "looks for who can do it", window: "prepares a window for you", answer: "writes the answer", work: "works" } },
-      strip: { label: "Events and artifacts of the matter", planned: "the next contact is planned", late: "the next contact is late", none: "No artifacts yet — the matter's results will appear here.", here: "You are in the project:" },
+      sides: { label: "The sides of the matter", chat: "Chat", artifact: "Artifact", map: "Map", draft: "Preliminary plan", count: "{n} of {of} done", history: "The story of the matter", noDay: "No day yet", people: "Whom we call", empty: "No events yet", emptyHint: "What is agreed in the chat comes here by itself", none: "No artifacts yet. The matter’s results will appear here.", failed: "The sheet was not read", again: "Once more", notDone: "It was not marked. Try once more", noPlaces: "No places yet", noPlacesHint: "Say in the chat where it will be, and it will stand on the map", noPoint: "No point on the map", google: "Press a place to open it in Google Maps", roads: "The road and when to leave", dayMap: "The map of the day: {d}", load: "Load the map of these places", loadHint: "Then the streets stand here" },
       stands: { open: "📲 Open", openPlan: "📲 Open the subscription", account: "The agent's subscription" },
       branch: {
         tiles: "Branches · {n}", variants: "Options · {n}", active: "active · {at}", closedOn: "closed {at}", closedHint: "Closed: {reason}",
@@ -475,7 +473,6 @@ const ru: ProjectsUi = {
     gist: "Суть",
     next: "Дальше",
     artifacts: "Артефакты",
-    noArtifacts: "Артефактов пока нет — ниже диалог.",
     review: {
       close: "✅ Закрыть", later: "⏰ Отложить", when: "Когда напомнить?", failed: "Не получилось — попробуй ещё раз",
       days: { d1: "1 день", d2: "2 дня", d3: "3 дня", week: "неделя", month: "месяц" },
@@ -500,7 +497,7 @@ const ru: ProjectsUi = {
       voice: { hq: "🗂 Личный Штаб", secretary: "📅 Секретарь", builder: "🛠 Строитель", matter: "📁 Дело", reminder: "⏰ Напоминание", node: "⚙️ Узел" },
       acts: { think: "думает", read: "читает", search: "ищет", web: "ищет в интернете", edit: "вносит правки", run: "работает", push: "отправляет в GitHub", browse: "работает в браузере", answer: "пишет ответ", remember: "запоминает", remind: "вспоминает" },
       run: { head: "🧠 thinking {at} {who}:", who: "секретарь", copy: "Скопировать шаги", steps: { think: "думает", read: "читает дело", file: "смотрит вложение", note: "записывает в дело", page: "готовит страницу", hand: "передаёт строителю", need: "ищет, кто это сделает", window: "готовит окно для тебя", answer: "пишет ответ", work: "работает" } },
-      strip: { label: "События и артефакты дела", planned: "следующий контакт запланирован", late: "следующий контакт просрочен", none: "Артефактов пока нет — итоги дела появятся здесь.", here: "Вы находитесь в проекте:" },
+      sides: { label: "Стороны дела", chat: "Чат", artifact: "Артефакт", map: "Карта", draft: "Предварительный план", count: "сделано {n} из {of}", history: "История дела", noDay: "День не назначен", people: "Кого зовём", empty: "Событий пока нет", emptyHint: "Что решится в чате, само встанет сюда", none: "Артефактов пока нет. Итоги дела появятся здесь.", failed: "Лист не прочитался", again: "Ещё раз", notDone: "Не отметилось. Попробуй ещё раз", noPlaces: "Мест пока нет", noPlacesHint: "Скажи в чате, где это будет, и место встанет на карту", noPoint: "Точки на карте нет", google: "Нажми на место, чтобы открыть его в Google Maps", roads: "Дорога и когда выезжать", dayMap: "Карта дня: {d}", load: "Загрузить карту этих мест", loadHint: "И здесь встанут улицы" },
       stands: { open: "📲 Открыть", openPlan: "📲 Открыть подписку", account: "Подписка агента" },
       branch: {
         tiles: "Ветки · {n}", variants: "Варианты · {n}", active: "активна · {at}", closedOn: "закрыта {at}", closedHint: "Закрыта: {reason}",

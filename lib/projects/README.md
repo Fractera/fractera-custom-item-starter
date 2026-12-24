@@ -35,7 +35,7 @@ the matter's cards: the answers stay in the talk; a message with buttons, a remi
 6. The snippet's right 40 % — the matter's drawn cover (971-4), never a person's photo; until it is drawn the title takes the whole card.
    Every next step of the matter checks that the picture exists and draws it when it does not (972-7, `lib/covers/README.md`).
 7. «💬 В Проекты» — the matter's talk.
-8. «📄 В артефакты» — only with an artifact: one opens it, several open their list (`?sheet=artifacts`).
+8. «📄 В артефакты» — only with an artifact: one opens it, several open the side «Артефакт» of the matter (`?side=artifact`).
 
 All words go through `keepTogether` (`lib/snippet/typeset.mjs`): a number holds its word, a short word never hangs at a line's end.
 

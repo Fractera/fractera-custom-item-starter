@@ -15,7 +15,8 @@ export function useStayAtEnd(root: React.RefObject<HTMLElement | null>, ready: b
     // only a finger or a wheel means «I read above»: an open list locks the page and moves it too, and that is not the person
     const hand = () => { byHand = Date.now() }
     const onScroll = () => { if (atEnd()) stay = true; else if (Date.now() - byHand < 1000) stay = false }
-    const ro = new ResizeObserver(() => { if (stay) toTalkEnd() })
+    // a talk put behind another side of its screen has no height, and moves nothing there
+    const ro = new ResizeObserver(() => { if (stay && el.offsetHeight) toTalkEnd() })
     ro.observe(el)
     window.addEventListener("scroll", onScroll, { passive: true })
     for (const e of ["touchmove", "wheel"] as const) window.addEventListener(e, hand, { passive: true })

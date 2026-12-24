@@ -66,7 +66,7 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands
   const ever = useRef(false)
   const shown = useCallback((s: MatterChatState) => {
     if (s === "ready") { ever.current = true; setLoaded(true) }
-    // a second reading is silent: the strip and the wallpaper around the talk do not blink
+    // a second reading is silent: the head and the wallpaper around the talk do not blink
     if (s !== "loading" || !ever.current) onState(s)
   }, [onState])
 
