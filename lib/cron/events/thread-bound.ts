@@ -161,8 +161,8 @@ export async function sweepTurn(): Promise<string | null> {
   const sql = await executor(), env = process.env, storage = storageFor(env), vectors = vectorsFor(env), graph = graphFor(env)
   const owed = await sweep(sql, elementDir(), {
     media: async (id: string) => storage?.drop(id),
-    vectors: async (matter: string) => { if (!vectors) return false; for (const slot of SLOTS.keys()) await vectors.drop(vectorId(matter, slot)).catch((e: Error) => { if (!/^vectors 404 /.test(e.message)) throw e }); return true },
-    graph: async (m: { project: string; matter: string }) => { await graph.forget({ space: SPACE, marks: [threadMark(m.project, m.matter)] }); return true },
+    vectors: async (matter: string) => { if (!vectors) return true; for (const slot of SLOTS.keys()) await vectors.drop(vectorId(matter, slot)).catch((e: Error) => { if (!/^vectors 404 /.test(e.message)) throw e }); return true },
+    graph: async (m: { project: string; matter: string }) => { if (!env.GRAPH_URL?.trim()) return true; await graph.forget({ space: SPACE, marks: [threadMark(m.project, m.matter)] }); return true },
     card: async (chat: number, messageId: number) => Boolean((await removeCard(env, { chat, messageId, lang: personLang() })).how),
     busy: async (matter: string) => { const r = await runNow(matter, { env }); return Boolean(r?.running || r?.queued) },
   })
