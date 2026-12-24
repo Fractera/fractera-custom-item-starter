@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
     if (chat.day < chat.today || before) return say({ ok: true, ...chat, thinking: false, question: null })
     seenNow(process.env)
     const id = q.get("change"), file = id && ID.test(id) ? await getNode(sql, id) : null, change = file && !["done", "cancelled"].includes(file.state) ? { id: file.id, title: file.title } : null
-    return say({ ok: true, ...chat, ...(await stateOf(sql, { lang, model: q.get("model") ?? "sonnet", day: chat.day })), change })
+    return say({ ok: true, ...chat, ...(await stateOf(sql, { lang, model: q.get("model"), day: chat.day })), change })
   } catch (err) {
     if (/is not in chat/.test(String((err as Error)?.message))) return say({ ok: false, error: "not-in-chat" }, 404)
     console.error("[tg] the chat of the day was not read:", err)

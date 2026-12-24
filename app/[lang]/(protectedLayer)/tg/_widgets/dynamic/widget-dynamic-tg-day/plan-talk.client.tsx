@@ -34,7 +34,7 @@ export function PlanTalk({ lang, day, today, change, ui, way, talk: words, finde
   lang: string; day: string; today: string; change: string | null; ui: PlanUi; way: DayUi["way"]; talk: TalkWords; finder: PlaceFinderUi; onToday: () => void; onChanged: () => void
 }) {
   const [picked, setPicked] = useState<{ model: string; effort: string } | null>(null) // the person's own touch in this window
-  const [model, setModel] = useState("sonnet")
+  const [model, setModel] = useState<string | null>(null) // null — not known before the first reading: the door names it
   const { talk, failed, read, post, earlier } = usePlanTalk(lang, day, model, change)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState("")
@@ -47,7 +47,8 @@ export function PlanTalk({ lang, day, today, change, ui, way, talk: words, finde
   const last = useMemo(() => lastChoice(talk?.messages ?? []), [talk])
   const how = picked ?? talk?.how ?? { model: last.model ?? "sonnet", effort: last.effort ?? "high" }
   const byPerson = picked !== null || Boolean(talk?.how) || last.by === "person"
-  useEffect(() => { setModel(how.model) }, [how.model])
+  const known = talk !== null
+  useEffect(() => { if (known) setModel(how.model) }, [known, how.model])
 
   const q = talk?.question ?? null
   const press = useCallback(async (v: string, place: PlanPoint | null = null, keep = false): Promise<void> => {

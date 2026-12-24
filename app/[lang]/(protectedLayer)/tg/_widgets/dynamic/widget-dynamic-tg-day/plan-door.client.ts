@@ -19,13 +19,13 @@ const LOOK_MAX_MS = 5 * 60_000
 const kept = new Map<string, Read>()
 let came = false // «they opened it» is said once for a window
 
-export function usePlanTalk(lang: string, day: string, model: string, change: string | null) {
+export function usePlanTalk(lang: string, day: string, model: string | null, change: string | null) {
   const [, redraw] = useState(0)
   const [failed, setFailed] = useState(false)
   const since = useRef(0)
   const door = `/${lang}/tg/api/plan`
   const read = useCallback(async () => {
-    const r = await fetch(`${door}?${new URLSearchParams({ day, model, ...(change ? { change } : {}) })}`, { cache: "no-store" }).then((x) => x.json() as Promise<Read & { ok: boolean }>).catch(() => null)
+    const r = await fetch(`${door}?${new URLSearchParams({ day, ...(model ? { model } : {}), ...(change ? { change } : {}) })}`, { cache: "no-store" }).then((x) => x.json() as Promise<Read & { ok: boolean }>).catch(() => null)
     if (r?.ok) {
       const had = kept.get(day), first = r.messages[0]?.metadata?.at ?? 0
       // what was opened above stays while the newest page is read again
