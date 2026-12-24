@@ -1,12 +1,15 @@
 import { statSync } from "node:fs"
 import { MINUTE_FILES_MAX, alarmBrief, atMinute, coreDelivered, fileHref, isCheck, keepChecks, minuteText, ownFiles, reviewTask, togetherAtMinute } from "../../projects/clock.mjs"
 import { reviewRoute } from "../../matters/hand.mjs"
-import { runMatter } from "../../matters/dispatch.mjs"
+import { runMatter, runNow } from "../../matters/dispatch.mjs"
+import { SPACE, SLOTS, threadMark, vectorId } from "../../projects/mirror.mjs"
+import { graphFor, storageFor, vectorsFor } from "../../projects/store.mjs"
+import { sweep } from "../../engine/erase.mjs"
 import { takeInAll } from "../../engine/events.mjs"
 import { finishOwed } from "../../engine/hand.mjs"
 import { work } from "../../engine/loop.mjs"
 import { liveIo } from "../../engine/live.mjs"
-import { botOf, sendWithButtons, siteOf } from "../../projects/telegram.mjs"
+import { botOf, removeCard, sendWithButtons, siteOf } from "../../projects/telegram.mjs"
 import { readSchedule, scheduleFileOf } from "../pen.mjs"
 import { elementDir, type CronSchedule } from "../due"
 import { noticeCore } from "../notice"
@@ -152,6 +155,21 @@ export async function engineMinute(): Promise<string | null> {
   seen = calendarAt(dir)
   return [owed ? `${owed} fact(s) finished after a stop` : "", took ? `${took} matter(s) taken in` : ""].filter(Boolean).join(", ") || null
 }
+
+/** 1011-12: what an erased matter still has outside the tables — files, vectors, the graph, its card in the bot. Beside the minute: it waits for the network. → a line for the log, or null */
+export async function sweepTurn(): Promise<string | null> {
+  const sql = await executor(), env = process.env, storage = storageFor(env), vectors = vectorsFor(env), graph = graphFor(env)
+  const owed = await sweep(sql, elementDir(), {
+    media: async (id: string) => storage?.drop(id),
+    vectors: async (matter: string) => { if (!vectors) return false; for (const slot of SLOTS.keys()) await vectors.drop(vectorId(matter, slot)).catch((e: Error) => { if (!/^vectors 404 /.test(e.message)) throw e }); return true },
+    graph: async (m: { project: string; matter: string }) => { await graph.forget({ space: SPACE, marks: [threadMark(m.project, m.matter)] }); return true },
+    card: async (chat: number, messageId: number) => Boolean((await removeCard(env, { chat, messageId, lang: personLang() })).how),
+    busy: async (matter: string) => { const r = await runNow(matter, { env }); return Boolean(r?.running || r?.queued) },
+  })
+  return owed ? `${owed} erased matter(s) still leave something outside the tables` : null
+}
+/** They have just said «да»: nobody waits for it. */
+export const sweepNow = () => { sweepTurn().catch((e) => console.warn(`[engine] the sweep: ${(e as Error).message}`)) }
 
 let turning = false
 let again = false

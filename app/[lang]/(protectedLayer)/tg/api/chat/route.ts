@@ -6,8 +6,10 @@ import { inputOf, pageOf, stateOf } from "@/lib/chat/doors.mjs"
 import { linesBefore, personChat, runMatter, runNow, wordsTask } from "@/lib/matters/dispatch.mjs"
 import { elementDir } from "@/lib/cron/due"
 import { personLang } from "@/lib/cron/telegram"
-import { turnNow } from "@/lib/cron/events/thread-bound"
+import { sweepNow, turnNow } from "@/lib/cron/events/thread-bound"
 import { asksNow } from "@/lib/engine/answer.mjs"
+import { saveMessage } from "@/lib/chat/store.mjs"
+import { eraseHeard } from "@/lib/engine/erase.mjs"
 import { branchMoved, said as heard } from "@/lib/engine/loop.mjs"
 import { byOf } from "@/lib/matters/choice.mjs"
 import { keepRaise, lastRunModel, raiseOf } from "@/lib/matters/raises.mjs"
@@ -63,6 +65,15 @@ export async function POST(req: NextRequest) {
   const said = typeof input?.text === "string" ? input.text.trim() : ""
   const branch = typeof input?.branch === "string" ? input.branch : null
   const text = wordsTask({ chat, message: String(body.id), text: said, files, branch, tg })
+  // core step 1011-12 (Roma, Telegram 4370): «сотри это дело» and the «да» to its question — read by code before anybody else; the talk goes with the matter, so its last words are the door's answer
+  if (said && !files.length && !branch) {
+    const e = await eraseHeard(chatSql, elementDir(), { id: String(body.id), matter: chat, text: said, lang: personLang() })
+    if (e) {
+      if (e.erase !== "done") await saveMessage(chatSql, chat, { role: "assistant", parts: [{ type: "text", text: e.text }], metadata: { via: "node", author: "node" } })
+      else sweepNow()
+      return NextResponse.json({ ...body, erase: e.erase, text: e.text }, { status, headers: NO_STORE })
+    }
+  }
   // core step 1011-6: the engine asked something in this matter — these words are its answer; what it does not find in them goes on to the executor
   if (said && !files.length && !branch && (await asksNow(chatSql, chat).catch(() => false))) {
     await heard(chatSql, elementDir(), { id: String(body.id), matter: chat, text: said, lang: personLang(), live: true, talk: { text, model, effort, by, kind: "talk" } })

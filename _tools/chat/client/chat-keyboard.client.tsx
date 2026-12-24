@@ -23,11 +23,13 @@ export function keyboardRows(rows: ChatButton[][] | undefined, acts = false): Ch
 
 export function ChatKeyboard({ rows, large, onKey, busy }: { rows: ChatButton[][]; large: boolean; onKey?: (key: ChatButton) => void; busy?: boolean }) {
   if (rows.length === 0) return null;
-  const look = (on?: boolean) =>
+  // three keys and more in a row share it by their words, so a short one gives its room to a long one and no word falls to a second line
+  const look = (on?: boolean, many = false) =>
     cn(
       "h-auto min-w-0 flex-1 basis-0 whitespace-normal rounded-xl px-2.5 py-2 text-center font-semibold leading-tight hover:opacity-90",
       "bg-[var(--chat-kb-bg,var(--secondary))] text-[var(--chat-kb-fg,var(--secondary-foreground))]",
       large ? "min-h-[42px] text-[length:var(--fs-body)]" : "min-h-9 text-sm",
+      many && "basis-auto px-1",
       on && "bg-[var(--chat-kb-on,var(--primary))] text-[var(--chat-kb-on-fg,var(--primary-foreground))]",
     );
   return (
@@ -38,7 +40,7 @@ export function ChatKeyboard({ rows, large, onKey, busy }: { rows: ChatButton[][
             b.press ? (
               <Button
                 aria-pressed={b.on === undefined ? undefined : b.on}
-                className={look(b.on)}
+                className={look(b.on, row.length > 2)}
                 data-chat-key={b.press}
                 disabled={busy}
                 key={`${b.press}|${b.label}`}
@@ -51,7 +53,7 @@ export function ChatKeyboard({ rows, large, onKey, busy }: { rows: ChatButton[][
               </Button>
             ) : (
               <a
-                className={cn(buttonVariants({ variant: "bare", size: "bare" }), look())}
+                className={cn(buttonVariants({ variant: "bare", size: "bare" }), look(false, row.length > 2))}
                 data-chat-key=""
                 href={b.href}
                 key={`${b.href}|${b.label}`}

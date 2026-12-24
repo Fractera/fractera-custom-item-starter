@@ -82,13 +82,14 @@ The person speaks by voice and in their own language: their word goes in the sec
 
 A tenth word (Roma, the same day, Telegram 4276, 4283, 4285, 4288, 4293: «Именно так день это дело, и он несет информацию и о сущности план и о сущности дело в произвольном порядке»):
 “📆 **День**: тоже дело. У него один чат, события и артефакты. В этом чате всё, что за день планировали и решали, по любым делам и в любом порядке. Другой день, другой чат.
-Дело при этом одно: у него свой чат и свой секретарь. День его только показывает. Карточка дела всегда одна и стоит в одном дне. Пока ни одно событие не назначено, это сегодня, и на ней жирно написано «Предварительный план». Назначили первое событие, надпись уходит, а карточка переходит в день ближайшего события. Исчезнуть раньше, чем встала в другом дне, она не может.
+Дело при этом одно: у него свой чат и свой секретарь. День его только показывает. Пока ни одно событие не назначено, карточки ещё нет: дело видно только в сегодня, и на нём жирно написано «Предварительный план». Назначили первое событие, и одна и та же карточка дела встаёт в каждый день, где у дела есть событие.
 👁 **Три стороны дела**: чат, артефакт, карта. Чат: где говорим. Артефакт: лист, на котором всё собрано и отмечается, его можно напечатать. Карта: где это и как ехать.”
 
 | Term | The person may say | What it means here |
 |---|---|---|
 | **project** | «проект», «раздел», «пункт карты» | Holds matters: an item of the Projects map in the Mini App. Not the node's «part of the project» (an element's birth answer). |
 | **matter** | «дело», «задача», «файл» | Holds events, one or several. In code — a node of `tg_nodes` with `kind: 'file'`; the word «file» stays in code, never in a text an agent or a person reads. |
+| **erase** | «стереть», «удалить», «уничтожить» | A matter goes whole, with everything in it, and never comes back (Roma, 2026-12-24, Telegram 4370). By the person's words alone: code asks once by name, their «да» does it; no button, no agent. «Остановить» is another thing: the matter stays, nothing in it happens any more. `npm run projects -- erase`. |
 | **event** | «событие», «шаг», «точка» | Takes time: a begin and an end. Set or waiting for its hour, movable or fixed, goes together with others or not. `npm run projects -- event`. |
 | **nearest event** | «ближайшее», «следующий шаг» | The first event of the matter that is still ahead. `npm run projects -- next`. |
 | **reminder** | «напомни», «чайник» | An event with no begin and no end. |

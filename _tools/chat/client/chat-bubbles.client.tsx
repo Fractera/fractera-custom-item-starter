@@ -85,7 +85,9 @@ function ChatQuoteView({ quote, out }: { quote: ChatQuote; out: boolean }) {
 
 /** 1.9.0: **жирное** внутри слов, как пишет его Telegram; незакрытые звёздочки остаются как есть. */
 function withBold(text: string) {
-  return text.split(/(\*\*[^*\n]+\*\*)/g).map((t, i) => (i % 2 ? <strong className="font-semibold" key={i}>{t.slice(2, -2)}</strong> : t));
+  return text
+    .split(/(\*\*[^*\n]+\*\*|(?<![\p{L}\p{N}_])_[^_\n]+_(?![\p{L}\p{N}_]))/gu)
+    .map((t, i) => (i % 2 ? (t[0] === "*" ? <strong className="font-semibold" key={i}>{t.slice(2, -2)}</strong> : <em key={i}>{t.slice(1, -1)}</em>) : t));
 }
 
 /** 1.10.0: строки с «> » подряд — одна цитата, остальные — слова, как были. */

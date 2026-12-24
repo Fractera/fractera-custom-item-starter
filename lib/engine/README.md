@@ -17,6 +17,8 @@ the agent's command, a minute of the clock — is a FACT told to one hand (core 
   talk is where they answered last; an address comes from the person's words, a page a tool read or somebody who wrote, never from a model or from inside a letter.
 - `tools.mjs` — the instruments themselves, outside the hand: `turnActions` begins, asks, stops; a native by its contract (`POST /api/jobs`, found by `provides:<word>`), the secretary by a run of the matter's
   executor whose result comes by `npm run projects -- act`. `need.mjs` — an instrument this node does not have.
+- `erase.mjs` — a matter erased whole (core step 1011-12): by the person's words alone, one question, their «да»; the hand clears every table of `OF_MATTER`, the calendar and the talk in one fact, `sweep` pays what lies outside.
+  🔒 A new table that names a matter is a line of `OF_MATTER` (`hand.mjs`): `erase.test.mjs` reads the schema and refuses a forgotten one.
 - `forks.mjs` — where a matter goes several ways (core step 1011-5): `forkIn`, `choose`, `refused`, `settleForks`. A way is a branch of the TALK (`chat_branches`, any depth, written by a message of the hand); `tg_forks`
   and `tg_sides` hold only what the talk does not know. `letters.mjs` — a letter that came back: a fact under its own id, read by the pack `reader`, never by a head that has tools.
 - `live.mjs` — the planner in the general chat (core step 1011-6): everything the loop needs of the world while the person waits — `tell`, `choices`, `card`, `close`, `spot`, `tree` — one set for the server's minute, the

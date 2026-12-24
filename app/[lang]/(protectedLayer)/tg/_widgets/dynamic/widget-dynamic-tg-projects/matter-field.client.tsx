@@ -14,7 +14,7 @@ import type { TreeUi } from "./ui.i18n"
 
 /** A kept message as the door gives it — its author and the choice of model and effort kept with the person's words. */
 type Stored = { id: string; metadata?: { at?: number; author?: string; model?: string; effort?: string; by?: string } }
-type Sent = { ok?: boolean; id?: string; error?: string; run?: { ok?: boolean; started?: boolean; queued?: number; reason?: string } }
+type Sent = { erase?: string; ok?: boolean; id?: string; error?: string; run?: { ok?: boolean; started?: boolean; queued?: number; reason?: string } }
 
 const MODELS = ["opus", "sonnet", "haiku"] as const
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const
@@ -78,8 +78,11 @@ export function useMatterField({ lang, chat, matter, branch, ui, rows, reload }:
     const b = (await r?.json().catch(() => null)) as Sent | null
     // thrown: the library keeps the words and files in the field — nothing the person wrote is lost
     if (!b?.ok) { const why = b?.error ?? (r ? `HTTP ${r.status}` : "network"); setNote(f.notSent.replace("{why}", why)); throw new Error(why) }
+    // 1011-12: erased by their own «да» — there is no such matter any more, and nothing to read again here
+    if (b.erase === "done") { window.location.replace(`/${lang}/tg/projects`); return }
     await reload()
     requestAnimationFrame(toTalkEnd)
+    if (b.erase) return
     if (b.run?.ok) setWaiting({ since, queued: b.run.queued ?? 0 })
     else setNote(f.notHanded.replace("{why}", b.run?.reason ?? "?"))
   }, [lang, chat, matter, branch, model, effort, reload, f])

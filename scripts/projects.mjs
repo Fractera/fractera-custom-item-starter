@@ -17,6 +17,8 @@
 //   THE WORDS (1011-1, development-docs/glossary.md): a project holds MATTERS, a matter holds EVENTS; an event takes time and stands in the
 //                          plan, with its hour or waiting for one; a RECORD is one line of the matter's history. `event` with a kind and
 //                          `step` are the names of before: they work for one release and answer ===PROJECTS_RENAMED=== with the new one
+//   npm run projects -- erase "<their words, as they said them>" --chat <chat id> [--msg <their Telegram message id>]
+//                          1011-12: «сотри дело …», «удали», «уничтожь» and their «да» or «нет» to its question: code reads them, asks once and erases the whole matter; say its `reply` word for word
 //   npm run projects -- plan "<their words>" --title "<what it is>" --chat <chat id> [--msg <their Telegram message id>]
 //                          1011-6: something new to do or to be reminded of — the node's planner takes it: it asks where and when by itself, in this chat, with
 //                          its own buttons, and ends with one card; the matter is born by it. Nothing of yours after it: no proposal, no `add`, no reminder
@@ -165,6 +167,7 @@ import { offerFor } from '../lib/day/plan.mjs'
 import { firstAt } from '../lib/day/day.mjs'
 import { coverPicture as coverOf, matterCardOf } from '../lib/projects/matter-card.mjs'
 import { asksNow, forEngine } from '../lib/engine/answer.mjs'
+import { eraseHeard } from '../lib/engine/erase.mjs'
 import { planned, work } from '../lib/engine/loop.mjs'
 import { liveIo } from '../lib/engine/live.mjs'
 import { deskWords, talkedHere } from '../lib/engine/desk.mjs'
@@ -716,10 +719,25 @@ async function planTurn(fact) {
 }
 const stoppedLine = (title, gone = []) => (LANG === 'ru' ? `⏹ «${title}»: остановил.${gone.length ? ` Уже ушло и не вернуть: ${gone.join('; ')}.` : ''}` : `⏹ «${title}»: stopped.${gone.length ? ` Already gone out: ${gone.join('; ')}.` : ''}`)
 
+/** 1011-12 (Roma, Telegram 4370): words that order to erase a matter, or answer that question — read by code on every road of the bot, before a head or a run hears them; `reply` is what the person hears, word for word. */
+async function eraseTurn(text, matter = null) {
+  const id = createHash('sha256').update(`${one('chat') ?? ''}:${one('msg') ?? Date.now()}:${text}`).digest('hex').slice(0, 24), e = await eraseHeard(sql, CAL, { id, matter, text, lang: LANG })
+  if (!e) return
+  console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: 'stopped', erase: e.erase, said: [], reply: e.text.replace(/\*\*/g, '') })}`)
+  process.exit(0)
+}
+if (cmd === 'erase') {
+  const text = plain.join(' ').trim()
+  if (!text) fail('erase "<their words, as they said them>" [--chat <chat id>] [--msg <their Telegram message id>] — it asks them once and erases only by their own «да»', 2)
+  await eraseTurn(text)
+  fail('these words neither order to erase a matter («сотри дело <its name>») nor answer that question — nothing was done', 2)
+}
+
 if (cmd === 'plan') {
   const text = plain.join(' ').trim(), chat = one('chat'), msg = one('msg') ? Number(one('msg')) : NaN
   if (!text || !chat) fail('plan "<their words>" --title "<what it is>" --chat <chat id> [--msg <their Telegram message id>]', 2)
   if (!botOf(env)?.allowed.includes(String(chat))) fail(`chat ${clip(chat, 24)} is not one this bot admitted`, 2)
+  await eraseTurn(text)
   const r = await planned(sql, CAL, { id: Number.isSafeInteger(msg) ? `${chat}:${msg}:${createHash('sha256').update(text).digest('hex').slice(0, 8)}` : newId(), text, title: one('title') ?? text, tg: String(chat), msg: Number.isSafeInteger(msg) ? msg : null })
   await planTurn(r.id)
 }
@@ -733,6 +751,7 @@ if (cmd === 'hand') {
   if (!file || !part || !kind) fail('hand <matter id> "<their words for this matter>" --kind talk|hint|text|plan|research|build --chat <chat id> [--whole "<their whole phrase>"] [--msg <their Telegram message id>]', 2)
   const node = isId(file) ? await getNode(sql, file) : null
   if (!node || node.kind !== 'file') fail(`no matter «${clip(file, 60)}» — a NEW matter is proposed (propose), never handed`, 2)
+  await eraseTurn(part, node.id) // a closed one too: it is the closed ones they do not want to see
   if (node.state === 'done' || node.state === 'cancelled') fail(`«${clip(node.title, 60)}» is ${node.state} — open it again first (state ${node.id} open) if the person goes back to it`, 2)
   const { handWords } = await import('../lib/matters/hand.mjs')
   const msg = one('msg') ? Number(one('msg')) : NaN // «no --msg» was kept as message 0 (983-5)

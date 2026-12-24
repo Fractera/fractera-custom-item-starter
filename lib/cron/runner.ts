@@ -8,7 +8,7 @@ import { personLang, sendToOwner } from "./telegram"
 import { runMatterClock, wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
 import { ownSiteUrl } from "../own-site"
-import { engineMinute, loopTurn, keepDayTrue, keepEveryTime, nudgeTogether, runBound, type Bound } from "./events/thread-bound"
+import { engineMinute, loopTurn, keepDayTrue, keepEveryTime, nudgeTogether, runBound, sweepTurn, type Bound } from "./events/thread-bound"
 import { atLeave, dueAs, toldAtLeave } from "../day/leave.mjs"
 import { lastsWords } from "../day-words.mjs"
 import { CATCH_UP, CATCH_UP_STOP, firstMinute, lateWords, markLate, MINUTE } from "./late.mjs"
@@ -140,6 +140,8 @@ async function checkMinute(minute: Date) {
   if (due.some((s) => s.thread) || minute.getMinutes() === 0 || !keptOnce) await keepTime(slot, late ? new Date() : minute)
   // 1011-3: the loop turns beside the minute, nobody waits for its thoughts
   loopTurn().then((said) => { if (said) console.log(`[cron] ${slot} the loop → ${said}`) }, (e) => console.warn(`[cron] the loop: ${(e as Error).message}`))
+  // 1011-12: an erased matter's files, vectors and card, until every store has said they are gone
+  sweepTurn().then((said) => { if (said) console.log(`[cron] ${slot} the sweep → ${said}`) }, (e) => console.warn(`[cron] the sweep: ${(e as Error).message}`))
   // 1009: the calendar changed — today's roads are counted again: when to set off, and what the person no longer makes
   try {
     const kept = await keepDayTrue(new Date())

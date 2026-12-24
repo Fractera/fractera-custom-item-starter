@@ -100,7 +100,7 @@
       "id": "chat",
       "entry": "client/chat.client.tsx",
       "dir": "_tools/chat",
-      "version": "1.9.1",
+      "version": "1.10.1",
       "parts": [
         {
           "id": "tool-voice-input",
@@ -111,8 +111,8 @@
       "source": {
         "from": "core",
         "tool": "tool-chat",
-        "version": "1.9.1",
-        "bodyHash": "7c13c9ffa71e7dbb"
+        "version": "1.10.1",
+        "bodyHash": "abb37f43d89336c8"
       },
       "needs": [
         "browser"
