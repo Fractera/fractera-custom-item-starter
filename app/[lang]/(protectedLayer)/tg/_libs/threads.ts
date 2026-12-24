@@ -13,6 +13,7 @@ import { SUPPORTED_LANGUAGES } from "@/config/translations/translations.config"
 import { artifactOfMedia, getArtifact, listArtifacts, setPublic } from "@/lib/projects/artifacts.mjs"
 import { coverStep } from "@/lib/covers/step.mjs"
 import { isCoverMedia, matterCover } from "@/lib/projects/covers.mjs"
+import { matterPhoto } from "@/lib/projects/matter-card.mjs"
 import { choiceOf, openDrafts } from "@/lib/projects/choices.mjs"
 import { fileMarks, sumMarks } from "@/lib/projects/marks.mjs"
 import { distanceM, placeOfMatter, placesOfEvents } from "@/lib/projects/places.mjs"
@@ -319,6 +320,11 @@ export const artifactMedia = (media: string): Promise<string | null> => artifact
 export const stepMedia = (media: string): Promise<string | null> => eventMediaType(sql, media)
 /** 971-6: a matter's drawn cover — shown by the same locked door as an artifact's pictures. */
 export const coverMedia = (media: string): Promise<boolean> => isCoverMedia(sql, media)
+/** 1011-11: the photo of a matter's own card — the title and its drawn cover, by the function that draws it for the bot; null — no such matter. */
+export async function cardPhoto(id: string, lang: string): Promise<Buffer | null> {
+  const node = await getNode(sql, id)
+  return node?.kind === "file" ? matterPhoto(sql, { env: process.env, root: elementRoot(), lang }, node) : null
+}
 
 /** The three numbers over every file of these groups — a section's or a group's screen. */
 export async function groupsNumbers(groups: string[]): Promise<Numbers> {

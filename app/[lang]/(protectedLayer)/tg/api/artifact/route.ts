@@ -4,7 +4,7 @@ import { refreshArtifact } from "@/lib/artifacts/public"
 import { dataServiceReady, dataFetch } from "@/lib/fractera/data-service"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
-import { artifactMedia, coverForArtifact, coverMedia, ownArtifact, publishArtifact, stepMedia } from "../../_libs/threads"
+import { artifactMedia, cardPhoto, coverForArtifact, coverMedia, ownArtifact, publishArtifact, stepMedia } from "../../_libs/threads"
 
 // THE PICTURES OF AN ARTIFACT (node step 912-7; Roma, Telegram 3614: «в комплекте ты сделаешь Марк Даун артефакт с возможностью установки
 // изображения»). GET ?media=<the storage's id> → the picture. An artifact's picture is the person's own data (a photo of a broken drawer, a
@@ -42,6 +42,18 @@ export async function GET(req: NextRequest) {
     } catch (err) {
       console.error("[tg] the artifact", id, "is not read:", err)
       return json({ ok: false, error: "no-data" }, 503)
+    }
+  }
+  // 1011-11 (Roma, 2026-12-24, Telegram 4362): `?card=<matter>&v=<of its title and cover>` — the photo of the matter's own card, drawn by the very function that draws it for the bot
+  const card = req.nextUrl.searchParams.get("card")
+  if (card !== null) {
+    if (!isId(card)) return new NextResponse(null, { status: 400, headers: { "Cache-Control": "no-store" } })
+    try {
+      const png = await cardPhoto(card, req.nextUrl.pathname.split("/")[1] || "en")
+      return png ? new NextResponse(new Uint8Array(png), { headers: { "Content-Type": "image/png", "Cache-Control": "private, max-age=31536000, immutable" } }) : new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } })
+    } catch (err) {
+      console.error("[tg] the card of", card, "was not drawn:", err)
+      return new NextResponse(null, { status: 503, headers: { "Cache-Control": "no-store" } })
     }
   }
   const media = req.nextUrl.searchParams.get("media") ?? ""
