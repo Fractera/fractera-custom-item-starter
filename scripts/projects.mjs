@@ -38,6 +38,7 @@
 //   npm run projects -- act <action id> done|failed "<what came of it>" [--artifact <id>] [--way "<title · price · when>"]…
 //                          1011-4: the result of an action the engine gave you (its task names it, ⟦action …⟧) — nothing else ends it
 //   npm run projects -- state <id> <open|waiting|done|cancelled> ["<why>"]   914: opened again — its check comes back (tomorrow 10:00)
+//   npm run projects -- rename <id> "<the new name>"  |  rename <id> --from "<a word heard wrong>" --to "<the right one>"   the matter, its events ahead and their bells; the history stays as it was said
 //   npm run projects -- quiet <id> ["<their words>"]
 //                          914: «не напоминай про …» — the matter waits with no next entry, every entry of it off; nothing re-arms it until
 //                          a time is set again (`next … --at`) or it is opened (`state <id> open`)
@@ -132,7 +133,7 @@ import { entryChecks } from '../lib/cron/occurs.mjs'
 import { catalogOf, dayLineOf, elementDirOf, entryOf, parseAt, passed, readSchedule } from '../lib/cron/pen.mjs'
 import { CHECK_TIME, MINUTE_FILES_MAX, agenda, coreDelivered, isCheck, isQuiet, timeLost, timeNamedSince } from '../lib/projects/clock.mjs'
 import { KINDS as RECORD_KINDS, STATES, addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, newId, numbersOf, pathOf, projectOf, setSummary } from '../lib/projects/threads.mjs'
-import { addPlanned, leadAt, leadEnds, leadWaits, markEvent, matterState, placeEnds } from '../lib/engine/moves.mjs'
+import { addPlanned, leadAt, leadEnds, leadWaits, markEvent, matterState, placeEnds, renamed } from '../lib/engine/moves.mjs'
 import { isClosed, overviewOf } from '../lib/projects/overview.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile, stateWords } from '../lib/projects/next.mjs'
@@ -1250,6 +1251,13 @@ try {
       if (!k.error) kept += 1
     }
     console.log(`===PROJECTS_ASK=== ${files.length} matter(s) · «${question}» · ${r.detail}${coreDelivered(r) ? ' · the core delivered the card in this chat' : mine} · kept in ${kept} matter chat(s)${left}`)
+  } else if (cmd === 'rename') {
+    // 1011 (kub97, 2026-12-24, need-20261224-f9b7bf): a voice heard «трактор» for «Fractera» — the matter, its events ahead and their bells say the right name; what was said stays as it was said
+    const [id, ...words] = plain, title = words.join(' ').trim() || null, from = one('from') ?? null, to = one('to') ?? null
+    if (!isId(id) || (title ? Boolean(from || to) : !(from && to))) fail('rename <matter id> "<the new name>"  or  rename <matter id> --from "<the wrong word>" --to "<the right one>" (every form of the word, in the matter and its events ahead)', 2)
+    let r
+    try { r = await renamed(sql, CAL, id, { title, from, to }, { lang: LANG }) } catch (e) { fail(String(e?.message ?? e), 2) }
+    console.log(r ? `===PROJECTS_RENAME=== ${id} · «${r.before}» → «${r.title}» · events changed: ${r.events}; what was said before stays in the history as it was` : `===PROJECTS_RENAME=== ${id} · nothing here is called so — read it: npm run projects -- brief ${id}`)
   } else if (cmd === 'quiet') {
     // 914 (Roma's approval, card 12ecf0d0): «не напоминай про …» — the matter waits, quiet: every entry of it off, no next entry; nothing
     // re-arms it until a time is set again or it is opened
@@ -1288,7 +1296,7 @@ try {
     const r = await setSummary(sql, id, words.join(' '))
     console.log(`===PROJECTS_SUMMARY=== ${r.id}`)
   } else if (cmd !== 'mirror') {
-    fail('the first word is find | show | brief | pull | folder | plan | add | propose | drafts | item | event | record | mark | state | quiet | next | near | near-list | near-off | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
+    fail('the first word is find | show | brief | pull | folder | plan | add | propose | drafts | item | event | record | mark | rename | state | quiet | next | near | near-list | near-off | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
   }
 } catch (e) {
   fail(e.message, 2)
