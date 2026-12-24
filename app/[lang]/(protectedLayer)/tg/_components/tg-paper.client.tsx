@@ -31,7 +31,7 @@ export function TgPaperPart({ title, children }: { title: string; children: Reac
   )
 }
 
-/** `onTick` — none: the row cannot be closed here; `href` — where its name leads. */
+/** `onTick` — the tick is put or taken back; none: it cannot be moved here; `href` — where its name leads. */
 export function TgPaperRow({ title, hint, href, done, crossed = done, busy, onTick, error }: { title: string; hint: string | null; href?: string; done: boolean; crossed?: boolean; busy?: boolean; onTick?: () => void; error?: string | null }) {
   const words = (
     <>
@@ -43,7 +43,7 @@ export function TgPaperRow({ title, hint, href, done, crossed = done, busy, onTi
   return (
     <li className="flex gap-3 py-2" data-block="tg-paper-row">
       <span className="flex h-7 items-center" data-block="tg-paper-tick">
-        <Checkbox aria-label={title} checked={done} className="size-6 rounded-md data-checked:disabled:opacity-100 [&_svg]:size-4" disabled={done || busy || !onTick} onCheckedChange={onTick} />
+        <Checkbox aria-label={title} checked={done} className="size-6 rounded-md data-checked:disabled:opacity-100 [&_svg]:size-4" disabled={busy || !onTick} onCheckedChange={onTick} />
       </span>
       {href ? <Link className="flex min-h-11 min-w-0 flex-1 flex-col" href={href}>{words}</Link> : <span className="flex min-h-11 min-w-0 flex-1 flex-col" data-block="tg-paper-words">{words}</span>}
     </li>

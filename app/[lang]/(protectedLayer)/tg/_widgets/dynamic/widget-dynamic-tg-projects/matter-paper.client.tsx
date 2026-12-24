@@ -29,7 +29,7 @@ export function MatterPaperSide({ data, title, where, lang, ui, children }: { da
       <TgPaper line={line} title={title}>
         {paper ? days.map((day) => (
           <TgPaperPart key={day ?? "none"} title={day ? dayLong(day, lang) : ui.noDay}>
-            {paper.events.filter((e) => e.day === day).map((e) => <TgPaperRow busy={busy} done={e.done} error={undone === e.id ? ui.notDone : null} hint={hint(e)} key={e.id} onTick={open ? () => void tick(e.id) : undefined} title={e.title} />)}
+            {paper.events.filter((e) => e.day === day).map((e) => <TgPaperRow busy={busy} done={e.done} error={undone === e.id ? ui.notDone : null} hint={hint(e)} key={e.id} onTick={open ? () => void tick(e.id, e.done) : undefined} title={e.title} />)}
           </TgPaperPart>
         )) : failed ? <div className="flex flex-col items-start gap-3" data-block="tg-matter-paper-failed" role="alert"><p data-block="mp1fl">{ui.failed}</p><Button className="h-11" onClick={() => void read()} variant="secondary">{ui.again}</Button></div>
           : <div aria-busy="true" className="flex flex-col gap-3" data-block="tg-matter-paper-wait"><Skeleton className="h-7 w-3/5" /><Skeleton className="h-7 w-4/5" /></div>}

@@ -81,7 +81,7 @@ const Counting = ({ label }: { label: string }) => (
  *  simpler, above the map (offer.client.tsx). */
 export function DayMap({ matters, timeless, roads, wait, away, again, now, today, offer, lighter, done, lang, ui }: {
   matters: DayMatter[]; timeless: DayTimeless[]; roads: Roads | null; wait: boolean; away: NoWays["away"] | null; again: () => void
-  now: number; today: boolean; offer: ReactNode; lighter: ReactNode; done: (entry: string) => Promise<boolean>; lang: string; ui: DayUi
+  now: number; today: boolean; offer: ReactNode; lighter: ReactNode; done: (entry: string, back?: boolean) => Promise<boolean>; lang: string; ui: DayUi
 }) {
   const acting = useActing(done)
   const thread = useMemo(() => threadOf<DayMatter, Trip>(matters, roads, now), [matters, roads, now])

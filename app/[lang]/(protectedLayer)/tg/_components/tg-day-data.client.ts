@@ -38,10 +38,10 @@ export function useDayData(lang: string, iso: string) {
     document.addEventListener("visibilitychange", back)
     return () => document.removeEventListener("visibilitychange", back)
   }, [read])
-  /** Closes a row of this day; → did it go. */
-  const done = async (entry: string) => {
+  /** Closes a row of this day, `back` — takes the tick back; → did it go. */
+  const done = async (entry: string, back = false) => {
     try {
-      const r = await fetch(door, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "done", entry, from: spanOf(iso).from }) })
+      const r = await fetch(door, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: back ? "undone" : "done", entry, from: spanOf(iso).from }) })
       if (!r.ok) return false
       await read(true)
       return true

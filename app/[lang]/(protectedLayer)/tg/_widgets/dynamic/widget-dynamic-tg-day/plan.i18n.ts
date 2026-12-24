@@ -17,7 +17,7 @@ const en: PlanUi = {
   failed: "The chat was not read", again: "Once more", changing: "Changing: {m}", stopChanging: "Do not change", notSent: "It was not sent. Your words are still in the field", noFiles: "Photos and files are taken in the chat of a matter. Say it here in words", gone: "This is decided already", nothing: "Choose at least one",
   place: { home: "Where is your home?", work: "Where do you work?", name: "Where are you now?", spot: "Where will it be?", shop: "Your own shop", line: "An address, a name or a point on the map", back: "Back", what: "What is this place?", field: "Name", hint: "As you call it", keep: "Remember in «My places»", cancel: "Cancel", add: "Add" },
   shop: { why: "Why I offer it", bare: "Only by the map: I know nothing else about it", accept: "Accept", decline: "Decline", own: "You added it yourself" },
-  sheet: { byHour: "By the hour", noTime: "No time set", done: "{n} of {of} done", none: "Nothing stands on this day yet", free: "What is agreed in the chat comes here by itself", foot: "A tick closes the event" },
+  sheet: { byHour: "By the hour", noTime: "No time set", done: "{n} of {of} done", none: "Nothing stands on this day yet", free: "What is agreed in the chat comes here by itself", foot: "A tick closes the event, one more touch brings it back" },
 }
 
 const ru: PlanUi = {
@@ -26,7 +26,7 @@ const ru: PlanUi = {
   failed: "Чат не прочитался", again: "Ещё раз", changing: "Меняем: {m}", stopChanging: "Не менять", notSent: "Не отправилось. Слова остались в поле", noFiles: "Фото и файлы принимает чат дела. Здесь скажи словами", gone: "Это уже решено", nothing: "Выбери хотя бы одно",
   place: { home: "Где твой дом?", work: "Где ты работаешь?", name: "Где ты сейчас?", spot: "Где это будет?", shop: "Свой магазин", line: "Адрес, название или точка на карте", back: "Назад", what: "Что это за место?", field: "Название", hint: "Как ты его называешь", keep: "Запомнить в «Моих местах»", cancel: "Отмена", add: "Добавить" },
   shop: { why: "Почему я это предложил", bare: "Только по карте: больше я о нём ничего не знаю", accept: "Принять", decline: "Отклонить", own: "Добавлено тобой" },
-  sheet: { byHour: "По часам", noTime: "Без времени", done: "сделано {n} из {of}", none: "На этот день ещё ничего не назначено", free: "Что решится в чате, само встанет сюда", foot: "Галочка закрывает событие" },
+  sheet: { byHour: "По часам", noTime: "Без времени", done: "сделано {n} из {of}", none: "На этот день ещё ничего не назначено", free: "Что решится в чате, само встанет сюда", foot: "Галочка закрывает событие, второе касание возвращает" },
 }
 
 const ALL: Record<string, PlanUi> = { en, ru }

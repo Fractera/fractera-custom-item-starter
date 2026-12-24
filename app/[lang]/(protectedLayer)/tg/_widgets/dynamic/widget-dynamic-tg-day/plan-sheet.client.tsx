@@ -13,7 +13,7 @@ import type { DayMatter } from "./matters"
 import type { PlanUi } from "./plan.i18n"
 import type { DayUi } from "./ui.i18n"
 
-export function PlanSheet({ day, lang, matters, timeless, done, ui, words }: { day: string; lang: string; matters: DayMatter[]; timeless: DayTimeless[]; done: (entry: string) => Promise<boolean>; ui: PlanUi["sheet"]; words: DayUi }) {
+export function PlanSheet({ day, lang, matters, timeless, done, ui, words }: { day: string; lang: string; matters: DayMatter[]; timeless: DayTimeless[]; done: (entry: string, back?: boolean) => Promise<boolean>; ui: PlanUi["sheet"]; words: DayUi }) {
   const { busy, failed, onDone } = useActing(done)
   const own = matters.filter((m) => !m.itself), all = own.length + timeless.length, closed = own.filter((m) => m.done).length + timeless.filter((m) => m.done).length
   const [y, mo, d] = day.split("-").map(Number), long = new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long" }).format(new Date(y, mo - 1, d))
@@ -29,7 +29,7 @@ export function PlanSheet({ day, lang, matters, timeless, done, ui, words }: { d
         {timeless.length ? <TgPaperPart title={ui.noTime}>{timeless.map((m) => <TgPaperRow done={m.done} hint={m.path} href={m.chat} key={m.id} title={m.title} />)}</TgPaperPart> : null}
         {all ? null : <EmptyState data-block="ps5em" hint={ui.free} title={ui.none} />}
       </TgPaper>
-      {own.some((m) => m.entry && !m.done) ? <p className={cn(PAPER_QUIET, "px-4")} data-block="ps6ft">{ui.foot}</p> : null}
+      {own.some((m) => m.entry) ? <p className={cn(PAPER_QUIET, "px-4")} data-block="ps6ft">{ui.foot}</p> : null}
     </div>
   )
 }

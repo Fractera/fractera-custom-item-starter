@@ -6,7 +6,7 @@ import { personLang } from "@/lib/cron/telegram"
 import { dayChat } from "@/lib/engine/day-chat.mjs"
 import { comeIn, press, write } from "@/lib/engine/desk-door.mjs"
 import { isDay, seenNow, stateOf } from "@/lib/engine/desk.mjs"
-import { matterSheet, tickEvent } from "@/lib/engine/matter-sheet.mjs"
+import { matterSheet, tickEvent, untickEvent } from "@/lib/engine/matter-sheet.mjs"
 import { personZone } from "@/lib/projects/telegram.mjs"
 import { getNode } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
@@ -81,6 +81,10 @@ export async function POST(req: NextRequest) {
     }
     if (b?.do === "tick" && ID.test(text(b.matter, 64) ?? "") && ID.test(text(b.event, 64) ?? "")) {
       const r = await tickEvent(sql, at.dir, { matter: b.matter as string, event: b.event as string, zone: at.zone, lang: at.lang }) as { ok: boolean; why?: string }
+      return r.ok ? say(r) : say({ ok: false, error: r.why ?? "gone" }, 409)
+    }
+    if (b?.do === "untick" && ID.test(text(b.matter, 64) ?? "") && ID.test(text(b.event, 64) ?? "")) {
+      const r = await untickEvent(sql, at.dir, { matter: b.matter as string, event: b.event as string, lang: at.lang }) as { ok: boolean; why?: string }
       return r.ok ? say(r) : say({ ok: false, error: r.why ?? "gone" }, 409)
     }
     return say({ ok: false, error: "bad-body" }, 400)

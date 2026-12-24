@@ -18,10 +18,10 @@ export function useMatterPaper(lang: string, id: string, on: boolean) {
     setFailed(!r?.ok)
   }, [door, id])
   useEffect(() => { if (on) void read() }, [on, read])
-  const tick = useCallback(async (event: string) => {
+  const tick = useCallback(async (event: string, back = false) => {
     setBusy(true)
     setUndone(null)
-    const r = await fetch(door, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "tick", matter: id, event }) }).then((x) => x.json() as Promise<{ ok: boolean }>).catch(() => null)
+    const r = await fetch(door, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: back ? "untick" : "tick", matter: id, event }) }).then((x) => x.json() as Promise<{ ok: boolean }>).catch(() => null)
     await read()
     if (!r?.ok) setUndone(event)
     setBusy(false)

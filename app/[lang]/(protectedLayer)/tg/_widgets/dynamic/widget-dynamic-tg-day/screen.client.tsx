@@ -50,7 +50,7 @@ function useMinute(): number {
 /** Where the clock stands for a day: this minute — today; before its first — a day ahead; past its last — one behind. */
 const minuteOf = (now: number | null, over: boolean) => now ?? (over ? 1441 : -1)
 
-function Deeds({ lang, ui, iso, over, now, matters, timeless, offer, done }: { lang: string; ui: DayUi; iso: string; over: boolean; offer: ReactNode; now: number | null; matters: DayMatter[]; timeless: DayTimeless[]; done: (entry: string) => Promise<boolean> }) {
+function Deeds({ lang, ui, iso, over, now, matters, timeless, offer, done }: { lang: string; ui: DayUi; iso: string; over: boolean; offer: ReactNode; now: number | null; matters: DayMatter[]; timeless: DayTimeless[]; done: (entry: string, back?: boolean) => Promise<boolean> }) {
   const [value, set] = useState(() => openAt(matters, now))
   const { busy, failed, onDone } = useActing(done)
   const [sheet, setSheet] = useState(false)

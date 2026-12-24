@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { dayDone } from "@/lib/day/done.mjs"
+import { dayUndone } from "@/lib/engine/matter-sheet.mjs"
 import { DoneRefused } from "@/lib/projects/reminder-done.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
 import { dayFor, offerOf, sql, waysFor } from "../../_libs/day"
@@ -15,6 +16,7 @@ import { personOf } from "../../_libs/person"
 //                                    place, which may have to wake: asked after the day itself; `ways.ok: false` — it did not answer
 //   GET ?from=&to=&offer=<the phone's zone>  → { ok, offer }   what would make this day lighter (1009): one proposal of the same engine, in words, or null — nothing to
 //                                    propose, refused before, or nobody answered; it is pressed at `tg/api/day-ask` by its id
+//   POST { do: "undone", entry, from } → { ok }   the tick is taken back: the row lives again with its hour, 409 — it is not done, or its matter is closed (1011-11)
 //   POST { do: "done", entry, from } → { ok, did, why? }   «Выполнено»: the row's own thing closed for the day that began at `from`
 // Refusals: 400 a bad span or body · 404 no such entry · 409 a check. No model; read at the opening of a screen, never on a timer; locked as every
 // door of the Mini App, never cached — the person's own matters.
@@ -50,8 +52,9 @@ export async function POST(req: NextRequest) {
   if (who !== 200) return answer({ ok: false }, who)
   let b: { do?: unknown; entry?: unknown; from?: unknown }
   try { b = await req.json() } catch { return answer({ ok: false, error: "bad-body" }, 400) }
-  if (b.do !== "done" || typeof b.entry !== "string" || !Number.isInteger(b.from)) return answer({ ok: false, error: "bad-body" }, 400)
+  if (!["done", "undone"].includes(String(b.do)) || typeof b.entry !== "string" || !Number.isInteger(b.from)) return answer({ ok: false, error: "bad-body" }, 400)
   try {
+    if (b.do === "undone") { const r = (await dayUndone(sql, elementDirOf(), { entry: b.entry, from: b.from as number, lang: req.nextUrl.pathname.split("/")[1] || "en" })) as { ok: boolean; why?: string }; return answer(r, r.ok ? 200 : 409) }
     return answer(await dayDone(sql, elementDirOf(), { entry: b.entry, from: b.from as number, lang: req.nextUrl.pathname.split("/")[1] || "en" }))
   } catch (err) {
     if (err instanceof DoneRefused) return answer({ ok: false, error: err.code }, err.code === "check" ? 409 : 404)
