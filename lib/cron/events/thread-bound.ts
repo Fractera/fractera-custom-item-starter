@@ -1,13 +1,11 @@
 import { statSync } from "node:fs"
 import { MINUTE_FILES_MAX, alarmBrief, atMinute, coreDelivered, fileHref, isCheck, keepChecks, minuteText, ownFiles, reviewTask, togetherAtMinute } from "../../projects/clock.mjs"
-import { reviewRoute, routeOf } from "../../matters/hand.mjs"
-import { matterModel, runMatter, runNow } from "../../matters/dispatch.mjs"
+import { reviewRoute } from "../../matters/hand.mjs"
+import { runMatter } from "../../matters/dispatch.mjs"
 import { takeInAll } from "../../engine/events.mjs"
 import { finishOwed } from "../../engine/hand.mjs"
 import { work } from "../../engine/loop.mjs"
-import { askCorePack } from "../../engine/think.mjs"
-import { instruments } from "../../engine/tools.mjs"
-import { keepNeed } from "../../engine/need.mjs"
+import { liveIo } from "../../engine/live.mjs"
 import { botOf, sendWithButtons, siteOf } from "../../projects/telegram.mjs"
 import { readSchedule, scheduleFileOf } from "../pen.mjs"
 import { elementDir, type CronSchedule } from "../due"
@@ -156,32 +154,29 @@ export async function engineMinute(): Promise<string | null> {
 }
 
 let turning = false
+let again = false
 /** 1011-3: one turn of the loop, beside the minute and never in it — a thought takes seconds, the clock waits for nobody: the person's words that were kept, then the questions whose
- *  minute came, one message for all of them. One turn at a time in this server; a second server of a deploy is held off by the facts' lease. */
+ *  minute came, one message for all of them. One turn at a time in this server — a press that comes meanwhile is looked at right after it; a second server of a deploy is held off by the facts' lease.
+ *  1011-6: what belongs to a talk with the planner goes into the person's own chat with its own buttons (`liveIo`); the rest — the minute's message, as before. */
 export async function loopTurn(): Promise<string | null> {
-  if (turning) return null
+  if (turning) { again = true; return null }
   turning = true
   try {
-    const dir = elementDir(), sql = await executor()
-    const r = await work(sql, dir, {
-      lang: personLang(),
-      think: (pack: string, input: string) => askCorePack(pack, input),
-      // 1011-4: the instruments — a native by what it gives, the secretary by a run of the matter's executor
-      tools: instruments({
-        run: async (a: Row, text: string) => {
-          const route = routeOf({ kind: "research", chosen: await matterModel(sql, String(a.matter)) })
-          return runMatter(sql, { chat: String(a.matter), title: String(a.goal), text, why: "step", model: route.model, effort: route.effort, by: route.by })
+    const dir = elementDir(), sql = await executor(), sum = { thought: 0, waits: 0, acts: 0, shown: 0 }
+    do {
+      again = false
+      const r = await work(sql, dir, {
+        ...liveIo({ sql, dir, lang: personLang() }),
+        say: (list: { q: Row; file: Row }[]) => {
+          const at = new Map(readSchedule(dir).schedules.map((s: Row) => [s.id, s]))
+          const through = list.flatMap(({ q, file }) => { const s = at.get(q.entry) ?? (q.kind === "news" ? { id: `news-${q.id}`, event: "node-notice", name: q.text, thread: q.matter, ask: q.id, repeat: "once" } : null); return s ? [{ s: { ...s, message: q.text } as CronSchedule, file }] : [] })
+          return through.length ? nudge(through) : Promise.resolve({ ok: false })
         },
-        now: (a: Row) => runNow(String(a.matter)),
-      }),
-      need: (tool: string) => keepNeed(tool),
-      run: (file: Row, text: string) => runMatter(sql, { chat: String(file.id), title: String(file.title), text, why: "words", said: text }),
-      say: (list: { q: Row; file: Row }[]) => {
-        const at = new Map(readSchedule(dir).schedules.map((s: Row) => [s.id, s]))
-        const through = list.flatMap(({ q, file }) => { const s = at.get(q.entry) ?? (q.kind === "news" ? { id: `news-${q.id}`, event: "node-notice", name: q.text, thread: q.matter, ask: q.id, repeat: "once" } : null); return s ? [{ s: { ...s, message: q.text } as CronSchedule, file }] : [] })
-        return through.length ? nudge(through) : Promise.resolve({ ok: false })
-      },
-    })
-    return r.thought || r.waits || r.acts || r.shown ? `${r.thought} thought over, ${r.waits} wait, ${r.acts} action(s) moved, ${r.shown} question(s) asked` : null
+      })
+      for (const k of ["thought", "waits", "acts", "shown"] as const) sum[k] += r[k]
+    } while (again)
+    return sum.thought || sum.waits || sum.acts || sum.shown ? `${sum.thought} thought over, ${sum.waits} wait, ${sum.acts} action(s) moved, ${sum.shown} question(s) asked` : null
   } finally { turning = false }
 }
+/** 1011-6: the person has just pressed or written — the loop turns now, nobody waits for its thoughts. */
+export const turnNow = () => { loopTurn().then((said) => { if (said) console.log(`[engine] ${said}`) }, (e) => console.warn(`[engine] the loop: ${(e as Error).message}`)) }

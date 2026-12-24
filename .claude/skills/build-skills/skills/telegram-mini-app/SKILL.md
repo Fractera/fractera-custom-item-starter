@@ -244,8 +244,10 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   the item where «＋ Добавить» starts one; one clearly → one, close → two or three, none → the place that fits). That message IS your
   answer of the turn — no `reply` tool after it (the node keeps a turn's last reply only). `===PROJECTS_FAIL===` (no bot, an id the bot
   never admitted, no HTTPS address) → the `reply` tool in plain words. In the terminal — plain words.
-- **A new matter is PROPOSED, the person's press bears it** (node step 972; Roma, Telegram 1437, 1446, 1456, 1474–1480; skill
-  `proactivity`): `npm run projects -- propose <group>/<item> "<title>" --text "<the trouble in one sentence>" --choice "<what I do
+- **A new matter is the PLANNER's** (core step 1011-6; Roma, 2026-12-24, Telegram 4105, 4177; skill `proactivity` §3): `npm run projects -- plan`
+  bears it by the first thought (`lib/engine/README.md`), its questions open the window `/tg/ask/<question>` (the door `tg/api/ask`).
+- **The start window of step 972 stays for the proposals that stand in the chat already** and for the core's `npm run hq` (Roma, Telegram
+  1437, 1446, 1456, 1474–1480): `npm run projects -- propose <group>/<item> "<title>" --text "<the trouble in one sentence>" --choice "<what I do
   without you · what I need from you, ≤ 2 lines, their language>" --recommend work|later|talk` keeps a DRAFT (`lib/projects/choices.mjs`,
   nothing in Projects), and `reply … --open <the proposal's id>` gives its button «<emoji> <title> — уточнить» into the Mini App's
   one-message start window (`/tg/choice/<id>`, the door `tg/api/choice`, the press `lib/projects/choice-press.mjs`): «В работу» bears

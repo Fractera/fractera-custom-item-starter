@@ -11,6 +11,7 @@ import { Widget as Github } from './dynamic/widget-dynamic-tg-github'
 import { Widget as Deploy } from './dynamic/widget-dynamic-tg-deploy'
 import { Widget as Domain } from './dynamic/widget-dynamic-tg-domain'
 import { quizScreen } from './dynamic/widget-dynamic-tg-build/screens'
+import { askScreen } from './dynamic/widget-dynamic-tg-ask/screens'
 import { choiceScreen } from './dynamic/widget-dynamic-tg-choice/screens'
 import { dayAskScreen } from './dynamic/widget-dynamic-tg-day-ask/screens'
 import { placeNewScreen } from './dynamic/widget-dynamic-tg-place-new/screens'
@@ -65,5 +66,5 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
 /** 821: экраны каталога без своей папки — раздел, направление, пункт (`/tg/projects/<…>`); настоящая папка сильнее.
  *  852-6: узлы квиза `/tg/quiz/1/2` и его версии `/tg/quiz/v3` — адреса делает само дерево; сам квиз — вкладка «Строительства» (910-7). */
 /** 972-2: a matter's start choice `/tg/choice/<id>` — the one-message window its «— уточнить» button opens.
- *  1009: what the day asks — `/tg/day/<id>`, the window of the hours that fit. */
-export const VIRTUAL = (slug: string, lang: string) => quizScreen(slug, lang) ?? choiceScreen(slug, lang) ?? dayAskScreen(slug, lang) ?? placeNewScreen(slug, lang) ?? placesScreen(slug, lang) ?? roadScreen(slug, lang) ?? projectScreen(slug, lang)
+ *  1009: what the day asks — `/tg/day/<id>`, the window of the hours that fit. 1011-6: what the planner asks — `/tg/ask/<id>`. */
+export const VIRTUAL = (slug: string, lang: string) => quizScreen(slug, lang) ?? choiceScreen(slug, lang) ?? dayAskScreen(slug, lang) ?? askScreen(slug, lang) ?? placeNewScreen(slug, lang) ?? placesScreen(slug, lang) ?? roadScreen(slug, lang) ?? projectScreen(slug, lang)

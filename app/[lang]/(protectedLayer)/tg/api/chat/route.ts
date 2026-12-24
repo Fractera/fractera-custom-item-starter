@@ -6,7 +6,9 @@ import { inputOf, pageOf, stateOf } from "@/lib/chat/doors.mjs"
 import { linesBefore, personChat, runMatter, runNow, wordsTask } from "@/lib/matters/dispatch.mjs"
 import { elementDir } from "@/lib/cron/due"
 import { personLang } from "@/lib/cron/telegram"
-import { branchMoved } from "@/lib/engine/loop.mjs"
+import { turnNow } from "@/lib/cron/events/thread-bound"
+import { asksNow } from "@/lib/engine/answer.mjs"
+import { branchMoved, said as heard } from "@/lib/engine/loop.mjs"
 import { byOf } from "@/lib/matters/choice.mjs"
 import { keepRaise, lastRunModel, raiseOf } from "@/lib/matters/raises.mjs"
 import { storageFor } from "@/lib/projects/store.mjs"
@@ -60,10 +62,17 @@ export async function POST(req: NextRequest) {
   const tg = personChat(readTicket(ticketOfCookie(req.headers.get("cookie")), (process.env.SETTINGS_SECRET ?? "").trim()))
   const said = typeof input?.text === "string" ? input.text.trim() : ""
   const branch = typeof input?.branch === "string" ? input.branch : null
+  const text = wordsTask({ chat, message: String(body.id), text: said, files, branch, tg })
+  // core step 1011-6: the engine asked something in this matter — these words are its answer; what it does not find in them goes on to the executor
+  if (said && !files.length && !branch && (await asksNow(chatSql, chat).catch(() => false))) {
+    await heard(chatSql, elementDir(), { id: String(body.id), matter: chat, text: said, lang: personLang(), live: true, talk: { text, model, effort, by, kind: "talk" } })
+    turnNow()
+    return NextResponse.json({ ...body, run: { ok: true, started: true } }, { status, headers: NO_STORE })
+  }
   const run = await runMatter(chatSql, {
     chat,
     title: typeof input?.title === "string" ? input.title.slice(0, 160) : "",
-    text: wordsTask({ chat, message: String(body.id), text: said, files, branch, tg }),
+    text,
     why: "words", model, effort, by,
     // core step 993-10 item 11 (Roma 3497, 3499): their own words and the lines before them — for the node's ears beside the run
     said, recent: await linesBefore(chatSql, chat, String(body.id), { branch }),

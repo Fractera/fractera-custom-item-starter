@@ -17,6 +17,9 @@
 //   THE WORDS (1011-1, development-docs/glossary.md): a project holds MATTERS, a matter holds EVENTS; an event takes time and stands in the
 //                          plan, with its hour or waiting for one; a RECORD is one line of the matter's history. `event` with a kind and
 //                          `step` are the names of before: they work for one release and answer ===PROJECTS_RENAMED=== with the new one
+//   npm run projects -- plan "<their words>" --title "<what it is>" --chat <chat id> [--msg <their Telegram message id>]
+//                          1011-6: something new to do or to be reminded of — the node's planner takes it: it asks where and when by itself, in this chat, with
+//                          its own buttons, and ends with one card; the matter is born by it. Nothing of yours after it: no proposal, no `add`, no reminder
 //   npm run projects -- record <id> <said|found|decided|sent|reply|reminder|done|cancelled> "<words>" [--status active|done]
 //                          [--task "<…>"] [--got "<…>"] [--result "<…>"] [--entry <calendar id>] [--parent <event id>] [--with …]
 //                          [--media <a photo or video file>]… [--place "<where it happened>"]
@@ -120,6 +123,7 @@
 // core's hook searches it before each message of the person and names the matter a vague phrase means (`⟦threads · …⟧`). The three numbers count by the calendar's own rule (`lib/cron/occurs.mjs` over data/cron.json).
 // Lines start with ===PROJECTS_…=== for the agent; no key and no value is ever printed.
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
@@ -158,6 +162,10 @@ import { entrySaid, takeSaid } from '../lib/day/say.mjs'
 import { sendDayAsk } from '../lib/day/send.mjs'
 import { offerFor } from '../lib/day/plan.mjs'
 import { firstAt } from '../lib/day/day.mjs'
+import { coverPicture as coverOf, matterCardOf } from '../lib/projects/matter-card.mjs'
+import { asksNow, forEngine } from '../lib/engine/answer.mjs'
+import { planned, work } from '../lib/engine/loop.mjs'
+import { liveIo } from '../lib/engine/live.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
@@ -341,19 +349,7 @@ const at = async (id) => `${placeOf((await getNode(sql, id)).project)} › ${(aw
 const titleIn = (t) => (typeof t === 'string' ? t : t?.[LANG] ?? t?.en ?? Object.values(t ?? {}).find(Boolean) ?? '')
 /** 971-2: the matter's card — its place in words (section › group › item › folders), its numbers, the answer's gist and the run's model;
  *  the photo is the matter's snippet: its title and (971-4) its drawn cover — `picture` given, or read from the storage. */
-async function matterCard(id, { text, gist, run, picture }) {
-  const node = await getNode(sql, id)
-  const [g, i] = String(node.project).split('/')
-  const section = SECTIONS.find((s) => (s.groups ?? []).some((x) => x.slug === g)) ?? null
-  const group = section?.groups.find((x) => x.slug === g) ?? null
-  const item = section ? itemsOf(section.slug, g).find((x) => x.slug === i) : null
-  const folders = (await pathOf(sql, id)).slice(0, -1).map((p) => p.title)
-  const levels = [titleIn(section?.title), titleIn(group?.title), item ? titleIn(item.title) : i, ...folders].filter(Boolean)
-  const { caption, buttons } = feedCardOf({ lang: LANG, section: section?.slug ?? '', levels, created: Number(node.created_at), steps: (await listEvents(sql, id)).length,
-    model: run.model ?? null, effort: run.effort ?? null, gist, answer: text, chatHref: href(node.project, node.id), artifacts: await listArtifacts(sql, id) })
-  const photo = await renderSnippet({ title: node.title, description: '', picture: picture === undefined ? await coverPicture(id) : picture, root: ROOT, label: labelOf('matter', LANG) })
-  return { photo, caption, buttons }
-}
+const matterCard = (id, c) => matterCardOf(sql, { env, root: ROOT, lang: LANG }, id, c)
 /**
  * 983-7 (Roma 2004–2006: «сделай кнопку» → «передал строителю», the progress comes as a card): the card of a build — the matter card's path
  * and photo, its own lines (`lib/projects/build-card.mjs`). `build` — its state kept on the card's message: { state, startedAt, order, waits?,
@@ -412,11 +408,7 @@ async function editBuildCard(id, change) {
 }
 
 /** 971-4: the matter's drawn cover from the storage, or null — no cover yet, no storage, or it did not answer (the card keeps its words). */
-async function coverPicture(id) {
-  const media = (await matterCover(sql, id).catch(() => null))?.media
-  const storage = media ? storageFor(env) : null
-  return storage ? storage.get(media).catch(() => null) : null
-}
+const coverPicture = (id) => coverOf(sql, env, id)
 /** 971-4 (Roma 1322: «Пусть это происходит в момент создания дела»), 972-7 (1512: «на любом следующем шаге проверить существуют или нет
  *  картинки»): a matter with no picture and no run at work gets its cover run — the core starts it with no conversation (`why: 'cover'`)
  *  and the model by the weekly remainder; → a few words for the command's line. */
@@ -701,6 +693,34 @@ if (cmd === 'build-told') {
   process.exit(0)
 }
 
+/** 1011-6: the words are kept — thought over now, by this very command, and what the person is asked goes into their chat; the server's minute does the same for whatever is left. Prints the outcome in one line and ends. */
+async function planTurn(fact) {
+  const io = liveIo({ sql, dir: CAL, root: ROOT, env, lang: LANG }), from = Math.floor(Date.now() / 1000), end = Date.now() + 75_000
+  let f = null
+  for (;;) {
+    await work(sql, CAL, io, { live: true })
+    f = (await sql('SELECT * FROM tg_facts WHERE id = ?', [fact]))[0]
+    if (f?.state !== 'new' || f.held > Math.floor(Date.now() / 1000) || Date.now() > end) break
+    await new Promise((r) => setTimeout(r, 1000)) // another hand thinks it over this very second
+  }
+  const a = f?.state === 'done' ? JSON.parse(f.answer ?? '{}') : { road: 'waits' }, file = f?.matter ? await getNode(sql, f.matter) : null
+  if (a.road === 'face') fail('this node has no planner behind its door yet: propose or add the matter as your instruction says')
+  const said = io.heard.length ? io.heard : file ? (await sql("SELECT text FROM tg_questions WHERE matter = ? AND live = 1 AND shown >= ? AND kind != 'card' ORDER BY rowid", [file.id, from])).map((q) => q.text) : []
+  const reply = a.road === 'reminder' ? io.reminded(a) : a.road === 'waits' ? (LANG === 'ru' ? '🗓 Записал. Подумаю и вернусь с вопросом чуть позже.' : '🗓 Noted. I will think it over and come back with a question a little later.') : null
+  if (file) await mirror()
+  console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: a.road, matter: file?.id ?? null, title: file?.title ?? null, said, ...(reply ? { reply } : {}) })}`)
+  process.exit(0)
+}
+const stoppedLine = (title, gone = []) => (LANG === 'ru' ? `⏹ «${title}»: остановил.${gone.length ? ` Уже ушло и не вернуть: ${gone.join('; ')}.` : ''}` : `⏹ «${title}»: stopped.${gone.length ? ` Already gone out: ${gone.join('; ')}.` : ''}`)
+
+if (cmd === 'plan') {
+  const text = plain.join(' ').trim(), chat = one('chat'), msg = one('msg') ? Number(one('msg')) : NaN
+  if (!text || !chat) fail('plan "<their words>" --title "<what it is>" --chat <chat id> [--msg <their Telegram message id>]', 2)
+  if (!botOf(env)?.allowed.includes(String(chat))) fail(`chat ${clip(chat, 24)} is not one this bot admitted`, 2)
+  const r = await planned(sql, CAL, { id: Number.isSafeInteger(msg) ? `${chat}:${msg}:${createHash('sha256').update(text).digest('hex').slice(0, 8)}` : newId(), text, title: one('title') ?? text, tg: String(chat), msg: Number.isSafeInteger(msg) ? msg : null })
+  await planTurn(r.id)
+}
+
 // 970-3: the router's hand-over of a part of a main-feed phrase to its existing matter (lib/matters/hand.mjs)
 if (cmd === 'hand') {
   const [file, ...words] = plain
@@ -715,12 +735,13 @@ if (cmd === 'hand') {
   const msg = one('msg') ? Number(one('msg')) : NaN // «no --msg» was kept as message 0 (983-5)
   // core step 993-10 (Roma 3486, 3494): what the router read beside the words — a place, whether its time was said, displeasure —
   // waits for this matter's one answer, where code acts on it (lib/matters/attrs.mjs); ONE word `--attrs=<json>`, never glued into the words
-  const attrs = attrsOfArgs(rest)
+  const engine = forEngine({ kind, unit: one('unit') ?? ((rest.find((a) => a.startsWith('--unit=')) ?? '').slice(7) || null), open: await asksNow(sql, node.id) })
+  const attrs = engine ? null : attrsOfArgs(rest) // 1011-6: the planner hears the place and the time in the words itself
   if (attrs) keepNote(env.SERVICE_DATA_DIR, node.id, attrs, { msg: Number.isSafeInteger(msg) ? msg : null })
   // core step 993-10 item 7 (Roma 3486: «действия … за счёт функции скриптов»): a time AHEAD the router read in their words → this
   // matter's next time, set by code before its executor runs; the executor is told and says it — Haiku never judges a time. A build
   // goes to the builder with no time of its own.
-  const time = kind !== 'build' ? timeOfArgs(rest) : null
+  const time = kind !== 'build' && !engine ? timeOfArgs(rest) : null
   const when = time ? parseAt(time.at.length === 10 ? `${time.at} ${CHECK_TIME}` : time.at) : null
   let told = null
   if (when) {
@@ -732,7 +753,11 @@ if (cmd === 'hand') {
       console.log(`===PROJECTS_NEXT=== ${node.id} · next: ${step} · on the clock ${whenOf(t.entry)} (their ${wall}) · calendar entry ${t.entry.id}${t.dropped ? ` (replaced ${t.dropped.id})` : ''}${t.ended} — set by code from the router's reading`)
     } catch (e) { console.log(`===PROJECTS_TIME_NOT_SET=== ${clip(e?.message ?? e, 160)} — its executor sets the time from the words`) }
   }
-  const r = await handWords(sql, { file: node.id, title: node.title, part, kind, whole: one('whole'), tg, msg: Number.isSafeInteger(msg) ? msg : null, pass: one('pass'), force: rest.includes('--force'), told }, { env })
+  const r = await handWords(sql, { file: node.id, title: node.title, part, kind, whole: one('whole'), tg, msg: Number.isSafeInteger(msg) ? msg : null, pass: one('pass'), force: rest.includes('--force'), told, engine: engine ? CAL : null, lang: LANG }, { env })
+  if (r.ok && r.run.engine) {
+    if (r.run.stopped) { console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: 'stopped', matter: node.id, title: node.title, said: [], reply: stoppedLine(node.title, r.run.gone) })}`); process.exit(0) }
+    await planTurn(`said:${r.run.engine.replace(/^said:/, '')}`)
+  }
   // no executor of the matter answers these words (refused, or a build for the builder) — the note leaves with them
   if (attrs && (!r.ok || r.run?.builder)) takeNote(env.SERVICE_DATA_DIR, node.id)
   if (!r.ok) fail(r.reason, 2)
@@ -1261,7 +1286,7 @@ try {
     const r = await setSummary(sql, id, words.join(' '))
     console.log(`===PROJECTS_SUMMARY=== ${r.id}`)
   } else if (cmd !== 'mirror') {
-    fail('the first word is find | show | brief | pull | folder | add | propose | drafts | item | event | record | mark | state | quiet | next | near | near-list | near-off | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
+    fail('the first word is find | show | brief | pull | folder | plan | add | propose | drafts | item | event | record | mark | state | quiet | next | near | near-list | near-off | summary | mirror | reply | due | artifact | artifacts | artifact-show | artifact-drop', 2)
   }
 } catch (e) {
   fail(e.message, 2)
