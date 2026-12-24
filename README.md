@@ -223,17 +223,17 @@ public pages, writes to you about the changes and goes back to sleep.
 
 | Service | What it does |
 |---|---|
-| [Fractera Sign-in](https://github.com/Fractera/fractera-auth-starter) | knows who came and what they may open, for all your apps |
+| [Fractera Sign-in](https://github.com/Fractera/fractera-auth-starter) | knows who came and what they may open, for all your apps. Page: [Next.js auth starter](https://fractera.ai/en/starters/auth) |
 | Telegram | the place where you and the agent talk |
-| [Fractera Core](https://github.com/Fractera/web4-node-starter-kit) | keeps the list of elements, joins them together and creates new ones |
-| [Database](https://github.com/Fractera/fractera-data-starter) | everybody's tables, on a disk of yours |
-| [File storage](https://github.com/Fractera/fractera-storage-starter) | pictures, films and papers |
-| [Vector store](https://github.com/Fractera/fractera-vectors-starter) | looks for things alike in sense |
-| [Own vectors](https://github.com/Fractera/fractera-embeddings-starter) | makes numbers out of words without any key |
-| [Knowledge graph](https://github.com/Fractera/fractera-graph-lightrag-starter) | holds the links between things |
-| [Deep memory](https://github.com/Fractera/fractera-memory-starter) | what you said, when, and where it came from |
-| [Settings](https://github.com/Fractera/fractera-config-starter) | names, menus and languages of your sites on one screen |
-| [Marketplace](https://github.com/Fractera/fractera-market-client-starter) | the way to ready-made elements |
+| [Fractera Core](https://github.com/Fractera/web4-node-starter-kit) | keeps the list of elements, joins them together and creates new ones. Page: [self-hosted AI agent architecture](https://fractera.ai/en/ai-workspace-architect) |
+| [Database](https://github.com/Fractera/fractera-data-starter) | everybody's tables, on a disk of yours. Page: [SQLite database starter](https://fractera.ai/en/starters/database) |
+| [File storage](https://github.com/Fractera/fractera-storage-starter) | pictures, films and papers. Page: [self-hosted file storage starter](https://fractera.ai/en/starters/file-storage) |
+| [Vector store](https://github.com/Fractera/fractera-vectors-starter) | looks for things alike in sense. Page: [vector database starter](https://fractera.ai/en/starters/vector-database) |
+| [Own vectors](https://github.com/Fractera/fractera-embeddings-starter) | makes numbers out of words without any key. Page: [local embeddings starter](https://fractera.ai/en/starters/embeddings) |
+| [Knowledge graph](https://github.com/Fractera/fractera-graph-lightrag-starter) | holds the links between things. Page: [LightRAG starter](https://fractera.ai/en/starters/knowledge-graph) |
+| [Deep memory](https://github.com/Fractera/fractera-memory-starter) | what you said, when, and where it came from. Page: [long-term memory starter](https://fractera.ai/en/starters/memory) |
+| [Settings](https://github.com/Fractera/fractera-config-starter) | names, menus and languages of your sites on one screen. Page: [multi-site settings starter](https://fractera.ai/en/starters/settings) |
+| [Marketplace](https://github.com/Fractera/fractera-market-client-starter) | the way to ready-made elements. Page: [AI marketplace client starter](https://fractera.ai/en/starters/marketplace) |
 | Video, photo, music, trading, sales | not included: examples of elements you add yourself |
 
 Nodes joined into a network are the direction we go. For now each node works alone. Telegram is a separate company, and we do not speak in
