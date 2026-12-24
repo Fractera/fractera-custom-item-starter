@@ -25,7 +25,9 @@ import { basename, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { elementEnv, sqlFor, storageFor } from '../lib/projects/store.mjs'
 import { branchesOf, chatOfTelegram, ensureChatTables, getBranch, getMessage, loadChat, newMessageId, saveMessage, storageUrl } from '../lib/chat/store.mjs'
+import { branchMoved } from '../lib/engine/loop.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
+import { ensureTables } from '../lib/projects/threads.mjs'
 import { storeHeaders } from '../lib/fractera/store-key.mjs'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
@@ -111,6 +113,8 @@ async function branchMessage(sql, act) {
   const state = act === 'close' ? 'closed' : 'open'
   const saved = await saveMessage(sql, chat, { role: 'assistant', parts: [...say(), { type: 'data-branch-state', data: { branch: b.id, state, reason: act === 'close' ? String(flags.reason) : null } }],
     metadata: { ...meta, branch: b.id } })
+  // core step 1011-5: what stands in the branch follows it — its events, its letters; the talk is kept whatever happens here
+  await ensureTables(sql).then(() => branchMoved(sql, ROOT, chat)).catch((e) => console.error(`chat: the branch is kept, its events wait for the next fact: ${String(e?.message ?? e).slice(0, 200)}`))
   return { branch: b.id, state, message: saved.id }
 }
 

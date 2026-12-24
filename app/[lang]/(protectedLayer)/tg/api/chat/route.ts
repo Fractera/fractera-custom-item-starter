@@ -4,6 +4,9 @@ import { readTicket, ticketOfCookie } from "@/lib/auth/telegram-ticket.mjs"
 import { chatSql } from "@/lib/chat/server"
 import { inputOf, pageOf, stateOf } from "@/lib/chat/doors.mjs"
 import { linesBefore, personChat, runMatter, runNow, wordsTask } from "@/lib/matters/dispatch.mjs"
+import { elementDir } from "@/lib/cron/due"
+import { personLang } from "@/lib/cron/telegram"
+import { branchMoved } from "@/lib/engine/loop.mjs"
 import { byOf } from "@/lib/matters/choice.mjs"
 import { keepRaise, lastRunModel, raiseOf } from "@/lib/matters/raises.mjs"
 import { storageFor } from "@/lib/projects/store.mjs"
@@ -38,6 +41,8 @@ export async function POST(req: NextRequest) {
   // 968-D2: `{ state, branch, reason? }` — the person closes or reopens a branch; otherwise their words
   if (input && "state" in input) {
     const { status, body } = await stateOf(chatSql, chat, input, session.userId)
+    // core step 1011-5: what stands in the branch follows it — its events, its letters; the talk is kept whatever happens here
+    if (status === 201) await branchMoved(chatSql, elementDir(), chat, { lang: personLang() }).catch((e: unknown) => console.error(`[engine] the branch ${String(input.branch)} moved, its events wait for the next fact: ${String((e as Error)?.message ?? e).slice(0, 200)}`))
     return NextResponse.json(body, { status, headers: NO_STORE })
   }
   const { status, body, files = [] } = (await inputOf(chatSql, chat, input, session.userId, { storage: storageFor(process.env) })) as Kept

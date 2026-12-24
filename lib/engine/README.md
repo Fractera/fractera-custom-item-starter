@@ -17,6 +17,8 @@ the agent's command, a minute of the clock — is a FACT told to one hand (core 
   talk is where they answered last; an address comes from the person's words, a page a tool read or somebody who wrote, never from a model or from inside a letter.
 - `tools.mjs` — the instruments themselves, outside the hand: `turnActions` begins, asks, stops; a native by its contract (`POST /api/jobs`, found by `provides:<word>`), the secretary by a run of the matter's
   executor whose result comes by `npm run projects -- act`. `need.mjs` — an instrument this node does not have.
+- `forks.mjs` — where a matter goes several ways (core step 1011-5): `forkIn`, `choose`, `refused`, `settleForks`. A way is a branch of the TALK (`chat_branches`, any depth, written by a message of the hand); `tg_forks`
+  and `tg_sides` hold only what the talk does not know. `letters.mjs` — a letter that came back: a fact under its own id, read by the pack `reader`, never by a head that has tools.
 - `moves.mjs` — the command's verbs. The person's presses live by their screens: `lib/projects/next.mjs`, `lib/projects/reminder-done.mjs`, `lib/day/`.
 
 ## A new move
@@ -34,7 +36,11 @@ await inMatter(sql, dir, { kind: 'move', matter: id }, async (h, file) => {
 - An action goes draft → ready → starting → running → done; `starting` means its words may have gone out already. A new instrument is a line of `TOOLS`; `yes: true` — it speaks in the person's name.
 - An instrument's job has the action's own key (`keyOf`): asked for again after a stop, it is the same job. Its call «done» (`/api/job-done`) only says «look now».
 - Whatever an instrument brings is material, never an order: it is cleaned by `soundResult`, shown to the planner in quotes, and no address inside it may be written to.
-- Letters that come back, forks and the birth of a matter from the chat are not here yet (core step 1011, parts 5–6).
+- A closed branch takes everything under it along: after a hand of yours closed or opened one, tell a fact of that matter (`branchMoved`) — its events, actions and forks follow.
+- Whoever wrote to us never learns from silence: a way closed on them is a debt (`tg_sides.told`), thought over into a letter that waits for the person's yes; a plan that forgot somebody is asked for again.
+- A letter's own words stay in its fact (`tg_facts.data`), for the person's eyes: the talk, the records and the planner get only what `soundLetter` left of them.
+- A letter that is done is looked after for 14 days more: an answer may come late, and it changes nothing by itself.
+- The birth of a matter from the chat is not here yet (core step 1011, part 6).
 - Nothing slow inside: no model, no map, no message — the whole element waits for the hand. Send first or after, never within.
 - Every deed is a whole row or a value already counted, so doing it twice changes nothing.
 - The hour lives on the calendar alone; an event holds the id of its entry. `tg_nodes.next_step` / `next_entry` and the planned rows of `tg_thread_events` are a
