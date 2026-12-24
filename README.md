@@ -1,7 +1,11 @@
 # Your proactive AI agent in Telegram
 
-An open alternative to Claude Duet that stays at home: a proactive AI agent on Claude Code lives on your own computer, writes to you
-first and keeps the expensive model for the work that deserves it.
+<p align="center">
+  <a href="https://fractera.ai/en"><img src="public/images/readme/proactive-ai-agent-in-telegram.png" alt="Fractera | Your proactive AI agent in Telegram" width="880"></a>
+</p>
+
+**A proactive AI agent for Telegram, on Claude Code: it writes to you first.** An open alternative to Claude Duet that stays at home: the
+agent lives on your own computer and keeps the expensive model for the work that deserves it.
 
 Open source · Your data stays yours · Anthropic AI models · Telegram Mini App · Free
 
@@ -18,7 +22,7 @@ Open source · Your data stays yours · Anthropic AI models · Telegram Mini App
 
 <p align="center">
   <img src="https://img.shields.io/badge/Proactive_AI_agent-E11D48?style=for-the-badge" alt="Proactive AI agent">
-  <img src="https://img.shields.io/badge/Personal_AI_assistant-F7C600?style=for-the-badge" alt="Personal AI assistant">
+  <img src="https://img.shields.io/badge/Writes_to_you_first-F7C600?style=for-the-badge" alt="Writes to you first">
   <img src="https://img.shields.io/badge/AI_website_builder-7C3AED?style=for-the-badge" alt="AI website builder">
   <img src="https://img.shields.io/badge/Browser_use-1A73E8?style=for-the-badge" alt="Browser use">
   <br>
@@ -53,7 +57,7 @@ Open source · Your data stays yours · Anthropic AI models · Telegram Mini App
 **One link installs it: the link to your fork of Fractera.** Paste it into Claude on your computer and the install window opens by
 itself. This repository is the template from which your Personal HQ and every new app are born; Fractera brings it along.
 
-[Get it free](#get-it-free) · [What the assistant does](#a-personal-ai-assistant-that-runs-your-tasks-and-projects) · [Compared with Claude Duet](#private-or-cloud-ai-how-they-compare) · [Questions](#fractera-ai-questions-and-answers) · [fractera.ai](https://fractera.ai/en)
+[Get it free](#get-it-free) · [What the agent does](#a-proactive-ai-agent-that-runs-your-tasks-and-projects) · [Compared with Claude Duet](#private-or-cloud-ai-how-they-compare) · [Questions](#fractera-ai-questions-and-answers) · [fractera.ai](https://fractera.ai/en)
 
 <p align="center">
   <a href="https://github.com/Fractera/web4-node-starter-kit/fork"><img src="https://raw.githubusercontent.com/Fractera/web4-node-starter-kit/main/public/video/git-fork.gif" alt="Fork Fractera on GitHub" width="400"></a>
@@ -90,9 +94,9 @@ the window — remove the old node and install the new one, or keep the old one.
 Without Claude for the computer: install Claude Code CLI ([code.claude.com/docs/en/setup](https://code.claude.com/docs/en/setup)), run
 `claude` in an empty folder, paste the same link — the same window opens.
 
-See a live node: **[throughsongs.com](https://throughsongs.com)**.
+See a live node: **[fractera.ai](https://fractera.ai/en)**. The site itself runs on one.
 
-## A personal AI assistant that runs your tasks and projects
+## A proactive AI agent that runs your tasks and projects
 
 One sentence is enough.
 
@@ -430,9 +434,9 @@ Telegram.
 In your own Chrome, with the Claude extension. You write from the phone, and it moves the pointer, opens tabs, fills in fields and presses
 buttons, say, to add records at a domain registrar. Passwords, “Buy”, “Pay” and “Publish” it leaves to you.
 
-## Get your own AI assistant for free
+## Get your own proactive AI agent for free
 
-An assistant that is really yours: a proactive AI agent in Telegram, on a computer you own.
+Really yours: it lives in your Telegram and on a computer you own.
 
 **[Fork Fractera and install it](https://github.com/Fractera/web4-node-starter-kit/fork)** · [Read more on fractera.ai](https://fractera.ai/en)
 
