@@ -6,8 +6,8 @@ export type TgDayUi = {
   pick: string; back: string; legend: string; next: string; prev: string
   /** what the tiles say: `on` — runs at this minute, `then` — the next one of today, `first` — of a day ahead */
   on: string; then: string; first: string; closed: string; noTime: string; empty: string; matters: Plural; itself: Plural; none: string; places: Plural; nowhere: string
-  /** an empty day: the offer, its line, and the question the bot asks in the chat */
-  plan: string; planHint: string; planAsk: string
+  /** an empty day: the offer and its line */
+  plan: string; planHint: string
 }
 
 const en: TgDayUi = {
@@ -15,7 +15,7 @@ const en: TgDayUi = {
   on: "on until {t}", then: "next at {t}", first: "first at {t}", closed: "{n} of {of} done", noTime: "no time set", empty: "empty so far",
   matters: { one: "{n} matter", other: "{n} matters" }, itself: { one: "{n} runs by itself", other: "{n} run by themselves" }, none: "none",
   places: { one: "{n} place", other: "{n} places" }, nowhere: "nowhere to go",
-  plan: "Plan this day", planHint: "Say in the chat what you have in mind", planAsk: "What do you have in mind for this day?",
+  plan: "Plan this day", planHint: "Say in the chat what you have in mind",
 }
 
 const ru: TgDayUi = {
@@ -24,7 +24,7 @@ const ru: TgDayUi = {
   matters: { one: "{n} дело", few: "{n} дела", many: "{n} дел", other: "{n} дела" },
   itself: { one: "{n} идёт само", few: "{n} идут сами", many: "{n} идут сами", other: "{n} идут сами" }, none: "ни одного",
   places: { one: "{n} место", few: "{n} места", many: "{n} мест", other: "{n} места" }, nowhere: "ехать некуда",
-  plan: "Запланировать этот день", planHint: "Скажи в чате, что задумал", planAsk: "Что задумал на этот день?",
+  plan: "Запланировать этот день", planHint: "Скажи в чате, что задумал",
 }
 
 const ALL: Record<string, TgDayUi> = { en, ru }

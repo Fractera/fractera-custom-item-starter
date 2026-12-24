@@ -1202,6 +1202,9 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
      (rgb(36 72 28 / 0.62) over the light green ≈ 4.8:1; 0.30 was ≈ 2.5:1 and failed) */
   --chat-kb-bg: rgb(36 72 28 / 0.62);
   --chat-kb-fg: #ffffff;
+  /* core step 1011-11 (the stills talk-3, talk-pin): a key that is chosen — the same glass, much darker, white words ≈ 11:1 */
+  --chat-kb-on: #2b5a33;
+  --chat-kb-on-fg: #ffffff;
   /* core step 993-11-2, round 2 (Roma 3596, his screenshot): Telegram's code block — its bar, its surface, its «</>» */
   --chat-pre-bar: #7746b1;
   --chat-pre-bg: #f3ebf6;

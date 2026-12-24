@@ -3,7 +3,7 @@
 // кнопки … Сегодня: план, дела, геохрон»; the mock approved 2538): one card of three tiles right above today's notices — «План» (the day
 // by hours), «Дела» (what goes on), «Карта дня» (where and when to leave). Every tile opens its own screen of /tg. 984 (Roma, 2026-12-23,
 // Telegram 3935): the head speaks of a day — another one is picked in the calendar beside it, and the tiles say what that day holds; a day
-// ahead that holds nothing of theirs offers to plan it in words — the chat opens with that day in the bot's line. 1006-3: read by the day's
+// ahead that holds nothing of theirs offers to plan it in words — that day's own chat opens (1011-11). 1006-3: read by the day's
 // one door, at the opening and when the person comes back; until it answers (or when it does not) a tile says what it is for.
 
 import Link from "next/link"
@@ -12,13 +12,12 @@ import { MessageCirclePlus } from "lucide-react"
 import { TgGroup } from "@/components/tg/tg-list"
 import { TgRowView } from "@/components/tg/tg-row"
 import { TILE, type TgTone } from "@/components/tg/tg-tone"
-import { clockOf, daysFrom, dayWords } from "@/lib/day-words.mjs"
+import { clockOf, daysFrom } from "@/lib/day-words.mjs"
 import { factsOf, minuteIn, spanOf } from "@/lib/day/shown.mjs"
 import { cn } from "@/lib/utils"
 import { TgDayHead, useTgDay } from "../../../_components/tg-day.client"
 import type { TgDayUi } from "../../../_components/tg-day.i18n"
 import { useDayData } from "../../../_components/tg-day-data.client"
-import { toTgChat, useInsideTelegram } from "../../../_components/tg-to-chat.client"
 import { fill, plural } from "../../../_libs/words"
 
 export type TodayTile = { slug: "plan" | "deeds" | "geochron"; media: ReactNode; tone: TgTone; title: string; hint: string }
@@ -40,14 +39,12 @@ function linesOf(f: ReturnType<typeof factsOf>, iso: string, ahead: number, lang
 export function TgToday({ title, tiles, base, lang, words }: { title: string; tiles: TodayTile[]; base: string; lang: string; words: TgDayUi }) {
   const { day, today, pick } = useTgDay()
   const { day: data, planned } = useDayData(lang, day)
-  const inside = useInsideTelegram()
   const ahead = daysFrom(today, day)
   const facts = data ? factsOf(data, data.now) : null
   const lines = facts ? linesOf(facts, day, ahead, lang, words) : null
   const free = Boolean(facts && !facts.own)
   const quiet = free && ahead !== 0
   const plan = { hint: words.planHint, media: <MessageCirclePlus aria-hidden className="size-[18px]" />, title: words.plan, tone: "blue" as const }
-  const toChat = () => void toTgChat(lang, { path: [tiles[0].title, dayWords(day, today, lang)], href: `${base}/plan`, ask: words.planAsk })
   return (
     <TgGroup head={<TgDayHead day={day} lang={lang} onPick={pick} planned={planned} today={today} todayWord={title} words={words} />}>
       <nav aria-label={title} className="grid grid-cols-3" data-block="tg-today" data-tg-day={facts ? "ready" : "wait"}>
@@ -66,7 +63,7 @@ export function TgToday({ title, tiles, base, lang, words }: { title: string; ti
       </nav>
       {free && ahead > 0 ? (
         <div className="border-t border-border" data-block="tg-today-empty">
-          {inside ? <TgRowView {...plan} onPress={toChat} /> : <TgRowView {...plan} href={`${base}/projects`} />}
+          <TgRowView {...plan} href={`${base}/plan?day=${day}`} />
         </div>
       ) : null}
     </TgGroup>

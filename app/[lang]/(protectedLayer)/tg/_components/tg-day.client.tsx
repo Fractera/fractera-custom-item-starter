@@ -72,6 +72,16 @@ function DayPicker({ lang, day, planned, words, onPick }: PickerProps) {
   )
 }
 
+/** The day's own acts in any head: back to today when it is another day, the calendar. */
+export function TgDayActs(p: PickerProps) {
+  return (
+    <>
+      {p.day !== p.today ? <Button aria-label={p.words.back} className="size-11 rounded-full text-primary" onClick={() => p.onPick(p.today)} size="icon" variant="ghost"><Undo2 aria-hidden className="size-5" /></Button> : null}
+      <DayPicker {...p} />
+    </>
+  )
+}
+
 /** The head of a group: `todayWord` — the group's own word for today, already in the person's language. */
 export function TgDayHead({ todayWord, ...p }: PickerProps & { todayWord: string }) {
   const { lang, day, today, words, onPick } = p
@@ -92,7 +102,7 @@ export function TgDayHead({ todayWord, ...p }: PickerProps & { todayWord: string
 /** The bar of a day's screen — «План», «Дела», «Карта дня» (the mocks agreed on 2026-12-18): the way back, the title over its day, the same
  *  calendar. One line high: the screen under it is the thing. */
 export function TgDayBar({ title, back, ...p }: PickerProps & { title: string; back: { href: string; label: string } }) {
-  const { lang, day, today, words, onPick } = p
+  const { lang, day, today } = p
   return (
     <div className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3" data-block="tg-day-bar" data-tg-head="">
       <Link className="flex h-11 min-w-0 items-center gap-0.5 text-[length:var(--fs-body)] text-primary" href={back.href}><ChevronLeft aria-hidden className="-ml-1.5 size-5 shrink-0" /><span className="truncate">{back.label}</span></Link>
@@ -102,8 +112,7 @@ export function TgDayBar({ title, back, ...p }: PickerProps & { title: string; b
         <span aria-live="polite" className="truncate text-[length:var(--fs-small)] text-(--tg-quiet) leading-tight">{dayLine(day, today, lang)}</span>
       </div>
       <div className="-mr-2 flex items-center justify-end" data-block="tg-day-bar-acts">
-        {day !== today ? <Button aria-label={words.back} className="size-11 rounded-full text-primary" onClick={() => onPick(today)} size="icon" variant="ghost"><Undo2 aria-hidden className="size-5" /></Button> : null}
-        <DayPicker {...p} />
+        <TgDayActs {...p} />
       </div>
     </div>
   )
