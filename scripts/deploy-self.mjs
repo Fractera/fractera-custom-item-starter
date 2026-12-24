@@ -43,7 +43,8 @@ try {
   })
   const j = await r.json().catch(() => null)
   if (!j?.ok) fail(`the core refused (${r.status}): ${j?.reason ?? 'no reason'}${j?.reason === 'preview-pending' ? ' — a preview waits for the person\'s «Accept» or «Reject»' : ''}`)
-  console.log(`===DEPLOY_SELF_STARTED=== ${rollback ? 'rollback' : 'deploy'} of ${id} · the person's word «${word}» (message ${message}) · follow: npm run deploy:self -- status`)
+  const back = rollback && j.to ? ` to ${[j.to.version, j.to.subject].filter(Boolean).join(' — ')}` : ''
+  console.log(`===DEPLOY_SELF_STARTED=== ${rollback ? 'rollback' : 'deploy'} of ${id}${back} · the person's word «${word}» (message ${message}) · follow: npm run deploy:self -- status`)
 } catch (e) {
   fail(`the core did not answer: ${e instanceof Error ? e.message : e}`)
 }
