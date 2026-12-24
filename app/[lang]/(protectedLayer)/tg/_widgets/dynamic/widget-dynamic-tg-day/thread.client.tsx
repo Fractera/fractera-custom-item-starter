@@ -17,7 +17,7 @@ import type { DayUi } from "./ui.i18n"
 
 /** `moved` — it was to be today and stands on another day now: the thread keeps its place, quiet; `thin` — a road that fits, its spare minutes do not. */
 export type StopState = "ahead" | "thin" | "late" | "done" | "moved"
-/** `n` — its number, null — home; `now` — its word: the person is here at this minute; `matter` — whose stop it is: it opens to its two acts. */
+/** `n` — its number, null — home (`open` — what they do there); `now` — its word: the person is here at this minute; `matter` — whose stop it is: it opens to its two acts. */
 export type DayStop = { id: string; n: number | null; title: string; hint: string | null; time: string | null; state: StopState; now?: string | null; moved?: string | null; matter?: DayMatter; open?: DayOpen | null }
 /** A road — or free minutes before it (`free`). */
 export type DayTrip = { leave: string; title: string; hint?: string | null; state: StopState; now?: string | null; free?: boolean; open?: DayOpen | null }
@@ -106,12 +106,12 @@ function Stop({ stop, before, after, words, ...acting }: Acting & { stop: DaySto
       </span>
     </>
   )
-  if (!stop.matter) return <div className={cn(COLUMNS, "min-h-13 items-stretch")} data-block="tg-day-stop">{body}</div>
+  if (!stop.matter && !stop.open) return <div className={cn(COLUMNS, "min-h-13 items-stretch")} data-block="tg-day-stop">{body}</div>
   return (
     <AccordionItem data-block="k0l0s" className="border-b-0" value={stop.id}>
       <AccordionTrigger className={cn(COLUMNS, PRESS, "min-h-13")}>{body}</AccordionTrigger>
       <Inside state={after ?? stop.state}>
-        <div className="pt-1.5 pb-4" data-block="tg-day-stop-acts"><MatterActs {...acting} matter={stop.matter} tight words={words} /></div>
+        {stop.matter ? <div className="pt-1.5 pb-4" data-block="tg-day-stop-acts"><MatterActs {...acting} matter={stop.matter} tight words={words} /></div> : null}
         {stop.open ? <BesideTrack act={words.chat} open={stop.open} /> : null}
       </Inside>
     </AccordionItem>
