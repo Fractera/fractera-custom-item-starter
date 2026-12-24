@@ -257,6 +257,7 @@ async function hourSaid(entry, took = null) {
   if (!r) return entry.what || entry.timeless || entry.event === 'agent-task' ? '' : `\n===PROJECTS_FIT=== not judged: it names no kind of activity (${KINDS.slice(0, 5).join(', ')} … — --what)`
   if (r.away) return '\n===PROJECTS_FIT=== not checked: the node\'s map did not answer — set as said; never promise they make it'
   if (!r.line) return ''
+  if (r.hour) return `\n===PROJECTS_FIT=== its hour is not known, and it is not theirs to choose: «${r.line}» — the node asks it with your \`projects reply\` about this matter, a line under your words: never repeat it`
   return `\n===PROJECTS_FIT=== ${r.alarm ? 'IT DOES NOT FIT' : 'it fits'}: «${r.line}» — the node says it to them with your \`projects reply\` about this matter${r.alarm ? ', a message of its own with the hours that fit' : ', a line under your words'}: never repeat it; an answer by another way — say it yourself`
 }
 /** What the person said about how long it takes — whole minutes, or nothing. */

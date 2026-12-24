@@ -28,7 +28,7 @@ export function DayOfferCard({ offer, done, busy, failed, act, ui }: ReturnType<
     <>
       {done ? (
         <TgGroup>
-          <TgRowView marks={done.id ? <Button className="h-11 text-primary" disabled={busy} onClick={() => void act(done.id as string, "leave")} type="button" variant="ghost">{w.back}</Button> : null} media={done.id ? <Check aria-hidden className={I} /> : <Undo2 aria-hidden className={I} />} title={bare(head)} tone={done.id ? "green" : "gray"}>
+          <TgRowView marks={done.id ? <Button className="h-11 text-primary" disabled={busy} onClick={() => void act(done.id as string, "leave")} type="button" variant="ghost">{w.back}</Button> : null} media={done.id ? <Check aria-hidden className={I} /> : <Undo2 aria-hidden className={I} />} title={done.id ? w.done : bare(head)} tone={done.id ? "green" : "gray"}>
             {hours.map((h) => <span className="text-[length:var(--fs-small)] leading-snug tabular-nums" data-block="tg-offer-hour" key={h}>{h}</span>)}
           </TgRowView>
           {offer ? null : wrong}
