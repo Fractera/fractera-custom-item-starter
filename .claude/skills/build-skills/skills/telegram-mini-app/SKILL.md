@@ -29,7 +29,7 @@ Node step 778. The owner of the node, 2026-11-17:
 - **A matter's field is not yours** (968-B3; the owner of the node, Telegram 1121, 1265): what your person writes, sends or dictates in a
   matter's screen — and that matter's clock — goes to the matter's OWN executor (a headless run with that matter's conversation,
   `lib/matters/dispatch.mjs`), which answers in the same talk and in Telegram. You never answer it, repeat it or do it twice; asked in
-  Telegram about that matter, read its talk first: `npm run chat -- load --chat <file id> --limit 30`.
+  Telegram about that matter, read its talk first: `npm run chat -- load --chat <matter id> --limit 30`.
 
 ## 1. What it is, and what it is not
 
@@ -151,62 +151,62 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 ## 3b-1. The tree below an item — folders and chats at any depth (node step 912-2; the owner of the node, Telegram 3614: «на любой
 вкладке могла быть разные глубина … все кнопки одинаковы просто названия если эта папка, а если это файл … дата»)
 
-- **Below an item** (Instagram) lives a tree of any depth: FOLDERS (an account, «Reels») and FILES — a file is a chat, a THREAD of
+- **Below an item** (Instagram) lives a tree of any depth: FOLDERS (an account, «Reels») and MATTERS — a matter is a chat, a THREAD of
   this element's database, never a separate Claude session: its card (title, state `open | waiting | done | cancelled`, the next
-  step, two sentences of summary) and its steps, newest on top — each with a kind (`said | found | decided | sent | reply | reminder |
+  event, two sentences of summary) and its events and records, newest on top — each record with a kind (`said | found | decided | sent | reply | reminder |
   done | cancelled`), a status (`planned | active | done`, Roma 3624) and folding open into `task · got · result`. Every level is ONE
   screen: three numbers on top (records · with tasks · tasks today, by the calendar), the sorts «Новые · Активные · Срочные», ten rows
-  a page (3635), «＋ Добавить» for the person. Only a file has «Перейти в чат» and «Артефакты» (3b-4). Address `/tg/projects/<group>/<item>/<id>`
+  a page (3635), «＋ Добавить» for the person. Only a matter has «Перейти в чат» and «Артефакты» (3b-4). Address `/tg/projects/<group>/<item>/<id>`
   at any depth; a new node shows at once, no build. The screens ask one door: `tg/api/level`.
-- **A file's steps are drawn by the core's tool `thread-timeline`** (912-3, taken with `flow-view` as its part — `_tools/`, never
-  edited here): the status mark on a rail, the words and time (a planned step — its calendar minute or «пока без даты»), one short
+- **A matter's events and records are drawn by the core's tool `thread-timeline`** (912-3, taken with `flow-view` as its part — `_tools/`, never
+  edited here): the status mark on a rail, the words and time (a planned event — its calendar minute or «пока без даты»), one short
   line (on the clock — «напоминание из Cron придёт в Telegram»; in progress — `got`; done — `result`), a fold with task · got ·
-  result; a step's branch below it, a branch deeper than one level as a diagram on «Схема». So write steps the way they read: `text` —
-  what happened or will, in the person's words; `got` / `result` — their first sentence is the short line; a sub-step — `--parent`.
-- **One command, the only writer** — never SQL by hand: `npm run projects -- find "<their words>"` (which file they mean: the graph's
+  result; an event's branch below it, a branch deeper than one level as a diagram on «Схема». So write them the way they read: `text` —
+  what happened or will, in the person's words; `got` / `result` — their first sentence is the short line; a branch of an event — `--parent`.
+- **One command, the only writer** — never SQL by hand: `npm run projects -- find "<their words>"` (which matter they mean: the graph's
   meaning and the words together, no model; up to three cards with their path) · `show <group>/<item> [--in <folder id>]` (a level and
   its numbers) · `brief <id>` · `pull <id>` · `folder <group>/<item> "<name>" [--in <folder id>]` · `add <group>/<item> "<title>" --text
-  "<what they said>" [--in <folder id>] [--with "<name>"]` · `item <group> "<title>"` (a new item first, when none fits) · `event <id>
-  <kind> "<words>" [--status planned|active|done] [--task …] [--got …] [--result …] [--parent <event id>] [--at …]` ·
-  `step <event id> <status> [--got …] [--result …]` · `state` · `next <id> "<step>" [--at …] | --clear` · `summary` · `due` ·
+  "<what they said>" [--in <folder id>] [--with "<name>"]` · `item <group> "<title>"` (a new item first, when none fits) · `record <id>
+  <kind> "<words>" [--got …] [--result …]` (history) · `event <id> "<words>" [--at …] [--place …] [--minutes …] [--parent <event id>]` (the plan) ·
+  `mark <event id> <status> [--got …] [--result …]` · `state` · `next <id> "<event>" [--at …] | --clear` · `summary` · `due` ·
   `overview [--json]` (993-13: the whole tree in one call — every item's matters by state, the live ones with their ids; «что у меня в
   работе», «сколько дел» — this, never `show` level by level).
 - **When:** a matter that lives in time (a purchase, a deal, a series of posts, a search) → the line `⟦threads · …⟧` first (3b-3), no
   line → `find`: one clearly → go on from its `brief`; two close → one question with both titles, never a guess; none → `add` at the
   place that fits (a folder of the person's own words — an account, «Reels»; `find` prints «places that fit») and tell the person the
-  address. During the work — an `event` per
-  meaningful step, never per click: a step you will do later is `--status planned` with its calendar entry; one under way — `active`;
-  when it is done — `step <id> done --result "…"`. At the end of a turn that moved the file — `summary` and, if it changed, `state`.
-- **Time is the calendar's — and its minute moves the file** (Roma 3602: «крон первичным а про активность вторично»; 3570; 912-5). A
-  time goes with the step itself: `next <id> "<step>" --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <n>] [--what <kind>]` (the file's next step; a new one replaces the unfired
-  one) or `event <id> <kind> "<words>" --status planned --at …` (a sub-task of a branch on its own clock); `--say "<words>"` — what the
-  person reads, in their language; `--work` — you wake for it instead, with the file's brief. The entry names the file and the step, they
-  hold only its id — never `npm run calendar -- add` for a file (the calendar refuses to change a bound entry). At its minute — the
-  reminders of one minute as ONE message (914): your bot with a button per file, the main chat with each file's full link; the
-  timeline gets «Напоминание» beside the step, the step goes «в процессе». A file done or cancelled, a step done — its entries go off
+  address. During the work, for each
+  meaningful thing: `record` what happened, `event` what is ahead (with `--at`, or waiting for its hour), never per click; one under way — `mark … active`;
+  when it is done — `mark <event id> done --result "…"`. At the end of a turn that moved the matter — `summary` and, if it changed, `state`.
+- **Time is the calendar's — and its minute moves the matter** (Roma 3602: «крон первичным а про активность вторично»; 3570; 912-5). A
+  time goes with the event itself: `next <id> "<event>" --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <n>] [--what <kind>]` (the matter's nearest event; a new one replaces the unfired
+  one) or `event <id> "<words>" --at …` (one more event of the matter on its own clock); `--say "<words>"` — what the
+  person reads, in their language; `--work` — you wake for it instead, with the matter's brief. The entry names the matter and the event, they
+  hold only its id — never `npm run calendar -- add` for a matter (the calendar refuses to change a bound entry). At its minute — the
+  reminders of one minute as ONE message (914): your bot with a button per matter, the main chat with each matter's full link; the
+  timeline gets «Напоминание» beside the event, the event goes «в процессе». A matter done or cancelled, an event done — its entries go off
   and never fire. «Что просрочено», «что было вчера / что сегодня / завтра» → `due overdue|yesterday|today|tomorrow` (no model) → the
-  answer with a button per file (`reply --open`, 3b-3).
-- **A file that is not closed always holds a time — code keeps it** (914; Roma 3744, 3748): `add` puts its first check on the
+  answer with a button per matter (`reply --open`, 3b-3).
+- **A matter that is not closed always holds a time — code keeps it** (914; Roma 3744, 3748): `add` puts its first check on the
   calendar (tomorrow at 10:00, `check` in the entry), the time the person names replaces it (`next … --at`), the element's minute
-  re-arms a check that brought nothing new after 1, 3, 7, 30 days (then every 30) and gives a file whose entry was lost — removed, the
-  computer asleep — its check (hourly, and right after a file's minute). Silent only: done, cancelled, or quiet — «не напоминай про …»
+  re-arms a check that brought nothing new after 1, 3, 7, 30 days (then every 30) and gives a matter whose entry was lost — removed, the
+  computer asleep — its check (hourly, and right after a matter's minute). Silent only: done, cancelled, or quiet — «не напоминай про …»
   → `quiet <id>` (waiting with no next entry; `next … --at` or `state <id> open` brings the checks back). Say the time in your
   answer — skill `proactivity`.
-- **The graph mirror is functions' work in the same run:** this element's own space `projects` gets every folder and file (the card)
-  and each step once; the graph silent → the write stays (`===PROJECTS_MIRROR_OWED===`) and the next run catches up; a write of the
+- **The graph mirror is functions' work in the same run:** this element's own space `projects` gets every folder and matter (the card)
+  and each record once; the graph silent → the write stays (`===PROJECTS_MIRROR_OWED===`) and the next run catches up; a write of the
   Mini App's door is mirrored after its answer. The tree is the person's data — the database, never git. Proofs: `npm run test:projects`;
   a live `find` with a paraphrase and with a phrase from nowhere (nothing).
 
 ## 3b-2. Focus — the section your person came from, parking, memory (node step 825)
 
 - **`⟦came from the section: …⟧`** before a message (the hook `came-from`, fresh 30 minutes after «Перейти в чат»): the words are about
-  that project. Pressed inside a chat of the tree (912-3), the line carries the chat's brief as it stood at the press — and the step
-  they pressed, first: go on from it with no question; `npm run projects -- brief <id>` is the fresh state. **A step is a fork point**
+  that project. Pressed inside a chat of the tree (912-3), the line carries the chat's brief as it stood at the press — and the event
+  they pressed, first: go on from it with no question; `npm run projects -- brief <id>` is the fresh state. **An event is a fork point**
   (the owner, Telegram 3570 → 3651: «из этой страницы пользователь переходит в чат и говорит … напиши им и узнай … основная ветка уходит
-  в дополнительные направления»): pressed on a step, their words continue THAT step — what the talk creates is its branch (`event
-  <thread> <kind> "…" --parent <step>`: «письмо компании А», «Telegram компании Б»), each waiting sub-task `--status planned` with its
-  own calendar entry, its answer back into the same branch — the person forwards or retells it to your bot: `event <thread> reply
-  "<who>: <their words>" --parent <step> --with "<who>"` (912-6: your bot never reads the person's own chats with others; Roma 3717
+  в дополнительные направления»): pressed on an event, their words continue THAT event — what the talk creates is its branch (`event
+  <matter> "…" --parent <event>`: «письмо компании А», «Telegram компании Б»), each waiting one with its
+  own `--at`, its answer back into the same branch — the person forwards or retells it to your bot: `record <matter> reply
+  "<who>: <their words>" --parent <event> --with "<who>"` (912-6: your bot never reads the person's own chats with others; Roma 3717
   turned Telegram Business down). A channel that would bring answers or act by itself — a business chat, WhatsApp, a shop's order,
   a payment, a mailbox — is a native element's capability, born only when the person needs it: `npm run need`, never built into you
   (Roma 3720: «каждый кусок этой схемы будет доступен только в том случае если он будет решен при помощи своего нативного элемента»);
@@ -224,23 +224,23 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   node's commands), then `npm run tell-core -- "clear my context: <the task closed, what is next>"`.
 - **The memory sleeps** by default: `===MEMORY_ASLEEP===` → `npm run tell-core` with the line it prints; go on from the pages meanwhile.
 
-## 3b-3. Threads — the file a vague phrase means (node step 912-4; the owner of the node, Telegram 3577: «Как ты определишь о чем он
+## 3b-3. Threads — the matter a vague phrase means (node step 912-4; the owner of the node, Telegram 3577: «Как ты определишь о чем он
 говорит о написании поста о свершении сделки?»; 3630: «чат предложит одну или несколько кнопок … перейти на соответствующую вкладку»)
 
-- **`⟦threads · …⟧`** before a message — the core's hook, no model, ≈ 0.1 s; never when they came from a file's chat (`came-from` names
-  it): your files whose cards are near their words, by meaning, by shared words or both (the line says which). **One clearly nearer** →
+- **`⟦threads · …⟧`** before a message — the core's hook, no model, ≈ 0.1 s; never when they came from a matter's chat (`came-from` names
+  it): your matters whose cards are near their words, by meaning, by shared words or both (the line says which). **One clearly nearer** →
   go on from `npm run projects -- brief <id>` without asking which (a match by words alone that does not fit their words — drop it).
   **Close, ask which** → ONE question naming them, never a guess. **No line** and they speak of something earlier («продолжим», «на чём
-  остановились») → `find` before a new `add`; nothing → a new file at the place that fits, a question only when the place is unclear.
+  остановились») → `find` before a new `add`; nothing → a new matter at the place that fits, a question only when the place is unclear.
 - **The live matters come first** (993-13; the owner of the node, Telegram 3519: «сузить поиск … вокруг актуальных задач»): the line
-  and `find` read each file's state — an open or waiting one always before a closed one; a done or cancelled matter is named only when
+  and `find` read each matter's state — an open or waiting one always before a closed one; a done or cancelled matter is named only when
   their words point at it (clearly nearer, or a word only it holds — «прошлой весной»), marked `· done` / `· cancelled`. Say it is
   closed and answer from its `brief`; it opens again only on their word (`npm run projects -- state <id> open`).
 - **In Telegram the answer carries buttons into this Mini App:** `npm run projects -- reply "<your answer or the question>" --chat
   <chat_id> --open <id> [--open <id> …] [--gist "<one paragraph>"]` — an answer about ONE matter arrives as its card (971, Roma
   1348–1391: its place, «Создан · шагов», your model, the quote with your `--gist` — ONE paragraph of the answer's gist, ≤ 90 characters,
   your person's language, always given — its snippet, «В Проекты» · «В артефакты»; the full answer stays in the matter's talk,
-  `lib/projects/README.md`); otherwise your own bot sends your words with a button per file (a folder opens its level, `group/item`
+  `lib/projects/README.md`); otherwise your own bot sends your words with a button per matter (a folder opens its level, `group/item`
   the item where «＋ Добавить» starts one; one clearly → one, close → two or three, none → the place that fits). That message IS your
   answer of the turn — no `reply` tool after it (the node keeps a turn's last reply only). `===PROJECTS_FAIL===` (no bot, an id the bot
   never admitted, no HTTPS address) → the `reply` tool in plain words. In the terminal — plain words.
@@ -249,24 +249,24 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   without you · what I need from you, ≤ 2 lines, their language>" --recommend work|later|talk` keeps a DRAFT (`lib/projects/choices.mjs`,
   nothing in Projects), and `reply … --open <the proposal's id>` gives its button «<emoji> <title> — уточнить» into the Mini App's
   one-message start window (`/tg/choice/<id>`, the door `tg/api/choice`, the press `lib/projects/choice-press.mjs`): «В работу» bears
-  the file (its 10:00 check, `lib/projects/birth.mjs`) and wakes its executor (`runMatter`, why `step`) with your retelling as its
+  the matter (its 10:00 check, `lib/projects/birth.mjs`) and wakes its executor (`runMatter`, why `step`) with your retelling as its
   plan; «Позже» bears it with its start on the clock in work mode; «Обсудить» bears it, keeps «Хочу сначала обсудить…» as their words in
-  its talk and wakes the executor on them (why `words`); «Удалить» drops the proposal — no file, the decision kept in your talk
-  `general`. A press stays: the born file's decided step («Выбрано: …» — read it in `brief`), the proposal's outcome (`npm run projects
+  its talk and wakes the executor on them (why `words`); «Удалить» drops the proposal — no matter, the decision kept in your talk
+  `general`. A press stays: the born matter's `decided` record («Выбрано: …» — read it in `brief`), the proposal's outcome (`npm run projects
   -- drafts`; `propose` prints the decided ones — a dropped one is never offered again unless they ask; `reply --open` refuses it).
   Several matters in one phrase → one reply, a proposal each, at most three; a list of errands is one line, no button.
 - **Cards are found because the mirror writes them:** every run of `projects` and every write of the Mini App's door puts each changed
-  file's card into your vector collection `threads` — the title with its place, the first words, the newest step, the gist, the next
-  step. Titles and summaries in the person's words: «Задача 1» is found by nobody.
+  matter's card into your vector collection `threads` — the title with its place, the first words, the newest record, the gist, the nearest
+  event. Titles and summaries in the person's words: «Задача 1» is found by nobody.
 
-## 3b-4. Artifacts — a file's result at its own address (node step 912-7; the owner of the node, Telegram 3614: «Нажатие на артефакт
+## 3b-4. Artifacts — a matter's result at its own address (node step 912-7; the owner of the node, Telegram 3614: «Нажатие на артефакт
 покажет результат … во всех остальных случаях будет показан просто диалог»; 3569: «артефакты имеющие каждый свой адрес в сети»)
 
 - **You OFFER it — the person never has to ask** (core step 968-G1a-1; the owner of the node, Telegram 1288: «мне пришлось требовать
   артефакт это неправильно модель должна и изначально … рекомендовать создать Artifact в котором будет концентрироваться технический
   результат взаимодействия»). What you give is a RESULT they will come back to — a plan, a list, a comparison, a text to send, a drawing —
   and it is no artifact yet: one line of your own in that same answer («сделать из этого артефакт — страницу, которую можно открыть и
-  отправить?»). «Yes» → make it at once. Small talk, a short fact, a step marked done — no offer.
+  отправить?»). «Yes» → make it at once. Small talk, a short fact, an event marked done — no offer.
 - **Its own page on your site: `/<lang>/artifacts/<id>`** (`app/[lang]/(publicLayer)/artifacts/README.md` says it whole). It is born
   PRIVATE — that page then shows a stranger not one word. 🛑 **Public is the person's press** «Сделать публичным» on the artifact's
   screen in the Mini App; no command does it and you never do it for them, you may name the button. Public = anyone with the link AND the
@@ -275,20 +275,20 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   they are the card of the link in a messenger and the line in a search answer. «Как починить фасад ящика комода за вечер» + «Схема на
   четырёх уголках, список покупок и порядок работы» — never «Схема», «План v2» or a name only you two know. The first picture of the body
   is the card's picture: put the telling one first.
-- **An artifact is the RESULT of a file**, kept and drawn: a comparison of three workshops with their photos, a letter's draft, a plan
-  — what a chat would answer once and lose in the feed. It is DATA: a row of `tg_artifacts` (its file, the tool that draws it, a
-  title, a body); its screen in the Mini App — `/tg/projects/<group>/<item>/<file>/<artifact>`: «Артефакт», back to the chat, open · copy ·
-  make public. «Артефакты» on the file: none → the dialog stays (and says so); one
+- **An artifact is the RESULT of an action**, kept and drawn: a comparison of three workshops with their photos, a letter's draft, a plan
+  — what a chat would answer once and lose in the feed. It is DATA: a row of `tg_artifacts` (its matter, the tool that draws it, a
+  title, a body); its screen in the Mini App — `/tg/projects/<group>/<item>/<matter>/<artifact>`: «Артефакт», back to the chat, open · copy ·
+  make public. «Артефакты» on the matter: none → the dialog stays (and says so); one
   → its page; several → their list. Make one when the person will come back to the result; a passing answer stays an answer.
 - **The kit's kind is Markdown with pictures** — the core's tool `artifact-markdown`: headings, lists, task boxes, tables, quotes,
-  links, plain code listings, pictures. `npm run projects -- artifact <file id> "<title>" --description "<≤160 characters>" --body "<the Markdown>"` (default kind; a long
+  links, plain code listings, pictures. `npm run projects -- artifact <matter id> "<title>" --description "<≤160 characters>" --body "<the Markdown>"` (default kind; a long
   body or one with pictures — `--body-file <a .md file>`, its relative paths read from its folder; `--lang <code>` — the language of its words when it is not your person's, left out it is read
   from the letters); a picture written `![words](<a file path>)` (a photo the person sent: `download_attachment`, then its path) goes into your storage and
   becomes `media:<id>`; another site's picture is refused — save it as a file first, where that site's rules allow. A new body of the
   same artifact: `artifact-show <id>` → edit → `artifact … --id <id>` (its address stays; pictures it no longer holds are deleted).
-  `artifacts <file id>` lists them, `artifact-drop <id>` removes one. Then the person gets it: `reply "<one line>" --chat <chat_id>
+  `artifacts <matter id>` lists them, `artifact-drop <id>` removes one. Then the person gets it: `reply "<one line>" --chat <chat_id>
   --open <artifact id>` — the button opens the artifact itself. No build: data shows at once. The kit's `artifact-design` (a project's
-  design, core step 950) is born only by `npm run prototype -- done` for a member of the file's design set — never by `artifact` by
+  design, core step 950) is born only by `npm run prototype -- done` for a member of the matter's design set — never by `artifact` by
   hand (skill `use-design`).
 - **A kind you do not have is a TOOL, never a new body** (the owner of the node, Telegram 3661: «где нужен артефакт который будет
   показывать например подсветку кода например Java скрипт с комментариями … надо объяснить пользователю что этот шаг потребует
@@ -310,7 +310,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 
 ## 3b-5. A matter's chat and its branches (node step 968; the owner of the node, Telegram 1121, 1149, 1151: «чат дела — его единственный источник правды»)
 
-A matter's screen IS its chat: the talk kept in your chat store (`lib/chat/store.mjs`) on top, ten at a time; the steps fold under
+A matter's screen IS its chat: the talk kept in your chat store (`lib/chat/store.mjs`) on top, ten at a time; the events fold under
 «Шаги» until they move into the chat too. When a matter talks to several outside people or weighs several options — two masters, «завтра
 за 30 $» against «через месяц за 5 $» — each is a BRANCH, at any depth, and its state is said in the chat itself:
 - a party appears or an option opens → `npm run chat -- branch open --chat <matter id> --title "<Вася · мастер>" --party Вася
@@ -329,7 +329,7 @@ Never a table, a status column or a file of your own for branches: the index `ch
   the branch's door `GET /<lang>/tg/api/agent` (the admin category); the door asks the core `GET /api/node/my-agent` with this element's
   own key — the core answers only about this element, never the node's composition or the architect's e-mail.
 - **«Перейти в чат»** posts the section the person leaves from to `POST /<lang>/tg/api/context` (`SERVICE_DATA_DIR/tg-context.json`;
-  a chat of the tree adds `thread`, a step `event` — the door writes the chat's brief, `briefOf`, ≤ 600, and the bot writes «📍 Вы в
+  a chat of the tree adds `thread`, an event `event` — the door writes the chat's brief, `briefOf`, ≤ 600, and the bot writes «📍 Вы в
   чате «…»»), then closes the Mini App; the core's hook `came-from` adds «⟦node · came-from …⟧» before the person's next words for 30 minutes.
   Read that line: the person's words are about that section unless they name another.
 

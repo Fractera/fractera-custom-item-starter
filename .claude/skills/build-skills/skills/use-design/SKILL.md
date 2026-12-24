@@ -66,8 +66,8 @@ the core.
 One tool, two targets; the map of what lives where is `app/[lang]/(protectedLayer)/design/README.md` — read it before you put anything
 anywhere.
 - **`site`** — this element's own look. A prototype is CODE (`prototypes/_pages/<id>/`); the winner is pinned (`npm run design:pin`), a build.
-- **`file:<id>`** — a file of the Mini App's Projects (a textbook, a page to order, a cover). Its prototype is DATA: a work folder in
-  your data and an artifact `artifact-design` of that file — the HTML prototype in a closed frame and the package for outside tools
+- **`file:<id>`** — a matter of the Mini App's Projects (a textbook, a page to order, a cover). Its prototype is DATA: a work folder in
+  your data and an artifact `artifact-design` of that matter — the HTML prototype in a closed frame and the package for outside tools
   (tokens.json, DESIGN.md, pictures). «Утвердить» names the winner: no build, your own look untouched.
 
 **A set («заход»)** compares at most five skills for one target: the person stars them on `/design/skills` (`?target=file:<id>` for a
@@ -77,24 +77,24 @@ takes one of the five places of the next set (champion and challengers), so a ne
 **The presses are the person's, the work is yours.** «Собрать следующий» — the core wakes your design pass for ONE prototype, the
 whole order in the wake text:
 - the site — `npm run prototype -- new <id> --skill "<mark>" --from <page>` … `done <id>`, the two screenshots, commit;
-- a file — `npm run prototype -- new <id> --skill "<mark>" --file <file id>` (it prints the order): tokens.json first, DESIGN.md,
+- a matter — `npm run prototype -- new <id> --skill "<mark>" --file <matter id>` (it prints the order): tokens.json first, DESIGN.md,
   prototype.html (one self-contained page, at most 150 000 bytes), the two pictures at 390 and 1280 px; then `npm run prototype -- done
-  <id>` stores the artifact of the file and tells the core «made» itself. No commit, no build. Never write an `artifact-design` by
-  hand with `projects -- artifact`: only `done` puts a prototype into the file's set.
-«Утвердить» on a prototype's screen — the site: the core wakes you to pin it; a file: the core names the winner, nothing for you to do.
+  <id>` stores the artifact of the matter and tells the core «made» itself. No commit, no build. Never write an `artifact-design` by
+  hand with `projects -- artifact`: only `done` puts a prototype into the matter's set.
+«Утвердить» on a prototype's screen — the site: the core wakes you to pin it; a matter: the core names the winner, nothing for you to do.
 
 **Chat = remote, tab = canvas** (Roma 530: «если пользователи задают вопросы связанные с дизайном его отрисовать в соответствующую
 вкладку»). A design request in the chat is answered ON ITS CANVAS — never plain words about a design:
-1. find the target — `⟦came from the section …⟧` names it; a file — `npm run projects -- find "<their words>"` (two close files — one
+1. find the target — `⟦came from the section …⟧` names it; a matter — `npm run projects -- find "<their words>"` (two close matters — one
    question with a button for each); their own site or app — `site`; a new matter — `npm run projects -- add …` first (skill
    `telegram-mini-app` §3b);
 2. answer in one or two lines with the button onto it: `npm run projects -- reply "<one line: what to do there>" --chat <chat_id>
-   --open design:<file id>` (or `--open design:site`, `--open design`) — the last reply of your turn;
+   --open design:<matter id>` (or `--open design:site`, `--open design`) — the last reply of your turn;
 3. the person stars the skills and presses «Собрать следующий» there; your design pass is woken with its order.
 
 ## What to do with a request
 
-- **«Сделай дизайн обложки / учебника / страницы на заказ», «сравни дизайны»** — the studio, the file as its target («Chat = remote,
+- **«Сделай дизайн обложки / учебника / страницы на заказ», «сравни дизайны»** — the studio, the matter as its target («Chat = remote,
   tab = canvas» above).
 - **«Change the colours / font / corners»** — give the person the link to the right page of the workshop
   (`/<lang>/admin/design/colors` and so on) and say what to pick there. Do not change the value yourself: the person sees the preview

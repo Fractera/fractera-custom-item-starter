@@ -28,7 +28,7 @@ code — that part is building: say so in one line, then the three confirming li
 Your memory between sessions is only what you write; a session that ends before it writes starts the next one from zero (the owner of
 the node, 2026-12-01). So, in the SAME turn, before your answer:
 - **A result is ready** (a post, a page, a found answer, a job done) — it goes into its matter's file in Projects (the step done with
-  its result, or an artifact — `npm run projects -- step|artifact …`, CLAUDE.md §2 «Proactivity»; without `npm run projects` — `"project"`
+  its result, or an artifact — `npm run projects -- mark|record|artifact …`, CLAUDE.md §2 «Proactivity»; without `npm run projects` — `"project"`
   in its page's `meta.json` or a calendar entry with the same `project`) and `npm run memory -- remember "<what was done, for whom,
   where it lives>" --project <group>/<item>`; with no map in your folder — the same `remember` without `--project`.
 - **A task stays open** (the person switched topic, you wait for someone) — one line in `development-docs/current-step.md`: what,

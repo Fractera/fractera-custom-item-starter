@@ -36,8 +36,8 @@ export function alarmText(s: CronSchedule, bound?: Bound): string {
 
 /** 912-5: the alarm of a file's step carries the file as it stands at the minute — go on from it, write what happened into it. */
 function fileWords(s: CronSchedule, bound: Bound): string {
-  const where = s.step ? `the step ${s.step} of the file «${bound.title}»` : `the next step of the file «${bound.title}»`
-  const close = s.step ? `npm run projects -- step ${s.step} done --result "<what came of it>"` : `npm run projects -- event ${s.thread} found "<what came of it>"`
+  const where = s.step ? `the event ${s.step} of the matter «${bound.title}»` : `the nearest event of the matter «${bound.title}»`
+  const close = s.step ? `npm run projects -- mark ${s.step} done --result "<what came of it>"` : `npm run projects -- record ${s.thread} found "<what came of it>"`
   return `This entry is ${where} (Mini App ${bound.href}); its brief at this minute: ${bound.brief ?? "npm run projects -- brief " + s.thread}. ` +
     `When it is done: ${close}; a new time — npm run projects -- next|event … --at. `
 }
@@ -53,10 +53,10 @@ export async function runMatterClock(s: CronSchedule, bound: Bound): Promise<{ o
   const { chatSql } = await import("../chat/server")
   const tg = await matterPerson(chatSql, s.thread)
   const { model, effort, by } = await matterModel(chatSql, s.thread)
-  const step = s.step ? `npm run projects -- step ${s.step} done --result "<what came of it>"` : `npm run projects -- event ${s.thread} found "<what came of it>"`
+  const step = s.step ? `npm run projects -- mark ${s.step} done --result "<what came of it>"` : `npm run projects -- record ${s.thread} found "<what came of it>"`
   const text = `Your matter's clock fell due: the calendar entry «${s.name ?? s.id}» (id ${s.id}; ${s.start} ${s.time}, repeat ${s.repeat}). ` +
-    `Its words: «${s.message.trim()}». The file at this minute: ${bound.brief ?? `npm run projects -- brief ${s.thread}`}. Do what the entry asks. ` +
-    `When it is done: ${step}; the next time — npm run projects -- next ${s.thread} "<the step>" --at …. ` + offerArtifact(s.thread, tg) +
+    `Its words: «${s.message.trim()}». The matter at this minute: ${bound.brief ?? `npm run projects -- brief ${s.thread}`}. Do what the entry asks. ` +
+    `When it is done: ${step}; the next time — npm run projects -- next ${s.thread} "<the event>" --at …. ` + offerArtifact(s.thread, tg) +
     (tg ? `Words for the person: npm run projects -- reply "<your words>" --gist "<one paragraph of their gist>" --chat ${tg} --open ${s.thread}.` : `Only in this talk, no Telegram: npm run chat -- save --chat ${s.thread} --via node --author executor --role assistant --text "<your words>".`)
   const r = (await runMatter(chatSql, { chat: s.thread, title: bound.title, text, why: "clock", model, effort, by })) as { ok: boolean; started?: boolean; queued?: number; reason?: string; noDoor?: boolean }
   // an older core: the alarm goes its old road into the face — late and mid-dialogue, but never lost

@@ -103,7 +103,7 @@ description: >
     │   ├── design/                 ← 950: the design studio — sets of up to five skills for the site's look or a project file (skill use-design)
     │   │   ├── layout.tsx · page.tsx · _data/ · [...slug]/page.tsx · README.md (the map) · CLAUDE.md · api/studio/route.ts
     │   │   ├── _components/ (the set, the prototype view) · _libs/ (words, file-pages) · _widgets/ (hub · skills · site · projects)
-    │   │   └── _pages/ site/ · projects/ · skills/  (+ screens with no folder: site/<id>, projects/<file id>[/<id>])
+    │   │   └── _pages/ site/ · projects/ · skills/  (+ screens with no folder: site/<id>, projects/<matter id>[/<id>])
     │   ├── prototypes/             ← 711: the site's design prototypes, a data folder each — opened from the studio (skill use-design)
     │   ├── tg/                     ← the Telegram Mini App: home, Projects, «Строительство», Cron, Settings (skill telegram-mini-app)
     │   └── messenger-h2a/          ← 459: H2A Messenger — only the architect; UI only from ai-elements (skill use-messenger)
