@@ -1,9 +1,11 @@
-import { MINUTE_FILES_MAX, alarmBrief, armChecks, atMinute, coreDelivered, fileHref, isCheck, keepTimes, minuteText, ownFiles, reviewTask, togetherAtMinute } from "../../projects/clock.mjs"
+import { statSync } from "node:fs"
+import { MINUTE_FILES_MAX, alarmBrief, atMinute, coreDelivered, fileHref, isCheck, keepChecks, minuteText, ownFiles, reviewTask, togetherAtMinute } from "../../projects/clock.mjs"
 import { reviewRoute } from "../../matters/hand.mjs"
 import { runMatter } from "../../matters/dispatch.mjs"
-import { setNext } from "../../projects/threads.mjs"
+import { takeInAll } from "../../engine/events.mjs"
+import { finishOwed } from "../../engine/hand.mjs"
 import { botOf, sendWithButtons, siteOf } from "../../projects/telegram.mjs"
-import { catalogOf, readSchedule, saveSchedule } from "../pen.mjs"
+import { readSchedule, scheduleFileOf } from "../pen.mjs"
 import { elementDir, type CronSchedule } from "../due"
 import { noticeCore } from "../notice"
 import { lateWords } from "../late.mjs"
@@ -39,14 +41,14 @@ async function executor() {
 const lang = () => (process.env.NEXT_PUBLIC_SUPPORTED_LANGUAGES ?? "en").split(",")[0].trim() || "en"
 
 /** The whole minute of a bound entry that is not a nudge (an alarm, `agent-task`): the run log's { ok, detail }. */
-export async function runBound(s: CronSchedule, handler: (s: CronSchedule, bound: Bound) => Promise<Result>): Promise<Result> {
+export async function runBound(s: CronSchedule, handler: (s: CronSchedule, bound: Bound) => Promise<Result>, minute: Date): Promise<Result> {
   const sql = await executor()
-  return atMinute(sql, s, async (g: { file: Row; step: Row | null }) => {
+  return atMinute(sql, elementDir(), s, async (g: { file: Row; step: Row | null }) => {
     const href = fileHref(g.file, lang())
     const site = siteOf(process.env)
     const brief = s.event === "agent-task" ? await alarmBrief(sql, g) : null
     return handler(s, { title: String(g.file.title), href, link: site ? `${site}${href}` : null, brief })
-  })
+  }, minute)
 }
 
 /** The words in the element's own bot with a `web_app` button per file (912-4's sender) — to every id it admitted; no HTTPS site for a
@@ -68,7 +70,7 @@ async function nudgeOwnBot(words: string, buttons: { label: string; href: string
  *  989-10 (node step 989-9): the core FIRST — it delivers the own-chat copy itself, a row per matter («✅ Выполнено», «💬 <title>») and
  *  the follow of the talk, because it alone sees the talk (G1: a copy this element sent was invisible to the follow and to «Выполнено»);
  *  an older core does not (no `own` in its answer) — then the own bot sends it with a button per file, as before. */
-export async function nudgeTogether(list: CronSchedule[]): Promise<Map<string, Result>> {
+export async function nudgeTogether(list: CronSchedule[], minute: Date): Promise<Map<string, Result>> {
   const sql = await executor()
   // 989-14 (Roma, 2026-12-19, Telegram 3013: «Неужели я буду разгребать этот хлам самостоятельно?»; 3017: «давай оставим хайку»): the
   // code's own CHECKS of the minute wake ONE run of the secretary instead of a pile of «Как продвигается…?»; a time the person named
@@ -76,12 +78,12 @@ export async function nudgeTogether(list: CronSchedule[]): Promise<Map<string, R
   const checks = list.filter((s) => isCheck(s))
   const named = list.filter((s) => !isCheck(s))
   const out = new Map<string, Result>()
-  if (named.length) for (const [k, v] of await togetherAtMinute(sql, named, (through: { s: CronSchedule; file: Row }[]) => nudge(through))) out.set(k, v)
+  if (named.length) for (const [k, v] of await togetherAtMinute(sql, elementDir(), named, (through: { s: CronSchedule; file: Row }[]) => nudge(through), minute)) out.set(k, v)
   if (checks.length) {
-    for (const [k, v] of await togetherAtMinute(sql, checks, async (through: { s: CronSchedule; file: Row }[]) => {
+    for (const [k, v] of await togetherAtMinute(sql, elementDir(), checks, async (through: { s: CronSchedule; file: Row }[]) => {
       const review = await reviewChecks(sql, through).catch((e) => ({ ok: false, detail: `review failed: ${(e as Error).message}` }))
       return review.ok ? review : nudge(through)
-    })) out.set(k, v)
+    }, minute)) out.set(k, v)
   }
   return out
 }
@@ -134,32 +136,16 @@ export async function keepDayTrue(now: Date): Promise<string | null> {
 }
 
 /** 914: the safety line — every file that is not closed and not quiet whose time is lost (its check fired with nothing newer, the
- *  computer slept through it, an entry removed by hand) gets its next check: the calendar first (read fresh and saved with no await
- *  between), the file second — only while it still holds what was read; a file that changed meanwhile keeps its own and the new entry
- *  leaves the plan. Returns the checks armed: [{ file, entry, why }]. */
-export async function keepEveryTime(now: Date): Promise<{ file: Row; entry: Row; why: string | null }[]> {
-  const sql = await executor()
-  const dir = elementDir()
-  const wants = await keepTimes(sql, readSchedule(dir), { now })
-  if (!wants.length) return []
-  const plan = readSchedule(dir)
-  const armed = armChecks(plan, wants, { events: catalogOf(dir), now }, { drop: false })
-  saveSchedule(dir, plan)
-  const kept: { file: Row; entry: Row; why: string | null }[] = []
-  const undo = new Set<string>()
-  for (const a of armed) {
-    try {
-      const r = await setNext(sql, a.file.id, { step: a.file.next_step, entry: a.entry.id, holding: a.file.next_entry })
-      if ("skipped" in r && r.skipped) undo.add(a.entry.id)
-      else kept.push(a)
-    } catch {
-      undo.add(a.entry.id)
-    }
-  }
-  if (undo.size) {
-    const fresh = readSchedule(dir)
-    fresh.schedules = fresh.schedules.filter((s: Row) => !undo.has(s.id))
-    saveSchedule(dir, fresh)
-  }
-  return kept
+ *  computer slept through it, an entry removed by hand) gets its next check. Returns the checks armed: [{ file, entry, why }]. */
+export const keepEveryTime = async (now: Date): Promise<{ file: Row; entry: Row; why: string | null }[]> => keepChecks(await executor(), elementDir(), now)
+
+const calendarAt = (dir: string) => { try { return statSync(scheduleFileOf(dir)).mtimeMs } catch { return 0 } }
+let seen: number | null = null
+/** 1011-2: the engine's own part of the minute, before anything rings — what a stop left half done is finished, and once the calendar changed (or the server has
+ *  just begun) what an older hand wrote is taken in. → a line for the log, or null */
+export async function engineMinute(): Promise<string | null> {
+  const dir = elementDir(), sql = await executor(), owed = await finishOwed(sql, dir)
+  const took = calendarAt(dir) === seen ? 0 : await takeInAll(sql, dir)
+  seen = calendarAt(dir)
+  return [owed ? `${owed} fact(s) finished after a stop` : "", took ? `${took} matter(s) taken in` : ""].filter(Boolean).join(", ") || null
 }

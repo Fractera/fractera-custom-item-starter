@@ -1,13 +1,13 @@
 // @api where the person is and where a step happened — the Mini App sends a point, marks a step, sets «где я был», sends a place to the chat
 import { NextRequest, NextResponse } from "next/server"
 import { ticketOfCookie, readTicket } from "@/lib/auth/telegram-ticket.mjs"
-import { elementDirOf, readSchedule, saveSchedule } from "@/lib/cron/pen.mjs"
+import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { saidNow } from "@/lib/day/say.mjs"
 import { db } from "@/lib/db"
 import { checkPoint, NEAR_MESSAGE_MAX, nearMessage } from "@/lib/projects/near.mjs"
 import { addPoint, markEventPlace, placeMode, placesOfEvents, PLACE_MODES, pointOf, setSetting } from "@/lib/projects/places.mjs"
 import { askDoneText, declineAsk, getAsk, isAskId, savePlace, usePlace } from "@/lib/projects/my-places.mjs"
-import { joinPlace } from "@/lib/projects/where.mjs"
+import { placeJoins } from "@/lib/engine/moves.mjs"
 import { closeAsk, keepReply, sendPlace, sendWithButtons } from "@/lib/projects/telegram.mjs"
 import { isId } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp } from "../../_libs/admin-only"
@@ -71,15 +71,13 @@ async function joinSteps(req: NextRequest, ask: { thread: string; kind: string; 
   if (!ask.place || !ask.name) return null
   try {
     const dir = elementDirOf()
-    const plan = readSchedule(dir)
-    const waited = plan.schedules.filter((s: Row) => s.thread === ask.thread && s.place && !s.place.id).map((s: Row) => s.id)
-    if (!joinPlace(plan, { thread: ask.thread, said: ask.kind, place: { id: ask.place, name: ask.name } })) return null
-    saveSchedule(dir, plan)
+    const took: string[] = await placeJoins(sql, dir, ask.thread, { said: ask.kind, place: { id: ask.place, name: ask.name } })
+    if (!took.length) return null
     const lang = req.nextUrl.pathname.split("/")[1] || "en"
     const chat = chatOf(req)
     let line: string | null = null
-    for (const s of plan.schedules.filter((x: Row) => waited.includes(x.id) && x.place?.id === ask.place)) {
-      const said = await saidNow([sql, dir, s.id, { lang, person: personOf(req) }])
+    for (const entry of took) {
+      const said = await saidNow([sql, dir, entry, { lang, person: personOf(req) }])
       if (!said?.alarm) { line ??= said?.line ?? null; continue }
       if (!chat || !said.line || !said.ask) continue
       const m = await sendWithButtons(process.env, { chat, text: said.line, buttons: said.buttons.map((b) => ({ ...b, row: 1 })), max: 2 })

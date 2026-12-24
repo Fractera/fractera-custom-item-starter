@@ -34,13 +34,13 @@ async function element() {
   // written three days ago; the reminders fired two days ago — their entries are history now
   const ctx = { events: EVENTS, now: new Date(Date.now() - 3 * 86_400_000) }
   const kids = await addThread(sql, { project: 'family/school', title: 'Забрать Аву и Лео', text: 'Школа в Хайбери, ворота закрывают в 15:40' })
-  const st = await planStep(sql, plan, kids.id, { text: 'Пора забрать Аву и Лео', at: minute(-2, '15:30') }, ctx)
+  const st = await planStep(plan, await getNode(sql, kids.id), { text: 'Пора забрать Аву и Лео', at: minute(-2, '15:30') }, ctx)
   // the same step also holds a minute ahead — «Выполнено» must switch it off
   const later = newEntry(plan, { event: 'node-notice', name: 'Пора забрать Аву и Лео', time: '15:30', start: minute(5, '15:30').start, repeat: 'once', project: 'family/school', thread: kids.id, step: st.stepId }, ctx)
   plan.schedules.push(later)
   await addEvent(sql, { id: st.stepId, thread: kids.id, kind: 'sent', text: 'Пора забрать Аву и Лео', status: 'planned', entry: st.entry.id })
   const tap = await addThread(sql, { project: 'home/repairs', title: 'Заменить главный кран воды', text: 'Кран течёт' })
-  const nx = await planNext(sql, plan, tap.id, { step: 'Позвонить сантехнику', at: minute(-2, '13:00') }, ctx)
+  const nx = await planNext(plan, await getNode(sql, tap.id), { step: 'Позвонить сантехнику', at: minute(-2, '13:00') }, ctx)
   await setNext(sql, tap.id, { step: 'Позвонить сантехнику', entry: nx.entry.id })
   const box = await addThread(sql, { project: 'home/repairs', title: 'Ремонт выдвижного ящика', text: 'Ящик сломался' })
   const ck = planCheck(plan, box, { at: minute(-2, '10:00'), check: 0 }, ctx)
@@ -95,7 +95,7 @@ test('settled in words: a step said after the reminder → answered; a time name
   const e = await element()
   await addEvent(e.sql, { thread: e.kids, kind: 'said', text: 'Клэр: я уже еду за детьми', status: 'done' })
   const plan = readSchedule(e.dir)
-  const moved = await planNext(e.sql, plan, e.tap, { step: 'Позвонить сантехнику завтра', at: minute(1, '09:00') }, { events: EVENTS })
+  const moved = await planNext(plan, await getNode(e.sql, e.tap), { step: 'Позвонить сантехнику завтра', at: minute(1, '09:00') }, { events: EVENTS })
   saveSchedule(e.dir, plan)
   await setNext(e.sql, e.tap, { step: 'Позвонить сантехнику завтра', entry: moved.entry.id })
   // NEGATIVE control: the safety line re-arms the box's check after its minute — the clock's own doing never settles the reminder
@@ -132,7 +132,7 @@ test('989-12: the tap is the person\'s word — words in the file or «не на
   assert.deepEqual(q.body, { ok: true, did: 'next', title: 'Заменить главный кран воды' })
   // NEGATIVE control — moved: a time named after the reminder is the newer word: nothing is written, the named minute stays
   const plan = readSchedule(e.dir)
-  const named = await planNext(e.sql, plan, e.box, { step: 'Купить новый ящик', at: minute(1, '09:00') }, { events: EVENTS })
+  const named = await planNext(plan, await getNode(e.sql, e.box), { step: 'Купить новый ящик', at: minute(1, '09:00') }, { events: EVENTS })
   saveSchedule(e.dir, plan)
   await setNext(e.sql, e.box, { step: 'Купить новый ящик', entry: named.entry.id })
   const before = readFileSync(scheduleFileOf(e.dir), 'utf8')

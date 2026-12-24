@@ -123,9 +123,10 @@ import { homedir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
-import { catalogOf, dayLineOf, elementDirOf, entryOf, parseAt, passed, readSchedule, saveSchedule } from '../lib/cron/pen.mjs'
-import { CHECK_TIME, MINUTE_FILES_MAX, agenda, bindExisting, coreDelivered, isCheck, isQuiet, planNext, planStep, switchOff, timeLost, timeNamedSince } from '../lib/projects/clock.mjs'
-import { KINDS as RECORD_KINDS, STATES, addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, newId, numbersOf, pathOf, projectOf, setNext, setState, setStep, setSummary } from '../lib/projects/threads.mjs'
+import { catalogOf, dayLineOf, elementDirOf, entryOf, parseAt, passed, readSchedule } from '../lib/cron/pen.mjs'
+import { CHECK_TIME, MINUTE_FILES_MAX, agenda, coreDelivered, isCheck, isQuiet, timeLost, timeNamedSince } from '../lib/projects/clock.mjs'
+import { KINDS as RECORD_KINDS, STATES, addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, newId, numbersOf, pathOf, projectOf, setSummary } from '../lib/projects/threads.mjs'
+import { addPlanned, leadAt, leadEnds, leadWaits, markEvent, matterState, placeEnds } from '../lib/engine/moves.mjs'
 import { isClosed, overviewOf } from '../lib/projects/overview.mjs'
 import { find, flush, skeletonGraph } from '../lib/projects/mirror.mjs'
 import { NextRefused, quietFile, stateWords } from '../lib/projects/next.mjs'
@@ -280,43 +281,27 @@ const atOf = () => {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(raw.trim()) ? parseAt(`${raw.trim()} ${CHECK_TIME}`) : null // 1006-1: a day named with no minute
   return (day ? { ...day, timeless: true } : parseAt(raw)) ?? fail('--at "YYYY-MM-DD HH:MM" — the minute on this computer\'s clock, or a day alone (count «tomorrow», «in two days» from `date`)', 2)
 }
-/** The plan saved again without the entry the tables refused (the calendar first, the tables second). */
-const rollback = (plan, entry, back = null) => {
-  plan.schedules = plan.schedules.filter((s) => s !== entry)
-  if (back) plan.schedules.push(back)
-  saveSchedule(CAL, plan)
-}
 /** The matter's nearest event while only its day was named, and now its hour comes for that same day (Roma, 2026-12-23, Telegram 4088: «завтра у меня приём у врача» — the
  *  hour is told later): what was said of it the first time stays — how long, where, what kind, the queue — unless it is said anew. */
 const dayOnly = (plan, node, when) => {
   const own = entryOf(plan, node?.next_entry)
   return own && own.thread === node.id && own.timeless === true && own.enabled !== false && !when.timeless && own.start === when.start ? own : null
 }
-/** 912-5, core step 993-10 item 7: the matter's nearest event on the clock — the calendar first, the tables second (the entry rolled back when
- *  they refuse), and its next contact by place gives way (918). One writer for `next --at` and for a time the router read in the words. */
+/** 912-5, core step 993-10 item 7: the matter's nearest event on the clock, and its next contact by place gives way (918) — one fact (1011-2). One writer for `next --at` and for a time the router read in the words. */
 async function nextAt(id, step, when, { mode = 'nudge', say = null, repeat = 'once', until = null, minutes = null, where = null, what = null, wait = null } = {}) {
   const plan = readSchedule(CAL)
   const had = dayOnly(plan, await getNode(sql, id), when)
   const kept = had?.place && !where ? placeOfEntry(had, await listMyPlaces(sql)) : null
   const { place, at, told, took } = kept ? { place: had.place, at: kept.lat === undefined ? null : kept, told: '', took: undefined } : await whereOf(where)
-  const r = await planNext(sql, plan, id, { step, at: when, mode, say, repeat, until, minutes: minutes ?? had?.minutes ?? null, place, what: what ?? had?.what ?? null, wait: wait ?? (minutes === null ? had?.wait ?? null : null) }, { events: catalogOf(CAL) })
-  saveSchedule(CAL, plan)
-  try { await setNext(sql, id, { step, entry: r.entry.id }) } catch (e) { rollback(plan, r.entry, r.dropped); throw e }
-  const ended = (await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: id, kinds: ['plan'], why: 'time', keepAt: at }))
-    .map((x) => ` · the place plan ${x} gave way`).join('')
+  const r = await leadAt(sql, CAL, id, { step, at: when, mode, say, repeat, until, minutes: minutes ?? had?.minutes ?? null, place, what: what ?? had?.what ?? null, wait: wait ?? (minutes === null ? had?.wait ?? null : null) }, { keepAt: at })
+  const ended = r.ended.map((x) => ` · the place plan ${x} gave way`).join('')
   return { ...r, ended, told: `${told}${await saidOf(r.entry, took)}` }
 }
-/** 912-5: a planned event on its own clock — the calendar first (its entry names the step's id, born here), the step second. One writer for
+/** 912-5: a planned event on its own clock. One writer for
  *  `event --at` and for a time the ears heard beside an agreed one (993-10 item 11). */
 async function stepAt(id, fields, when, { mode = 'nudge', say = null, repeat = 'once', until = null, minutes = null, where = null, what = null, wait = null } = {}) {
-  const plan = readSchedule(CAL)
   const { place, at, told, took } = await whereOf(where)
-  const r = await planStep(sql, plan, id, { text: fields.text, at: when, mode, say, repeat, until, minutes, place, what, wait }, { events: catalogOf(CAL) })
-  saveSchedule(CAL, plan)
-  try {
-    await addEvent(sql, { ...fields, thread: id, id: r.stepId, status: 'planned', entry: r.entry.id })
-    if (place) await (await import('../lib/projects/places.mjs')).markEventPlace(sql, { event: r.stepId, name: place.name, ...(at ? { lat: at.lat, lon: at.lon, source: 'my-place' } : { source: 'said' }) })
-  } catch (e) { rollback(plan, r.entry); throw e }
+  const r = await addPlanned(sql, CAL, id, fields, { hour: { at: when, mode, say, repeat, until, minutes, place, what, wait }, spot: place ? { name: place.name, ...(at ? { lat: at.lat, lon: at.lon } : {}) } : null })
   return { ...r, told: `${told}${await saidOf(r.entry, took)}` }
 }
 /** Core step 993-10 item 11: the time the person named in the matter's own chat, set by code at the matter's one answer — never when somebody
@@ -1085,15 +1070,13 @@ try {
       if (status !== 'planned') fail('--at belongs to an event ahead (--status planned)', 2)
       if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
       const r = await stepAt(id, fields, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what'), wait: waitSaid() })
-      console.log(`===PROJECTS_EVENT=== ${r.stepId} · matter ${id} · planned on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.told} — say the minute to the person in words`)
+      console.log(`===PROJECTS_EVENT=== ${r.id} · matter ${id} · planned on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.told} — say the minute to the person in words`)
     } else {
       const entryId = one('entry')
-      const plan = entryId ? readSchedule(CAL) : null
-      if (entryId && !entryOf(plan, entryId)) fail(`no calendar entry «${entryId}» — npm run calendar -- list`, 2)
+      if (entryId && !entryOf(readSchedule(CAL), entryId)) fail(`no calendar entry «${entryId}» — npm run calendar -- list`, 2)
       const media = mediaFiles()
-      const r = await addEvent(sql, { ...fields, status, entry: entryId })
-      if (entryId) { bindExisting(plan, entryId, { thread: id, step: r.id, project: (await getNode(sql, id)).project }); saveSchedule(CAL, plan) }
-      console.log(`===PROJECTS_${isEvent ? 'EVENT' : 'RECORD'}=== ${r.id} · matter ${r.thread}${entryId ? ` · calendar entry ${entryId} now names this event` : isEvent && status === 'planned' ? ' · it waits for its hour (--at gives one)' : ''}`)
+      const r = isEvent || entryId ? await addPlanned(sql, CAL, id, { ...fields, status }, { entry: entryId }) : await addEvent(sql, { ...fields, status })
+      console.log(`===PROJECTS_${isEvent ? 'EVENT' : 'RECORD'}=== ${r.id} · matter ${id}${entryId ? ` · calendar entry ${entryId} now names this event` : isEvent && status === 'planned' ? ' · it waits for its hour (--at gives one)' : ''}`)
       await attachMedia(r.id, media)
       await sayPlace(r.id)
     }
@@ -1168,45 +1151,28 @@ try {
     }
   } else if (cmd === 'near-off') {
     const [rid, ...why] = plain
-    const { getReminder, offReminders } = await import('../lib/projects/near.mjs')
+    const { getReminder } = await import('../lib/projects/near.mjs')
     const r = await getReminder(sql, rid)
     if (!r) fail(`near-off <reminder id> ["<their words>"] — no place reminder «${clip(rid ?? '', 40)}» (npm run projects -- near-list)`, 2)
     if (r.state !== 'armed') fail(`«${clip(r.name, 60)}» is off already (${r.off_why ?? 'off'})`, 2)
-    await offReminders(sql, { id: r.id, why: 'off' })
     // a plan was the matter's next contact: its words leave the card, and the clock's safety line gives the matter its check again
-    if (r.kind === 'plan') {
-      const f = await getNode(sql, r.thread)
-      if (f && f.next_step === clip(r.words, 300) && !f.next_entry) await setNext(sql, f.id, { step: null })
-    }
+    await placeEnds(sql, CAL, r)
     if (why.join(' ').trim()) await addEvent(sql, { thread: r.thread, kind: 'decided', text: why.join(' '), source })
     console.log(`===PROJECTS_NEAR_OFF=== ${r.id} «${clip(r.name, 60)}» off · matter ${r.thread}${r.kind === 'plan' ? ' — the matter has no next contact by place now: its check comes back by time within the hour, or set a time (next … --at)' : ''}`)
   } else if (cmd === 'mark') {
     const [id, status] = plain
-    const r = await setStep(sql, id, status, { got: one('got'), result: one('result') })
     // 912-5: a step done never nudges later — its entries that can still fire go off
-    const plan = status === 'done' ? readSchedule(CAL) : null
-    const off = plan ? switchOff(plan, { thread: r.thread, step: r.id }) : []
-    if (off.length) saveSchedule(CAL, plan)
+    const r = await markEvent(sql, CAL, id, status, { got: one('got'), result: one('result') })
     // 983-7: a build's card follows its steps — the same message, no sound
     const moved = await editBuildCard(r.thread, {}).catch(() => false)
-    console.log(`===PROJECTS_MARK=== ${r.id} → ${r.status} · matter ${r.thread}${off.length ? ` · calendar entry ${off.join(', ')} off` : ''}${moved ? ' · its build card moved' : ''}`)
+    console.log(`===PROJECTS_MARK=== ${r.id} → ${r.status} · matter ${r.thread}${r.off.length ? ` · calendar entry ${r.off.join(', ')} off` : ''}${moved ? ' · its build card moved' : ''}`)
   } else if (cmd === 'state') {
     const [id, state, ...why] = plain
     // no words of the person — the state in their language, never setState's English «state: <state>» on their row (✗ 2026-12-22)
-    const r = await setState(sql, id, state, why.join(' ') || stateWords(LANG, state))
-    // 912-5: a matter done or cancelled — every entry of it that can still fire goes off (nothing turns them on by itself)
-    const plan = state === 'done' || state === 'cancelled' ? readSchedule(CAL) : null
-    const off = plan ? switchOff(plan, { thread: r.id }) : []
-    if (off.length) saveSchedule(CAL, plan)
-    // 918: done or cancelled ends the next contact by place; a note of a place outlives its matter («never order here» stays)
-    const places = plan ? await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: r.id, kinds: ['plan'], why: state }) : []
-    // 914: opened (again) — a matter that is not closed always holds a time: its check comes back when its own will not fire
-    let back = ''
-    if (state === 'open') {
-      const file = await getNode(sql, r.id)
-      const own = entryOf(readSchedule(CAL), file.next_entry)
-      if (!own || own.enabled === false || timeLost(readSchedule(CAL), file)) back = ` · its check is on the clock again: ${whenOf(await armNow(file))} — ${CHECK_SAY}`
-    }
+    // 912-5: a matter done or cancelled — every entry of it that can still fire goes off (nothing turns them on by itself); 918: it ends the next contact by
+    // place, a note of a place outlives its matter; 914: opened (again) — its check comes back when its own hour will not
+    const { off, places, check, ...r } = await matterState(sql, CAL, id, state, why.join(' ') || stateWords(LANG, state))
+    const back = check ? ` · its check is on the clock again: ${whenOf(check)} — ${CHECK_SAY}` : ''
     console.log(`===PROJECTS_STATE=== ${r.id} → ${r.state}${off.length ? ` · calendar entries off: ${off.join(', ')}` : ''}${places.length ? ` · place plan off: ${places.join(', ')}` : ''}${back}`)
   } else if (cmd === 'check') {
     // 989-14 (Roma 3016: «при необходимости поставить задачу на будущее на несколько дней вперёд чтобы потом напомнить»)
@@ -1267,37 +1233,20 @@ try {
     const [id, ...words] = plain
     const step = words.join(' ')
     const when = atOf()
-    // 918: a time given, or the nearest event cleared, ends the next contact by place — a matter has one next contact
-    const endPlan = async (fileId) => (await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: fileId, kinds: ['plan'], why: 'time' }))
-      .map((x) => ` · the place plan ${x} gave way`).join('')
     if (has('clear')) {
-      const file = await getNode(sql, id)
-      if (!file || file.kind !== 'file') fail(`no matter «${id ?? ''}»`, 2)
-      const ended = await endPlan(file.id)
-      if (file.state === 'done' || file.state === 'cancelled' || isQuiet(file)) {
-        await setNext(sql, id, { step: null })
-        console.log(`===PROJECTS_NEXT=== ${id} · no nearest event · the matter is ${isQuiet(file) ? 'quiet' : file.state}: no check${ended}`)
-      } else {
-        // 914: a matter that is not closed always holds a time — its unfired next entry gives way to the check
-        const before = file.next_entry
-        const check = await armNow(file, null)
-        console.log(`===PROJECTS_NEXT=== ${id} · no nearest event · its check on the clock ${whenOf(check)} (calendar entry ${check.id}${before && before !== check.id ? `, replaced ${before}` : ''})${ended} — a matter that is not closed always holds a time; silence only by the person's word: quiet ${id}`)
-      }
+      const { file, before, check, ended: gone } = await leadEnds(sql, CAL, id)
+      // 918: the nearest event cleared ends the next contact by place — a matter has one next contact
+      const ended = gone.map((x) => ` · the place plan ${x} gave way`).join('')
+      // 914: a matter that is not closed always holds a time — its unfired next entry gives way to the check
+      if (!check) console.log(`===PROJECTS_NEXT=== ${id} · no nearest event · the matter is ${isQuiet(file) ? 'quiet' : file.state}: no check${ended}`)
+      else console.log(`===PROJECTS_NEXT=== ${id} · no nearest event · its check on the clock ${whenOf(check)} (calendar entry ${check.id}${before && before !== check.id ? `, replaced ${before}` : ''})${ended} — a matter that is not closed always holds a time; silence only by the person's word: quiet ${id}`)
     } else if (when) {
       if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
       const r = await nextAt(id, step, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what'), wait: waitSaid() })
       console.log(`===PROJECTS_NEXT=== ${id} · next: ${clip(step, 120)} · on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.dropped ? ` (replaced ${r.dropped.id})` : ''}${r.ended}${r.told} — say the minute to the person in words`)
     } else {
       if (one('place') || one('minutes')) fail('--place and --minutes belong to an event on the clock: name its day or its minute too, --at "YYYY-MM-DD[ HH:MM]"', 2)
-      const entryId = one('entry')
-      if (entryId) {
-        const file = await getNode(sql, id)
-        if (!file || file.kind !== 'file') fail(`no matter «${id ?? ''}»`, 2)
-        const plan = readSchedule(CAL)
-        bindExisting(plan, entryId, { thread: file.id, project: file.project })
-        saveSchedule(CAL, plan)
-      }
-      const r = await setNext(sql, id, { step, entry: entryId ?? undefined })
+      const r = await leadWaits(sql, CAL, id, { step, entry: one('entry') })
       console.log(`===PROJECTS_NEXT=== ${r.id} · next: ${r.next_step ?? '—'}${r.next_entry ? ` · calendar entry ${r.next_entry}` : ' · not on the clock (--at "YYYY-MM-DD HH:MM")'}`)
     }
   } else if (cmd === 'summary') {

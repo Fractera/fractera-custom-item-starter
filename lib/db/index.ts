@@ -5,6 +5,7 @@ import { copyFileSync, existsSync, mkdirSync } from "fs"
 import { join, dirname } from "path"
 import { remoteDb } from "./remote-client"
 import { dataService } from "@/lib/fractera/data-service"
+import { ENGINE_TABLES } from "@/lib/engine/tables.mjs"
 import { THREAD_TABLES } from "@/lib/projects/threads.mjs"
 import { CHAT_TABLES } from "@/lib/chat/tables.mjs"
 
@@ -353,6 +354,8 @@ const SCHEMA = `
   -- 912-2: the chats of the Mini App's Projects — threads, their events and the graph mirror's state. Declared once in
   -- lib/projects/threads.mjs (the only writer) and run by both executors: this schema and the agent's command, which may write first.
 ${THREAD_TABLES}
+  -- the engine (core step 1011-2): facts and events — declared in lib/engine/tables.mjs, written by lib/engine/hand.mjs alone.
+${ENGINE_TABLES}
 
   -- 968-A2: every conversation of this element — chat → messages → parts of the AI SDK. Declared once in lib/chat/tables.mjs; the only
   -- writer is lib/chat/store.mjs (the law of both instructions; check:chat-store).

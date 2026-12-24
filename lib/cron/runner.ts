@@ -8,7 +8,7 @@ import { personLang, sendToOwner } from "./telegram"
 import { runMatterClock, wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
 import { ownSiteUrl } from "../own-site"
-import { keepDayTrue, keepEveryTime, nudgeTogether, runBound, type Bound } from "./events/thread-bound"
+import { engineMinute, keepDayTrue, keepEveryTime, nudgeTogether, runBound, type Bound } from "./events/thread-bound"
 import { atLeave, dueAs, toldAtLeave } from "../day/leave.mjs"
 import { lastsWords } from "../day-words.mjs"
 import { CATCH_UP, CATCH_UP_STOP, firstMinute, lateWords, markLate, MINUTE } from "./late.mjs"
@@ -98,11 +98,18 @@ async function checkMinute(minute: Date) {
     if (lastOn !== null || !on) console.log(`[cron] автоматизация ${on ? "включена" : "выключена"} (паспорт, automation.cron)`)
     lastOn = on
   }
-  if (!on) return
-  const plan = readPlan()
-  if (!plan) return
+  if (!on || !readPlan()) return
   const ran = ranSlots()
   const slot = `${ymd(minute)}T${hm(minute)}`
+  // 1011-2: what a stop left half done is finished before this minute rings, on the calendar as it is after that
+  try {
+    const said = await engineMinute()
+    if (said) console.log(`[cron] ${slot} the engine → ${said}`)
+  } catch (e) {
+    console.warn(`[cron] the engine: ${(e as Error).message}`)
+  }
+  const plan = readPlan()
+  if (!plan) return
   const record = (s: CronSchedule, r: Result) => {
     log({ slot, at: new Date().toISOString(), schedule: s.id, event: s.event, ok: r.ok, detail: r.detail })
     console.log(`[cron] ${slot} ${s.id} → ${r.ok ? "ok" : "ошибка"}${r.detail ? ` (${r.detail})` : ""}`)
@@ -119,7 +126,7 @@ async function checkMinute(minute: Date) {
     const handler = EVENTS[s.event]
     let r: Result
     try {
-      r = !handler ? { ok: false, detail: `no handler for event ${s.event}` } : s.thread ? await runBound(s, handler) : await handler(s)
+      r = !handler ? { ok: false, detail: `no handler for event ${s.event}` } : s.thread ? await runBound(s, handler, minute) : await handler(s)
     } catch (e) {
       r = { ok: false, detail: (e as Error).message }
     }
@@ -127,7 +134,7 @@ async function checkMinute(minute: Date) {
   }
   if (together.length) {
     let results = new Map<string, Result>()
-    try { results = await nudgeTogether(together) } catch (e) { for (const s of together) results.set(s.id, { ok: false, detail: (e as Error).message }) }
+    try { results = await nudgeTogether(together, minute) } catch (e) { for (const s of together) results.set(s.id, { ok: false, detail: (e as Error).message }) }
     for (const s of together) record(s, results.get(s.id) ?? { ok: false, detail: "no result" })
   }
   if (due.some((s) => s.thread) || minute.getMinutes() === 0 || !keptOnce) await keepTime(slot, late ? new Date() : minute)
