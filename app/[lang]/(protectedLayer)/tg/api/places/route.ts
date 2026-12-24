@@ -56,7 +56,7 @@ async function toldBy(q: { words: string; near: Point | null; lang: string; pers
 }
 
 /** The planner asked where their home is (1011): what waited for it is asked anew, now with the shops near. A place kept is kept whatever happens here. */
-async function homeKept(kind: string) {
+async function homeKept(kind?: string) {
   if (kind !== "home") return
   try { if (await homeCame(mapsSql, elementDirOf(), { lang: personLang() })) turnNow() } catch (err) { console.error("[tg] the planner did not hear of the home:", err) }
 }
@@ -95,12 +95,12 @@ export async function POST(req: NextRequest) {
   try {
     if (b?.do === "add") {
       const place = await addMyPlace(mapsSql, { person, name: String(b.name ?? ""), lat: Number(b.lat ?? Number.NaN), lon: Number(b.lon ?? Number.NaN), ...fieldsOf(b), source: b.source === "here" ? "here" : "map" })
-      await homeKept(place.kind)
+      await homeKept(place?.kind)
       return answer({ ok: true, place })
     }
     if (b?.do === "change") {
       const place = await changeMyPlace(mapsSql, { person, id: String(b.id ?? ""), ...fieldsOf(b) })
-      await homeKept(place.kind)
+      await homeKept(place?.kind)
       return answer({ ok: true, place })
     }
     if (b?.do === "drop") { await dropMyPlace(mapsSql, { person, id: String(b.id ?? "") }); return answer({ ok: true }) }
