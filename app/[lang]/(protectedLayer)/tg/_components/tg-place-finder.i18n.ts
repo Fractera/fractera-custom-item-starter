@@ -6,6 +6,8 @@ export type PlaceFinderUi = {
   tap: string; fix: string; choose: string; mapOf: string
   why: { "not-found": string; "no-area": string; "no-area-named": string; "link-unreadable": string; wait: string; silent: string; none: string }
   noMap: string; load: string; notDrawn: string; notGiven: string
+  /** 1010: their own words that hold it — a head of its own; in place of «there is no such place», with the map's name and without */
+  told: string; toldInstead: string; toldBare: string
 }
 
 const en: PlaceFinderUi = {
@@ -20,6 +22,7 @@ const en: PlaceFinderUi = {
     silent: "Geochron does not answer now, try in a minute. Your places are in their place.", none: "This computer has no Geochron yet, and it looks places up. Tell me «I need maps» in the chat, and I will order it.",
   },
   noMap: "There is no map of your area yet. Load it, and a place is found by words and by a finger.", load: "Load the map", notDrawn: "This phone cannot draw the map. A place is still found by words.", notGiven: "The map does not open now. A place is still found by words.",
+  told: "You told me", toldInstead: "The map «{name}» has no such place. But you once told me:", toldBare: "The map has no such place. But you once told me:",
 }
 
 const ru: PlaceFinderUi = {
@@ -34,6 +37,7 @@ const ru: PlaceFinderUi = {
     silent: "Геохрон сейчас не отвечает, попробуй через минуту. Твои места целы.", none: "На этом компьютере ещё нет Геохрона, а места ищет он. Скажи мне в чате «нужны карты», и я его закажу.",
   },
   noMap: "Карты твоего района ещё нет. Загрузи её, и место найдётся словами и пальцем.", load: "Загрузить карту", notDrawn: "Этот телефон не рисует карту. Словами место всё равно найдётся.", notGiven: "Карта сейчас не открывается. Словами место всё равно найдётся.",
+  told: "Ты рассказывал", toldInstead: "На карте «{name}» такого нет. Зато ты однажды рассказывал:", toldBare: "На карте такого нет. Зато ты однажды рассказывал:",
 }
 
 const ALL: Record<string, PlaceFinderUi> = { en, ru }

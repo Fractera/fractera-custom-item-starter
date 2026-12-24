@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { mapsKept, withEyes } from "@/lib/maps/areas.mjs"
 import { placesBy } from "@/lib/maps/place.mjs"
 import { mapsSql } from "@/lib/maps/server"
+import { toldOf } from "@/lib/maps/told.mjs"
 import { pointOf } from "@/lib/projects/geo.mjs"
 import { addMyPlace, changeMyPlace, dropMyPlace, listMyPlaces, ownOldPlaces, PLACE_KINDS } from "@/lib/projects/my-places.mjs"
 import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
@@ -13,7 +14,8 @@ import { personOf } from "../../_libs/person"
 // (`tg/api/place`), the same store (lib/projects/my-places.mjs).
 //   GET                                          → { places, areas, alone }  the places this person may see · the ready maps to draw them on (the kept
 //                                                   list, the engine is not woken) · alone — nobody else is here, so «общее» means nothing
-//   POST { do: "find", words, near? }            → { found, reason, away, area }  a name, an address, a kind of place or a map link → up to five
+//   POST { do: "find", words, near? }            → { found, reason, away, area, told }  a name, an address, a kind of place or a map link → up to five;
+//                                                   told (1010) — up to two of their own messages that hold these words, with the place each names
 //   POST { do: "at", point }                     → { found, reason, away, area }  a tap or the phone → what stands there, or the nearest street
 //   POST { do: "add", name, lat, lon, kind, shared, address, source } → { place }
 //   POST { do: "change", id, … }                 → { place }   only its owner
@@ -34,6 +36,20 @@ const fieldsOf = (b: Input) => ({
   ...(typeof b.shared === "boolean" ? { shared: b.shared } : {}),
   ...(typeof b.address === "string" || b.address === null ? { address: b.address } : {}),
 })
+
+/** What they once told that these words mean (1010). A link is a point, not words; an engine that is away is not asked again for the place of a story; a
+ *  story that cannot be read never takes the map's own answer with it. */
+async function toldBy(q: { words: string; near: Point | null; lang: string; person: ReturnType<typeof personOf> }, map: Awaited<ReturnType<typeof placesBy>>) {
+  if (/https?:\/\//i.test(q.words)) return []
+  try {
+    const [places, areas] = await Promise.all([listMyPlaces(mapsSql, q.person), mapsKept(mapsSql)])
+    const io = map.reason === "away" ? { find: async () => map } : {}
+    return await toldOf(mapsSql, { ...q, places, areas: areas.map((a) => a.name), sure: map.found.some((f) => !f.guess) }, io)
+  } catch (err) {
+    console.error("[tg] what they told is not read:", err)
+    return []
+  }
+}
 
 export async function GET(req: NextRequest) {
   const status = await adminOfMiniApp(req)
@@ -57,7 +73,11 @@ export async function POST(req: NextRequest) {
   const b = (await req.json().catch(() => null)) as Input | null
   const person = personOf(req)
   const lang = langOf(req)
-  if (b?.do === "find") return answer({ ok: true, ...(await placesBy({ words: String(b.words ?? ""), near: b.near ? pointOf(b.near.lat, b.near.lon) : null, lang })) })
+  if (b?.do === "find") {
+    const words = String(b.words ?? ""), near = b.near ? pointOf(b.near.lat, b.near.lon) : null
+    const map = await placesBy({ words, near, lang })
+    return answer({ ok: true, ...map, told: await toldBy({ words, near, lang, person }, map) })
+  }
   if (b?.do === "at") {
     const point = pointOf(b.point?.lat, b.point?.lon)
     return point ? answer({ ok: true, ...(await placesBy({ point, lang })) }) : answer({ ok: false, error: "bad-point" }, 400)

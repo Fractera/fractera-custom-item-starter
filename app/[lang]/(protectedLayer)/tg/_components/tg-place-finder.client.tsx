@@ -1,7 +1,7 @@
 "use client"
 // @local — one way to show a place to the Mini App, for every window that needs one (core step 996-2; Roma, 2026-12-22, the still `7-add.png`
 // agreed; 3440: «любой клик на эту карту возвращает … координату»): words, a finger on his own street map, or the phone's point. The person's own
-// places answer first, then the map. Nothing is chosen for them unless it is the only sure one. The choice belongs to the window that opened
+// places answer first, then what they once told (1010, `tg-told.client.tsx`), then the map. Nothing is chosen for them unless it is the only sure one. The choice belongs to the window that opened
 // it (`spot`), and so do the name and the button. Its door — tg-places-door.client.ts. Bound to the /tg branch.
 
 import { Briefcase, Check, House, LocateFixed, Map as MapIcon, MapPin, Search, X } from "lucide-react"
@@ -17,7 +17,8 @@ import { fill } from "../_libs/words"
 import { currentPoint } from "./tg-location.client"
 import { TgLocationSettings } from "./tg-location-settings.client"
 import type { PlaceFinderUi } from "./tg-place-finder.i18n"
-import { areaAt, type Found, type MapArea, type MyPlace, type PlacesAnswer, placesDoor } from "./tg-places-door.client"
+import { areaAt, type MapArea, type MyPlace, type PlacesAnswer, placesDoor } from "./tg-places-door.client"
+import { TgTold } from "./tg-told.client"
 
 type Point = { lat: number; lon: number }
 /** The chosen point: how it came, what stands there (`null` — not known yet, or nothing), how far that is, how sure the phone was. */
@@ -65,7 +66,7 @@ export function TgPlaceFinder({ lang, ui, areas, places, near, spot, onSpot, own
     const f = r.found?.[0]
     if (f) onSpot({ ...s, name: f.name, address: f.address, away: f.away })
   }, [lang, onSpot])
-  const pick = useCallback((f: Found) => { turn.current++; setEye({ lat: f.lat, lon: f.lon }); onSpot({ lat: f.lat, lon: f.lon, how: "words", name: f.name, address: f.address, away: null, accuracy: null }) }, [onSpot])
+  const pick = useCallback((f: Point & { name: string; address: string | null }) => { turn.current++; setEye({ lat: f.lat, lon: f.lon }); onSpot({ lat: f.lat, lon: f.lon, how: "words", name: f.name, address: f.address, away: null, accuracy: null }) }, [onSpot])
 
   const look = useCallback(async (v: string) => {
     const my = ++turn.current
@@ -105,6 +106,8 @@ export function TgPlaceFinder({ lang, ui, areas, places, near, spot, onSpot, own
     ...(spot ? [{ id: "spot", lat: spot.lat, lon: spot.lon, look: mark }] : []),
   ]
   const why = answer && !found.length ? (answer.reason === "away" ? ui.why[answer.away === "none" ? "none" : "silent"] : answer.reason === "no-area" ? (answer.area ? fill(ui.why["no-area-named"], { name: answer.area }) : ui.why["no-area"]) : ui.why[answer.reason ?? "not-found"]) : null
+  const told = answer?.told ?? []
+  const instead = told.length > 0 && answer?.reason === "not-found" // the map has no such place, and their own words answer
   const engine = answer?.reason !== "away" // it is off or absent, and the line above says so: a map to load or a phone to blame would be a second, wrong reason
   const map = area && !undrawn ? (
     <StreetMap base={`/${lang}/tg/api/maps/picture`} box={area.box} className="h-72 w-full" eye={eye ?? (listed ? null : near ?? area.eye)} fit={!eye && listed ? found : undefined} interactive label={fill(ui.mapOf, { name: area.name })} lang={lang} onFail={setUndrawn} onTap={(p, z) => { if (z < CLOSE) setEye(p); void name({ ...p, how: "tap", name: null, address: null, away: null, accuracy: null }) }} pins={pins} sea={area.sea} zoom={eye ? 16 : 14} />
@@ -134,7 +137,8 @@ export function TgPlaceFinder({ lang, ui, areas, places, near, spot, onSpot, own
         </div>
       ) : null}
       {busy && !answer ? <TgNote><span className="flex items-center gap-2.5" data-block="tg-place-searching"><Spinner className="size-4" />{ui.searching}</span></TgNote> : null}
-      {why ? <TgNote>{why}</TgNote> : null}
+      {told.length ? <TgTold chosen={(p) => spot?.how === "words" && spot.lat === p.lat && spot.lon === p.lon} chosenLabel={ui.chosen} lang={lang} line={instead ? (area ? fill(ui.toldInstead, { name: area.name }) : ui.toldBare) : null} onPick={pick} title={ui.told} told={told} /> : null}
+      {why && !instead ? <TgNote>{why}</TgNote> : null}
       {map || spot || listed ? (
         <TgGroup title={listed ? (found.some((f) => f.guess) ? ui.guess : ui.found) : ui.onMap}>
           {several ? map : null}

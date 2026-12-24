@@ -1,6 +1,7 @@
 "use client"
 // @local — the Mini App's talk with the door of the person's own places (core step 996-2, `tg/api/places`): the list, a search on the map, what
 // stands under a finger, a new place, a change, a delete. The words and the points travel in the body, never in an address.
+import type { Told } from "@/lib/maps/told.mjs"
 
 export type MyPlace = { id: string; name: string; lat: number; lon: number; kind: "home" | "work" | "other"; shared: boolean; mine: boolean; address: string | null; at: number }
 /** A ready street map a screen may draw: its box, an island or not, a point of the person's inside it. */
@@ -10,6 +11,8 @@ export type Found = { lat: number; lon: number; name: string; address: string | 
 export type Why = "not-found" | "no-area" | "link-unreadable" | "wait" | "away"
 export type PlacesAnswer = {
   ok?: boolean; error?: string; places?: MyPlace[]; place?: MyPlace; areas?: MapArea[]; alone?: boolean
+  /** 1010: what the person once told that these words mean, with the place it names */
+  told?: Told[]
   found?: Found[]; reason?: Why | null; away?: "none" | "silent" | null; area?: string | null
 }
 

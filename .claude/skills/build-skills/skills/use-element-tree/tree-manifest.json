@@ -357,6 +357,7 @@
   "app/[lang]/(protectedLayer)/tg/_components/tg-soon.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_components/tg-soon.i18n.ts",
   "app/[lang]/(protectedLayer)/tg/_components/tg-to-chat.client.tsx",
+  "app/[lang]/(protectedLayer)/tg/_components/tg-told.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_components/tg-wait-window.client.tsx",
   "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
