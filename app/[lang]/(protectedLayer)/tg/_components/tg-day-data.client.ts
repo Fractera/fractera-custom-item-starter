@@ -94,16 +94,18 @@ export type OfferDone = { line: string; id: string | null }
 const offers = new Map<string, { at: number; offer: DayOffer | null }>()
 
 /** What would make a day lighter (core step 1009, line 4): asked once the day is known, and again when its matters changed or the person comes back; a day behind asks
- *  nothing, a silent engine proposes nothing. `act` — one press on it, then the day is read again. */
+ *  nothing, a silent engine proposes nothing. `act` — one press on it, then the day is read again; after a refusal or a way back nothing else is proposed until
+ *  this screen is opened anew: a person who has just said no is not asked the next thing. */
 export function useDayOffer(lang: string, iso: string, day: Day | null, ahead: boolean, again: () => Promise<void>) {
   const [, redraw] = useState(0)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [done, setDone] = useState<(OfferDone & { iso: string }) | null>(null)
+  const [quiet, setQuiet] = useState<string | null>(null)
   const key = useMemo(() => {
     const own = [...(day?.matters ?? []).filter((m) => !m.itself && !m.movedTo && !m.done), ...(day?.timeless ?? []).filter((t) => !t.check && !t.done)]
-    return ahead && own.length > 1 ? `${iso}|${own.map((m) => ["from" in m ? [m.from, m.to, m.place?.lat].join(",") : "", m.id].join(",")).join(";")}` : null
-  }, [day, iso, ahead])
+    return ahead && quiet !== iso && own.length > 1 ? `${iso}|${own.map((m) => ["from" in m ? [m.from, m.to, m.place?.lat].join(",") : "", m.id].join(",")).join(";")}` : null
+  }, [day, iso, ahead, quiet])
   useEffect(() => {
     if (!key) return
     let live = true
@@ -128,6 +130,7 @@ export function useDayOffer(lang: string, iso: string, day: Day | null, ahead: b
       .then((x) => x.json() as Promise<{ ok: boolean; line?: string; gone?: boolean }>).catch(() => null)
     if (r?.ok) {
       offers.clear()
+      if (what === "leave") setQuiet(iso)
       setDone(r.line && (what === "accept" || done) ? { line: r.line, id: what === "accept" && !r.gone ? id : null, iso } : null)
       await again()
     } else setFailed(true)
