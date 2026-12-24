@@ -183,6 +183,9 @@ The native Geochron, one for the node, knows the streets of the loaded areas and
 - **What it gives**: the road and when to leave, the minutes missing, what does not go together (a talk at the wheel, two things of one
   attention), the nearest hours that fit, and what would make a day lighter — one trip, a thing beside a queue or a road, calls in a row.
   «План», «Дела» and «Карта дня» draw it; the answer in the chat is one line of code.
+- **A day is a matter too** (the owner of the node, 2026-12-24, Telegram 4276, 4285): it has ONE chat, events and artifacts. Its chat holds the
+  talk of planning of that day about any matters, in any order; another day is another chat, never one endless feed. A decision is written into
+  the matter it is about: what was before is searched for among the matters (`npm run projects -- find`), an old chat is only opened by your person.
 - **Who owns what.** Your matters are yours: events, records, calendar entries, talk, hands. It never creates, moves or closes one, never calls a
   hand, never speaks to your person. A change of theirs is applied as it is; what it proposes is moved only by their press.
 - **Asleep, off, no map, no home, an unknown kind** — the hour stands as set and nothing is said about it. Say what is missing only when they ask

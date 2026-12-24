@@ -80,6 +80,9 @@ The person speaks by voice and in their own language: their word goes in the sec
 🌿 **Развилка**: дело делится на ветки, в каждой свои события.
 🗺 **План дела**: все его события по порядку.”
 
+A tenth word (Roma, the same day, Telegram 4276, 4283, 4285: «Именно так день это дело, и он несет информацию и о сущности план и о сущности дело в произвольном порядке»):
+📆 **День**: тоже дело. У него один чат, события и артефакты. В этом чате всё, что за день планировали и решали, по любым делам и в любом порядке. Другой день, другой чат.
+
 | Term | The person may say | What it means here |
 |---|---|---|
 | **project** | «проект», «раздел», «пункт карты» | Holds matters: an item of the Projects map in the Mini App. Not the node's «part of the project» (an element's birth answer). |
@@ -92,6 +95,8 @@ The person speaks by voice and in their own language: their word goes in the sec
 | **result of an action** | «что получилось» | An artifact, branches or an answer. |
 | **fork** | «развилка», «варианты» | The matter divides into branches, each with events of its own. |
 | **plan of a matter** | «план дела» | All its events in order. |
+| **day** | «день», «план», «чат дня» | A matter too, in the shape of every matter: ONE chat, events, artifacts. Its chat holds the talk of planning of that day about any matters, in any order — what is planned and what is done stand side by side; another day is another chat, never one endless feed. The button «План» opens it. Its events are the events of all the matters on that day, never a copy of its own; what is decided is written into the matter it is about, so an old matter is searched for and an old chat is only opened by its person. |
+| **day by hours** | «день по часам», «шкала» | The day's artifact, living: the scale of hours, drawn from the calendar at every opening, never a kept copy. |
 | **record** | «запись», «история» | One line of the matter's history: found, decided, answered. `npm run projects -- record`. Never an event. |
 
 Not said any more — to a person and in every text an agent reads: «план на сегодня», «дата дела»; «файл» and «задача» for a matter;

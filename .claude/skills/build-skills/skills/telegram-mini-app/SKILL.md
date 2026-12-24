@@ -72,6 +72,9 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   styles of the whole screen (`:root:has([data-tg-app])`) — 23 ms a frame, 70 on a slow phone; after it 1 and 3. What scrolls or runs keeps
   its nodes: a row that leaves becomes the next one (`board.client.tsx`, `slot`), a mark comes and goes by a class. A long list — ten rows a
   page and skeleton rows under them, never a lone wheel (Roma, Telegram 3973).
+- **A day is a matter** (the owner of the node, 2026-12-24, Telegram 4283, 4285: «день это дело»): one chat, events, artifacts. «План» is the
+  chat of that day; the scale of hours is its living artifact «День по часам», drawn from the calendar at every opening. Never one endless chat
+  of planning, never a second chat for a day. Until that screen is built (core step 1011-11) «План» opens the scale itself, as below.
 - **The day has three screens and one door** (core step 1006; Roma, 2026-12-23, Telegram 3955): «План» — the matter under the needle with
   its talk, artifact and road, «Дела» — everything that runs beside it, «Карта дня» (`tg/geochron`) — where to be and when to set off. All
   three and the home's tiles read `GET tg/api/day` (the calendar and the matters, no model). The roads are Geochron's count

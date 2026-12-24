@@ -1,6 +1,6 @@
 # lib/engine — what happens to a matter, kept by one hand
 
-A matter holds events, an event takes time (the words — `development-docs/glossary.md`). Whatever changes them — a press, a word of the person told by
+A matter holds events, an event takes time (the words — `development-docs/glossary.md`). A day is a matter too (Roma, 2026-12-24, Telegram 4285): one chat for all the planning of that day, about any matters; what is decided is written into its own matter, so no head and no search ever reads an old chat. Whatever changes them — a press, a word of the person told by
 the agent's command, a minute of the clock — is a FACT told to one hand (core step 1011-2).
 
 ## Files

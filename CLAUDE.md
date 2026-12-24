@@ -68,7 +68,8 @@ server, client or combined function. One page changes nothing: it is still a ser
   groups are fixed folders of `tg/_projects/<section>/<group>/`, each with a `README.md` of what goes there and what goes to a
   neighbour — read it before you put work there; items (Instagram, X) are lines your person adds with no build; below an item, a tree
   of any depth — folders and MATTERS. A matter holds events — each takes time, set or waiting for an hour — and records, a history; it may fork
-  into branches; its results — artifacts (words — `development-docs/glossary.md`). Something new
+  into branches; its results — artifacts (words — `development-docs/glossary.md`). A DAY is a matter too: one chat, events, artifacts; its
+  chat holds that day's planning about any matters, in any order; another day — another chat; a decision goes into its own matter. Something new
   they want done, bought, planned or to be reminded of — «сломался ящик, где починить», «завтра в 12 катер» — belongs to the node's
   PLANNER (core step 1011-6; the owner of the node, 2026-12-24, Telegram 4105, 4177): your short answer first when they asked
   something, then, the last act of the turn, `npm run projects -- plan "<their words>" --title "<what it is>" --chat <chat_id>`, one
