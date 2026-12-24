@@ -141,7 +141,7 @@
     "check:day-theme": "node scripts/check-day-theme.mjs",
     "test:reminder-done": "node app/api/reminder-done/reminder-done.test.mjs",
     "test:hq": "node app/api/hq/hq.test.mjs",
-    "test:day": "node lib/day/day.test.mjs && node lib/day/done.test.mjs && node lib/day/ways.test.mjs && node lib/day/fit.test.mjs && node lib/day/say.test.mjs && node lib/day/leave.test.mjs",
+    "test:day": "node lib/day/day.test.mjs && node lib/day/done.test.mjs && node lib/day/ways.test.mjs && node lib/day/fit.test.mjs && node lib/day/say.test.mjs && node lib/day/leave.test.mjs && node lib/day/plan.test.mjs",
     "test:maps": "node lib/maps/maps.test.mjs",
     "test:maps-ready": "node app/api/maps-ready/maps-ready.test.mjs"
   },

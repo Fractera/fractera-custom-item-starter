@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { isoOf } from "@/lib/day-words.mjs"
 import { monthsOf, spanOf } from "@/lib/day/shown.mjs"
 import type { DayTrip, DayWays, NoWays } from "@/lib/day/ways.mjs"
-import type { Day } from "../_libs/day"
+import type { Day, DayOffer } from "../_libs/day"
 
 const FRESH = 20_000 // an answer this young serves the next screen of the same window
 const kept = new Map<string, { at: number; day: Day }>()
@@ -87,4 +87,52 @@ export function useDayWays(lang: string, iso: string, day: Day | null) {
   const ways = key ? roads.get(key)?.ways ?? null : null
   const gone = away?.key === key ? away?.why ?? null : null
   return { ways, away: ways ? null : gone, again: () => { setAway(null); setTurn((n) => n + 1) }, state: !key ? ("none" as const) : ways ? ("ready" as const) : gone ? ("away" as const) : ("wait" as const) }
+}
+
+/** What a press made of a proposal: `line` — the door's words, its first line the outcome, the rest the new hours; `id` — taken, and may be put back. */
+export type OfferDone = { line: string; id: string | null }
+const offers = new Map<string, { at: number; offer: DayOffer | null }>()
+
+/** What would make a day lighter (core step 1009, line 4): asked once the day is known, and again when its matters changed or the person comes back; a day behind asks
+ *  nothing, a silent engine proposes nothing. `act` — one press on it, then the day is read again. */
+export function useDayOffer(lang: string, iso: string, day: Day | null, ahead: boolean, again: () => Promise<void>) {
+  const [, redraw] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [done, setDone] = useState<(OfferDone & { iso: string }) | null>(null)
+  const key = useMemo(() => {
+    const own = [...(day?.matters ?? []).filter((m) => !m.itself && !m.movedTo && !m.done), ...(day?.timeless ?? []).filter((t) => !t.check && !t.done)]
+    return ahead && own.length > 1 ? `${iso}|${own.map((m) => ["from" in m ? [m.from, m.to, m.place?.lat].join(",") : "", m.id].join(",")).join(";")}` : null
+  }, [day, iso, ahead])
+  useEffect(() => {
+    if (!key) return
+    let live = true
+    const read = async () => {
+      const had = offers.get(key)
+      if (had && Date.now() - had.at < FRESH) return
+      const s = spanOf(iso)
+      const b = await fetch(`/${lang}/tg/api/day?from=${s.from}&to=${s.to}&offer=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`, { cache: "no-store" })
+        .then((r) => r.json() as Promise<{ ok: boolean; offer?: DayOffer | null }>).catch(() => null)
+      if (b?.ok) offers.set(key, { at: Date.now(), offer: b.offer ?? null })
+      if (live) redraw((n) => n + 1)
+    }
+    void read()
+    const back = () => { if (!document.hidden) void read() }
+    document.addEventListener("visibilitychange", back)
+    return () => { live = false; document.removeEventListener("visibilitychange", back) }
+  }, [key, lang, iso])
+  const act = async (id: string, what: "accept" | "leave") => {
+    setBusy(true)
+    setFailed(false)
+    const r = await fetch(`/${lang}/tg/api/day-ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, do: what }) })
+      .then((x) => x.json() as Promise<{ ok: boolean; line?: string; gone?: boolean }>).catch(() => null)
+    if (r?.ok) {
+      offers.clear()
+      setDone(r.line && (what === "accept" || done) ? { line: r.line, id: what === "accept" && !r.gone ? id : null, iso } : null)
+      await again()
+    } else setFailed(true)
+    setBusy(false)
+    redraw((n) => n + 1)
+  }
+  return { offer: key ? offers.get(key)?.offer ?? null : null, done: done?.iso === iso ? done : null, busy, failed, act }
 }

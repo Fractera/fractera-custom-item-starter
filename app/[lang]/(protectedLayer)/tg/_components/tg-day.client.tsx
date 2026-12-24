@@ -21,11 +21,21 @@ const Calendar = dynamic(() => import("@/components/ui/calendar").then((m) => m.
 export type TgDayWords = Pick<TgDayUi, "pick" | "back" | "legend" | "next" | "prev">
 
 let chosen: string | null = null // the window's own memory: gone with the window
+let read = false
+/** A window opened at a day of its own — `?day=2026-12-25`, the button under the day's proposal (core step 1009) — begins there, once. */
+function first(): string | null {
+  if (!read && typeof window !== "undefined") {
+    read = true
+    const d = new URLSearchParams(window.location.search).get("day")
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d !== isoOf(new Date())) chosen = d
+  }
+  return chosen
+}
 
 /** The day chosen in this window; today when nothing was chosen, and today again after midnight. */
 export function useTgDay() {
   const today = isoOf(new Date())
-  const [day, set] = useState<string | null>(chosen)
+  const [day, set] = useState<string | null>(first)
   const pick = (iso: string) => { chosen = iso === today ? null : iso; set(chosen) }
   return { today, day: day ?? today, pick }
 }

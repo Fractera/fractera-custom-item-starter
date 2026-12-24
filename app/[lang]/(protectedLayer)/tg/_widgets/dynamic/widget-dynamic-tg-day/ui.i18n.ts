@@ -15,6 +15,8 @@ export type DayUi = {
   when: string; where: string; more: Plural; artFailed: string; artUnknown: string; talkNone: string; talkFailed: string
   /** the road to the matter's place, as «Дорога» counts it; `rough` — by a straight line */
   way: { label: string; minutes: Plural; by: Record<RoadBy, string>; rough: string; google: string; load: string; loadHint: string }
+  /** «Можно проще» — what would make the day lighter; its own words come from the door */
+  offer: { head: string; accept: string; leave: string; back: string; was: string }
   /** «Карта дня»: `{d}` — a length of time, `{t}` — an hour, `{m}` — a matter, `{p}` — a place */
   map: {
     title: string; counting: string; rough: string
@@ -41,6 +43,7 @@ const en: DayUi = {
   faces: { label: "The faces of the matter", chat: "Chat", artifact: "Artifacts", map: "Maps" },
   when: "When:", where: "Where:", more: { one: "{n} more artifact", other: "{n} more artifacts" }, artFailed: "The artifact did not open", artUnknown: "This screen cannot draw «{tool}»", talkNone: "No talk yet. Write the first words", talkFailed: "The talk was not read",
   way: { label: "The road to the matter", minutes: { one: "{n} minute", other: "{n} minutes" }, by: { car: "by car", foot: "on foot", bicycle: "by bicycle" }, rough: "roughly, in a straight line", google: "Open in Google Maps", load: "Load the map of these places", loadHint: "Then the streets stand here" },
+  offer: { head: "It can be simpler", accept: "Accept", leave: "No, thanks", back: "Undo", was: "was" },
   map: {
     title: "Day map", counting: "Counting the roads…", rough: "about {d}",
     leave: "Leave at {t}", leaveNow: "Time to leave", in: "in {d}", to: "{d} to {p}", toHome: "{d}, the way home",
@@ -64,6 +67,7 @@ const ru: DayUi = {
   faces: { label: "Лица дела", chat: "Чат", artifact: "Артефакты", map: "Карты" },
   when: "Когда:", where: "Где:", more: { one: "Ещё {n} артефакт", few: "Ещё {n} артефакта", many: "Ещё {n} артефактов", other: "Ещё {n} артефакта" }, artFailed: "Артефакт не открылся", artUnknown: "Этот экран не умеет рисовать «{tool}»", talkNone: "Разговора ещё нет. Напиши первым", talkFailed: "Разговор не прочитался",
   way: { label: "Дорога к делу", minutes: { one: "{n} минута", few: "{n} минуты", many: "{n} минут", other: "{n} минуты" }, by: { car: "на машине", foot: "пешком", bicycle: "на велосипеде" }, rough: "примерно, по прямой", google: "Открыть в Google Maps", load: "Загрузить карту этих мест", loadHint: "И здесь встанут улицы" },
+  offer: { head: "Можно проще", accept: "Принять", leave: "Не надо", back: "Вернуть", was: "было" },
   map: {
     title: "Карта дня", counting: "Считаю дороги…", rough: "примерно {d}",
     leave: "Выезжай в {t}", leaveNow: "Пора выезжать", in: "через {d}", to: "{d} в пути, {p}", toHome: "{d} в пути, домой",

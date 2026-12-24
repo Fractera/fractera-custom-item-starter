@@ -77,10 +77,11 @@ const Counting = ({ label }: { label: string }) => (
   </div>
 )
 
-/** `now` — the minute; −1 for a day ahead, 1441 for one behind. `offer` — a day with nothing of the person's: the way to plan it. */
-export function DayMap({ matters, timeless, roads, wait, away, again, now, today, offer, done, lang, ui }: {
+/** `now` — the minute; −1 for a day ahead, 1441 for one behind. `offer` — a day with nothing of the person's: the way to plan it; `lighter` — what would make it
+ *  simpler, above the map (offer.client.tsx). */
+export function DayMap({ matters, timeless, roads, wait, away, again, now, today, offer, lighter, done, lang, ui }: {
   matters: DayMatter[]; timeless: DayTimeless[]; roads: Roads | null; wait: boolean; away: NoWays["away"] | null; again: () => void
-  now: number; today: boolean; offer: ReactNode; done: (entry: string) => Promise<boolean>; lang: string; ui: DayUi
+  now: number; today: boolean; offer: ReactNode; lighter: ReactNode; done: (entry: string) => Promise<boolean>; lang: string; ui: DayUi
 }) {
   const acting = useActing(done)
   const thread = useMemo(() => threadOf<DayMatter, Trip>(matters, roads, now), [matters, roads, now])
@@ -128,6 +129,7 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
   if (!rows.length) {
     return (
       <div className="flex flex-1 flex-col gap-6 px-3 pb-10" data-block="tg-map" data-roads="none">
+        {lighter}
         <EmptyState action={offer ? <div className="mt-2" data-block="tg-map-offer">{offer}</div> : undefined} data-block="n0wh3" {...(now > 1440 ? { title: w.nowherePast } : { title: w.nowhere, hint: w.nowhereHint })} />
         {missed}
       </div>
@@ -143,6 +145,7 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
   const show = (id: string) => document.getElementById(`stop-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })
   return (
     <div className="flex flex-1 flex-col gap-6 px-3 pb-10" data-block="tg-map" data-roads={roads ? "ready" : away ?? "wait"}>
+      {lighter}
       <TgGroup>
         <Picture lang={lang} numbers={numbers} roads={roads} thread={thread} ui={ui} />
         {wait && !roads ? <Counting label={w.counting} /> : null}

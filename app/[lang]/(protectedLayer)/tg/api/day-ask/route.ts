@@ -1,8 +1,9 @@
-// @api what the day asks the person — an hour that does not fit and the ones that do; one press moves the matter, leaves it, or takes the press back
+// @api what the day asks the person — an hour that does not fit and the ones that do, or a lighter day proposed; one press moves the matters, leaves them, or takes the press back
 import { NextRequest, NextResponse } from "next/server"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { leaveTime, takeTime } from "@/lib/day/answer.mjs"
 import { getDayAsk } from "@/lib/day/asks.mjs"
+import { leavePlan, takePlan } from "@/lib/day/plan.mjs"
 import { NextRefused } from "@/lib/projects/next.mjs"
 import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
 import { sql } from "../../_libs/day"
@@ -14,6 +15,8 @@ import { personOf } from "../../_libs/person"
 //                                 minute they set off to keep `at` (null — an hour of their own simply moves)
 //   POST { id, do: "take", to } → { ok, line, to, was }   the matter to this hour, unix seconds; the message in the chat says the same
 //   POST { id, do: "leave" }    → { ok, line }            it stays where the person put it; after a take — back again
+//   POST { id, do: "accept" }   → { ok, line, gone? }     a proposal of the day (kind `plan`, line 4): everything it names moves, or nothing; `gone` — the day is another
+//                                 one already; its `leave` — «Не надо», and after an accept «Вернуть как было»
 // Refusals: 400 a bad body · 404 no such question · 409 the hour is behind, the matter is closed or went another way (`error` names it). No model;
 // locked as every door of the Mini App, never cached.
 export const dynamic = "force-dynamic"
@@ -39,7 +42,9 @@ export async function POST(req: NextRequest) {
   const id = typeof b?.id === "string" ? b.id : ""
   const how = { lang: langOf(req), person: personOf(req) }
   try {
-    if (b?.do === "leave") return answer({ ok: true, ...(await leaveTime(sql, elementDirOf(), { id }, how)) })
+    const kind = (await getDayAsk(sql, id))?.kind
+    if (b?.do === "accept") return answer({ ok: true, ...(await takePlan(sql, elementDirOf(), { id }, how)) })
+    if (b?.do === "leave") return answer({ ok: true, ...(await (kind === "plan" ? leavePlan : leaveTime)(sql, elementDirOf(), { id }, how)) })
     if (b?.do === "take" && Number.isInteger(b.to)) return answer({ ok: true, ...(await takeTime(sql, elementDirOf(), { id, to: b.to as number }, how)) })
     return answer({ ok: false, error: "bad-body" }, 400)
   } catch (err) {

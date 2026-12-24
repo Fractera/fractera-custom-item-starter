@@ -11,7 +11,7 @@
 //   npm run projects -- add <group>/<item> "<title>" --text "<what was said>" [--in <folder id>] [--with "<name>"]… [--summary "<…>"]
 //                          [--media <a photo or video file>]…   916: the person's photo or video goes into your storage and plays in the step
 //                          [--place "<where it happened, in their words>"]   917: the step's place (a point comes from the Mini App's track)
-//                          [--at "YYYY-MM-DD HH:MM" [--step "<its words on the clock>"] --place "<where it will be>" --minutes <n> --what <kind>]
+//                          [--at "YYYY-MM-DD HH:MM" [--step "<its words on the clock>"] --place "<where it will be>" --minutes <n> --what <kind> --wait <n of them in a queue>]
 //                          1009: told with its day or hour — born and planned in one command, as `next` below
 //   npm run projects -- item <group> "<title>" [--line "<what lives here>"]    a new item of a group, as the person's «＋ Добавить»
 //   npm run projects -- event <id> <said|found|decided|sent|reply|reminder|done|cancelled> "<words>" [--status planned|active|done]
@@ -33,7 +33,7 @@
 //   npm run projects -- quiet <id> ["<their words>"]
 //                          914: «не напоминай про …» — the file waits with no next entry, every entry of it off; nothing re-arms it until
 //                          a time is set again (`next … --at`) or it is opened (`state <id> open`)
-//   npm run projects -- next <id> "<the next step>" --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <how long>] [--what <kind>] [--work] [--say "<words>"]
+//   npm run projects -- next <id> "<the next step>" --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <how long>] [--what <kind>] [--wait <how many of them in a queue>] [--work] [--say "<words>"]
 //                          [--repeat <r>] [--until <date>]
 //                          912-5: the file's next step on the clock — `nudge` (default: the words and the file's link reach the person,
 //                          no model) or `--work` (you wake for it with the file's brief); the unfired previous one is replaced
@@ -46,7 +46,7 @@
 //   npm run projects -- next <id> "<the next step>" [--entry <calendar entry id>]      an entry written earlier joins the file
 //   npm run projects -- next <id> --clear                                               no next step: its unfired entry gives way to
 //                          the file's check (tomorrow 10:00) — a file that is not closed always holds a time (914); a quiet one stays quiet
-//   npm run projects -- event <id> <kind> "<words>" --status planned --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <n>] [--what <kind>] [--work] [--say "<words>"] [--parent <id>]
+//   npm run projects -- event <id> <kind> "<words>" --status planned --at "YYYY-MM-DD HH:MM" [--place "<where>"] [--minutes <n>] [--what <kind>] [--wait <n>] [--work] [--say "<words>"] [--parent <id>]
 //                          912-5: a step on its own clock — at its minute the reminder, the step «в процессе»
 //   npm run projects -- check <id> --at "YYYY-MM-DD HH:MM"
 //                          989-14: the morning review moves a moving matter's CHECK on — the code's own check at that minute, nothing
@@ -148,6 +148,8 @@ import { endAsksOf } from '../lib/day/answer.mjs'
 import { tookWords } from '../lib/day/fit-words.mjs'
 import { entrySaid, takeSaid } from '../lib/day/say.mjs'
 import { sendDayAsk } from '../lib/day/send.mjs'
+import { offerFor } from '../lib/day/plan.mjs'
+import { firstAt } from '../lib/day/day.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
@@ -243,6 +245,13 @@ async function whereOf(said) {
 }
 /** 1009: the hour is set as they said it, then the node's map says what comes of it — the words for the person wait for this matter's answer. */
 async function saidOf(entry, took = null) {
+  const said = await hourSaid(entry, took)
+  // line 4: an hour that fits may still make a day of three trips where one would do — the engine looks at the whole day, the person decides by a press
+  if (said.includes('IT DOES NOT FIT') || entry.event === 'agent-task' || entry.repeat !== 'once') return said
+  const { offer } = await offerFor(sql, CAL, { at: firstAt(entry), file: entry.thread, state: 'new', env, lang: LANG }).catch(() => ({ offer: null }))
+  return offer?.fresh ? `${said}\n===PROJECTS_OFFER=== that day can be lighter: «${offer.chat}» — the node asks them itself, a message of its own under your \`projects reply\` about this matter: never repeat it, never move these matters yourself` : said
+}
+async function hourSaid(entry, took = null) {
   await endAsksOf(sql, entry.thread, { env, lang: LANG }).catch(() => 0)
   const r = await entrySaid(sql, CAL, entry.id, { env, lang: LANG, took }).catch((e) => ({ line: null, alarm: false, away: clip(e?.message ?? e, 80) }))
   if (!r) return entry.what || entry.timeless || entry.event === 'agent-task' ? '' : `\n===PROJECTS_FIT=== not judged: it names no kind of activity (${KINDS.slice(0, 5).join(', ')} … — --what)`
@@ -252,6 +261,8 @@ async function saidOf(entry, took = null) {
 }
 /** What the person said about how long it takes — whole minutes, or nothing. */
 const minutesSaid = () => (one('minutes') === null ? null : Number(one('minutes')))
+/** …and how many of them are a queue before it begins (Roma, 2026-12-23, Telegram 4088). */
+const waitSaid = () => (one('wait') === null ? null : Number(one('wait')))
 const MODE_WORDS = { nudge: 'the person gets the words and the file\'s link (node-notice, no model)', work: 'you wake for it with the file\'s brief (agent-task)' }
 const atOf = () => {
   const raw = one('at')
@@ -265,12 +276,20 @@ const rollback = (plan, entry, back = null) => {
   if (back) plan.schedules.push(back)
   saveSchedule(CAL, plan)
 }
+/** The matter's next step while only its day was named, and now its hour comes for that same day (Roma, 2026-12-23, Telegram 4088: «завтра у меня приём у врача» — the
+ *  hour is told later): what was said of it the first time stays — how long, where, what kind, the queue — unless it is said anew. */
+const dayOnly = (plan, node, when) => {
+  const own = entryOf(plan, node?.next_entry)
+  return own && own.thread === node.id && own.timeless === true && own.enabled !== false && !when.timeless && own.start === when.start ? own : null
+}
 /** 912-5, core step 993-10 item 7: the file's next step on the clock — the calendar first, the tables second (the entry rolled back when
  *  they refuse), and its next contact by place gives way (918). One writer for `next --at` and for a time the router read in the words. */
-async function nextAt(id, step, when, { mode = 'nudge', say = null, repeat = 'once', until = null, minutes = null, where = null, what = null } = {}) {
+async function nextAt(id, step, when, { mode = 'nudge', say = null, repeat = 'once', until = null, minutes = null, where = null, what = null, wait = null } = {}) {
   const plan = readSchedule(CAL)
-  const { place, at, told, took } = await whereOf(where)
-  const r = await planNext(sql, plan, id, { step, at: when, mode, say, repeat, until, minutes, place, what }, { events: catalogOf(CAL) })
+  const had = dayOnly(plan, await getNode(sql, id), when)
+  const kept = had?.place && !where ? placeOfEntry(had, await listMyPlaces(sql)) : null
+  const { place, at, told, took } = kept ? { place: had.place, at: kept.lat === undefined ? null : kept, told: '', took: undefined } : await whereOf(where)
+  const r = await planNext(sql, plan, id, { step, at: when, mode, say, repeat, until, minutes: minutes ?? had?.minutes ?? null, place, what: what ?? had?.what ?? null, wait: wait ?? (minutes === null ? had?.wait ?? null : null) }, { events: catalogOf(CAL) })
   saveSchedule(CAL, plan)
   try { await setNext(sql, id, { step, entry: r.entry.id }) } catch (e) { rollback(plan, r.entry, r.dropped); throw e }
   const ended = (await (await import('../lib/projects/near.mjs')).offReminders(sql, { thread: id, kinds: ['plan'], why: 'time', keepAt: at }))
@@ -279,10 +298,10 @@ async function nextAt(id, step, when, { mode = 'nudge', say = null, repeat = 'on
 }
 /** 912-5: a planned step on its own clock — the calendar first (its entry names the step's id, born here), the step second. One writer for
  *  `event --at` and for a time the ears heard beside an agreed one (993-10 item 11). */
-async function stepAt(id, fields, when, { mode = 'nudge', say = null, repeat = 'once', until = null, minutes = null, where = null, what = null } = {}) {
+async function stepAt(id, fields, when, { mode = 'nudge', say = null, repeat = 'once', until = null, minutes = null, where = null, what = null, wait = null } = {}) {
   const plan = readSchedule(CAL)
   const { place, at, told, took } = await whereOf(where)
-  const r = await planStep(sql, plan, id, { text: fields.text, at: when, mode, say, repeat, until, minutes, place, what }, { events: catalogOf(CAL) })
+  const r = await planStep(sql, plan, id, { text: fields.text, at: when, mode, say, repeat, until, minutes, place, what, wait }, { events: catalogOf(CAL) })
   saveSchedule(CAL, plan)
   try {
     await addEvent(sql, { ...fields, thread: id, id: r.stepId, status: 'planned', entry: r.entry.id })
@@ -294,7 +313,7 @@ async function stepAt(id, fields, when, { mode = 'nudge', say = null, repeat = '
  *  named a time after those words (the executor in this run may know better: «напомни за час до»), the matter is closed, or it was made quiet
  *  after them. 🔒 An agreed time ahead is never replaced (no matter is lost): the new one stands beside it as a planned step.
  *  → { line, said }: the line under the answer, or null, and the words for the run's own output. */
-async function heardTime(node, { at: raw, wall, since, said, spot = null, minutes = null, what = null }, where = null) {
+async function heardTime(node, { at: raw, wall, since, said, spot = null, minutes = null, what = null, wait = null }, where = null) {
   const left = (why) => ({ line: null, said: ` · the time in their words is left alone: ${why}` })
   const minute = parseAt(raw.length === 10 ? `${raw} ${CHECK_TIME}` : raw)
   const when = minute && raw.length === 10 ? { ...minute, timeless: true } : minute
@@ -305,9 +324,10 @@ async function heardTime(node, { at: raw, wall, since, said, spot = null, minute
   if (isQuiet(node) && (await listEvents(sql, node.id)).some((e) => e.kind === 'decided' && e.at >= Math.floor(since / 1000))) return left('the matter was made quiet after them')
   const words = clip(said || node.title, 200)
   const own = entryOf(plan, node.next_entry)
-  const agreed = Boolean(own && own.thread === node.id && !isCheck(own) && own.enabled !== false && !passed(own))
+  const day = dayOnly(plan, node, when) // its day stands already and this is the hour of it: no step beside
+  const agreed = !day && Boolean(own && own.thread === node.id && !isCheck(own) && own.enabled !== false && !passed(own))
   try {
-    const { entry } = agreed ? await stepAt(node.id, { kind: 'said', text: words, source: { channel: 'agent', session: env.CLAUDE_SESSION_ID ?? null } }, when, { where: spot ?? where, minutes, what }) : await nextAt(node.id, words, when, { where: spot ?? where, minutes, what })
+    const { entry } = agreed ? await stepAt(node.id, { kind: 'said', text: words, source: { channel: 'agent', session: env.CLAUDE_SESSION_ID ?? null } }, when, { where: spot ?? where, minutes, what, wait }) : await nextAt(node.id, day ? day.name : words, when, { where: spot ?? where, minutes, what, wait })
     return { line: remindLine(LANG, wall.length === 10 ? `${wall} ${CHECK_TIME}` : wall), said: ` · their time set by code: ${whenOf(entry)}${agreed ? ', a step beside the agreed next one' : ''} · calendar entry ${entry.id}` }
   } catch (e) { return left(clip(e?.message ?? e, 160)) }
 }
@@ -1000,7 +1020,7 @@ try {
   } else if (cmd === 'add') {
     const media = mediaFiles()
     const project = projectOf(plain[0])
-    if (!project) fail('add <group>/<item> "<title>" --text "<what was said>" [--in <folder id>] [--at "YYYY-MM-DD HH:MM" --place "<where>" --minutes <n> --what <kind>]', 2)
+    if (!project) fail('add <group>/<item> "<title>" --text "<what was said>" [--in <folder id>] [--at "YYYY-MM-DD HH:MM" --place "<where>" --minutes <n> --what <kind> --wait <n of them in a queue>]', 2)
     await itemMustExist(project)
     // 914 (Roma 3744, 3748): the code sets the first check, never the model — one road with the start window's press (lib/projects/birth.mjs)
     const r = await bornFile(sql, CAL, { project, parent: one('in'), title: plain[1], text: one('text'), parties: many('with'), summary: one('summary'), source })
@@ -1009,7 +1029,7 @@ try {
     // 1009: a matter told with its hour («завтра в 12 катер в Лос-Гигантес») is planned in the same command — its place is where it WILL be
     const when = atOf()
     if (when) {
-      const n = await nextAt(r.id, one('step') ?? plain[1], when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what') })
+      const n = await nextAt(r.id, one('step') ?? plain[1], when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what'), wait: waitSaid() })
       console.log(`===PROJECTS_NEXT=== ${r.id} · next: ${clip(one('step') ?? plain[1], 120)} · on the clock ${whenOf(n.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${n.entry.id}${n.told} — say the minute to the person in words`)
     } else await sayPlace(r.event)
     if (when) { /* its hour is on the clock already: no check beside it */ } else if (r.check) console.log(`its first check is on the clock: ${whenOf(r.check)} (tomorrow), a nudge with its button — calendar entry ${r.check.id}; ${CHECK_SAY}: npm run projects -- next ${r.id} "<the next step>" --at "YYYY-MM-DD HH:MM"`)
@@ -1048,7 +1068,7 @@ try {
       // 912-5: a step on its own clock — the calendar first (its entry names the step's id, born here), the step second
       if ((one('status') ?? 'planned') !== 'planned') fail('--at belongs to a planned step (--status planned)', 2)
       if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
-      const r = await stepAt(id, fields, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what') })
+      const r = await stepAt(id, fields, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what'), wait: waitSaid() })
       console.log(`===PROJECTS_EVENT=== ${r.stepId} · file ${id} · planned on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.told} — say the minute to the person in words`)
     } else {
       const entryId = one('entry')
@@ -1249,7 +1269,7 @@ try {
       }
     } else if (when) {
       if (one('entry')) fail('--at writes the entry itself: --at or --entry, not both', 2)
-      const r = await nextAt(id, step, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what') })
+      const r = await nextAt(id, step, when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what'), wait: waitSaid() })
       console.log(`===PROJECTS_NEXT=== ${id} · next: ${clip(step, 120)} · on the clock ${whenOf(r.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${r.entry.id}${r.dropped ? ` (replaced ${r.dropped.id})` : ''}${r.ended}${r.told} — say the minute to the person in words`)
     } else {
       if (one('place') || one('minutes')) fail('--place and --minutes belong to a step on the clock: name its day or its minute too, --at "YYYY-MM-DD[ HH:MM]"', 2)

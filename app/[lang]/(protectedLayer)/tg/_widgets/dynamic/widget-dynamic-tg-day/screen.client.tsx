@@ -16,7 +16,7 @@ import { dotsOf, nextAfter, openAt, ownAt, runsAt, stopBefore, stopsOf } from "@
 import { cn } from "@/lib/utils"
 import type { DayTimeless } from "../../../_libs/day"
 import { TgDayBar, useTgDay } from "../../../_components/tg-day.client"
-import { useDayData, useDayWays } from "../../../_components/tg-day-data.client"
+import { useDayData, useDayOffer, useDayWays } from "../../../_components/tg-day-data.client"
 import type { TgDayUi } from "../../../_components/tg-day.i18n"
 import { dialTo, TgDial } from "../../../_components/tg-dial.client"
 import { toTgChat, useInsideTelegram } from "../../../_components/tg-to-chat.client"
@@ -25,6 +25,7 @@ import { DayBoard } from "./board.client"
 import { ArtifactFace, MapFace, type Road, TalkFace, type TalkWords } from "./faces.client"
 import { DayMap } from "./map.client"
 import { type DayMatter, mattersOf, roadsOf, withLeave } from "./matters"
+import { DayOfferCard } from "./offer.client"
 import { type Face, FaceTabs, FreeSheet, MomentSheet, TimelessRows } from "./moment.client"
 import { useStable } from "./stable.client"
 import type { DayUi } from "./ui.i18n"
@@ -141,6 +142,7 @@ export function TgDayScreen({ words, ...common }: Common & { words: TgDayUi }) {
   const timeless = useMemo(() => day?.timeless.filter((t) => !t.check) ?? [], [day])
   const bare = day !== null && !matters.length && !timeless.length
   const ahead = iso >= today
+  const lighter = useDayOffer(lang, iso, which === "map" ? day : null, ahead, again)
   // nothing of the person's on a day that is not over: the agents' own work does not fill it
   const idle = day !== null && ahead && !matters.some((m) => !m.itself && !m.movedTo) && !timeless.length
   const offer = idle ? <PlanIt iso={iso} lang={lang} today={today} ui={ui} words={words} /> : null
@@ -150,7 +152,7 @@ export function TgDayScreen({ words, ...common }: Common & { words: TgDayUi }) {
       {bare ? (
         <div className="px-3" data-block="tg-day-empty"><EmptyState data-block="lko9e" action={offer ? <div className="mt-2" data-block="tg-day-empty-act">{offer}</div> : undefined} hint={ahead ? words.planHint : undefined} title={ahead ? ui.emptyAhead : ui.emptyPast} /></div>
       ) : day && which === "map" ? (
-        <DayMap again={roadsAgain} away={away} done={done} key={iso} lang={lang} matters={matters} now={minuteOf(iso === today ? minute : null, !ahead)} offer={offer} roads={roads} timeless={timeless} today={iso === today} ui={ui} wait={counted === "wait"} />
+        <DayMap again={roadsAgain} away={away} done={done} key={iso} lang={lang} lighter={<DayOfferCard {...lighter} ui={ui} />} matters={matters} now={minuteOf(iso === today ? minute : null, !ahead)} offer={offer} roads={roads} timeless={timeless} today={iso === today} ui={ui} wait={counted === "wait"} />
       ) : day ? (
         <DayBody {...common} done={done} iso={iso} key={iso} matters={matters} now={iso === today ? minute : null} offer={offer} over={!ahead} timeless={timeless} />
       ) : state === "failed" ? (
