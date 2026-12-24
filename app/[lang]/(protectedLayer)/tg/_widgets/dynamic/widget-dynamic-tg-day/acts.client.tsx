@@ -35,9 +35,12 @@ export function MatterActs({ matter, words, busy, failed, onDone, tight }: Actin
     <div className="flex flex-col gap-2" data-block="tg-day-acts" data-done={matter.done || undefined}>
       {failed === matter.id ? <p data-block="s8cq4" className="text-[length:var(--fs-small)] text-destructive" role="alert">{words.notDone}</p> : null}
       <div className="grid grid-cols-2 gap-2" data-block="tg-day-acts-row">
-        {matter.entry ? (
-          <Button className={cn(size, matter.done && "disabled:opacity-100 [&_svg]:text-(--tg-tile-green)")} disabled={busy || matter.done} onClick={() => onDone(matter)} variant="secondary">
-            {busy ? <Spinner className="size-4" /> : <Check aria-hidden className="size-4" />}{words.done}
+        {matter.entry && matter.done ? (
+          // a state, not a key (Roma, 24 December 2026, Telegram 4350): there is nothing to press; the tick of the day's sheet is where it is taken back
+          <p className="flex h-11 items-center justify-center gap-2 text-[length:var(--fs-body)] text-(--tg-quiet) [&_svg]:text-(--tg-tile-green)" data-block="tg-day-acts-done"><Check aria-hidden className="size-4" />{words.done}</p>
+        ) : matter.entry ? (
+          <Button className={size} disabled={busy} onClick={() => onDone(matter)} variant="secondary">
+            {busy ? <Spinner className="size-4" /> : <Check aria-hidden className="size-4" />}{words.do}
           </Button>
         ) : null}
         <Link className={cn(buttonVariants(), size, !matter.entry && "col-span-2")} href={matter.chat}>

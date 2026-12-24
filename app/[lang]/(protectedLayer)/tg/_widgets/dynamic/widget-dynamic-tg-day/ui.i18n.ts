@@ -8,7 +8,7 @@ export type DayUi = {
   reading: string; failed: string; again: string; emptyAhead: string; emptyPast: string
   dial: { first: string; prev: string; next: string; last: string; now: string; toNow: string; scale: string }
   /** the matter under the needle: `about` — its minutes were never said, so the end is a guess */
-  now: string; until: string; about: string; beside: string; besideHere: string; done: string; notDone: string; chat: string; open: string
+  now: string; until: string; about: string; beside: string; besideHere: string; done: string; do: string; notDone: string; chat: string; open: string
   free: string; freeHint: string; next: string; moved: string
   timeless: string; timelessMany: Plural; timelessTitle: string; timelessLine: string
   faces: { label: string; chat: string; artifact: string; map: string }
@@ -37,7 +37,7 @@ const en: DayUi = {
   home: "Home", plan: "Plan", deeds: "Matters",
   reading: "Reading the day…", failed: "The day was not read", again: "Once more", emptyAhead: "Nothing is planned for this day", emptyPast: "There was nothing on this day",
   dial: { first: "The first matter", prev: "The matter before", next: "The next matter", last: "The last matter", now: "now", toNow: "back to now", scale: "The scale of the day" },
-  now: "now", until: "until {t}", about: "{a}, until about {b}", beside: "{n} more beside", besideHere: "{n} more at this time", done: "Done", notDone: "It did not work. Try again", chat: "To the chat", open: "Open",
+  now: "now", until: "until {t}", about: "{a}, until about {b}", beside: "{n} more beside", besideHere: "{n} more at this time", done: "Done", do: "Mark done", notDone: "It did not work. Try again", chat: "To the chat", open: "Open",
   free: "Free", freeHint: "Nothing at this hour", next: "Next: {m}", moved: "Moved: {t}",
   timeless: "No time set: {m}", timelessMany: { one: "No time set: {n} matter", other: "No time set: {n} matters" }, timelessTitle: "No time set", timelessLine: "for this day, whenever it suits",
   faces: { label: "The faces of the matter", chat: "Chat", artifact: "Artifacts", map: "Maps" },
@@ -61,7 +61,7 @@ const ru: DayUi = {
   home: "Главная", plan: "План", deeds: "Дела",
   reading: "Читаю день…", failed: "День не прочитался", again: "Ещё раз", emptyAhead: "На этот день ничего не задумано", emptyPast: "В этот день ничего не было",
   dial: { first: "Первое дело", prev: "Предыдущее дело", next: "Следующее дело", last: "Последнее дело", now: "сейчас", toNow: "вернуться к сейчас", scale: "Шкала дня" },
-  now: "сейчас", until: "до {t}", about: "{a}, примерно до {b}", beside: "рядом ещё {n}", besideHere: "В это же время ещё {n}", done: "Выполнено", notDone: "Не вышло. Попробуй ещё раз", chat: "В чат", open: "Открыть",
+  now: "сейчас", until: "до {t}", about: "{a}, примерно до {b}", beside: "рядом ещё {n}", besideHere: "В это же время ещё {n}", done: "Выполнено", do: "Выполнить", notDone: "Не вышло. Попробуй ещё раз", chat: "В чат", open: "Открыть",
   free: "Свободно", freeHint: "Дел на этот час нет", next: "Дальше: {m}", moved: "Перенесено: {t}",
   timeless: "Без времени: {m}", timelessMany: { one: "Без времени: {n} дело", few: "Без времени: {n} дела", many: "Без времени: {n} дел", other: "Без времени: {n} дела" }, timelessTitle: "Без времени", timelessLine: "на этот день, когда удобно",
   faces: { label: "Лица дела", chat: "Чат", artifact: "Артефакты", map: "Карты" },
