@@ -29,7 +29,7 @@ export function ChatKeyboard({ rows, large, onKey, busy }: { rows: ChatButton[][
       "h-auto min-w-0 flex-1 basis-0 whitespace-normal rounded-xl px-2.5 py-2 text-center font-semibold leading-tight hover:opacity-90",
       "bg-[var(--chat-kb-bg,var(--secondary))] text-[var(--chat-kb-fg,var(--secondary-foreground))]",
       large ? "min-h-[42px] text-[length:var(--fs-body)]" : "min-h-9 text-sm",
-      many && "basis-auto px-1",
+      many && "flex-auto px-1",
       on && "bg-[var(--chat-kb-on,var(--primary))] text-[var(--chat-kb-on-fg,var(--primary-foreground))]",
     );
   return (
