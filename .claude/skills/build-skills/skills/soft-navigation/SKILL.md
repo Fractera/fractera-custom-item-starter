@@ -32,6 +32,7 @@ so nothing blinks and no state is lost. A full reload re-creates all of it: that
   own `<header>`/`<nav>` (skill `use-site-menu`, guard `check:menu`).
 - **No navigation by hand.** No `window.location = …`, `location.href = …`, `location.reload()`, `router.refresh()` after a click,
   and no `onClick` that rebuilds an address and assigns it — use `Link` or `router.push`.
+- **In the Mini App and the design studio the link is `components/tg/tg-link.client`** (a page loads at the touch); on the site — `next/link`.
 - **Do not switch prefetch off wholesale.** `prefetch={false}` only where the target must not be fetched ahead (sign-in, sign-out).
 - **Nothing in the root layout that makes it dynamic** (`cookies()`, `headers()`, `force-dynamic`) — skill `use-page-tree`.
 

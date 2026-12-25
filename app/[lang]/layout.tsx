@@ -117,7 +117,8 @@ export default async function LangLayout({
   const { css: designCss, fontLinks: designFontLinks } = buildDesignCss();
 
   return (
-    <html lang={lang} suppressHydrationWarning className="scroll-smooth">
+    // data-scroll-behavior: with it Next takes a new page to its top at once, without gliding there (1013)
+    <html lang={lang} suppressHydrationWarning className="scroll-smooth" data-scroll-behavior="smooth">
       <head>
         <meta name="generator" content="Fractera" />
 

@@ -68,6 +68,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 - The look is this element's own: its design tokens, the day theme only (core step 1004). The site's header, footer and menus are hidden by
   `data-tg-app` (the layout); Telegram's own header takes the element's background (`components/tg/tg-bridge.client.tsx`).
 - A phone first: 390 px, one column, one hand, a 44 px hit area, every state in words (loading, empty, error).
+- Alive in a second: how a screen asks, links and keeps its place — `tg/README.md`, «Alive in a second»; `check-weight` holds its weight.
 - **Under a moving finger no node is put in or taken out** (core step 1006-4, measured 2026-12-23): each one makes the browser recount the
   styles of the whole screen (`:root:has([data-tg-app])`) — 23 ms a frame, 70 on a slow phone; after it 1 and 3. What scrolls or runs keeps
   its nodes: a row that leaves becomes the next one (`board.client.tsx`, `slot`), a mark comes and goes by a class. A long list — ten rows a

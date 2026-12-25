@@ -4,7 +4,7 @@
 // bot on coloured tiles. The home screen's top — the agent's card, the fuel, «Ждёт вас» — is `tg-home-agent.client.tsx` (840-4).
 
 import { Bot, Send, Sparkles } from "lucide-react"
-import { useEffect, useState } from "react"
+import { startTransition, useEffect, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { askDoor } from "@/lib/early-door.mjs"
 import type { TgAgentUi } from "./tg-agent.i18n"
@@ -18,7 +18,7 @@ export function TgAgent({ lang, ui, only }: { lang: string; variant?: "element";
   useEffect(() => {
     let live = true
     askDoor<{ ok?: boolean; agent?: Agent }>(`/${lang}/tg/api/agent`)
-      .then(({ body: b }) => { if (live) setGot(b?.ok && b.agent ? b.agent : "error") })
+      .then(({ body: b }) => { if (live) startTransition(() => setGot(b?.ok && b.agent ? b.agent : "error")) })
       .catch(() => { if (live) setGot("error") })
     return () => { live = false }
   }, [lang])

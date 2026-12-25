@@ -5,7 +5,7 @@
 // switching to another own account stays, with one quiet line about the risk. The mocks S1, S2, S3, S5 — «в целом правильно» (223).
 // The gate asks the branch's door once; while the account works it renders the home as it is.
 
-import { useEffect, useState } from "react"
+import { startTransition, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Metric, Small } from "@/components/ui/typography"
 import { tgPost } from "@/components/tg/tg-bridge.client"
@@ -30,7 +30,8 @@ export function TgStopGate({ lang, ui, children }: { lang: string; ui: TgClaudeS
     let live = true
     askDoor<{ ok?: boolean; viewer?: ClaudeStopGot["viewer"]; agent?: { stop?: ClaudeStop | null; signIn?: string | null; email?: string | null } }>(`/${lang}/tg/api/agent`)
       .then(({ body: b }) => {
-        if (live && b?.ok && b.agent?.stop) setGot({ stop: b.agent.stop, signIn: b.agent.signIn ?? null, email: b.agent.email ?? null, viewer: b.viewer ?? null })
+        const a = live && b?.ok ? b.agent : null, stop = a?.stop
+        if (stop) startTransition(() => setGot({ stop, signIn: a.signIn ?? null, email: a.email ?? null, viewer: b.viewer ?? null }))
       })
       .catch(() => {})
     return () => { live = false }

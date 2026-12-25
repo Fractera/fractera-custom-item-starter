@@ -5,7 +5,7 @@
 // 5-hour and 7-day use in two columns — and «Ждёт вас». One answer of the branch's door `../api/agent`; ↻ in the head asks again.
 
 import { ChevronRight } from "lucide-react"
-import { useCallback, useEffect, useState } from "react"
+import { startTransition, useCallback, useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -100,7 +100,8 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
   const [open, setOpen] = useState(false)
   const load = useCallback((fresh = true) => {
     askDoor<{ ok?: boolean } & Partial<Answer>>(`/${lang}/tg/api/agent`, { fresh })
-      .then(({ body: b }) => { setGot(b?.ok && b.agent ? (b as Answer) : "error"); setAt(new Date()) })
+      // 1013: a transition — an early answer is drawn after the screen is awake, never in one piece with its waking
+      .then(({ body: b }) => startTransition(() => { setGot(b?.ok && b.agent ? (b as Answer) : "error"); setAt(new Date()) }))
       .catch(() => setGot("error"))
   }, [lang])
   useEffect(() => {
@@ -180,7 +181,7 @@ export function TgNatives({ lang, ui }: { lang: string; ui: TgAgentUi }) {
   useEffect(() => {
     let live = true
     askDoor<{ ok?: boolean; natives?: { name: string; description: string | null; on: boolean }[] }>(`/${lang}/tg/api/agent`)
-      .then(({ body: b }) => { if (live && b?.ok) setNatives(b.natives ?? []) })
+      .then(({ body: b }) => { if (live && b?.ok) startTransition(() => setNatives(b.natives ?? [])) })
       .catch(() => {})
     return () => { live = false }
   }, [lang])

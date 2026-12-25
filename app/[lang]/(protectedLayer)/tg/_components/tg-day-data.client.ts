@@ -2,7 +2,7 @@
 // @local — a day's data in the window (core step 1006-3): read once per day at the opening and again when the person comes back to the window, kept
 // while it is open, so the three screens and the home show the same day without a second wait. Never on a timer. Bound to the /tg branch.
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { startTransition, useCallback, useEffect, useMemo, useState } from "react"
 import { isoOf } from "@/lib/day-words.mjs"
 import { askDoor } from "@/lib/early-door.mjs"
 import { monthsOf, spanOf } from "@/lib/day/shown.mjs"
@@ -31,7 +31,7 @@ export function useDayData(lang: string, iso: string) {
       dots = [...new Set([...dots.filter((d) => !asked(d)), ...(b.planned ?? []).map((t) => isoOf(new Date(t * 1000)))])]
       setFailed(null)
     } catch { setFailed(iso) }
-    redraw((n) => n + 1)
+    startTransition(() => redraw((n) => n + 1)) // 1013: an early answer never joins the waking of the screen
   }, [door, iso])
   useEffect(() => {
     void read()

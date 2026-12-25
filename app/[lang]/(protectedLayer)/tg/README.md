@@ -72,3 +72,16 @@ same thing on the computer.
 
 This element is built on Next 16.2 and grows only inside its frame (`CLAUDE.md`, section «The frame»). A branch has its root page, its
 child route and the five folders above; a new screen is a data folder, never a new `page.tsx`.
+
+## Alive in a second (core step 1013; Roma, 25 Dec 2026, Telegram 4630, 4633)
+
+A cold opening of the home on this computer behind HTTP/2, phone network: the first button 1.0 s, the last skeleton gone 1.1 s (it was 1.1 and 1.5),
+no jumps. What holds it — a new screen keeps to it:
+- **It asks with its first frame.** The widget prints `earlyStart([...])` (`lib/early-door.mjs`), the island takes the answer by `askDoor` — one
+  question for all who need it — and draws it in `startTransition`, never in one piece with the waking of the screen.
+- **Links — `components/tg/tg-link.client`**, never `next/link`: a page loads at the touch, four at most ahead once the screen is quiet.
+- **Icons of an island — by name from `tg-list.client`**; `import * as` of an icon set is refused by `tg-icons.test.mjs`.
+- **Everything keeps its place**: a skeleton as high as the answer; what depends on this browser alone (`tg-intro.client.tsx`) is decided by an inline
+  script before the first paint. `loading.tsx` is the outline of any screen of the branch.
+- **The site's frame is not here at all**: `components/shell-kit/site-chrome.client.tsx`.
+- **The weight is guarded**: `scripts/check-weight.mjs` stops a build whose screen carries more than its budget and names what it is made of.

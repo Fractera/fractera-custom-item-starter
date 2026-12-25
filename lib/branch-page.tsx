@@ -83,12 +83,14 @@ function contentOf(page: TreePage, lang: string, segments: string[]) {
 type Crumb = { label: string; href?: string }
 
 /**
- * АДРЕС СТРАНИЦЫ ДЛЯ ПОДСВЕТКИ (317-2): обёртка `display: contents` (на вёрстку не влияет) с `data-page` — адрес страницы —
+ * АДРЕС СТРАНИЦЫ ДЛЯ ПОДСВЕТКИ (317-2): обёртка (тянется, как сама страница) с `data-page` — адрес страницы —
  * и `data-file` — файл данных, из которого нарисован этот язык. Рамка подсветки берёт отсюда «страница · файл», а из
  * части — её `bid`; этого достаточно, чтобы агент открыл ровно тот абзац.
+ * 🔒 1013: never `display: contents` here. ✗ 25 Dec 2026: Next skips a first node without a size and then does not scroll at all — a page opened by
+ * a link from the middle of another one stood in its middle (515 px, measured on the live element).
  */
 function PageAddress({ page, file, children }: { page: string; file: string; children: React.ReactNode }) {
-  return <div data-page={page} data-file={file} style={{ display: 'contents' }}>{children}</div>
+  return <div data-page={page} data-file={file} className="flex flex-1 flex-col">{children}</div>
 }
 
 function dataFile(tree: TreePage, dir: string[], lang: string): string {
