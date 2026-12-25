@@ -2,7 +2,7 @@
 // @local — what was closed before its minute, on «Карта дня» (core step 1011-15): nobody goes there any more, so it leaves the order of the day — and a finger that slipped would find nothing to press. It stands
 // under the map with its hour, and its key opens the same form that brings it back. Bound to this widget.
 
-import { TgGroup } from "@/components/tg/tg-list"
+import { TgGroup } from "@/components/tg/tg-list.client"
 import { clockOf } from "@/lib/day-words.mjs"
 import { type Acting, MatterActs } from "./acts.client"
 import type { DayMatter } from "./matters"

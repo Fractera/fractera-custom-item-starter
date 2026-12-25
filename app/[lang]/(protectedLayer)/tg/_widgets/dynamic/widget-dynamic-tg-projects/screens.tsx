@@ -5,7 +5,7 @@
 // «Артефакты»; the three numbers (records · with tasks · today) on top of every screen, loaded by its island («вместо цифр вращаются
 // индикаторы загрузки»). 917 (Roma 4032): the four orders on every screen, «Актуальные» first.
 
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { notFound } from "next/navigation"
 import { threadTimelineUi } from "@/_tools/thread-timeline/types/thread-timeline.i18n"
 import { appDialogUi } from "@/components/dialog/app-dialog.i18n"

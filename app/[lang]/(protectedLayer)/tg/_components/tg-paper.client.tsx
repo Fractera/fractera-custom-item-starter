@@ -2,7 +2,7 @@
 // @local — the sheet of paper of an artifact that is counted, not kept (core step 1011-11; Roma, 2026-12-24, Telegram 4293: «то самое бумажную форму где все собирается и отмечается в деле»): its name, a quiet
 // line, parts with rows that carry a tick. The day and a matter wear the same paper, because a day is a matter. Bound to the /tg branch.
 
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import type { ReactNode } from "react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { H2, H3 } from "@/components/ui/typography"

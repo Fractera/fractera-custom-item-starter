@@ -6,7 +6,7 @@
 // back and keeps its tick, a moved one is quiet and says where it stands now. Bound to the day's screens.
 
 import { ArrowRight, Check, ChevronRight, Clock } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { memo, type ReactNode, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import type { TgTone } from "@/components/tg/tg-tone"

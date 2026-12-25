@@ -4,7 +4,7 @@
 // owner of the node, 2026-12-23, Telegram 3916: «в это время выполняется три дела, первая показано, второе и третье будет видно если раскрыть
 // аккордеон вниз … возле каждого дела поставить кнопку в чат»). Bound to «Карта дня».
 
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 

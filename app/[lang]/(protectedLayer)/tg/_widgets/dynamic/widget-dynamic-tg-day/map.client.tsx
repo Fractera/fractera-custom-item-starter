@@ -6,10 +6,10 @@
 // shows the order that is known. Bound to the day's screens.
 
 import { Bike, CarFront, Check, Clock, Footprints, House, Map as MapIcon, MapPinOff, RouteOff, TriangleAlert } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { type ReactNode, useMemo, useState } from "react"
 import { type Pin, type RoadLine, StreetMap } from "@/components/maps/street-map.client"
-import { TgGroup } from "@/components/tg/tg-list"
+import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Skeleton } from "@/components/ui/skeleton"

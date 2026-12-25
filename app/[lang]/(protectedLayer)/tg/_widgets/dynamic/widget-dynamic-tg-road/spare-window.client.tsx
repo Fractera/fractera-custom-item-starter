@@ -4,7 +4,7 @@
 import { Check } from "lucide-react"
 import { AppDialog } from "@/components/dialog/app-dialog.client"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
-import { TgGroup } from "@/components/tg/tg-list"
+import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { ROAD_SPARE } from "@/lib/maps/road-ends.mjs"
 import { plural } from "../../../_libs/words"

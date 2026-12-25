@@ -5,7 +5,7 @@
 // начинается с вкладки проекта»): a group with `collapsible` folds under its own row — the site and «Строительство»; the drawer's foot
 // button «Открыть сайт» moved into it.
 
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { usePathname } from "next/navigation"
 import { createContext, type ReactNode, useContext, useState } from "react"
 import { AppWindow, Boxes, CalendarClock, CalendarDays, ChevronDown, ChevronRight, Circle, CircleHelp, CreditCard, Folder, Globe, Hammer, House, Inbox, LayoutGrid, type LucideIcon, MapPin, Menu, Network, PenLine, Plus, Send, Settings, Star, Store, Users, Wallet } from "lucide-react"

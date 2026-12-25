@@ -4,13 +4,13 @@ import test from 'node:test'
 import { MINI_APP, shellLoader } from './mini-app.mjs'
 
 test('the Mini App and every screen under it are known by the address', () => {
-  for (const p of ['/tg', '/tg/', '/ru/tg', '/ru/tg/', '/ru/tg/projects/home/dom/mxrfznot60536553', '/en/tg/cron', '/pt-BR/tg/keys', '/zh-Hans/tg']) {
+  for (const p of ['/tg', '/tg/', '/ru/tg', '/ru/tg/', '/ru/tg/projects/home/dom/mxrfznot60536553', '/en/tg/cron', '/pt-BR/tg/keys', '/zh-Hans/tg', '/ru/design', '/ru/design/site', '/design']) {
     assert.equal(MINI_APP.test(p), true, p)
   }
 })
 
 test('negative: every other page is not the Mini App', () => {
-  for (const p of ['/', '/ru', '/ru/', '/ru/blog', '/ru/tgx', '/tgx', '/ru/blog/tg', '/ru/admin/tg', '/ru/telegram']) {
+  for (const p of ['/', '/ru', '/ru/', '/ru/blog', '/ru/tgx', '/tgx', '/ru/blog/tg', '/ru/admin/tg', '/ru/telegram', '/ru/designs', '/ru/blog/design']) {
     assert.equal(MINI_APP.test(p), false, p)
   }
 })

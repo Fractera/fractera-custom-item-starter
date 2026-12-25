@@ -4,7 +4,7 @@
 
 import { useState } from "react"
 import { StreetMap } from "@/components/maps/street-map.client"
-import { TgGroup, TgNote, TgRow } from "@/components/tg/tg-list"
+import { TgGroup, TgNote, TgRow } from "@/components/tg/tg-list.client"
 import { Button } from "@/components/ui/button"
 import { Small } from "@/components/ui/typography"
 import { distanceM, far } from "@/lib/projects/geo.mjs"

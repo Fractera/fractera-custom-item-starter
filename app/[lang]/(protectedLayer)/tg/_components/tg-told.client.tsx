@@ -4,7 +4,7 @@
 // place; a story that names none leads to the matter it was told in. The rows come with the map's answer (`tg/api/places`). Bound to the finder.
 
 import { Check, MapPin, MessageCircle } from "lucide-react"
-import { TgGroup } from "@/components/tg/tg-list"
+import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { daysFrom, dayWords, isoOf } from "@/lib/day-words.mjs"
 import type { Told, ToldPlace } from "@/lib/maps/told.mjs"

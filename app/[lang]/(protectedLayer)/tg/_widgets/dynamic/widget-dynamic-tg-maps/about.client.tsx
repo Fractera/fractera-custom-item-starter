@@ -4,7 +4,7 @@
 
 import { MapPin, Route } from "lucide-react"
 import { useEffect, useState } from "react"
-import { TgGroup } from "@/components/tg/tg-list"
+import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { type MyPlace, placesDoor } from "../../../_components/tg-places-door.client"
 import { type Road, roadDoor } from "../../../_components/tg-road-door.client"

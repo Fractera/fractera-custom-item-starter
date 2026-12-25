@@ -12,6 +12,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Eyebrow, Metric, Small } from "@/components/ui/typography"
+import { askDoor } from "@/lib/early-door.mjs"
 import { cn } from "@/lib/utils"
 import type { Agent } from "./tg-agent.client"
 import type { TgAgentUi } from "./tg-agent.i18n"
@@ -77,23 +78,39 @@ function AccountSwitch({ signIn, ui }: { signIn: string; ui: TgAgentUi }) {
   )
 }
 
+/** 1013-4: the same heights as the answer below (measured at 390 px), so nothing under it moves when it comes. */
+function AgentWait() {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-6" data-block="tg-home-agent-wait">
+      <Skeleton className="-mt-4 ml-4 h-[1.3rem] w-40" />
+      <Skeleton className="h-[5.9rem] w-full rounded-xl" />
+      <div className="flex flex-col gap-1.5" data-block="tg-home-agent-wait-fuel">
+        <Skeleton className="ml-4 h-[1.1rem] w-32" />
+        <Skeleton className="h-[8.2rem] w-full rounded-xl" />
+        <Skeleton className="h-[6.9rem] w-full rounded-xl" />
+      </div>
+      <Skeleton className="h-[13rem] w-full rounded-xl" />
+    </div>
+  )
+}
+
 export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: TgAgentUi; waitUi: TgWaitUi; dialogUi: AppDialogUi }) {
   const [got, setGot] = useState<Answer | "loading" | "error">("loading")
   const [at, setAt] = useState<Date | null>(null)
   const [open, setOpen] = useState(false)
-  const load = useCallback(() => {
-    fetch(`/${lang}/tg/api/agent`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then((b: { ok?: boolean } & Partial<Answer>) => { setGot(b?.ok && b.agent ? (b as Answer) : "error"); setAt(new Date()) })
+  const load = useCallback((fresh = true) => {
+    askDoor<{ ok?: boolean } & Partial<Answer>>(`/${lang}/tg/api/agent`, { fresh })
+      .then(({ body: b }) => { setGot(b?.ok && b.agent ? (b as Answer) : "error"); setAt(new Date()) })
       .catch(() => setGot("error"))
   }, [lang])
   useEffect(() => {
-    load()
-    window.addEventListener("tg-refresh", load)
-    return () => window.removeEventListener("tg-refresh", load)
+    load(false) // the answer the screen's first frame already asked for
+    const again = () => load()
+    window.addEventListener("tg-refresh", again)
+    return () => window.removeEventListener("tg-refresh", again)
   }, [load])
 
-  if (got === "loading") return <Skeleton className="h-40 w-full rounded-xl" data-block="tg-home-agent-wait" />
+  if (got === "loading") return <AgentWait />
   const time = at ? at.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : ""
   if (got === "error") return <Small data-block="tg-home-agent-error" className="px-4">{ui.noAnswer}</Small>
   const a = got.agent
@@ -126,7 +143,7 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
           <ChevronRight aria-hidden className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-90")} />
         </CollapsibleTrigger>
         <CollapsibleContent data-block="t8zgb">
-          {open ? <TgModelPick agent={a} lang={lang} onDone={load} ui={ui} /> : null}
+          {open ? <TgModelPick agent={a} lang={lang} onDone={() => load()} ui={ui} /> : null}
           {open && a.signIn && !out ? <AccountSwitch signIn={a.signIn} ui={ui} /> : null}
         </CollapsibleContent>
       </Collapsible>
@@ -150,7 +167,7 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
         )}
       </Group>
       {/* 893 (Roma 2827, 2849, 2860, 2864): two carousels — the cards for the person's hands and the notices; a card opens its window */}
-      <TgWait asks={asks} dialogUi={dialogUi} lang={lang} notices={got.notices ?? []} reload={load} title={(n) => (n ? fill(ui.asksCount, { n }) : ui.asks)} ui={waitUi} />
+      <TgWait asks={asks} dialogUi={dialogUi} lang={lang} notices={got.notices ?? []} reload={() => load()} title={(n) => (n ? fill(ui.asksCount, { n }) : ui.asks)} ui={waitUi} />
       {asks.length ? null : <Small data-block="tgh12" className="-mt-5 block px-4">{ui.asksNone}</Small>}
     </div>
   )
@@ -162,9 +179,8 @@ export function TgNatives({ lang, ui }: { lang: string; ui: TgAgentUi }) {
   const [natives, setNatives] = useState<{ name: string; description: string | null; on: boolean }[]>([])
   useEffect(() => {
     let live = true
-    fetch(`/${lang}/tg/api/agent`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then((b: { ok?: boolean; natives?: { name: string; description: string | null; on: boolean }[] }) => { if (live && b?.ok) setNatives(b.natives ?? []) })
+    askDoor<{ ok?: boolean; natives?: { name: string; description: string | null; on: boolean }[] }>(`/${lang}/tg/api/agent`)
+      .then(({ body: b }) => { if (live && b?.ok) setNatives(b.natives ?? []) })
       .catch(() => {})
     return () => { live = false }
   }, [lang])

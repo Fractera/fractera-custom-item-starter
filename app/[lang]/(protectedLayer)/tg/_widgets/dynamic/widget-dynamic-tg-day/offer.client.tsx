@@ -5,7 +5,7 @@
 // press made stands in its place with the way back. The words come from the door (`lib/day/offer-words.mjs`). Bound to this widget.
 
 import { Check, Hourglass, Layers2, ListOrdered, Route, Undo2 } from "lucide-react"
-import { TgGroup } from "@/components/tg/tg-list"
+import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { TILE } from "@/components/tg/tg-tone"
 import { Button } from "@/components/ui/button"

@@ -29,7 +29,7 @@ import { ThreadTimeline } from "@/_tools/thread-timeline/client/thread-timeline.
 import type { ThreadTimelineUi, TimelineStep } from "@/_tools/thread-timeline/types/thread-timeline"
 import { whenOf } from "@/_tools/thread-timeline/types/when"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
-import { TgGroup, TgNote } from "@/components/tg/tg-list"
+import { TgGroup, TgNote } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"

@@ -5,7 +5,7 @@
 import { Map as MapIcon, MapPinOff, Route } from "lucide-react"
 import { useState } from "react"
 import { StreetMap } from "@/components/maps/street-map.client"
-import { TgGroup } from "@/components/tg/tg-list"
+import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Skeleton } from "@/components/ui/skeleton"

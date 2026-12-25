@@ -6,10 +6,10 @@
 // ahead that holds nothing of theirs offers to plan it in words — that day's own chat opens (1011-11). 1006-3: read by the day's
 // one door, at the opening and when the person comes back; until it answers (or when it does not) a tile says what it is for.
 
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import type { ReactNode } from "react"
 import { MessageCirclePlus } from "lucide-react"
-import { TgGroup } from "@/components/tg/tg-list"
+import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { TILE, type TgTone } from "@/components/tg/tg-tone"
 import { clockOf, daysFrom } from "@/lib/day-words.mjs"

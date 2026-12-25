@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { isoOf } from "@/lib/day-words.mjs"
+import { askDoor } from "@/lib/early-door.mjs"
 import { monthsOf, spanOf } from "@/lib/day/shown.mjs"
 import type { DayTrip, DayWays, NoWays } from "@/lib/day/ways.mjs"
 import type { Day, DayOffer } from "../_libs/day"
@@ -22,8 +23,8 @@ export function useDayData(lang: string, iso: string) {
     if (had && !force && Date.now() - had.at < FRESH) return
     const s = spanOf(iso), m = monthsOf(iso)
     try {
-      const r = await fetch(`${door}?from=${s.from}&to=${s.to}&mfrom=${m.from}&mto=${m.to}`, { cache: "no-store" })
-      const b = (await r.json()) as Day & { ok: boolean }
+      const r = await askDoor<Day & { ok: boolean }>(`${door}?from=${s.from}&to=${s.to}&mfrom=${m.from}&mto=${m.to}`, { fresh: force })
+      const b = r.body
       if (!r.ok || !b.ok) throw new Error(String(r.status))
       kept.set(iso, { at: Date.now(), day: b })
       const asked = (d: string) => { const { from } = spanOf(d); return from >= m.from && from < m.to }

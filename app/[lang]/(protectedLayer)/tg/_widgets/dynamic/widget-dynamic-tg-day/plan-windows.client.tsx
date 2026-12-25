@@ -4,7 +4,7 @@
 
 import { ChevronLeft, CircleHelp, MapPin, NotebookPen, ReceiptText } from "lucide-react"
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react"
-import { TgGroup, TgNote } from "@/components/tg/tg-list"
+import { TgGroup, TgNote } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"

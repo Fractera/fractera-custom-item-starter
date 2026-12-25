@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from "react"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { TgDock } from "@/components/tg/tg-dock"
-import { TgGroup, TgNote } from "@/components/tg/tg-list"
+import { TgGroup, TgNote } from "@/components/tg/tg-list.client"
 import { Button } from "@/components/ui/button"
 import { sizeWords, whyWords } from "@/lib/maps/words.mjs"
 import { TgHead } from "../../../_components/tg-head.client"

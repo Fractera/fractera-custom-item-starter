@@ -7,8 +7,8 @@
 
 import { useSearchParams } from "next/navigation"
 import { Suspense, useCallback, useEffect, useRef, useState } from "react"
-import { TgGroup } from "@/components/tg/tg-list"
-import { TgRow } from "@/components/tg/tg-list"
+import { TgGroup } from "@/components/tg/tg-list.client"
+import { TgRow } from "@/components/tg/tg-list.client"
 import { tgPost } from "@/components/tg/tg-bridge.client"
 import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group"

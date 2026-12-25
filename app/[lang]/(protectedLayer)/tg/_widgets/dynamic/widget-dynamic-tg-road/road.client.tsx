@@ -7,7 +7,7 @@ import { Bike, Briefcase, Car, Check, Footprints, House, Map as MapIcon, RotateC
 import { type ReactNode, useEffect, useMemo, useState } from "react"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { StreetMap } from "@/components/maps/street-map.client"
-import { TgGroup, TgNote } from "@/components/tg/tg-list"
+import { TgGroup, TgNote } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import type { TgTone } from "@/components/tg/tg-tone"
 import { Spinner } from "@/components/ui/spinner"

@@ -5,7 +5,7 @@
 // nowhere else, so a new opening starts from today («чтобы мы не пришлось каждый раз прыгать назад»). Bound to the /tg branch.
 
 import dynamic from "next/dynamic"
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { useState } from "react"
 import { CalendarDays, ChevronLeft, Undo2 } from "lucide-react"
 import { Button } from "@/components/ui/button"

@@ -9,7 +9,7 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { TgGroup, TgRows } from "@/components/tg/tg-list"
+import { TgGroup, TgRows } from "@/components/tg/tg-list.client"
 import { readStudio, studioAct } from "@/lib/design/studio"
 import { studioWords } from "../_libs/words.i18n"
 

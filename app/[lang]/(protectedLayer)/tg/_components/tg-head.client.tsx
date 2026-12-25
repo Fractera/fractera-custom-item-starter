@@ -3,7 +3,7 @@
 // one quiet line under it and, deeper in, the way back. The owner's mock v2 (Telegram 432–433, «идеально» 438). Bound to the /tg branch:
 // the drawer lives in `tg-shell.client.tsx`; a screen with this head hides the shell's fallback bar.
 
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { ChevronLeft, Menu, RotateCw } from "lucide-react"
 import { useRouter } from "next/navigation"
 import type { ReactNode } from "react"

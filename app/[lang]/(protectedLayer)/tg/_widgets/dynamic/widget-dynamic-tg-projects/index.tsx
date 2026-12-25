@@ -4,7 +4,7 @@
 // 📍 Рядом); «Все» is gone — the whole catalog is reached by «Все направления», a link per section. Drawn here on the server; the order
 // and the numbers come from the screen's one island (`TgPlaceData`). core step 993-11-4: what waits for the person's decision stands first.
 
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { appDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { buttonVariants } from "@/components/ui/button"
 import { Eyebrow } from "@/components/ui/typography"

@@ -7,7 +7,7 @@
 import { Briefcase, Check, House, LocateFixed, Map as MapIcon, MapPin, Search, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { type Pin, StreetMap } from "@/components/maps/street-map.client"
-import { TgGroup, TgNote } from "@/components/tg/tg-list"
+import { TgGroup, TgNote } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Spinner } from "@/components/ui/spinner"

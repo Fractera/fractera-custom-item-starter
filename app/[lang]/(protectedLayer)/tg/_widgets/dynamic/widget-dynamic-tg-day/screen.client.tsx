@@ -4,7 +4,7 @@
 // the needle that stands at «now» goes with the phone's clock, and nothing is asked of the server for it. Bound to this widget (index.tsx).
 
 import { MessageCirclePlus, RotateCw } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"

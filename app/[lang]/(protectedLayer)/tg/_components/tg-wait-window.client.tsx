@@ -5,7 +5,7 @@
 // AppDialog: the full text and the act. Only a checked success closes a card — the key's form (the core's door: the key never passes this
 // element's code), an option of Claude's question pressed in the agent's terminal, or this element's agent's verdict after «Я выполнил —
 // проверить» («Проверяю…»). A notice's window shows its whole text; «Понятно» closes it here and in the core's Pult (one store).
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { useEffect, useState } from "react"
 import { AppDialog } from "@/components/dialog/app-dialog.client"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"

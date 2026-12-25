@@ -4,7 +4,7 @@
 // `design/api/studio?targets=1` after hydration.
 
 import { useEffect, useState } from "react"
-import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list"
+import { TgGroup, TgNote, TgRows } from "@/components/tg/tg-list.client"
 import { nameOfMark } from "@/lib/design/marks"
 import { readTargets, setHref, type Target } from "@/lib/design/studio"
 import { studioWords } from "../../../_libs/words.i18n"

@@ -3,7 +3,7 @@
 // «В чат». «План» wears them at the bottom of its sheet, «Дела» in its card, «Карта дня» under an opened stop. A row with nothing to close (an agent's run) keeps the way alone.
 
 import { CalendarDays, Check, MessageCircle } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { type ReactNode, useState } from "react"
 import { TILE } from "@/components/tg/tg-tone"
 import { Button, buttonVariants } from "@/components/ui/button"

@@ -4,7 +4,7 @@
 
 import { AtSign, KeyRound, MailCheck, MailX, PenLine, Repeat2 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
-import { TgGroup, TgNote } from "@/components/tg/tg-list"
+import { TgGroup, TgNote } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"

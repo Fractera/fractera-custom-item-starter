@@ -4,12 +4,12 @@
 // day has nowhere to begin without it. A row opens the place's window. Its door — tg/api/places. Bound to this widget.
 
 import { Briefcase, House, MapPin, Search } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { type Pin, StreetMap } from "@/components/maps/street-map.client"
 import { TgDock } from "@/components/tg/tg-dock"
-import { TgGroup, TgNote } from "@/components/tg/tg-list"
+import { TgGroup, TgNote } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { buttonVariants } from "@/components/ui/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"

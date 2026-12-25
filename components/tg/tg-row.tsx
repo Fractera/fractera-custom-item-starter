@@ -2,7 +2,7 @@
 // hairline above it. Presentational only — no icon map, so a browser island (the agent card) draws the same row without shipping lucide's
 // map. 950-3 (core): shared — the Mini App (`tg/`) and the design studio (`design/`) draw the same rows.
 
-import Link from "next/link"
+import Link from "@/components/tg/tg-link.client"
 import type { ReactNode } from "react"
 import { ChevronRight } from "lucide-react"
 import { Badge } from "@/components/ui/badge"

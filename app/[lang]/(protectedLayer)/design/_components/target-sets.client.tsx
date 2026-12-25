@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { TgGroup, TgNote, TgRows, type TgRowProps } from "@/components/tg/tg-list"
+import { TgGroup, TgNote, TgRows, type TgRowProps } from "@/components/tg/tg-list.client"
 import { nameOfMark } from "@/lib/design/marks"
 import { prototypeHref, readStudio, skillsHref, studioAct, type Member, type Studio } from "@/lib/design/studio"
 import { studioWords } from "../_libs/words.i18n"

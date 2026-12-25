@@ -5,7 +5,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
-import { TgNote } from "@/components/tg/tg-list"
+import { TgNote } from "@/components/tg/tg-list.client"
 import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group"
 import { Small } from "@/components/ui/typography"
