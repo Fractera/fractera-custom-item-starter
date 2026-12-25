@@ -698,29 +698,40 @@ if (cmd === 'build-told') {
   process.exit(0)
 }
 
-/** 1011-6: the words are kept — thought over now, by this very command, and what the person is asked goes into their chat; the server's minute does the same for whatever is left. Prints the outcome in one line and ends. */
-async function planTurn(fact, inviting = null) {
-  const io = liveIo({ sql, dir: CAL, root: ROOT, env, lang: LANG }), from = Math.floor(Date.now() / 1000), end = Date.now() + 75_000
-  let f = null
+/** The core lets three thoughts of an element run at once (`decide-run.cjs`). */
+const SIDE_BY_SIDE = 3
+/** 1011-6: the words are kept — thought over now, by this very command, and what the person is asked goes into their chat; the server's minute does the same for whatever is left. Prints the outcome in one line and ends.
+ *  `ids` — the fact, or the several plans of one message: they are thought over side by side (1011-14; Roma, 4466), `several` — the outcome names each. `inviting` — the way in, on its way. */
+async function planTurn(ids, inviting = null, several = false) {
+  const io = liveIo({ sql, dir: CAL, root: ROOT, env, lang: LANG }), now = () => Math.floor(Date.now() / 1000), from = now(), end = Date.now() + 75_000, list = [ids].flat()
+  let facts = []
   for (;;) {
-    await work(sql, CAL, io, { live: true })
-    f = (await sql('SELECT * FROM tg_facts WHERE id = ?', [fact]))[0]
-    if (f?.state !== 'new' || f.held > Math.floor(Date.now() / 1000) || Date.now() > end) break
+    const turns = await Promise.allSettled(list.slice(0, SIDE_BY_SIDE).map(() => work(sql, CAL, io, { live: true }))), broken = turns.find((t) => t.status === 'rejected')
+    if (broken && !several) throw broken.reason
+    if (broken) console.error(`[engine] one of the plans waits for the server's minute: ${clip(broken.reason?.message ?? broken.reason, 160)}`)
+    facts = await Promise.all(list.map(async (id) => (await sql('SELECT * FROM tg_facts WHERE id = ?', [id]))[0]))
+    if (broken || Date.now() > end || !facts.some((f) => f?.state === 'new' && !(f.held > now()))) break
     await new Promise((r) => setTimeout(r, 1000)) // another hand thinks it over this very second
   }
-  const a = f?.state === 'done' ? JSON.parse(f.answer ?? '{}') : { road: 'waits' }, file = f?.matter ? await getNode(sql, f.matter) : null
   const invited = await inviting // it went while the head was thinking
-  if (a.road === 'face' && invited) await closeDoor(env, { of: fact })
-  if (a.road === 'face') fail('this node has no planner behind its door yet: propose or add the matter as your instruction says')
-  // 1011-11: what is asked stands in the planner's own chat; in the bot the person has only the way in
-  const asks = file ? Boolean((await sql("SELECT id FROM tg_questions WHERE matter = ? AND live = 1 AND state = 'open' AND shown > 0 LIMIT 1", [file.id]))[0]) : false
-  // 1011-14: nothing had to be asked — the invitation goes, the reminder or the card says it all
-  if (invited && !asks && a.road !== 'waits') await closeDoor(env, { of: fact })
-  const said = file && await talkedHere(sql, file.id) ? [asks && invited ? invited : deskWords(LANG).hello] : io.heard.length ? io.heard : file ? (await sql("SELECT text FROM tg_questions WHERE matter = ? AND live = 1 AND shown >= ? AND kind != 'card' ORDER BY rowid", [file.id, from])).map((q) => q.text) : []
-  const reply = a.road === 'reminder' ? io.reminded(a) : a.road === 'waits' ? (LANG === 'ru' ? '🗓 Записал. Подумаю и вернусь с вопросом чуть позже.' : '🗓 Noted. I will think it over and come back with a question a little later.') : null
-  console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: a.road, matter: file?.id ?? null, title: file?.title ?? null, said, ...(reply ? { reply } : {}) })}`)
+  const outs = await Promise.all(facts.map(async (f) => {
+    const a = f?.state === 'done' ? JSON.parse(f.answer ?? '{}') : { road: 'waits' }, file = f?.matter ? await getNode(sql, f.matter) : null
+    // 1011-11: what is asked stands in the planner's own chat; in the bot the person has only the way in. A question that waits for the answer to another one is asked there too, after it
+    const asks = file ? Boolean((await sql("SELECT id FROM tg_questions WHERE matter = ? AND live = 1 AND state = 'open' LIMIT 1", [file.id]))[0]) : false
+    const reply = a.road === 'reminder' ? io.reminded(a) : a.road === 'waits' ? (LANG === 'ru' ? '🗓 Записал. Подумаю и вернусь с вопросом чуть позже.' : '🗓 Noted. I will think it over and come back with a question a little later.') : null
+    return { road: a.road, file, asks, reply, there: file ? await talkedHere(sql, file.id) : false }
+  }))
+  // 1011-14: nothing had to be asked — the invitation goes, the reminder or the card says it all; the core's own message only gives its button back
+  const goes = invited && !outs.some((o) => o.asks || o.road === 'waits'), door = !invited ? 'free' : !goes ? 'stands' : (await closeDoor(env, { of: list, keep: several })) || !several ? 'free' : 'stands'
+  if (outs.every((o) => o.road === 'face')) fail('this node has no planner behind its door yet: propose or add the matter as your instruction says')
+  const row = (o, said) => ({ road: o.road, matter: o.file?.id ?? null, title: o.file?.title ?? null, said, ...(o.reply ? { reply: o.reply } : {}) })
+  if (several) console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: 'several', door, said: [], plans: outs.map((o) => row(o, o.there ? [] : io.heard.filter((l) => o.file && l.startsWith(`«${o.file.title}»: `)))) })}`)
+  else {
+    const [o] = outs, said = o.asks && invited ? [invited] : o.there ? [deskWords(LANG).hello] : io.heard.length ? io.heard : o.file ? (await sql("SELECT text FROM tg_questions WHERE matter = ? AND live = 1 AND shown >= ? AND kind != 'card' ORDER BY rowid", [o.file.id, from])).map((q) => q.text) : []
+    console.log(`===PROJECTS_PLANNED=== ${JSON.stringify(row(o, said))}`)
+  }
   // the graph and the vectors take the matter behind this command: four seconds nobody waits for (✗ 25 December, Roma, 4448); missed — the next run catches up
-  if (file) spawn(process.execPath, [fileURLToPath(import.meta.url), 'mirror'], { cwd: ROOT, env: process.env, detached: true, stdio: 'ignore', windowsHide: true }).unref()
+  if (outs.some((o) => o.file)) spawn(process.execPath, [fileURLToPath(import.meta.url), 'mirror'], { cwd: ROOT, env: process.env, detached: true, stdio: 'ignore', windowsHide: true }).unref()
   process.exit(0)
 }
 /** The first line of an input as JSON, or null: it closed, or it is no such thing. */
@@ -748,15 +759,25 @@ if (cmd === 'erase') {
   fail('these words neither order to erase a matter («сотри дело <its name>») nor answer that question — nothing was done', 2)
 }
 
-// 1011-14: `plan-ready` is started beside the quick router and stands ready — booted, its tables open — for one line of JSON on its input, { text, line }: the letter was «plan»; the input closed — it was not, and nothing happens
+// 1011-14: `plan-ready` is started beside the quick router and stands ready — booted, its tables open — for one line of JSON on its input: { text, line } — the letter was «plan»; { plans: [{ text, title }], door: { text, voice, msg? } } —
+// a message of several meanings (Roma, 4466): each is a plan of its own, and the core's message `msg` becomes the one way in with its words; the input closed — it was another letter, and nothing happens
 if (cmd === 'plan' || cmd === 'plan-ready') {
   const given = cmd === 'plan-ready' ? await firstLine(process.stdin) : null
   if (cmd === 'plan-ready' && !given) process.exit(0)
-  const text = String(given?.text ?? plain.join(' ')).trim(), chat = one('chat'), msg = one('msg') ? Number(one('msg')) : NaN, line = String(given?.line ?? (rest.find((a) => a.startsWith('--line=')) ?? '').slice(7)).trim()
+  const many = Array.isArray(given?.plans) ? given.plans.map((p) => ({ text: String(p?.text ?? '').trim(), title: String(p?.title ?? '').trim() })).filter((p) => p.text).slice(0, 8) : null
+  const text = many ? many.map((p) => p.text).join('\n') : String(given?.text ?? plain.join(' ')).trim(), chat = one('chat'), msg = one('msg') ? Number(one('msg')) : NaN, line = String(given?.line ?? (rest.find((a) => a.startsWith('--line=')) ?? '').slice(7)).trim()
   if (!text || !chat) fail('plan "<their words>" --title "<what it is>" --chat <chat id> [--msg <their Telegram message id>] [--line="<the living line of the invitation>"]', 2)
   if (!botOf(env)?.allowed.includes(String(chat))) fail(`chat ${clip(chat, 24)} is not one this bot admitted`, 2)
+  const keep = (p) => planned(sql, CAL, { id: Number.isSafeInteger(msg) ? `${chat}:${msg}:${createHash('sha256').update(p.text).digest('hex').slice(0, 8)}` : newId(), text: p.text, title: p.title || p.text, tg: String(chat), msg: Number.isSafeInteger(msg) ? msg : null, line: p.line || null })
+  if (many) {
+    const facts = []
+    for (const p of many) facts.push(await keep(p)) // one after another: they stand in the order they were said in
+    const ids = [...new Set(facts.map((r) => r.id))], door = given.door ?? {}, into = Number.isSafeInteger(door.msg) ? door.msg : null
+    const at = facts.every((r) => r.again) ? null : openDoor(env, { chat: String(chat), lang: LANG, line: door.text, voice: door.voice ? clip(door.voice, 60) : null, of: ids, fresh: true, into }).then((d) => (d.ok ? String(door.text ?? '') || deskWords(LANG).hello : null), () => null)
+    await planTurn(ids, at, true)
+  }
   await eraseTurn(text)
-  const r = await planned(sql, CAL, { id: Number.isSafeInteger(msg) ? `${chat}:${msg}:${createHash('sha256').update(text).digest('hex').slice(0, 8)}` : newId(), text, title: one('title') ?? text, tg: String(chat), msg: Number.isSafeInteger(msg) ? msg : null, line: line || null })
+  const r = await keep({ text, title: one('title'), line })
   // 1011-14: the way in stands in the chat before anybody has thought; what is asked there comes in seconds
   const at = line && !r.again && !ONLY_REMIND.test(text) ? openDoor(env, { chat: String(chat), lang: LANG, line, of: r.id, fresh: true }).then((d) => (d.ok ? line : null), () => null) : null
   await planTurn(r.id, at)
