@@ -22,7 +22,8 @@ const LOOK_MAX_MS = 5 * 60_000
 const kept = new Map<string, Read>()
 let came = false // «they opened it» is said once for a window
 
-export function usePlanTalk(lang: string, day: string, model: string | null, change: string | null) {
+/** `offer` — they came by the key «Запланировать» of an ordinary answer: it is taken up once, right at the opening. */
+export function usePlanTalk(lang: string, day: string, model: string | null, change: string | null, offer: string | null = null) {
   const [, redraw] = useState(0)
   const [failed, setFailed] = useState(false)
   const since = useRef(0)
@@ -46,13 +47,14 @@ export function usePlanTalk(lang: string, day: string, model: string | null, cha
     void read()
     if (!came) {
       came = true
+      if (offer) void post({ do: "offer", offer }).then(() => void read()) // never behind the phone's point: it may take seconds
       // the phone's point is taken only when it is allowed already: nobody is asked for it here
       void currentPoint({ silent: true }).then((p) => post({ do: "in", ...(typeof p === "string" ? {} : { point: { lat: p.lat, lon: p.lon } }) })).then((r) => { if (r.ok) void read() })
     }
     const back = () => { if (!document.hidden) void read() }
     document.addEventListener("visibilitychange", back)
     return () => document.removeEventListener("visibilitychange", back)
-  }, [read, post])
+  }, [read, post, offer])
 
   const now = kept.get(day) ?? null, thinking = Boolean(now?.thinking)
   useEffect(() => {

@@ -170,7 +170,7 @@ import { asksNow, forEngine } from '../lib/engine/answer.mjs'
 import { eraseHeard } from '../lib/engine/erase.mjs'
 import { planned, work } from '../lib/engine/loop.mjs'
 import { liveIo } from '../lib/engine/live.mjs'
-import { closeDoor, deskWords, openDoor, talkedHere } from '../lib/engine/desk.mjs'
+import { closeDoor, deskWords, offerPlan, openDoor, talkedHere } from '../lib/engine/desk.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
@@ -724,11 +724,12 @@ async function planTurn(ids, inviting = null, several = false) {
   // 1011-14: nothing had to be asked — the invitation goes, the reminder or the card says it all; the core's own message only gives its button back
   const goes = invited && !outs.some((o) => o.asks || o.road === 'waits'), door = !invited ? 'free' : !goes ? 'stands' : (await closeDoor(env, { of: list, keep: several })) || !several ? 'free' : 'stands'
   if (outs.every((o) => o.road === 'face')) fail('this node has no planner behind its door yet: propose or add the matter as your instruction says')
-  const row = (o, said) => ({ road: o.road, matter: o.file?.id ?? null, title: o.file?.title ?? null, said, ...(o.reply ? { reply: o.reply } : {}) })
+  // `way` — `said` is the way into the planner alone: a word of the talk, nothing that was done
+  const row = (o, said, way = false) => ({ road: o.road, matter: o.file?.id ?? null, title: o.file?.title ?? null, said, ...(way ? { way: true } : {}), ...(o.reply ? { reply: o.reply } : {}) })
   if (several) console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: 'several', door, said: [], plans: outs.map((o) => row(o, o.there ? [] : io.heard.filter((l) => o.file && l.startsWith(`«${o.file.title}»: `)))) })}`)
   else {
     const [o] = outs, said = o.asks && invited ? [invited] : o.there ? [deskWords(LANG).hello] : io.heard.length ? io.heard : o.file ? (await sql("SELECT text FROM tg_questions WHERE matter = ? AND live = 1 AND shown >= ? AND kind != 'card' ORDER BY rowid", [o.file.id, from])).map((q) => q.text) : []
-    console.log(`===PROJECTS_PLANNED=== ${JSON.stringify(row(o, said))}`)
+    console.log(`===PROJECTS_PLANNED=== ${JSON.stringify(row(o, said, Boolean(o.asks && invited) || o.there))}`)
   }
   // the graph and the vectors take the matter behind this command: four seconds nobody waits for (✗ 25 December, Roma, 4448); missed — the next run catches up
   if (outs.some((o) => o.file)) spawn(process.execPath, [fileURLToPath(import.meta.url), 'mirror'], { cwd: ROOT, env: process.env, detached: true, stdio: 'ignore', windowsHide: true }).unref()
@@ -760,10 +761,12 @@ if (cmd === 'erase') {
 }
 
 // 1011-14: `plan-ready` is started beside the quick router and stands ready — booted, its tables open — for one line of JSON on its input: { text, line } — the letter was «plan»; { plans: [{ text, title }], door: { text, voice, msg? } } —
-// a message of several meanings (Roma, 4466): each is a plan of its own, and the core's message `msg` becomes the one way in with its words; the input closed — it was another letter, and nothing happens
+// a message of several meanings (Roma, 4466): each is a plan of its own, and the core's message `msg` becomes the one way in with its words; { offer: { text, title, answer } } — an ordinary question waits for the key under its
+// answer (4476), nothing is planned; the input closed — it was another letter, and nothing happens
 if (cmd === 'plan' || cmd === 'plan-ready') {
   const given = cmd === 'plan-ready' ? await firstLine(process.stdin) : null
   if (cmd === 'plan-ready' && !given) process.exit(0)
+  if (given?.offer) { const offer = offerPlan(env, given.offer); if (!offer) fail('no words to keep for the key', 2); console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: 'offer', offer, said: [] })}`); process.exit(0) }
   const many = Array.isArray(given?.plans) ? given.plans.map((p) => ({ text: String(p?.text ?? '').trim(), title: String(p?.title ?? '').trim() })).filter((p) => p.text).slice(0, 8) : null
   const text = many ? many.map((p) => p.text).join('\n') : String(given?.text ?? plain.join(' ')).trim(), chat = one('chat'), msg = one('msg') ? Number(one('msg')) : NaN, line = String(given?.line ?? (rest.find((a) => a.startsWith('--line=')) ?? '').slice(7)).trim()
   if (!text || !chat) fail('plan "<their words>" --title "<what it is>" --chat <chat id> [--msg <their Telegram message id>] [--line="<the living line of the invitation>"]', 2)

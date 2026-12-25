@@ -31,12 +31,12 @@ const MODELS = ["opus", "sonnet", "haiku"], EFFORTS = ["low", "medium", "high", 
 /** Whose place a key wants when it is pressed. */
 const AS: Record<string, PlaceAs> = { home: "home", work: "work", name: "name", spot: "spot", shop: "shop", map: "spot" }
 
-export function PlanTalk({ lang, day, today, change, ui, way, talk: words, finder, onToday, onChanged }: {
-  lang: string; day: string; today: string; change: string | null; ui: PlanUi; way: DayUi["way"]; talk: TalkWords; finder: PlaceFinderUi; onToday: () => void; onChanged: () => void
+export function PlanTalk({ lang, day, today, change, offer, ui, way, talk: words, finder, onToday, onChanged }: {
+  lang: string; day: string; today: string; change: string | null; offer: string | null; ui: PlanUi; way: DayUi["way"]; talk: TalkWords; finder: PlaceFinderUi; onToday: () => void; onChanged: () => void
 }) {
   const [picked, setPicked] = useState<{ model: string; effort: string } | null>(null) // the person's own touch in this window
   const [model, setModel] = useState<string | null>(null) // null — not known before the first reading: the door names it
-  const { talk, failed, read, post, earlier } = usePlanTalk(lang, day, model, change)
+  const { talk, failed, read, post, earlier } = usePlanTalk(lang, day, model, change, offer)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState("")
   const [asked, setAsked] = useState<Asked | null>(null)

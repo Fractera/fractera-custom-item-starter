@@ -18,7 +18,7 @@ import { PlanTalk, type TalkWords } from "./plan-talk.client"
 import type { DayUi } from "./ui.i18n"
 import { DayWait } from "./wait"
 
-/** What the address asked for at the opening: `?change=<matter>` — «Изменить» of a card, `?side=map`. Read once, then the address forgets it. */
+/** What the address asked for at the opening: `?change=<matter>` — «Изменить» of a card, `?side=map`, `?offer=<id>` — «Запланировать» under an ordinary answer in the bot. Read once, then the address forgets it. */
 function asked(name: string): string | null {
   const url = new URL(window.location.href), v = url.searchParams.get(name)
   return v && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : null
@@ -28,7 +28,8 @@ export function PlanScreen({ lang, ui, plan, words, talk, finder, now }: { lang:
   const { day: iso, today, pick } = useTgDay()
   const [side, setSide] = useState<TgSide>(() => { const s = asked("side"); return s === "map" || s === "artifact" ? s : "chat" })
   const [change, setChange] = useState<string | null>(() => asked("change"))
-  useEffect(() => { const url = new URL(window.location.href); for (const k of ["change", "side"]) url.searchParams.delete(k); window.history.replaceState(window.history.state, "", url) }, [])
+  const [offer] = useState<string | null>(() => asked("offer"))
+  useEffect(() => { const url = new URL(window.location.href); for (const k of ["change", "side", "offer"]) url.searchParams.delete(k); window.history.replaceState(window.history.state, "", url) }, [])
   const { day, planned, state, again, done } = useDayData(lang, iso)
   const onMap = side === "map" ? day : null, ahead = iso >= today
   const { ways, away, again: roadsAgain, state: counted } = useDayWays(lang, iso, onMap)
@@ -42,7 +43,7 @@ export function PlanScreen({ lang, ui, plan, words, talk, finder, now }: { lang:
     <div className="flex min-h-dvh flex-col" data-app-column="" data-block="tg-plan" data-tg-side={side} data-tg-wallpaper={side === "chat" ? "" : undefined}>
       <TgSides acts={<TgDayActs day={iso} lang={lang} onPick={pick} planned={planned} today={today} words={words} />} crumb={ui.plan} onChange={turn} title={dayLine(iso, today, lang)} value={side} words={plan.sides} />
       {side === "chat" ? (
-        <PlanTalk change={change} day={iso} finder={finder} key={iso} lang={lang} onChanged={() => setChange(null)} onToday={() => pick(today)} talk={talk} today={today} ui={plan} way={ui.way} />
+        <PlanTalk change={change} offer={offer} day={iso} finder={finder} key={iso} lang={lang} onChanged={() => setChange(null)} onToday={() => pick(today)} talk={talk} today={today} ui={plan} way={ui.way} />
       ) : !day ? (
         <div className="px-3 pt-2" data-block="tg-plan-day">{state === "failed" ? <p className="px-4 text-muted-foreground" data-block="pl1fl" role="alert">{ui.failed}</p> : <DayWait label={ui.reading} map={side === "map"} />}</div>
       ) : side === "map" ? (
