@@ -11,7 +11,7 @@ export function BrowserHead({ title, line, back }: { title: string; line: string
         <ChevronLeft aria-hidden className="size-5" />{back.label}
       </Link>
       <H2 aria-level={1} className="font-bold text-[length:var(--fs-h3)] leading-tight md:text-[length:var(--fs-h3)]" data-block="browser-head-title" variant="ui">{title}</H2>
-      <p className="text-[length:var(--fs-small)] text-foreground/70" data-block="browser-head-line">{line}</p>
+      <p className="text-[length:var(--fs-small)] text-muted-foreground" data-block="browser-head-line">{line}</p>
     </div>
   )
 }

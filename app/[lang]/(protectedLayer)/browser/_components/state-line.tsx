@@ -11,7 +11,7 @@ export function StateLine({ dot, title, text, busy }: { dot: Dot; title: string;
       {busy ? <Spinner aria-hidden className="mt-1 size-3.5 shrink-0 text-muted-foreground" /> : <span aria-hidden className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", DOT[dot])} />}
       <span className="flex min-w-0 flex-col gap-px" data-block="browser-state-words">
         <span className="font-semibold text-[length:var(--fs-body)] leading-snug">{title}</span>
-        <span className="text-pretty text-[length:var(--fs-small)] text-foreground/70 leading-snug">{text}</span>
+        <span className="text-pretty text-[length:var(--fs-small)] text-muted-foreground leading-snug">{text}</span>
       </span>
     </span>
   )

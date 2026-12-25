@@ -26,7 +26,7 @@ export function ConnectTop({ ui, marks, ways }: { ui: ConnectUi; marks: Mark[]; 
       </div>
       <ol aria-label={at >= 0 ? ui.of.replace("{n}", String(at + 1)).replace("{name}", ui.steps[at]) : ui.done.title} className="flex justify-between rounded-xl bg-[var(--tg-card)] px-2.5 py-2.5" data-block="browser-connect-steps">
         {ui.steps.map((name, i) => (
-          <li aria-current={marks[i] === "now" ? "step" : undefined} className={cn("flex min-w-[52px] flex-col items-center gap-1.5 whitespace-nowrap text-[12px]", marks[i] === "now" ? "font-semibold text-foreground" : "text-foreground/70")} data-mark={marks[i]} key={name}>
+          <li aria-current={marks[i] === "now" ? "step" : undefined} className={cn("flex min-w-[52px] flex-col items-center gap-1.5 whitespace-nowrap text-[12px]", marks[i] === "now" ? "font-semibold text-foreground" : "text-muted-foreground")} data-block="browser-connect-step" data-mark={marks[i]} key={name}>
             <span className={cn("grid size-[22px] place-items-center rounded-full font-semibold tabular-nums", CIRCLE[marks[i]])}>{marks[i] === "done" ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : i + 1}</span>
             <span>{name}</span>
           </li>

@@ -58,7 +58,7 @@ export function BrowserPlate({ lang, ui }: { lang: string; ui: PlateUi }) {
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-px">
           <span className="truncate font-semibold text-[length:var(--fs-body)] leading-tight">{words.title}</span>
-          <span className="text-pretty text-[length:var(--fs-small)] text-foreground/75 leading-snug" role={note ? "alert" : undefined}>{note || words.text}</span>
+          <span className="text-pretty text-[length:var(--fs-small)] text-foreground leading-snug" role={note ? "alert" : undefined}>{note || words.text}</span>
         </span>
       </Link>
       {plate === "off"

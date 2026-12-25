@@ -15,7 +15,7 @@ export function BrowserNotice({ tone, site, title, text, children }: { tone: Not
       </div>
       <div className="flex flex-col gap-0.5 px-3.5 pt-3 pb-3.5" data-block="browser-notice-body">
         <p className="font-semibold text-[length:var(--fs-body)] leading-snug" data-block="brnt1">{title}</p>
-        <p className="text-pretty text-[length:var(--fs-body)] text-foreground/75 leading-snug" data-block="brnt2">{text}</p>
+        <p className="text-pretty text-[length:var(--fs-body)] text-muted-foreground leading-snug" data-block="brnt2">{text}</p>
         {children ? <div className="mt-3 flex flex-col gap-1.5" data-block="browser-notice-acts">{children}</div> : null}
       </div>
     </section>

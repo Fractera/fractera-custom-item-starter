@@ -22,7 +22,7 @@ const ok = (c, what) => { assert.ok(c, what); passed++ }
 const proxy = read(ROOT, 'proxy.ts')
 const branches = (src) => new Set((src.match(/const ELEMENT_ADMIN_BRANCHES = new Set\(\[([^\]]*)\]\)/)?.[1] ?? '').split(',').map((x) => x.trim().replace(/"/g, '')))
 ok(branches(proxy).has('design') && branches(proxy).has('prototypes') && branches(proxy).has('tg'), 'the edge locks design and prototypes with the Mini App')
-ok(!branches(proxy.replace('"design", "prototypes"', '')).has('design'), 'negative control: without them the edge would pass the HTML')
+ok(!branches(proxy.replace('"design", ', '')).has('design'), 'negative control: without them the edge would pass the HTML')
 
 // the signs — the layouts
 const adminLayout = (src) => /PROTECTED_GROUP_ROLES\.admin/.test(src) && !/ROLES = \["architect"\]/.test(src)
