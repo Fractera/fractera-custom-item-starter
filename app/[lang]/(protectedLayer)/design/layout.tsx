@@ -1,3 +1,4 @@
+import { TgGoing } from "@/components/tg/tg-going.client"
 import { AccessGate } from "@/components/auth/access-gate.client"
 import { PROTECTED_GROUP_ROLES } from "@/lib/roles"
 import { accessGateUi } from "@/components/auth/access-gate.i18n"
@@ -18,7 +19,7 @@ export default async function Layout(
     <AccessGate roles={PROTECTED_GROUP_ROLES.admin} lang={lang} ui={accessGateUi(lang)} dialogUi={appDialogUi(lang)}>
       <div data-block="design-app" data-tg-app="" className="min-h-dvh bg-[var(--tg-page)] text-foreground">
         <TgBridge home={`/${lang}/design`} top={`/${lang}/tg/build`} />
-        <div data-block="design-column" className="mx-auto w-full max-w-xl">{children}</div>
+        <div data-block="design-column" className="mx-auto w-full max-w-xl"><TgGoing>{children}</TgGoing></div>
       </div>
     </AccessGate>
   )

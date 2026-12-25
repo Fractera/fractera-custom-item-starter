@@ -5,11 +5,12 @@
 // nowhere in Projects, because a proposal is not a matter yet. Here it is a row that opens the very same window (`tg/choice/<id>`, 972) — the
 // press stays there, never on the list. Read once the screen is drawn from the window's own door (`tg/api/choice?open=1`); nothing waits, or the
 // door is silent — nothing is drawn and the home is as before. Bound to this home: `TgRowView`, never `tg-list` (it ships lucide's whole map).
-import { useCallback, useEffect, useState } from "react"
+import { startTransition, useCallback, useEffect, useState } from "react"
 import { whenOf } from "@/_tools/thread-timeline/types/when"
 import { TgRowView } from "@/components/tg/tg-row"
 import { ItemGroup } from "@/components/ui/item"
 import { Eyebrow } from "@/components/ui/typography"
+import { askDoor } from "@/lib/early-door.mjs"
 import type { ProjectsUi } from "./ui.i18n"
 
 type Waiting = { id: string; title: string; place: string; emoji: string; at: number }
@@ -17,13 +18,13 @@ type Answer = { ok?: boolean; matters?: Waiting[]; all?: number }
 
 export function TgWaiting({ lang, ui, yesterday }: { lang: string; ui: ProjectsUi["waiting"]; yesterday: string }) {
   const [got, setGot] = useState<{ rows: Waiting[]; all: number } | null>(null)
-  const load = useCallback(async () => {
-    const j = (await fetch(`/${lang}/tg/api/choice?open=1`, { cache: "no-store" }).then((r) => r.json()).catch(() => null)) as Answer | null
-    if (j?.ok) setGot({ rows: j.matters ?? [], all: j.all ?? 0 })
+  const load = useCallback(async (fresh = true) => {
+    const j = await askDoor<Answer>(`/${lang}/tg/api/choice?open=1`, { fresh }).then((r) => r.body).catch(() => null)
+    if (j?.ok) startTransition(() => setGot({ rows: j.matters ?? [], all: j.all ?? 0 }))
   }, [lang])
   useEffect(() => {
     const again = () => { void load() }
-    again()
+    void load(false)
     window.addEventListener("tg-refresh", again)
     return () => window.removeEventListener("tg-refresh", again)
   }, [load])

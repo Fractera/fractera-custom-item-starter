@@ -187,10 +187,10 @@
       "path": "components/tg/tg-screen-wait.tsx",
       "export": "TgScreenWait",
       "what": {
-        "en": "The outline a Mini App or studio screen opens as: the way back, the title and groups of rows in their places and heights; for loading.tsx of a branch (1013-4).",
-        "ru": "Контур, которым открывается экран Mini App или мастерской: «назад», заголовок и группы строк на своих местах; для loading.tsx ветки (1013-4)."
+        "en": "The outline of a Mini App or studio screen: the way back, the title and groups of rows in their places and heights; drawn by tg-going from the press until the screen is here (1013-4).",
+        "ru": "Контур экрана Mini App или мастерской: «назад», заголовок и группы строк на своих местах; его рисует tg-going от нажатия до прихода экрана (1013-4)."
       },
-      "how": "loading.tsx: export { TgScreenWait as default } from \"@/components/tg/tg-screen-wait\"",
+      "how": "<TgScreenWait /> — drawn by TgGoing; a screen of its own never needs it",
       "words": {
         "en": [
           "screen skeleton",
@@ -229,6 +229,32 @@
           "строка в островке",
           "иконки по имени",
           "лёгкий список"
+        ]
+      },
+      "replaces": []
+    },
+    {
+      "id": "tg-going",
+      "kind": "composite",
+      "title": {
+        "en": "Frame of Mini App screens",
+        "ru": "Рамка экранов Mini App"
+      },
+      "path": "components/tg/tg-going.client.tsx",
+      "export": "TgGoing",
+      "what": {
+        "en": "Stands around the screens of a branch: from the press on a tg-link until the new screen is here it shows the screen's outline (1013-4).",
+        "ru": "Стоит вокруг экранов ветки: от нажатия на tg-link до прихода нового экрана показывает его контур (1013-4)."
+      },
+      "how": "in the branch's layout: <TgGoing>{children}</TgGoing>",
+      "words": {
+        "en": [
+          "pending navigation",
+          "screen outline at a press"
+        ],
+        "ru": [
+          "ожидание перехода",
+          "контур при нажатии"
         ]
       },
       "replaces": []

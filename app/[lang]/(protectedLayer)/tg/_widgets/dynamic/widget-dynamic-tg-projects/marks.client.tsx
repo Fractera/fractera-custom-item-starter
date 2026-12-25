@@ -6,8 +6,9 @@
 // (917: one of four, «Актуальные» by default), `TgRowMarks` is a row's pills from that answer. Until the answer comes a row shows
 // nothing — the title never moves.
 
-import { createContext, type ReactNode, useContext, useEffect, useState } from "react"
+import { createContext, type ReactNode, startTransition, useContext, useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
+import { askDoor } from "@/lib/early-door.mjs"
 import { cn } from "@/lib/utils"
 import { DEFAULT_SORT, type RowStats, type SortKey } from "../../../_libs/sort-order"
 import type { Marks, Numbers } from "../../../_libs/threads"
@@ -38,13 +39,13 @@ export function TgMarks({ marks, ui }: { marks: Marks | null | undefined; ui: Tr
   )
 }
 
-type PlaceData = { lang: string; numbers: Numbers | null; stats: Record<string, RowStats> | null; sort: SortKey; setSort: (s: SortKey) => void; near: NearState }
+type PlaceData = { lang: string; numbers: Numbers | null; stats: Record<string, RowStats> | null; silent: boolean; sort: SortKey; setSort: (s: SortKey) => void; near: NearState }
 const Place = createContext<PlaceData | null>(null)
 
 /** One question to the tree's door for a screen (`at` — a section, a group, or `projects` for the home): its numbers and its rows' stats;
  *  and the screen's order, «Актуальные» at every opening (Roma, Telegram 4032). */
 export function TgPlaceData({ lang, at, children }: { lang: string; at: string; children: ReactNode }) {
-  const [data, setData] = useState<{ numbers: Numbers | null; stats: Record<string, RowStats> | null }>({ numbers: null, stats: null })
+  const [data, setData] = useState<{ numbers: Numbers | null; stats: Record<string, RowStats> | null; silent: boolean }>({ numbers: null, stats: null, silent: false })
   const [sort, setSortState] = useState<SortKey>(DEFAULT_SORT)
   const near = useNear(lang)
   // 917: «Рядом» asks where the person is at its first press; the rows' distances come with the next answer of the door
@@ -52,12 +53,14 @@ export function TgPlaceData({ lang, at, children }: { lang: string; at: string; 
   const q = sort === "near" ? nearQuery(near) : ""
   useEffect(() => {
     let live = true
-    fetch(`/${lang}/tg/api/level?at=${encodeURIComponent(at)}${q}`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then((j: { ok?: boolean; numbers?: Numbers; stats?: Record<string, RowStats> }) => {
-        if (live && j.ok) setData({ numbers: j.numbers ?? null, stats: j.stats ?? null })
+    // `silent` — the door gave no answer: the rows stand as the server drew them
+    const none = () => { if (live) setData((d) => ({ ...d, silent: true })) }
+    askDoor<{ ok?: boolean; numbers?: Numbers; stats?: Record<string, RowStats> }>(`/${lang}/tg/api/level?at=${encodeURIComponent(at)}${q}`)
+      .then(({ body: j }) => {
+        if (!j?.ok) return none()
+        if (live) startTransition(() => setData({ numbers: j.numbers ?? null, stats: j.stats ?? null, silent: false }))
       })
-      .catch(() => null)
+      .catch(none)
     return () => { live = false }
   }, [lang, at, q])
   return <Place.Provider value={{ lang, ...data, sort, setSort, near }}>{children}</Place.Provider>

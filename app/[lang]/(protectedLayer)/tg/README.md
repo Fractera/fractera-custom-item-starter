@@ -82,6 +82,8 @@ no jumps. What holds it — a new screen keeps to it:
 - **Links — `components/tg/tg-link.client`**, never `next/link`: a page loads at the touch, four at most ahead once the screen is quiet.
 - **Icons of an island — by name from `tg-list.client`**; `import * as` of an icon set is refused by `tg-icons.test.mjs`.
 - **Everything keeps its place**: a skeleton as high as the answer; what depends on this browser alone (`tg-intro.client.tsx`) is decided by an inline
-  script before the first paint. `loading.tsx` is the outline of any screen of the branch.
+  script before the first paint. From the press on a link until the screen is
+  here its outline stands (`components/tg/tg-going.client`); never a `loading.tsx` — it shows nothing before the server answers, and a wrong address
+  under it says 200 instead of 404.
 - **The site's frame is not here at all**: `components/shell-kit/site-chrome.client.tsx`.
 - **The weight is guarded**: `scripts/check-weight.mjs` stops a build whose screen carries more than its budget and names what it is made of.

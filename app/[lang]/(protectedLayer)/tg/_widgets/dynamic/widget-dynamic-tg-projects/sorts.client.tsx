@@ -8,6 +8,7 @@
 import { ChevronDown, Flame, History, MapPin, TrendingUp, type LucideIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
+import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { TgPillTabs } from "../../../_components/tg-pill-tabs.client"
 import { orderKeys, SORT_KEYS, type SortKey } from "../../../_libs/sort-order"
@@ -44,6 +45,20 @@ export function TgPlaceSortTabs({ ui, dialogUi }: { ui: TreeUi; dialogUi: AppDia
   )
 }
 
+/** Four rows on their way, as high as `TgRow`. */
+function RowsWait() {
+  return (
+    <div aria-busy="true" className="flex flex-col" data-block="tg-ordered-wait">
+      {Array.from({ length: 4 }, (_, i) => (
+        <div className="flex h-[4.125rem] items-center gap-3 px-4" data-block="tg-ordered-wait-row" key={i}>
+          <Skeleton className="size-9 shrink-0 rounded-[10px]" />
+          <div className="flex flex-1 flex-col gap-1.5" data-block="tg-ordered-wait-words"><Skeleton className="h-3.5 w-2/5" /><Skeleton className="h-3 w-3/5" /></div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /** Rows drawn on the server (without their hairline), put in the screen's order once its stats came (until then — as drawn); the hairline
  *  above each row but the first is drawn here, by its place in the order — under the text, past the icon when the rows have one
  *  (`media`). `pages` — each row's site pages, for «Популярные». `only` — show only the rows that hold something (the home). */
@@ -56,6 +71,8 @@ export function TgOrderedRows({ rows, only, empty, media }: { rows: { key: strin
   const shown = only && stats ? keys.filter((k) => (stats[k].records ?? 0) + (stats[k].pages ?? 0) > 0) : keys
   const byKey = new Map(rows.map((r) => [r.key, r.node]))
   if (only && stats && !shown.length) return <>{empty}</>
+  // 1013: the home shows only what holds something — until that is known, a few places for rows. ✗ all fifty stood here and fell to five
+  if (only && !stats && !place?.silent) return <RowsWait />
   return (
     <>
       {shown.map((k, i) => (

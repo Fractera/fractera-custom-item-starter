@@ -7,8 +7,9 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { type ComponentProps, useEffect, useRef } from "react"
 import { ahead } from "@/lib/tg-ahead.mjs"
+import { going, leads } from "@/lib/tg-going.mjs"
 
-export default function TgLink({ href, onPointerDown, ref, ...rest }: Omit<ComponentProps<typeof Link>, "href" | "prefetch"> & { href: string }) {
+export default function TgLink({ href, onClick, onPointerDown, ref, ...rest }: Omit<ComponentProps<typeof Link>, "href" | "prefetch"> & { href: string }) {
   const router = useRouter()
   const own = useRef<HTMLAnchorElement | null>(null)
   useEffect(() => (own.current ? ahead(own.current, href, () => router.prefetch(href)) : undefined), [href, router])
@@ -16,6 +17,7 @@ export default function TgLink({ href, onPointerDown, ref, ...rest }: Omit<Compo
     <Link
       {...rest}
       href={href}
+      onClick={(e) => { onClick?.(e); if (leads(href, window.location.pathname, e)) going() }}
       onPointerDown={(e) => { router.prefetch(href); onPointerDown?.(e) }}
       prefetch={false}
       ref={(el) => { own.current = el; if (typeof ref === "function") ref(el); else if (ref) ref.current = el }}

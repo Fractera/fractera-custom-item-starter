@@ -5,6 +5,7 @@
 // начинается с вкладки проекта»): a group with `collapsible` folds under its own row — the site and «Строительство»; the drawer's foot
 // button «Открыть сайт» moved into it.
 
+import { TgGoing } from "@/components/tg/tg-going.client"
 import Link from "@/components/tg/tg-link.client"
 import { usePathname } from "next/navigation"
 import { createContext, type ReactNode, useContext, useState } from "react"
@@ -61,7 +62,7 @@ export function TgShell({ lang, siteName, modes, common, ui, children }: Props) 
   return (
     <MenuCtx.Provider value={{ open: () => setOpen(true), label: ui.open }}>
     <div className="group/shell flex min-h-dvh flex-col" data-block="tg-shell">
-      <div className="flex-1" data-block="tg-screen">{children}</div>
+      <div className="flex-1" data-block="tg-screen"><TgGoing>{children}</TgGoing></div>
       <Sheet onOpenChange={setOpen} open={open}>
         {/* 821: the bar stays only for a screen without its own head (a page the agent made as plain content). 1013-4: it comes after the screen and
             stands before it (`order-first`): coming first, it was painted for a moment above a screen whose head had not arrived yet */}
