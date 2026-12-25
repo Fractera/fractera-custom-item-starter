@@ -81,7 +81,7 @@ function Trip({ trip, act, id }: { trip: DayTrip; act: string; id: string }) {
   )
 }
 
-function Stop({ stop, before, after, words, ...acting }: Acting & { stop: DayStop; before: StopState | null; after: StopState | null; words: DayUi }) {
+function Stop({ stop, before, after, words, lang, ...acting }: Acting & { stop: DayStop; before: StopState | null; after: StopState | null; words: DayUi; lang: string }) {
   const quiet = stop.state === "done" || stop.state === "moved"
   const body = (
     <>
@@ -111,7 +111,7 @@ function Stop({ stop, before, after, words, ...acting }: Acting & { stop: DaySto
     <AccordionItem data-block="k0l0s" className="border-b-0" value={stop.id}>
       <AccordionTrigger className={cn(COLUMNS, PRESS, "min-h-13")}>{body}</AccordionTrigger>
       <Inside state={after ?? stop.state}>
-        {stop.matter ? <div className="pt-1.5 pb-4" data-block="tg-day-stop-acts"><MatterActs {...acting} matter={stop.matter} tight words={words} /></div> : null}
+        {stop.matter ? <div className="pt-1.5 pb-4" data-block="tg-day-stop-acts"><MatterActs {...acting} lang={lang} matter={stop.matter} tight words={words} /></div> : null}
         {stop.open ? <BesideTrack act={words.chat} open={stop.open} /> : null}
       </Inside>
     </AccordionItem>
@@ -119,13 +119,13 @@ function Stop({ stop, before, after, words, ...acting }: Acting & { stop: DaySto
 }
 
 /** `tied` — the thread goes on from a stop to the next one with no road between them (one place, or the roads are not counted). */
-export function DayThread({ rows, words, ...acting }: Acting & { rows: ThreadRow[]; words: DayUi }) {
+export function DayThread({ rows, words, lang, ...acting }: Acting & { rows: ThreadRow[]; words: DayUi; lang: string }) {
   const tied = (i: number): StopState | null => (i >= 0 && i + 1 < rows.length ? rows[i].trip?.state ?? (rows[i].stop.state === "done" || rows[i].stop.state === "moved" ? "done" : "ahead") : null)
   return (
     <Accordion className="flex flex-col py-3" data-block="tg-day-thread" type="multiple">
       {rows.map(({ stop, free, trip }, i) => (
         <div className="flex scroll-mt-20 flex-col" data-block="tg-day-row" data-state={stop.state} id={`stop-${stop.id}`} key={stop.id}>
-          <Stop {...acting} after={free?.state ?? tied(i)} before={tied(i - 1)} stop={stop} words={words} />
+          <Stop {...acting} lang={lang} after={free?.state ?? tied(i)} before={tied(i - 1)} stop={stop} words={words} />
           {free ? <Trip act={words.chat} id={`${stop.id}-free`} trip={free} /> : null}
           {trip ? <Trip act={words.chat} id={`${stop.id}-trip`} trip={trip} /> : null}
         </div>

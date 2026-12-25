@@ -52,7 +52,7 @@ const minuteOf = (now: number | null, over: boolean) => now ?? (over ? 1441 : -1
 
 function Deeds({ lang, ui, iso, over, now, matters, timeless, offer, done }: { lang: string; ui: DayUi; iso: string; over: boolean; offer: ReactNode; now: number | null; matters: DayMatter[]; timeless: DayTimeless[]; done: (entry: string, back?: boolean) => Promise<boolean> }) {
   const [value, set] = useState(() => openAt(matters, now))
-  const { busy, failed, onDone } = useActing(done)
+  const acting = useActing(done)
   const [sheet, setSheet] = useState(false)
   const stood = useRef(now)
   useEffect(() => {
@@ -64,7 +64,7 @@ function Deeds({ lang, ui, iso, over, now, matters, timeless, offer, done }: { l
   return (
     <>
       <TgDial key={iso} marks={dots} now={now} onChange={set} value={value} words={ui.dial} />
-      <DayBoard at={value} busy={busy} day={matters} lang={lang} failed={failed} now={now} offer={offer} onDone={onDone} onGo={dialTo} onTimeless={openTimeless} timeless={timeless} words={ui} />
+      <DayBoard {...acting} at={value} day={matters} lang={lang} now={now} offer={offer} onGo={dialTo} onTimeless={openTimeless} timeless={timeless} words={ui} />
       <Sheet onOpenChange={setSheet} open={sheet}>
         <SheetContent className="max-h-[86dvh] gap-0 rounded-t-2xl border-0 bg-[var(--tg-card)] p-0" data-block="tg-day-timeless" onOpenAutoFocus={(e) => e.preventDefault()} side="bottom">
           <SheetHeader className="gap-0.5 px-4 pt-4 pb-2"><SheetTitle className="text-[length:var(--fs-h3)]">{ui.timelessTitle}</SheetTitle><SheetDescription className="text-[length:var(--fs-small)]">{ui.timelessLine}</SheetDescription></SheetHeader>

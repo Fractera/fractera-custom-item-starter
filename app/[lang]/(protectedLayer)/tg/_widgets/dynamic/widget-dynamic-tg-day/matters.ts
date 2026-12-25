@@ -11,7 +11,7 @@ import type { Day } from "../../../_libs/day"
  *  stands elsewhere now, in words (`movedAt` — its minute when it is this same day); `entry` — what «Выполнено» closes, none — nothing to close. */
 export type DayMatter = {
   id: string; title: string; path: string; from: number; to: number; tone: TgTone; chat: string
-  leave?: number; itself?: boolean; done?: boolean; assumed?: boolean; place?: string; point?: { lat: number; lon: number } | null; text?: string
+  starts?: number; leave?: number; itself?: boolean; done?: boolean; doneAt?: number | null; assumed?: boolean; place?: string; point?: { lat: number; lon: number } | null; text?: string
   entry?: string | null; file?: string | null; icon?: string; movedTo?: string | null; movedAt?: number | null
   art?: string | null; arts?: number; cover?: string | null
 }

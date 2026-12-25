@@ -61,7 +61,7 @@ const Row = memo(function Row({ m, top, on, live, ahead, moved, onGo }: { m: Day
 })
 
 /** The card of the matter under the needle, or of the free hour. Drawn again when the matter changes, not with every minute that runs by. */
-const NeedleCard = memo(function NeedleCard({ current, next, beside, onNow, words, offer, ...acting }: Acting & { current: DayMatter | null; next: DayMatter | null; beside: number; onNow: boolean; words: DayUi; offer: ReactNode }) {
+const NeedleCard = memo(function NeedleCard({ current, next, beside, onNow, words, lang, offer, ...acting }: Acting & { lang: string; current: DayMatter | null; next: DayMatter | null; beside: number; onNow: boolean; words: DayUi; offer: ReactNode }) {
   return (
     <div className={cn("relative z-20 m-3 mb-0 flex shrink-0 flex-col gap-3 rounded-2xl border-2 bg-[var(--tg-card)] p-4 shadow-lg", current && !current.done ? "border-(--tg-now)" : "border-border")} data-block="tg-board-card">
       <div className="flex items-baseline justify-between gap-3 text-[length:var(--fs-small)] text-(--tg-quiet)" data-block="tg-board-when">
@@ -72,7 +72,7 @@ const NeedleCard = memo(function NeedleCard({ current, next, beside, onNow, word
         <p data-block="cq3xr" className="line-clamp-2 font-semibold text-[length:var(--fs-h4)] leading-tight">{current ? current.title : words.free}</p>
         {current ? <MatterPath path={current.path} place={current.place} /> : <p data-block="pbssi" className="truncate text-[length:var(--fs-small)] text-(--tg-quiet)">{next ? words.next.replace("{m}", next.title) : words.freeHint}</p>}
       </div>
-      {current ? <MatterActs {...acting} matter={current} words={words} /> : offer}
+      {current ? <MatterActs {...acting} lang={lang} matter={current} words={words} /> : offer}
     </div>
   )
 })
@@ -96,7 +96,7 @@ export function DayBoard({ day, at, now, words, lang, onGo, timeless, onTimeless
   return (
     <div className="relative mx-3 mb-3 flex min-h-96 flex-1 flex-col overflow-hidden rounded-xl bg-[var(--tg-card)]" data-block="tg-board" ref={box}>
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-0.5 -translate-x-1/2 bg-foreground" />
-      <NeedleCard {...acting} beside={beside} current={current} next={current ? null : next} offer={offer} onNow={at === now} words={words} />
+      <NeedleCard {...acting} beside={beside} current={current} lang={lang} next={current ? null : next} offer={offer} onNow={at === now} words={words} />
       {/* the rows go under the card and never come out above it */}
       <div className="relative min-h-0 flex-1 [clip-path:inset(-4rem_0_0_0)]" data-block="tg-board-field">
         <div className="absolute inset-x-0 transition-transform duration-300 motion-reduce:transition-none" data-block="tg-board-rows" style={{ top: GAP * ROW + 6, transform: `translateY(${-i * ROW}px)` }}>

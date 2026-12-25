@@ -20,8 +20,9 @@ export const sql = async (text: string, params: unknown[] = []): Promise<Row[]> 
 export type DayPlace = { name: string; id?: string; lat?: number; lon?: number }
 /** A row of the day; `from`, `to`, `leave`, `movedTo` — unix seconds. `entry` — what «Выполнено» closes, null — nothing to close. */
 export type DayRow = {
-  id: string; entry: string | null; file: string | null; title: string; path: string; tone: TgTone; icon: string; chat: string; done: boolean
-  from: number; to: number; assumed: boolean; itself: boolean; running?: boolean; movedTo: number | null; text: string | null; place: DayPlace | null
+  id: string; entry: string | null; file: string | null; title: string; path: string; tone: TgTone; icon: string; chat: string; done: boolean; /** when it was closed */ doneAt?: number | null
+  /** `starts` — `from` once more: the screens turn `from` into the minute of a day */
+  from: number; starts: number; to: number; assumed: boolean; itself: boolean; running?: boolean; movedTo: number | null; text: string | null; place: DayPlace | null
   /** what «План» draws of its matter: the freshest artifact, how many there are, the drawn cover */
   art: string | null; arts: number; cover: string | null
 }
@@ -62,12 +63,12 @@ export async function dayFor(lang: string, person: Person, span: Span, months: S
     const item = group?.items.find((x) => x.slug === i)?.title ?? null
     const tail = r.matter && r.matter !== r.title ? r.matter : item
     return {
-      id: r.id, title: r.title, done: r.done, path: [group?.title, tail].filter(Boolean).join(" › "), icon: group?.icon ?? "calendar-days",
+      id: r.id, title: r.title, done: r.done, doneAt: r.doneAt ?? null, path: [group?.title, tail].filter(Boolean).join(" › "), icon: group?.icon ?? "calendar-days",
       tone: group ? toneOf(group.icon) : ("gray" as TgTone), chat: r.file ? `/${lang}/tg/projects/${r.project}/${r.file}` : `/${lang}/tg/cron`,
     }
   }
   const matters = day.matters.map((r: Row) => ({
-    ...dress(r), entry: r.file ? r.entry : null, file: r.file, from: r.from, to: r.to, assumed: r.assumed, itself: r.itself,
+    ...dress(r), entry: r.file ? r.entry : null, file: r.file, from: r.from, starts: r.from, to: r.to, assumed: r.assumed, itself: r.itself,
     ...(r.running ? { running: true } : {}), movedTo: r.movedTo, text: r.text, place: r.place,
     ...(faces.get(r.file) ?? { art: null, arts: 0, cover: null }),
   }))

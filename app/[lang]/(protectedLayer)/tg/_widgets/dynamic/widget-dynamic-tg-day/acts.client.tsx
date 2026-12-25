@@ -1,5 +1,5 @@
 "use client"
-// @local — what a person does with the matter under the needle (core step 1006-4): «Выполнено» — closes it for this day by the day's door — and
+// @local — what a person does with the matter under the needle (core step 1006-4): «Выполнить» — opens the form that asks first (1011-15), and only its «Подтвердить» closes it for this day by the day's door — and
 // «В чат». «План» wears them at the bottom of its sheet, «Дела» in its card, «Карта дня» under an opened stop. A row with nothing to close (an agent's run) keeps the way alone.
 
 import { CalendarDays, Check, MessageCircle } from "lucide-react"
@@ -7,46 +7,52 @@ import Link from "next/link"
 import { type ReactNode, useState } from "react"
 import { TILE } from "@/components/tg/tg-tone"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import type { DayMatter } from "./matters"
+import { doneWords, TgDoneForm } from "../../../_components/tg-done-form.client"
 import { useStable } from "./stable.client"
 import type { DayUi } from "./ui.i18n"
 
-/** `failed` — the matter that did not close. */
-export type Acting = { busy: boolean; failed: string | null; onDone: (m: DayMatter) => void }
-/** «Выполнено» of a screen: one at a time; the tick of the sheet, touched again, is taken back. */
+/** `asked` — the matter whose form stands open, `failed` — the one that did not close; `onAsk` — the key: opens the form or shuts it, closes nothing; `onDone` — the form's «Подтвердить». */
+export type Acting = { busy: boolean; failed: string | null; asked: string | null; onAsk: (m: DayMatter) => void; onDone: (m: DayMatter) => void }
+/** The one form of a screen: one matter at a time; confirmed on a closed one, it is taken back. */
 export function useActing(done: (entry: string, back?: boolean) => Promise<boolean>): Acting {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
+  const [asked, setAsked] = useState<string | null>(null)
+  const onAsk = useStable((m: DayMatter) => { setFailed(null); setAsked((was) => (was === m.id || !m.entry ? null : m.id)) })
   const onDone = useStable((m: DayMatter) => {
     if (!m.entry) return
     setBusy(true)
     setFailed(null)
-    void done(m.entry, m.done).then((ok) => { setBusy(false); if (!ok) setFailed(m.id) })
+    void done(m.entry, m.done).then((ok) => { setBusy(false); if (ok) setAsked(null); else setFailed(m.id) })
   })
-  return { busy, failed, onDone }
+  return { busy, failed, asked, onAsk, onDone }
+}
+
+/** The form of a matter of the day. */
+export function MatterForm({ matter, lang, words, busy, failed, onAsk, onDone }: Acting & { matter: DayMatter; lang: string; words: DayUi }) {
+  return <TgDoneForm busy={busy} done={Boolean(matter.done)} doneAt={matter.doneAt} error={failed === matter.id ? words.notDone : null} lang={lang} onNo={() => onAsk(matter)} onYes={() => onDone(matter)} ui={words.form} when={matter.starts ? { at: new Date(matter.starts * 1000), hour: true } : null} />
 }
 
 /** `tight` — in a column of the thread: smaller words, the same height for a finger. */
-export function MatterActs({ matter, words, busy, failed, onDone, tight }: Acting & { matter: DayMatter; words: DayUi; tight?: boolean }) {
+export function MatterActs({ matter, words, lang, tight, ...acting }: Acting & { matter: DayMatter; words: DayUi; lang: string; tight?: boolean }) {
+  const open = acting.asked === matter.id
   const size = cn("h-11", tight && "px-2 text-[length:var(--fs-small)]")
   return (
     <div className="flex flex-col gap-2" data-block="tg-day-acts" data-done={matter.done || undefined}>
-      {failed === matter.id ? <p data-block="s8cq4" className="text-[length:var(--fs-small)] text-destructive" role="alert">{words.notDone}</p> : null}
       <div className="grid grid-cols-2 gap-2" data-block="tg-day-acts-row">
-        {matter.entry && matter.done ? (
-          // a state, not a key (Roma, 24 December 2026, Telegram 4350): there is nothing to press; the tick of the day's sheet is where it is taken back
-          <p className="flex h-11 items-center justify-center gap-2 text-[length:var(--fs-body)] text-(--tg-quiet) [&_svg]:text-(--tg-tile-green)" data-block="tg-day-acts-done"><Check aria-hidden className="size-4" />{words.done}</p>
-        ) : matter.entry ? (
-          <Button className={size} disabled={busy} onClick={() => onDone(matter)} variant="secondary">
-            {busy ? <Spinner className="size-4" /> : <Check aria-hidden className="size-4" />}{words.do}
+        {matter.entry ? (
+          // both open the same form (Roma, 25 December 2026, Telegram 4506): a thing to do says «Выполнить», a closed one — when it was closed
+          <Button aria-expanded={open} className={cn(size, "gap-1.5 px-2 tabular-nums", matter.done && "text-(--tg-quiet) [&_svg]:text-(--tg-tile-green)")} onClick={() => acting.onAsk(matter)} variant={matter.done ? "ghost" : "secondary"}>
+            <Check aria-hidden className="size-4" />{matter.done ? doneWords(matter.doneAt, lang, words.form) : words.do}
           </Button>
         ) : null}
         <Link className={cn(buttonVariants(), size, !matter.entry && "col-span-2")} href={matter.chat}>
           {matter.file ? <MessageCircle aria-hidden className="size-4" /> : <CalendarDays aria-hidden className="size-4" />}{matter.file ? words.chat : words.open}
         </Link>
       </div>
+      {open ? <MatterForm {...acting} lang={lang} matter={matter} words={words} /> : null}
     </div>
   )
 }

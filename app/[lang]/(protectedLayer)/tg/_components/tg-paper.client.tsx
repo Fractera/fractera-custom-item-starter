@@ -31,8 +31,8 @@ export function TgPaperPart({ title, children }: { title: string; children: Reac
   )
 }
 
-/** `onTick` — the tick is put or taken back; none: it cannot be moved here; `href` — where its name leads. */
-export function TgPaperRow({ title, hint, href, done, crossed = done, busy, onTick, error }: { title: string; hint: string | null; href?: string; done: boolean; crossed?: boolean; busy?: boolean; onTick?: () => void; error?: string | null }) {
+/** `onTick` — the tick is touched: the form is asked for (core step 1011-15), nothing is closed by it; none: it cannot be moved here; `form` — that form, open under this row; `href` — where its name leads. */
+export function TgPaperRow({ title, hint, href, done, crossed = done, busy, onTick, error, form }: { title: string; hint: string | null; href?: string; done: boolean; crossed?: boolean; busy?: boolean; onTick?: () => void; error?: string | null; form?: ReactNode }) {
   const words = (
     <>
       <span className={cn("text-[length:var(--fs-lead)] leading-7", crossed && "text-muted-foreground line-through decoration-1")}>{title}</span>
@@ -41,11 +41,14 @@ export function TgPaperRow({ title, hint, href, done, crossed = done, busy, onTi
     </>
   )
   return (
-    <li className="flex gap-3 py-2" data-block="tg-paper-row">
+    <li className="flex flex-col gap-2 py-2" data-block="tg-paper-row">
+      <div className="flex gap-3" data-block="tg-paper-line-of">
       <span className="flex h-7 items-center" data-block="tg-paper-tick">
         <Checkbox aria-label={title} checked={done} className="size-6 rounded-md data-checked:disabled:opacity-100 [&_svg]:size-4" disabled={busy || !onTick} onCheckedChange={onTick} />
       </span>
       {href ? <Link className="flex min-h-11 min-w-0 flex-1 flex-col" href={href}>{words}</Link> : <span className="flex min-h-11 min-w-0 flex-1 flex-col" data-block="tg-paper-words">{words}</span>}
+      </div>
+      {form}
     </li>
   )
 }

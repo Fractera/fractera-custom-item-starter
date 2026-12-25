@@ -2,10 +2,11 @@
 // @local — the artifact of a matter (core step 1011-11; Roma, 2026-12-24, Telegram 4293: «то самое бумажную форму где все собирается и отмечается в деле»): a sheet of paper with its events by their days, a tick
 // closes one, whom they call, then the artifacts the matter holds and its records. 🔒 The sheet is counted at every opening from the calendar, never a kept copy. Bound to this widget.
 
-import type { ReactNode } from "react"
+import { type ReactNode, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Skeleton } from "@/components/ui/skeleton"
+import { type DoneWhen, TgDoneForm } from "../../../_components/tg-done-form.client"
 import { PAPER_QUIET, TgPaper, TgPaperPart, TgPaperRow } from "../../../_components/tg-paper.client"
 import { fill } from "../../../_libs/words"
 import type { MatterEvent, useMatterPaper } from "./matter-door.client"
@@ -19,8 +20,17 @@ export function dayLong(day: string, lang: string): string {
 export const hoursOf = (e: MatterEvent) => (e.time ? `${e.time}${e.until ? `–${e.until}` : ""}` : null)
 const hint = (e: MatterEvent) => [hoursOf(e), e.place && [e.place.name, e.place.address?.split(", ")[0]].filter(Boolean).join(", ")].filter(Boolean).join(" · ") || null
 
+/** The moment an event stands on; a day with no hour — the day alone. */
+function whenOf(e: MatterEvent): DoneWhen {
+  if (!e.day) return null
+  const [y, m, d] = e.day.split("-").map(Number), [h, mi] = (e.time ?? "0:0").split(":").map(Number)
+  return { at: new Date(y, m - 1, d, h, mi), hour: Boolean(e.time) }
+}
+
 export function MatterPaperSide({ data, title, where, lang, ui, children }: { data: ReturnType<typeof useMatterPaper>; title: string; where: string; lang: string; ui: TreeUi["chat"]["sides"]; children: ReactNode }) {
   const { paper, failed, busy, undone, read, tick } = data
+  const [asked, setAsked] = useState<string | null>(null) // the event whose form stands open
+  const ask = (e: MatterEvent) => setAsked((was) => (was === e.id ? null : e.id))
   const open = paper ? !["done", "cancelled"].includes(paper.state) : false
   const days = [...new Set((paper?.events ?? []).map((e) => e.day))]
   const line = paper ? [paper.draft ? ui.draft : null, paper.events.length ? fill(ui.count, { n: paper.events.filter((e) => e.done).length, of: paper.events.length }) : null, where].filter(Boolean).join(" · ") : where
@@ -29,7 +39,7 @@ export function MatterPaperSide({ data, title, where, lang, ui, children }: { da
       <TgPaper line={line} title={title}>
         {paper ? days.map((day) => (
           <TgPaperPart key={day ?? "none"} title={day ? dayLong(day, lang) : ui.noDay}>
-            {paper.events.filter((e) => e.day === day).map((e) => <TgPaperRow busy={busy} done={e.done} error={undone === e.id ? ui.notDone : null} hint={hint(e)} key={e.id} onTick={open ? () => void tick(e.id, e.done) : undefined} title={e.title} />)}
+            {paper.events.filter((e) => e.day === day).map((e) => <TgPaperRow busy={busy} done={e.done} form={open && asked === e.id ? <TgDoneForm busy={busy} done={e.done} doneAt={e.doneAt} error={undone === e.id ? ui.notDone : null} lang={lang} onNo={() => ask(e)} onYes={() => void tick(e.id, e.done).then((ok) => { if (ok) setAsked(null) })} ui={ui.form} when={whenOf(e)} /> : null} hint={hint(e)} key={e.id} onTick={open ? () => ask(e) : undefined} title={e.title} />)}
           </TgPaperPart>
         )) : failed ? <div className="flex flex-col items-start gap-3" data-block="tg-matter-paper-failed" role="alert"><p data-block="mp1fl">{ui.failed}</p><Button className="h-11" onClick={() => void read()} variant="secondary">{ui.again}</Button></div>
           : <div aria-busy="true" className="flex flex-col gap-3" data-block="tg-matter-paper-wait"><Skeleton className="h-7 w-3/5" /><Skeleton className="h-7 w-4/5" /></div>}

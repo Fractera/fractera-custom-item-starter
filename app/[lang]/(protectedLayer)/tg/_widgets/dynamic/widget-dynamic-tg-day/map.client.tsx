@@ -179,7 +179,7 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
         ) : null}
         title={w.order}
       >
-        <DayThread {...acting} rows={rows} words={ui} />
+        <DayThread {...acting} lang={lang} rows={rows} words={ui} />
       </TgGroup>
       {missed}
     </div>
