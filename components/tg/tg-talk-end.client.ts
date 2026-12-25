@@ -1,5 +1,5 @@
 "use client"
-// @local — a talk of the Mini App keeps its end in view, as a messenger does (core steps 968-B3, 1011-11): the chat of a matter and the chat of a day share it. Bound to the /tg branch.
+// @part tg-talk-end — a talk of the Mini App keeps its end in view, as a messenger does (core steps 968-B3, 1011-11): the chat of a matter, the chat of a day and the helper of the browser (1012-2) share it.
 
 import { useEffect } from "react"
 

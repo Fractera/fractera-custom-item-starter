@@ -2,7 +2,7 @@
 // line. No ☰: the branch has no drawer, it opens from the Mini App's home.
 import { ChevronLeft } from "lucide-react"
 import Link from "@/components/tg/tg-link.client"
-import { H1 } from "@/components/ui/typography"
+import { H2 } from "@/components/ui/typography"
 
 export function BrowserHead({ title, line, back }: { title: string; line: string; back: { href: string; label: string } }) {
   return (
@@ -10,8 +10,8 @@ export function BrowserHead({ title, line, back }: { title: string; line: string
       <Link className="-ml-1.5 flex h-8 w-fit items-center gap-0.5 text-[length:var(--fs-body)] text-primary" href={back.href}>
         <ChevronLeft aria-hidden className="size-5" />{back.label}
       </Link>
-      <H1 className="text-[length:var(--fs-h3)] md:text-[length:var(--fs-h3)] lg:text-[length:var(--fs-h3)]" data-block="browser-head-title">{title}</H1>
-      <p className="text-[length:var(--fs-small)] text-muted-foreground" data-block="browser-head-line">{line}</p>
+      <H2 aria-level={1} className="font-bold text-[length:var(--fs-h3)] leading-tight md:text-[length:var(--fs-h3)]" data-block="browser-head-title" variant="ui">{title}</H2>
+      <p className="text-[length:var(--fs-small)] text-foreground/70" data-block="browser-head-line">{line}</p>
     </div>
   )
 }

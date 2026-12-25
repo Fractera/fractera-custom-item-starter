@@ -44,13 +44,13 @@ export function BrowserPlate({ lang, ui }: { lang: string; ui: PlateUi }) {
     if (r.state) take(r.state)
     setBusy(false)
     if (r.ok) return
-    if (r.error === "not-ready") router.push(`/${lang}/browser?connect=1`)
+    if (r.error === "not_ready") router.push(`/${lang}/browser?connect=1`)
     else setNote(r.error === "stale" || r.error === "no-data" ? ui.stale : ui.failed)
   }
   const n = state.jobsWaiting ?? 0
   const words = plate === "off" ? { title: ui.off, text: ui.offText } : { title: ui.broken, text: fill(ui.brokenText, { why: ui.why[reasonOf(state) ?? "chrome_closed"], n: plural(ui.stand, n, lang) }) }
   return (
-    <section className="-mt-3.5 flex items-center gap-3 rounded-xl border border-(--tg-tile-orange) bg-(--tg-tile-orange)/15 px-3 py-2.5" data-block="tg-browser-plate" data-plate={plate}>
+    <section className="-mt-3.5 flex items-center gap-3 rounded-xl border border-(--tg-tile-orange) bg-[color-mix(in_oklab,var(--tg-tile-orange)_13%,var(--tg-card))] px-3 py-2.5" data-block="tg-browser-plate" data-plate={plate}>
       <Link aria-label={words.title} className="flex min-w-0 flex-1 items-center gap-3" href={`/${lang}/browser`}>
         <span className="relative grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-(--tg-tile-orange) text-(--tg-tile-fg)">
           <MousePointer2 aria-hidden className="size-5 fill-current" />
@@ -62,8 +62,8 @@ export function BrowserPlate({ lang, ui }: { lang: string; ui: PlateUi }) {
         </span>
       </Link>
       {plate === "off"
-        ? <Button aria-busy={busy} className="h-9 rounded-[9px] px-3 disabled:opacity-100" disabled={busy} onClick={() => void on()} size="sm" type="button">{busy ? <><Spinner aria-hidden />{ui.turning}</> : ui.on}</Button>
-        : <Link className={cn(buttonVariants({ size: "sm" }), "h-9 rounded-[9px] px-3")} href={`/${lang}/browser/connect`}>{ui.help}</Link>}
+        ? <Button aria-busy={busy} className="h-9 rounded-[9px] px-3 font-semibold text-[length:var(--fs-small)] disabled:opacity-100" disabled={busy} onClick={() => void on()} size="sm" type="button">{busy ? <><Spinner aria-hidden />{ui.turning}</> : ui.on}</Button>
+        : <Link className={cn(buttonVariants({ size: "sm" }), "h-9 rounded-[9px] px-3 font-semibold text-[length:var(--fs-small)]")} href={`/${lang}/browser/connect`}>{ui.help}</Link>}
     </section>
   )
 }

@@ -15,10 +15,11 @@ export type BrowserState = {
   browser?: { id?: string; name?: string | null } | null
 }
 
-/** The exact reason of «no», or null: it works, or nobody has looked yet. */
+/** The exact reason of «no», or null: it works, or is being looked at. What is missing comes before the switch: with it off, the person moves it and
+ *  needs to know why it came back. */
 export function reasonOf(s: BrowserState): Reason | null {
-  if (!s.allowed) return "forbidden"
-  return s.ready === "no" ? (REASONS.find((r) => r === s.reason) ?? "chrome_closed") : null
+  if (s.ready === "no") return REASONS.find((r) => r === s.reason) ?? "chrome_closed"
+  return s.allowed ? null : "forbidden"
 }
 
 /** What stands under «Сегодня»: `off` — screen 26, `broken` — screen 25 (only while matters wait for it), null — screen 27, all is well. */

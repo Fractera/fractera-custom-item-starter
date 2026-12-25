@@ -24,10 +24,13 @@ function Turn({ said, on, disabled, onTurn, soon }: { said: { title: string; tex
   return (
     <div className="flex items-center gap-3.5" data-block="browser-turn">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5" data-block="browser-turn-words">
-        <span className="flex items-center gap-2 font-semibold text-[length:var(--fs-body)]">{said.title}{soon ? <Badge data-block="brsn1" variant="secondary">{soon}</Badge> : null}</span>
-        <span className="text-pretty text-[length:var(--fs-small)] text-muted-foreground leading-snug">{said.text}</span>
+        <span className="font-semibold text-[length:var(--fs-body)]">{said.title}</span>
+        <span className="text-pretty text-[length:var(--fs-small)] text-foreground/70 leading-snug">{said.text}</span>
       </div>
-      <Switch aria-label={said.title} checked={on} className={BIG} disabled={disabled} onCheckedChange={onTurn} />
+      <span className="flex shrink-0 flex-col items-center gap-1.5">
+        <Switch aria-label={said.title} checked={on} className={BIG} disabled={disabled} onCheckedChange={onTurn} />
+        {soon ? <Badge data-block="brsn1" variant="secondary">{soon}</Badge> : null}
+      </span>
     </div>
   )
 }
@@ -62,8 +65,8 @@ export function Work({ lang, words: w }: { lang: string; words: BrowserWords }) 
     if (r.state) setState(r.state)
     setTurning(null)
     if (r.ok) return
-    if (r.error === "not-ready") setSheet(true)
-    else setNote(r.error === "stale" || r.error === "no-data" ? w.stale : w.failed)
+    if (r.error === "not_ready") setSheet(true)
+    else setNote(r.error === "stale" || r.error === "no-data" ? w.stale : r.error === "not-owner" || r.error === "not-hq" ? w.notOwner : w.failed)
   }
 
   if (state === "wait") return (
@@ -78,6 +81,7 @@ export function Work({ lang, words: w }: { lang: string; words: BrowserWords }) 
   )
   const why = reasonOf(state)
   const line = turning || (state.allowed && state.ready === "checking") ? { dot: "gray" as const, ...w.checking }
+    : why && why !== "forbidden" && !state.allowed ? { dot: "orange" as const, title: w.notYet, text: w.lack[why] }
     : why ? { dot: why === "forbidden" ? "gray" as const : "orange" as const, title: w.why[why].title, text: why === "not_seen" && state.account ? put(w.seenAs, { account: state.account }) : w.why[why].text }
     : { dot: "green" as const, title: w.ready.title, text: state.browser?.name ? put(w.ready.text, { name: state.browser.name }) : w.readyNoName }
   return (
@@ -99,11 +103,11 @@ export function Work({ lang, words: w }: { lang: string; words: BrowserWords }) 
       <Sheet onOpenChange={setSheet} open={sheet}>
         <SheetContent className="gap-0 rounded-t-[22px] px-[18px] pt-2.5 pb-7" data-block="browser-connect-sheet" showCloseButton={false} side="bottom">
           <span aria-hidden className="mx-auto mb-3 h-[5px] w-10 rounded-full bg-border" />
-          <SheetTitle className="text-[length:var(--fs-h3)] leading-tight">{w.connect.title}</SheetTitle>
-          <SheetDescription className="mt-1 mb-3.5 text-pretty text-[length:var(--fs-body)] leading-snug">{w.connect.text}</SheetDescription>
+          <SheetTitle className="font-bold text-[length:var(--fs-h3)] leading-tight">{w.connect.title}</SheetTitle>
+          <SheetDescription className="mt-1 mb-3.5 text-pretty text-[length:var(--fs-body)] text-foreground/70 leading-snug">{w.connect.text}</SheetDescription>
           <div className="flex gap-2" data-block="browser-connect-acts">
-            <Button className="h-12 flex-[.55] rounded-[13px] text-[length:var(--fs-body)]" onClick={() => setSheet(false)} type="button" variant="secondary">{w.later}</Button>
-            <Link className={cn(buttonVariants(), "h-12 flex-1 rounded-[13px] text-[length:var(--fs-body)]")} href={`${base}/connect`}>{w.help}</Link>
+            <Button className="h-12 flex-[.55] rounded-[13px] font-semibold text-[length:var(--fs-body)]" onClick={() => setSheet(false)} type="button" variant="secondary">{w.later}</Button>
+            <Link className={cn(buttonVariants(), "h-12 flex-1 rounded-[13px] font-semibold text-[length:var(--fs-body)]")} href={`${base}/connect`}>{w.help}</Link>
           </div>
         </SheetContent>
       </Sheet>

@@ -1,4 +1,5 @@
 // @local — one state of the browser: a dot, what it is and what to do (core step 1012-2, the agreed screens 4 and 5).
+import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 export type Dot = "green" | "orange" | "gray"
@@ -7,10 +8,10 @@ const DOT: Record<Dot, string> = { green: "bg-(--tg-tile-green)", orange: "bg-(-
 export function StateLine({ dot, title, text, busy }: { dot: Dot; title: string; text: string; busy?: boolean }) {
   return (
     <span className="flex min-w-0 flex-1 items-start gap-2.5 text-left" data-block="browser-state" data-dot={dot}>
-      <span aria-hidden className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", DOT[dot], busy && "animate-pulse motion-reduce:animate-none")} />
+      {busy ? <Spinner aria-hidden className="mt-1 size-3.5 shrink-0 text-muted-foreground" /> : <span aria-hidden className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", DOT[dot])} />}
       <span className="flex min-w-0 flex-col gap-px" data-block="browser-state-words">
         <span className="font-semibold text-[length:var(--fs-body)] leading-snug">{title}</span>
-        <span className="text-pretty text-[length:var(--fs-small)] text-muted-foreground leading-snug">{text}</span>
+        <span className="text-pretty text-[length:var(--fs-small)] text-foreground/70 leading-snug">{text}</span>
       </span>
     </span>
   )

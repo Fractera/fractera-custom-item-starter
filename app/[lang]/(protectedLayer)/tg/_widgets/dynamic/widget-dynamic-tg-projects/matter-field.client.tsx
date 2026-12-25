@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Shimmer } from "@/components/ai-elements/shimmer"
 import { lastChoice, rungOf } from "@/lib/matters/choice.mjs"
 import type { ChatPicker, ChatSendPayload, ChatVoice } from "@/_tools/chat/types/chat"
-import { toTalkEnd } from "../../../_components/tg-talk-end.client"
+import { toTalkEnd } from "@/components/tg/tg-talk-end.client"
 import type { TreeUi } from "./ui.i18n"
 
 /** A kept message as the door gives it — its author and the choice of model and effort kept with the person's words. */

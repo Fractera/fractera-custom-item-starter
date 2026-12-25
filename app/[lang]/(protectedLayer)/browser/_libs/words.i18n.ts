@@ -6,10 +6,12 @@ export type BrowserWords = {
   back: string; title: string; line: string
   mine: Said; self: Said
   ready: Said; readyNoName: string; checking: Said
+  /** the switch is off and the last look found the browser not ready (the agreed screen 6) */
+  notYet: string; lack: Record<Reason, string>
   why: Record<Reason, Said>; seenAs: string; now: string; whyTitle: string; whyLine: string; whyWork: string
   other: string; consents: string; journal: string; soon: string
   connect: Said; later: string; help: string
-  silent: string; again: string; stale: string; failed: string
+  silent: string; again: string; stale: string; failed: string; notOwner: string
   journalLine: string; journalNone: string; you: string; allowed: string; refused: string; more: string; did: Record<string, string>
 }
 
@@ -19,6 +21,8 @@ const en: BrowserWords = {
   self: { title: "Act by itself in matters", text: "Write to people in your name when you are away. You set the limits in each matter" },
   ready: { title: "Ready to work", text: "Chrome on the laptop, “{name}”" }, readyNoName: "Chrome on the laptop",
   checking: { title: "Checking", text: "It takes a few seconds" },
+  notYet: "Not connected",
+  lack: { forbidden: "Forbidden by you", chrome_closed: "Chrome on the laptop is closed", away: "The laptop is asleep or offline", no_extension: "The Claude extension is not found", not_seen: "The extension is signed in with another account", claude_limit: "Claude's limit is used up, I cannot check" },
   why: {
     forbidden: { title: "Forbidden by you", text: "Move the switch and I start" },
     chrome_closed: { title: "Chrome is closed", text: "Open it on the laptop, I will see it myself" },
@@ -30,7 +34,7 @@ const en: BrowserWords = {
   seenAs: "The extension is there, but not signed in as {account}", now: "now", whyTitle: "Not now", whyLine: "My browser", whyWork: "Everything is ready: there is no reason to stop now",
   other: "Choose another browser", consents: "My consents by site", journal: "Journal: where it was and what it did", soon: "soon",
   connect: { title: "Let us connect the browser first", text: "It takes Google Chrome on a computer and the Claude extension. I lead you step by step and check each one myself." }, later: "Later", help: "Help me connect",
-  silent: "“Browser” does not answer now", again: "Try again", stale: "Telegram's signature is out of date. Close the app and open it again.", failed: "It did not go through. Try again.",
+  silent: "“Browser” does not answer now", again: "Try again", stale: "Telegram's signature is out of date. Close the app and open it again.", failed: "It did not go through. Try again.", notOwner: "Only the owner of the node moves this switch.",
   journalLine: "Where I was and what I did", journalNone: "Nothing yet: I have not opened a site in your Chrome", you: "Main agent", allowed: "allowed", refused: "refused", more: "Show earlier",
   did: { open: "opened", read: "read", fill: "filled in", send: "sent", buy: "bought" },
 }
@@ -41,6 +45,8 @@ const ru: BrowserWords = {
   self: { title: "Действовать самому в делах", text: "Писать людям от вашего имени, когда вас нет рядом. Рамку вы задаёте в каждом деле" },
   ready: { title: "Можно работать", text: "Chrome на ноутбуке, «{name}»" }, readyNoName: "Chrome на ноутбуке",
   checking: { title: "Проверяю", text: "Это несколько секунд" },
+  notYet: "Не подключён",
+  lack: { forbidden: "Запрещено вами", chrome_closed: "Chrome на ноутбуке закрыт", away: "Ноутбук спит или без сети", no_extension: "Расширение Claude не найдено", not_seen: "В расширении другой аккаунт", claude_limit: "Лимит Claude исчерпан, проверить не могу" },
   why: {
     forbidden: { title: "Запрещено вами", text: "Сдвиньте переключатель, и я начну" },
     chrome_closed: { title: "Chrome закрыт", text: "Откройте его на ноутбуке, я увижу сам" },
@@ -52,7 +58,7 @@ const ru: BrowserWords = {
   seenAs: "Расширение есть, но никто не вошёл как {account}", now: "сейчас", whyTitle: "Сейчас нельзя", whyLine: "Мой браузер", whyWork: "Всё готово: сейчас причин нет",
   other: "Выбрать другой браузер", consents: "Мои согласия по сайтам", journal: "Журнал: где был и что сделал", soon: "скоро",
   connect: { title: "Сначала подключим браузер", text: "Нужен Google Chrome на компьютере и расширение Claude. Проведу по шагам и сам проверю каждый." }, later: "Позже", help: "Помочь подключить",
-  silent: "«Браузер» сейчас не отвечает", again: "Попробовать ещё раз", stale: "Подпись Telegram устарела. Закройте приложение и откройте его снова.", failed: "Не вышло. Попробуйте ещё раз.",
+  silent: "«Браузер» сейчас не отвечает", again: "Попробовать ещё раз", stale: "Подпись Telegram устарела. Закройте приложение и откройте его снова.", failed: "Не вышло. Попробуйте ещё раз.", notOwner: "Этот переключатель двигает только владелец узла.",
   journalLine: "Где был и что сделал", journalNone: "Пока пусто: в вашем Chrome я ещё не открывал сайтов", you: "Главный агент", allowed: "разрешено", refused: "отказано", more: "Показать раньше",
   did: { open: "открыть", read: "прочитать", fill: "заполнить", send: "отправить", buy: "купить" },
 }
