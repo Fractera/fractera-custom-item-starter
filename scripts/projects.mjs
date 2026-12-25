@@ -125,7 +125,7 @@
 // person's «не напоминай про …» (`quiet`) or closing silences it. 912-4: the same run puts every changed matter's card into this element's vector collection `threads` — the
 // core's hook searches it before each message of the person and names the matter a vague phrase means (`⟦threads · …⟧`). The three numbers count by the calendar's own rule (`lib/cron/occurs.mjs` over data/cron.json).
 // Lines start with ===PROJECTS_…=== for the agent; no key and no value is ever printed.
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -170,7 +170,7 @@ import { asksNow, forEngine } from '../lib/engine/answer.mjs'
 import { eraseHeard } from '../lib/engine/erase.mjs'
 import { planned, work } from '../lib/engine/loop.mjs'
 import { liveIo } from '../lib/engine/live.mjs'
-import { deskWords, talkedHere } from '../lib/engine/desk.mjs'
+import { closeDoor, deskWords, openDoor, talkedHere } from '../lib/engine/desk.mjs'
 import { renderSnippet } from '../lib/snippet/render.mjs'
 import { runModelOf } from '../lib/chat/run-model.mjs'
 import { studioOpenOf } from '../lib/design/pages.mjs'
@@ -699,7 +699,7 @@ if (cmd === 'build-told') {
 }
 
 /** 1011-6: the words are kept — thought over now, by this very command, and what the person is asked goes into their chat; the server's minute does the same for whatever is left. Prints the outcome in one line and ends. */
-async function planTurn(fact) {
+async function planTurn(fact, inviting = null) {
   const io = liveIo({ sql, dir: CAL, root: ROOT, env, lang: LANG }), from = Math.floor(Date.now() / 1000), end = Date.now() + 75_000
   let f = null
   for (;;) {
@@ -709,14 +709,29 @@ async function planTurn(fact) {
     await new Promise((r) => setTimeout(r, 1000)) // another hand thinks it over this very second
   }
   const a = f?.state === 'done' ? JSON.parse(f.answer ?? '{}') : { road: 'waits' }, file = f?.matter ? await getNode(sql, f.matter) : null
+  const invited = await inviting // it went while the head was thinking
+  if (a.road === 'face' && invited) await closeDoor(env, { of: fact })
   if (a.road === 'face') fail('this node has no planner behind its door yet: propose or add the matter as your instruction says')
   // 1011-11: what is asked stands in the planner's own chat; in the bot the person has only the way in
-  const said = file && await talkedHere(sql, file.id) ? [deskWords(LANG).hello] : io.heard.length ? io.heard : file ? (await sql("SELECT text FROM tg_questions WHERE matter = ? AND live = 1 AND shown >= ? AND kind != 'card' ORDER BY rowid", [file.id, from])).map((q) => q.text) : []
+  const asks = file ? Boolean((await sql("SELECT id FROM tg_questions WHERE matter = ? AND live = 1 AND state = 'open' AND shown > 0 LIMIT 1", [file.id]))[0]) : false
+  // 1011-14: nothing had to be asked — the invitation goes, the reminder or the card says it all
+  if (invited && !asks && a.road !== 'waits') await closeDoor(env, { of: fact })
+  const said = file && await talkedHere(sql, file.id) ? [asks && invited ? invited : deskWords(LANG).hello] : io.heard.length ? io.heard : file ? (await sql("SELECT text FROM tg_questions WHERE matter = ? AND live = 1 AND shown >= ? AND kind != 'card' ORDER BY rowid", [file.id, from])).map((q) => q.text) : []
   const reply = a.road === 'reminder' ? io.reminded(a) : a.road === 'waits' ? (LANG === 'ru' ? '🗓 Записал. Подумаю и вернусь с вопросом чуть позже.' : '🗓 Noted. I will think it over and come back with a question a little later.') : null
-  if (file) await mirror()
   console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: a.road, matter: file?.id ?? null, title: file?.title ?? null, said, ...(reply ? { reply } : {}) })}`)
+  // the graph and the vectors take the matter behind this command: four seconds nobody waits for (✗ 25 December, Roma, 4448); missed — the next run catches up
+  if (file) spawn(process.execPath, [fileURLToPath(import.meta.url), 'mirror'], { cwd: ROOT, env: process.env, detached: true, stdio: 'ignore', windowsHide: true }).unref()
   process.exit(0)
 }
+/** The first line of an input as JSON, or null: it closed, or it is no such thing. */
+async function firstLine(input) {
+  let buf = ''
+  input.setEncoding('utf8')
+  for await (const d of input) { buf += d; if (buf.includes('\n')) break }
+  try { const v = JSON.parse(buf.split('\n')[0]); return v && typeof v === 'object' ? v : null } catch { return null }
+}
+/** Words that only ask to be reminded: they are most often answered by one line, and are invited nowhere before it is known. */
+const ONLY_REMIND = /^[\s«"]*(?:пожалуйста[,\s]+)?(?:напомни|напоминай|поставь\s+(?:мне\s+)?напоминани|разбуди|remind|wake\s+me|set\s+a\s+reminder|recu[eé]rda|av[ií]same)/iu
 const stoppedLine = (title, gone = []) => (LANG === 'ru' ? `⏹ «${title}»: остановил.${gone.length ? ` Уже ушло и не вернуть: ${gone.join('; ')}.` : ''}` : `⏹ «${title}»: stopped.${gone.length ? ` Already gone out: ${gone.join('; ')}.` : ''}`)
 
 /** 1011-12 (Roma, Telegram 4370): words that order to erase a matter, or answer that question — read by code on every road of the bot, before a head or a run hears them; `reply` is what the person hears, word for word. */
@@ -733,13 +748,18 @@ if (cmd === 'erase') {
   fail('these words neither order to erase a matter («сотри дело <its name>») nor answer that question — nothing was done', 2)
 }
 
-if (cmd === 'plan') {
-  const text = plain.join(' ').trim(), chat = one('chat'), msg = one('msg') ? Number(one('msg')) : NaN
-  if (!text || !chat) fail('plan "<their words>" --title "<what it is>" --chat <chat id> [--msg <their Telegram message id>]', 2)
+// 1011-14: `plan-ready` is started beside the quick router and stands ready — booted, its tables open — for one line of JSON on its input, { text, line }: the letter was «plan»; the input closed — it was not, and nothing happens
+if (cmd === 'plan' || cmd === 'plan-ready') {
+  const given = cmd === 'plan-ready' ? await firstLine(process.stdin) : null
+  if (cmd === 'plan-ready' && !given) process.exit(0)
+  const text = String(given?.text ?? plain.join(' ')).trim(), chat = one('chat'), msg = one('msg') ? Number(one('msg')) : NaN, line = String(given?.line ?? (rest.find((a) => a.startsWith('--line=')) ?? '').slice(7)).trim()
+  if (!text || !chat) fail('plan "<their words>" --title "<what it is>" --chat <chat id> [--msg <their Telegram message id>] [--line="<the living line of the invitation>"]', 2)
   if (!botOf(env)?.allowed.includes(String(chat))) fail(`chat ${clip(chat, 24)} is not one this bot admitted`, 2)
   await eraseTurn(text)
-  const r = await planned(sql, CAL, { id: Number.isSafeInteger(msg) ? `${chat}:${msg}:${createHash('sha256').update(text).digest('hex').slice(0, 8)}` : newId(), text, title: one('title') ?? text, tg: String(chat), msg: Number.isSafeInteger(msg) ? msg : null })
-  await planTurn(r.id)
+  const r = await planned(sql, CAL, { id: Number.isSafeInteger(msg) ? `${chat}:${msg}:${createHash('sha256').update(text).digest('hex').slice(0, 8)}` : newId(), text, title: one('title') ?? text, tg: String(chat), msg: Number.isSafeInteger(msg) ? msg : null, line: line || null })
+  // 1011-14: the way in stands in the chat before anybody has thought; what is asked there comes in seconds
+  const at = line && !r.again && !ONLY_REMIND.test(text) ? openDoor(env, { chat: String(chat), lang: LANG, line, of: r.id, fresh: true }).then((d) => (d.ok ? line : null), () => null) : null
+  await planTurn(r.id, at)
 }
 
 // 970-3: the router's hand-over of a part of a main-feed phrase to its existing matter (lib/matters/hand.mjs)

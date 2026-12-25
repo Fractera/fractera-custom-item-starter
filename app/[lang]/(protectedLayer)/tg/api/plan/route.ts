@@ -14,13 +14,14 @@ import { sql } from "../../_libs/day"
 import { personOf } from "../../_libs/person"
 
 // THE DAY'S CHAT (core step 1011-11; Roma, 2026-12-24, Telegram 4252, 4270, 4285, 4293). «План» reads and writes here.
-//   GET ?[day=YYYY-MM-DD][&before=<message>][&model=][&change=<matter>] → { ok, day, today, messages, before, thinking, question, change? }   `day` — today when not named; the cards among the messages are counted at this very reading
+//   GET ?[day=YYYY-MM-DD][&before=<message>][&model=][&change=<matter>][&seen=1] → { ok, day, today, messages, before, thinking, question, change? }   `day` — today when not named; the cards among the messages are counted at this very reading
 //                                (`lib/engine/day-chat.mjs`); `question` — the open one with its keys, of this very chat; `before` in the answer — there is an older page; `change` — the name of the plan they pressed «Изменить» on
 //   GET ?matter=<id> → { ok, matter: { id, title, state, today, day, draft, events, people } }   the artifact and the map of ONE matter, counted now (`lib/engine/matter-sheet.mjs`)
 //   POST { do: "tick", matter, event }                     → { ok }   a tick on that sheet: the event is done
 //   POST { do: "in", point? }                              → { ok }   they opened it: the bot's button goes, an unanswered question comes over from the day before
 //   POST { do: "write", text, day?, model?, effort?, by?, change? } → { ok, stopped?, erase? }   their words, into the chat of today or of a day ahead; never the router's
 //   POST { do: "press", question, v, place?, keep? }       → { ok, picked?, model? }   one key
+// `seen=1` — the screen itself, open before their eyes, asks: only this marks them present (the bot then sends no way in).
 // Refusals: 400 a bad body · 403 not from this very page · 409 `gone`, `nothing`, `no-button`, `need-place` (with `as`: whose place this key wants) and those of `tg/api/ask`. No thought is waited for: `thinking`
 // says that one goes on, the open screen asks again while it does and stops with it. Locked as every door of the Mini App, never cached.
 export const dynamic = "force-dynamic"
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest) {
     }
     const chat = await dayChat(sql, { dir: elementDirOf(), day, before, lang, href: req.nextUrl.pathname.split("/")[1] || "en", zone })
     if (chat.day < chat.today || before) return say({ ok: true, ...chat, thinking: false, question: null })
-    seenNow(process.env)
+    if (q.get("seen") === "1") seenNow(process.env)
     const id = q.get("change"), file = id && ID.test(id) ? await getNode(sql, id) : null, change = file && !["done", "cancelled"].includes(file.state) ? { id: file.id, title: file.title } : null
     return say({ ok: true, ...chat, ...(await stateOf(sql, { lang, model: q.get("model"), day: chat.day })), change })
   } catch (err) {
