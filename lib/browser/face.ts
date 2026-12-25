@@ -1,0 +1,29 @@
+// What «Браузер» says about itself, turned into what a screen shows (core step 1012-2). Pure: the plate on the Mini App's home, «Работа в браузере»
+// and «Сейчас нельзя» read the same words, so no two screens name one state differently.
+
+export const REASONS = ["forbidden", "chrome_closed", "away", "no_extension", "not_seen", "claude_limit"] as const
+export type Reason = (typeof REASONS)[number]
+
+/** The door's answer. `here` — is there an element that gives `browser-gate` on this node; without it neither the plate nor the branch shows anything. */
+export type BrowserState = {
+  here: boolean
+  allowed?: boolean
+  ready?: "yes" | "no" | "checking"
+  reason?: string | null
+  account?: string | null
+  jobsWaiting?: number
+  browser?: { id?: string; name?: string | null } | null
+}
+
+/** The exact reason of «no», or null: it works, or nobody has looked yet. */
+export function reasonOf(s: BrowserState): Reason | null {
+  if (!s.allowed) return "forbidden"
+  return s.ready === "no" ? (REASONS.find((r) => r === s.reason) ?? "chrome_closed") : null
+}
+
+/** What stands under «Сегодня»: `off` — screen 26, `broken` — screen 25 (only while matters wait for it), null — screen 27, all is well. */
+export function plateOf(s: BrowserState | null): "off" | "broken" | null {
+  if (!s?.here) return null
+  if (!s.allowed) return "off"
+  return s.ready === "no" && (s.jobsWaiting ?? 0) > 0 ? "broken" : null
+}

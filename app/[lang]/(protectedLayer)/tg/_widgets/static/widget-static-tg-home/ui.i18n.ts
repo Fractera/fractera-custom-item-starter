@@ -1,3 +1,4 @@
+import type { PlateUi } from "./browser-plate.client"
 import type { TgGeoHintUi } from "../../../_components/tg-geo-hint.client"
 import type { TgSearchUi } from "../../../_components/tg-search.client"
 // Words of the Mini App's home screen (node step 821). `en` is the base, `ru` the translation; the server picks one language.
@@ -14,6 +15,8 @@ export type HomeUi = {
   plan: string; planHint: string; deeds: string; deedsHint: string; dayMap: string; dayMapHint: string
   /** 918: «Geo» — the reminders by place */
   geo: string; geoHint: TgGeoHintUi
+  /** 1012-2: the plate of the browser under «Сегодня» */
+  browser: PlateUi
 }
 
 const en: HomeUi = {
@@ -29,6 +32,11 @@ const en: HomeUi = {
   settings: "Settings", settingsHint: "{n} of 6 filled",
   plan: "Plan", planHint: "the day by hours", deeds: "Matters", deedsHint: "what goes on now", dayMap: "Day map", dayMapHint: "where to go",
   geo: "Geo", geoHint: { idle: "reminders by place", none: "no reminders by place yet", count: { one: "{n} reminder", other: "{n} reminders" }, nearest: "the nearest {d} away" },
+  browser: {
+    off: "The browser is off", offText: "Turn it on and I can search and fill in forms on sites", on: "Turn on", turning: "Checking", broken: "The browser is unavailable", brokenText: "{why}, {n}", help: "Help",
+    stand: { one: "{n} matter waits", other: "{n} matters wait" }, stale: "Close the app and open it again", failed: "It did not go through. Try again",
+    why: { forbidden: "It is off", chrome_closed: "Chrome on the laptop is closed", away: "The laptop is asleep or offline", no_extension: "The extension is missing", not_seen: "Signed in with another account", claude_limit: "Claude's limit is used up" },
+  },
 }
 
 const ru: HomeUi = {
@@ -47,6 +55,11 @@ const ru: HomeUi = {
   settings: "Настройки", settingsHint: "заполнено {n} из 6",
   plan: "План", planHint: "день по часам", deeds: "Дела", deedsHint: "что идёт сейчас", dayMap: "Карта дня", dayMapHint: "куда ехать",
   geo: "Geo", geoHint: { idle: "напоминания по месту", none: "напоминаний по месту пока нет", count: { one: "{n} напоминание", few: "{n} напоминания", many: "{n} напоминаний", other: "{n} напоминания" }, nearest: "ближайшее в {d}" },
+  browser: {
+    off: "Браузер выключен", offText: "Включите, и я смогу искать и заполнять формы на сайтах", on: "Включить", turning: "Проверяю", broken: "Браузер недоступен", brokenText: "{why}, {n}", help: "Помочь",
+    stand: { one: "{n} дело стоит", few: "{n} дела стоят", many: "{n} дел стоят", other: "{n} дела стоят" }, stale: "Закройте приложение и откройте снова", failed: "Не вышло. Попробуйте ещё раз",
+    why: { forbidden: "Он выключен", chrome_closed: "Chrome на ноутбуке закрыт", away: "Ноутбук спит или без сети", no_extension: "Нет расширения", not_seen: "Вход под другим аккаунтом", claude_limit: "Лимит Claude исчерпан" },
+  },
 }
 
 const ALL: Record<string, HomeUi> = { en, ru }

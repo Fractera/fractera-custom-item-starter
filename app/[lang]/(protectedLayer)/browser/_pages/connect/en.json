@@ -1,0 +1,11 @@
+{
+  "title": "Connection",
+  "description": "The helper connects the person's browser step by step and checks each one itself.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-browser-connect",
+      "bid": "br4k0"
+    }
+  ]
+}

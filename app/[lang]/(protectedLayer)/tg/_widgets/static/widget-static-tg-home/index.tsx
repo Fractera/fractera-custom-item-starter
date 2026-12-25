@@ -6,6 +6,7 @@
 // an app (`lib/tg-apps.mjs`), until then in «Настройки». «Элемент» and the node's native elements are gone from an element's remote.
 // 987-0 (Roma, Telegram 2508, 2527, 2580; the mock approved 2538): «Сегодня» opens the home — «План», «Дела», «Карта дня» — right above
 // today's notices; the same three items stand in the drawer, first after «Главная». 1006-3: another day by the calendar beside it.
+// 1012-2 (the screens 25–27 agreed in Telegram 4571–4577): the browser's plate between «Сегодня» and the agent, only when it needs the person.
 
 import { elementName } from "../../../_libs/element-name"
 import { TgHomeAgent } from "../../../_components/tg-home-agent.client"
@@ -30,6 +31,7 @@ import { projectsSummary } from "../../../_libs/projects"
 import { fill, plural } from "../../../_libs/words"
 import { homeUi } from "./ui.i18n"
 import { TgToday } from "./today.client"
+import { BrowserPlate } from "./browser-plate.client"
 
 /** 951: the tile of a kind of apps — the same on home, in the drawer and in «Настройки». */
 const KIND_ICON: Record<string, string> = { telegram: "send", android: "smartphone", ios: "apple" }
@@ -45,7 +47,7 @@ export function Widget({ lang }: { lang: string }) {
   return (
     <div className="flex flex-col gap-5 pb-10" data-block="tg-home" data-app-column="">
       {/* 1013-2: the home's two questions leave with its first frame, not after its scripts */}
-      <script dangerouslySetInnerHTML={{ __html: earlyStart([{ url: `${base}/api/agent` }, { url: `${base}/api/day`, day: true }]) }} />
+      <script dangerouslySetInnerHTML={{ __html: earlyStart([{ url: `${base}/api/agent` }, { url: `${base}/api/day`, day: true }, { url: `/${lang}/browser/api/browser` }]) }} />
       <TgHead line={ui.line} refresh={ui.refresh} title={elementName(lang)} />
       <div className="flex flex-col gap-6 px-3" data-block="tg-home-body">
         {/* 944-4 (core step 944, Roma 204): while the agent's Claude account stands, the home is ONE screen — why, when, one way out */}
@@ -62,6 +64,7 @@ export function Widget({ lang }: { lang: string }) {
           title={ui.today}
           words={tgDayUi(lang)}
         />
+        <BrowserPlate lang={lang} ui={ui.browser} />
         <TgHomeAgent dialogUi={appDialogUi(lang)} lang={lang} ui={tgAgentUi(lang)} waitUi={tgWaitUi(lang)} />
         <TgIntro ui={tgIntroUi(lang)} />
         <TgGroup>

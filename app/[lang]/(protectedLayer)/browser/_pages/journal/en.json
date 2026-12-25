@@ -1,0 +1,11 @@
+{
+  "title": "Journal",
+  "description": "Where the agent has been in the person's browser and what it did.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-browser-journal",
+      "bid": "br3k0"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Not now",
+  "description": "The exact reason why the agent does not work in the browser now, and what to do about it.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-browser-why",
+      "bid": "br2k0"
+    }
+  ]
+}

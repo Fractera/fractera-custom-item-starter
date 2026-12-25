@@ -1,0 +1,11 @@
+{
+  "title": "Work in the browser",
+  "description": "May the agent work in the person's browser: the switch, the live state and the journal.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-browser-work",
+      "bid": "br1k0"
+    }
+  ]
+}

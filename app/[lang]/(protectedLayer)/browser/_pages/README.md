@@ -1,0 +1,1 @@
+# A page of the branch «browser» is a folder here: `meta.json` and a cell for each language naming its widget (core step 1012-2). Read by `../[...slug]/page.tsx`; no build cost beyond the shared route.

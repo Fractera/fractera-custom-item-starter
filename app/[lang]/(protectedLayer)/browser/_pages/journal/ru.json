@@ -1,0 +1,10 @@
+{
+  "title": "Журнал",
+  "description": "Где агент был в браузере человека и что сделал.",
+  "body": [
+    {
+      "kind": "widget-dynamic-browser-journal",
+      "bid": "br3k0"
+    }
+  ]
+}

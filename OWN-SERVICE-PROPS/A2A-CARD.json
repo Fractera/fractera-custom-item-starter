@@ -506,7 +506,8 @@
             "/[lang]/tg/api/quiz",
             "/[lang]/tg/api/search",
             "/[lang]/tg/api/transcribe",
-            "/[lang]/design/api/studio"
+            "/[lang]/design/api/studio",
+            "/[lang]/browser/api/browser"
           ],
           "a2aEndpoint": "/api/a2a",
           "a2aSkills": [

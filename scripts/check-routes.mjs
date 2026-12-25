@@ -77,6 +77,10 @@ const ALLOWED = new Map([
   ['app/[lang]/(protectedLayer)/design/layout.tsx', 'замок ветки design: архитектор и свой админ элемента (950-2)'],
   ['app/[lang]/(protectedLayer)/design/page.tsx', 'КОРЕНЬ ветки design: мастерская дизайна — облик своего сайта и дизайны проектов (950-2)'],
   ['app/[lang]/(protectedLayer)/design/[...slug]/page.tsx', 'РЕБЁНОК ветки design: облик, проекты, библиотека, экраны заходов без папки (950-2)'],
+  // ветка «browser» (шаг ядра 1012-2; Рома, Telegram 4615, 4664: своя ветка рядом с tg/ и design/, внутри Telegram)
+  ['app/[lang]/(protectedLayer)/browser/layout.tsx', 'замок ветки browser: архитектор и свой админ элемента (1012-2)'],
+  ['app/[lang]/(protectedLayer)/browser/page.tsx', 'КОРЕНЬ ветки browser: «Работа в браузере» — переключатель и живое состояние (1012-2)'],
+  ['app/[lang]/(protectedLayer)/browser/[...slug]/page.tsx', 'РЕБЁНОК ветки browser: причина, журнал, подключение (1012-2)'],
   // ветка «messenger-h2a» (шаг узла 459, владелец 2026-10-12: «H2H Messenger – H2A Messenger … только при входе архитектора»)
   ['app/[lang]/(protectedLayer)/messenger-h2a/layout.tsx', 'замок ветки messenger-h2a: только архитектор'],
   ['app/[lang]/(protectedLayer)/messenger-h2a/page.tsx', 'КОРЕНЬ ветки messenger-h2a: список бесед'],
@@ -132,6 +136,7 @@ const ALLOWED = new Map([
   ['app/[lang]/(protectedLayer)/tg/api/maps/picture/[...path]/route.ts', 'the pieces of a loaded area\'s street map for the phone, from the node\'s maps engine on this computer, never from the internet; admin only (core step 996)'],
   ['app/[lang]/(protectedLayer)/tg/api/mail/route.ts', 'the Mini App\'s «Почта»: the mailbox this element writes from — its address, whether it works now, a one-time address of the core\'s secure form for its password (the password never comes here); admin only (core step 1011-7; Roma, Telegram 4167, 4337)'],
   ['app/[lang]/(protectedLayer)/tg/api/keys/route.ts', 'дверь «Ключи» Mini App: сторонние ключи, объявленные элементом, и одноразовый адрес защищённой формы ядра — значение ключа через неё не идёт, только администратору элемента и архитектору (ядро, шаг 927; Рома, Telegram 4483)'],
+  ['app/[lang]/(protectedLayer)/browser/api/browser/route.ts', 'дверь ветки browser: состояние, журнал и нажатия человека — у соседа, который даёт browser-gate; нажатие подписывает ядро по запуску Telegram (1012-2)'],
   ['app/[lang]/(protectedLayer)/design/api/studio/route.ts', 'дверь мастерской дизайна: заходы до пяти навыков, библиотека по десять, прототипы по одному, утверждение — ядро своим ключом, только администратору элемента и архитектору (ядро, шаг 950-2)'],
   ['app/[lang]/(protectedLayer)/tg/api/build/route.ts', 'дверь GitHub и «Развёртывания» Mini App: состояние репозитория и сайта, отправить, забрать, подключить, выкатить, откатить — функции пульта через ядро, только администратору элемента и архитектору (ядро, шаг 929; Рома, Telegram 4517)'],
   ['app/[lang]/(protectedLayer)/tg/api/domain/route.ts', 'дверь «Домена» Mini App: адрес сайта, понятное имя, домен из списка узла — через ядро своим ключом (шаг ядра 951-4)'],

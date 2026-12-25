@@ -1,0 +1,10 @@
+{
+  "title": "Подключение",
+  "description": "Помощник подключает браузер человека по шагам и сам проверяет каждый.",
+  "body": [
+    {
+      "kind": "widget-dynamic-browser-connect",
+      "bid": "br4k0"
+    }
+  ]
+}
