@@ -1,5 +1,6 @@
 // @api the person's press on a question of the planner
 import { NextRequest, NextResponse } from "next/server"
+import { plainText } from "@/lib/artifacts/text.mjs"
 import { turnNow } from "@/lib/cron/events/thread-bound"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { personLang } from "@/lib/cron/telegram"
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
   if (!q) return say({ ok: false, error: "no-ask" }, 404)
   const file = await getNode(sql, q.matter), lang = req.nextUrl.pathname.split("/")[1] || "en"
   const options = (q.buttons as [string, string][]).flatMap(([value, label], v) => (value === "words" ? [] : [{ v, label, ...(value === "later" ? { quiet: true } : {}), ...(value === "box" ? { href: `/${lang}/tg/mail` } : {}) }]))
-  return say({ ok: true, ask: { id: q.id, open: q.state === "open", text: q.text, title: file?.title ?? "", href: file ? fileHref(file, lang) : null, options } })
+  return say({ ok: true, ask: { id: q.id, open: q.state === "open", text: plainText(q.text), title: file?.title ?? "", href: file ? fileHref(file, lang) : null, options } })
 }
 
 export async function POST(req: NextRequest) {
