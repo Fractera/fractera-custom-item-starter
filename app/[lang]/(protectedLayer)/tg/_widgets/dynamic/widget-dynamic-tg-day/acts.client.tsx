@@ -41,7 +41,8 @@ export function MatterActs({ matter, words, lang, tight, ...acting }: Acting & {
   const size = cn("h-11", tight && "px-2 text-[length:var(--fs-small)]")
   return (
     <div className="flex flex-col gap-2" data-block="tg-day-acts" data-done={matter.done || undefined}>
-      <div className="grid grid-cols-2 gap-2" data-block="tg-day-acts-row">
+      {/* the hour of a closed one needs its whole width on a narrow phone: the way to the chat gives in */}
+      <div className={cn("grid gap-2", matter.entry && matter.done ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-2")} data-block="tg-day-acts-row">
         {matter.entry ? (
           // both open the same form (Roma, 25 December 2026, Telegram 4506): a thing to do says «Выполнить», a closed one — when it was closed
           <Button aria-expanded={open} className={cn(size, "gap-1.5 px-2 tabular-nums", matter.done && "text-(--tg-quiet) [&_svg]:text-(--tg-tile-green)")} onClick={() => acting.onAsk(matter)} variant={matter.done ? "ghost" : "secondary"}>

@@ -24,6 +24,7 @@ import { roadLine } from "../../../_components/tg-road-line.i18n"
 import type { DayTimeless } from "../../../_libs/day"
 import { fill, plural } from "../../../_libs/words"
 import { useActing } from "./acts.client"
+import { ClosedAhead } from "./closed.client"
 import type { DayOpen } from "./beside.client"
 import { areaOf, useGround, within } from "../../../_components/tg-ground.client"
 import type { DayMatter, Roads } from "./matters"
@@ -129,12 +130,14 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
   const missed = off.length ? (
     <TgGroup title={w.off}>{off.map(({ id, Icon, ...r }, i) => <TgRowView {...r} divided={i > 0} key={id} media={<Icon aria-hidden className={I} />} tone="gray" />)}</TgGroup>
   ) : null
+  const closed = <ClosedAhead {...acting} lang={lang} matters={matters} now={now} words={ui} />
 
   if (!rows.length) {
     return (
       <div className="flex flex-1 flex-col gap-6 px-3 pb-10" data-block="tg-map" data-roads="none">
         {lighter}
         <EmptyState action={offer ? <div className="mt-2" data-block="tg-map-offer">{offer}</div> : undefined} data-block="n0wh3" {...(now > 1440 ? { title: w.nowherePast } : { title: w.nowhere, hint: w.nowhereHint })} />
+        {closed}
         {missed}
       </div>
     )
@@ -181,6 +184,7 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
       >
         <DayThread {...acting} lang={lang} rows={rows} words={ui} />
       </TgGroup>
+      {closed}
       {missed}
     </div>
   )
