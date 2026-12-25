@@ -28,7 +28,7 @@ export async function CoreShellFooter({ lang }: { lang: string }) {
       <div data-block="shell-kit-footer" data-shell-kit="footer" data-shell-kit-version={kit.version} dangerouslySetInnerHTML={{ __html: kit.html.footer }} />
       <script type="application/json" id="shell-kit-props" dangerouslySetInnerHTML={{ __html: propsJson(kit.props) }} />
       {/* 995-1 (Roma 3467): the Mini App hides this header and footer — its addresses never fetch their script (342 KB, a React of its own) */}
-      <script dangerouslySetInnerHTML={{ __html: shellLoader(`/shell-kit/${kit.assets.js}`) }} />
+      <script data-shell-src={`/shell-kit/${kit.assets.js}`} dangerouslySetInnerHTML={{ __html: shellLoader(`/shell-kit/${kit.assets.js}`) }} />
     </>
   )
 }

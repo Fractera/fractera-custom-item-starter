@@ -1,5 +1,5 @@
 import { getMenuGroups } from "@/lib/menu/group-menus";
-import { DrawerPanel } from "@/components/menu/drawer/drawer-panel.client";
+import { DrawerPanel } from "@/components/shell/shell-lazy.client";
 
 // Always-present LEFT/RIGHT drawer menu (step 160, sub-step 3). Like the other menus it
 // renders NOTHING until a group enables this side's slot. Server component: scans the

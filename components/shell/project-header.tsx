@@ -2,8 +2,7 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import type { ShellData, ShellSurface } from "./shell-types"
 import { isAbsolute } from "./shell-href"
-import { DesktopNav, MobileMenu } from "./shell-menu.client"
-import { AccountButton } from "./shell-account.client"
+import { AccountButton, DesktopNav, MobileMenu } from "./shell-lazy.client"
 
 // ШАПКА ПРОЕКТА — ОДНА У САЙТА, ВХОДА, ЯДРА И КАЖДОЙ НОВОЙ СЛУЖБЫ (285-3). Вид перенесён из шапки сайта
 // (`components/menu/top/top-menu.server.tsx`) без изменений; данные — объект `ShellData`. Имя проекта ведёт в

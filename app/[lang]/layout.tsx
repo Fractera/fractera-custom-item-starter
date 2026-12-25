@@ -7,6 +7,7 @@ import { AppWidthInit } from "@/components/app-width-init";
 import { buildDesignCss } from "@/lib/design-css";
 import { DrawerProvider } from "@/providers/drawer-provider.client";
 import { CoreShellHeader, CoreShellFooter } from "@/components/shell-kit/core-shell-parts"; // 727-2: the core's shell kit, own shell without the core
+import { SiteChrome } from "@/components/shell-kit/site-chrome.client"; // 1013-5: none of the frame on a Mini App screen
 import { QuickNav } from "@/components/shell/quick-nav.client";
 import { quickNavWords } from "@/components/shell/quick-nav.i18n";
 import { DrawerMenu } from "@/components/menu/drawer/drawer-menu.server";
@@ -165,7 +166,7 @@ export default async function LangLayout({
               Footer is always present (site furniture + theme/language). */}
           <DrawerProvider>
             {/* 778: шапка и полоса быстрой навигации — «обвязка сайта»; в Mini App элемента (/tg) её нет (styles/globals.css). */}
-            <div data-block="site-chrome-top" data-site-chrome="" className="contents">
+            <SiteChrome part="top">
               <CoreShellHeader lang={lang} />
               {/* 706-3 (владелец 2026-11-09): полоса быстрой навигации вместо жёлтой вывески стартера — видна только владельцу (эта машина или
                   вошедший архитектор на своём домене), стоит в потоке под шапкой; ведёт к брифу, настройкам сайта и подписке.
@@ -177,10 +178,10 @@ export default async function LangLayout({
                 settingsHref={coreTab(lang, "site-settings")}
                 subscriptionHref={coreTab(lang, "subscription")}
               />
-            </div>
+            </SiteChrome>
             {children}
             {/* 778: подвал, выдвижные меню, индикатор ширины и баннер cookie — тоже обвязка сайта, в Mini App их нет. */}
-            <div data-block="site-chrome-bottom" data-site-chrome="" className="contents">
+            <SiteChrome part="bottom">
               <CoreShellFooter lang={lang} />
               {/* Left & right slide-in drawers (shadcn Sheet), controlled by the same
                   DrawerProvider state as the header toggle icons; each renders nothing
@@ -197,7 +198,7 @@ export default async function LangLayout({
                   он не проверялся: баннер показывался всегда, а переключатель в
                   панели не значил ничего. */}
               {bannerOn && <CookieBanner lang={lang} strings={bannerStrings} />}
-            </div>
+            </SiteChrome>
             <Toaster position="bottom-right" richColors closeButton />
             {/* 260-3: плашка «вы вошли» — сверху, своим контейнером, как просил владелец. */}
             <Toaster id={SIGN_IN_TOASTER} position="top-center" richColors closeButton />
@@ -211,9 +212,9 @@ export default async function LangLayout({
                 едут пропсом: словарь на 82 языка не имеет права оказаться в
                 браузере. Кнопка появляется, только когда браузер сам сообщил,
                 что сайт устанавливаем. */}
-            <div data-block="site-chrome-install" data-site-chrome="" className="contents">
+            <SiteChrome part="install">
               <InstallPrompt strings={installUi(lang)} />
-            </div>
+            </SiteChrome>
             {/* 317-3: подсветка адресов — спит, пока Preview ядра не включит её сообщением (только свой источник). */}
             <BlockHighlight words={blockHighlightWords(lang)} />
             {/* 356-2: окно отчёта о задаче — только ?report= на этой машине (предпросмотр); иначе ничего не рисует. */}

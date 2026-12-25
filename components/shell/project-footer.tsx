@@ -3,8 +3,7 @@ import { Boxes } from "lucide-react"
 import type { ShellData, ShellSurface } from "./shell-types"
 import { isAbsolute, shellHref } from "./shell-href"
 import { findSocialIcon } from "./socials"
-import { AppWidthToggle, FooterSocialDropdown } from "./shell-toggles.client"
-import { LanguageSwitcher } from "./language-switcher.client"
+import { AppWidthToggle, FooterSocialDropdown, LanguageSwitcher } from "./shell-lazy.client"
 
 // ПОДВАЛ ПРОЕКТА — ОДИН У САЙТА, ВХОДА, ЯДРА И КАЖДОЙ НОВОЙ СЛУЖБЫ (285-3). Вид перенесён из подвала сайта
 // (`components/menu/footer/footer-menu.server.tsx`) без изменений: страницы подвала (когда архитектор включил

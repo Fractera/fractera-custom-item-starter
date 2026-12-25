@@ -1,4 +1,4 @@
-// @local — a screen of the Mini App or of the studio before it is here (core step 1013-4; Roma, 25 Dec 2026, Telegram 4630: «на уровне маршрута какой-нибудь
+// @part tg-screen-wait — a screen of the Mini App or of the studio before it is here (core step 1013-4; Roma, 25 Dec 2026, Telegram 4630: «на уровне маршрута какой-нибудь
 // Loader или скелетрон ещё лучше»): the way back, ☰ with the title, then groups of rows — the places and heights of `TgHead`, `TgGroup` and `TgRowView`,
 // so the screen comes into its own outline. Drawn by the branches' `loading.tsx`; the pulse is CSS and stops for who asked for less motion.
 import { Skeleton } from "@/components/ui/skeleton"

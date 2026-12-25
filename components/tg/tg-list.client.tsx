@@ -1,5 +1,5 @@
 "use client"
-// @local — `tg-list` for the islands (core step 1013-2): the same group, row, note and icon by name, but only the icons the islands name — a
+// @part tg-list-client — `tg-list` for the islands (core step 1013-2): the same group, row, note and icon by name, but only the icons the islands name — a
 // name missing here draws a circle, and `tg-icons.test.mjs` refuses it before the build. A server file takes `tg-list.tsx`.
 import { BadgeCheck, BookOpen, Circle, Download, ExternalLink, FileText, GitBranch, GitCommitHorizontal, Github, Globe, KeyRound, LayoutTemplate, Link, Lock, type LucideIcon, MapPin, Palette, Pencil, Rocket, Star, Trophy, Undo2, Upload } from "lucide-react"
 import { cn } from "@/lib/utils"
