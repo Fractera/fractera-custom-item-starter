@@ -75,8 +75,8 @@ child route and the five folders above; a new screen is a data folder, never a n
 
 ## Alive in a second (core step 1013; Roma, 25 Dec 2026, Telegram 4630, 4633)
 
-A cold opening of the home on this computer behind HTTP/2, phone network: the first button 1.0 s, the last skeleton gone 1.1 s (it was 1.1 and 1.5),
-no jumps. What holds it — a new screen keeps to it:
+A cold opening of the home on this computer behind HTTP/2, phone network: the first button 0.9 s, the last skeleton gone 1.0 s (it was 1.0 and
+1.3), the first question 0.44 s (1.19), no jumps. What holds it — a new screen keeps to it:
 - **It asks with its first frame.** The widget prints `earlyStart([...])` (`lib/early-door.mjs`), the island takes the answer by `askDoor` — one
   question for all who need it — and draws it in `startTransition`, never in one piece with the waking of the screen.
 - **Links — `components/tg/tg-link.client`**, never `next/link`: a page loads at the touch, four at most ahead once the screen is quiet.
