@@ -60,7 +60,7 @@ export function Ways({ lang, s, browser, onAgent, onSelf }: { lang: string; s: C
       <Way icon={<UserRound />} onPress={onSelf} text={s.selfText} title={s.self} tone="bg-(--tg-tile-orange)" />
       <div className={cn(TG_SETTING, "divide-y divide-border overflow-hidden")} data-block="mail-way-help">
         <Button className={cn(row, "justify-between rounded-none font-normal hover:no-underline")} onClick={() => openOutside(`${HELP}?hl=${lang}`)} type="button" variant="link">{s.what}<ChevronRight aria-hidden className="size-4 opacity-60" /></Button>
-        {browser ? <Link className={row} href={`/${lang}/browser/work`}>{s.how}<ChevronRight aria-hidden className="size-4 opacity-60" /></Link> : null}
+        {browser ? <Link className={row} href={`/${lang}/browser/connect`}>{s.how}<ChevronRight aria-hidden className="size-4 opacity-60" /></Link> : null}
       </div>
     </>
   )
