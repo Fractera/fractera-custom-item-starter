@@ -13,7 +13,7 @@ const I = "size-[18px]"
 export function LetterRow({ letter: l, lang, day, divided }: { letter: Letter; lang: string; day: string; divided?: boolean }) {
   const { title, hint } = linesOf(l, lang), waits = l.state === "wait_me" || l.state === "act", mine = l.state === "wait_them"
   return (
-    <TgRowView divided={divided} hint={hint} href={`/${lang}/mail/letters/${l.id}`} media={l.amount && !waits ? <FileText aria-hidden className={I} /> : <Mail aria-hidden className={I} />} title={title} tone={waits ? "blue" : mine ? "orange" : l.amount ? "teal" : "gray"}>
+    <TgRowView divided={divided} hint={hint} href={`/${lang}/mail/letters/${l.id}`} media={l.amount && !waits ? <FileText aria-hidden className={I} /> : <Mail aria-hidden className={I} />} middle title={title} tone={waits ? "blue" : mine ? "orange" : l.amount ? "teal" : "gray"}>
       <span className="text-[length:var(--fs-small)] text-muted-foreground tabular-nums">{hourOf(l.at, day, lang)}</span>
     </TgRowView>
   )

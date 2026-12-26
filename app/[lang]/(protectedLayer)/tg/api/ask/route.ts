@@ -12,8 +12,9 @@ import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
 import { sql } from "../../_libs/day"
 import { personOf } from "../../_libs/person"
 
-// THE PLANNER'S QUESTION (core step 1011-6; Roma, 2026-12-24, Telegram 4105, 4110). The buttons under its message in the general chat open the window `tg/ask/<id>?v=<number>`, and the window presses here:
-//   GET ?id=          → { ok, ask: { id, open, text, title, href, options: [{ v, label, quiet?, href? }] } }   `href` — the matter's own screen
+// THE PLANNER'S QUESTION (core step 1011-6; Roma, 2026-12-24, Telegram 4105, 4110). The buttons under its message in the general chat open the window `tg/ask/<id>?v=<number>`, and the window presses here;
+// so does the chat of its matter, opened from «Ждут вас» with `?ask=<id>` (core step 1015):
+//   GET ?id=          → { ok, ask: { id, open, text, at, title, href, options: [{ v, label, quiet?, href? }] } }   `href` — the matter's own screen, `at` — since when it is asked, unix seconds
 //   POST { id, v }    → { ok, label }   the press is done; what comes next — another question or the matter's card — goes into the chat by itself
 // Refusals: 400 a bad body · 404 no such question · 409 `answered`, `past` (that hour is behind), `no-hour` (nothing fits that day), `no-button`. No model waits here; locked as every door of the Mini App, never cached.
 export const dynamic = "force-dynamic"
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
   if (!q) return say({ ok: false, error: "no-ask" }, 404)
   const file = await getNode(sql, q.matter), lang = req.nextUrl.pathname.split("/")[1] || "en"
   const options = (q.buttons as [string, string][]).flatMap(([value, label], v) => (value === "words" ? [] : [{ v, label, ...(value === "later" ? { quiet: true } : {}), ...(value === "box" ? { href: `/${lang}/tg/mail` } : {}) }]))
-  return say({ ok: true, ask: { id: q.id, open: q.state === "open", text: plainText(q.text), title: file?.title ?? "", href: file ? fileHref(file, lang) : null, options } })
+  return say({ ok: true, ask: { id: q.id, open: q.state === "open", text: plainText(q.text), at: q.shown || q.created_at, title: file?.title ?? "", href: file ? fileHref(file, lang) : null, options } })
 }
 
 export async function POST(req: NextRequest) {

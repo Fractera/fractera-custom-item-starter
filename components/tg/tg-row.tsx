@@ -41,14 +41,16 @@ export type TgRowViewProps = {
   clamp?: boolean
   /** core step 996: a press in place, not an address (an area to choose, the window of a map) — a real button in the same look */
   onPress?: () => void
+  /** core step 1015 (the agreed screens 3 and 8): a row of three lines — a title, its hint and an hour — has its tile in the middle, not at the first line */
+  middle?: boolean
   /** one of several to choose from: is it the chosen one — its mark is the caller's (`marks`), and no chevron promises another screen */
   pressed?: boolean
 }
 
-export function TgRowView({ media, picture, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim, clamp, onPress, pressed }: TgRowViewProps) {
+export function TgRowView({ media, picture, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim, clamp, middle, onPress, pressed }: TgRowViewProps) {
   const body = (
     <>
-      {media ? <ItemMedia className={cn("size-9 rounded-[10px]", picture ? "bg-muted" : tone ? `${TILE[tone]} text-(--tg-tile-fg)` : "bg-muted text-foreground")} variant={picture ? "image" : "default"}>{media}</ItemMedia> : null}
+      {media ? <ItemMedia className={cn("size-9 rounded-[10px]", picture ? "bg-muted" : tone ? `${TILE[tone]} text-(--tg-tile-fg)` : "bg-muted text-foreground", middle && "group-has-[[data-slot=item-description]]/item:translate-y-0 group-has-[[data-slot=item-description]]/item:self-center")} variant={picture ? "image" : "default"}>{media}</ItemMedia> : null}
       <ItemContent className="min-w-0 gap-0.5">
         {stamp ? (
           <div className="flex min-w-0 items-baseline gap-3" data-block="tg-row-title-line">

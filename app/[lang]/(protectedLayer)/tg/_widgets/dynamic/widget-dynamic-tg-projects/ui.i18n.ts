@@ -76,6 +76,8 @@ export type TreeUi = {
     emptyTitle: string; emptyNote: string; placeholder: string; send: string; attach: string; place: string; event: string; forwarded: string
     earlier: string; loading: string; failed: string; steps: string
     who: { you: string; agent: string; executor: string; clock: string; node: string; party: string }
+    /** core step 1015: the planner's question this matter waits with — who asks, and what became of it; `{what}` — the key they pressed */
+    asked: { who: string; answered: string; failed: string; past: string; noHour: string }
     /** 989-3 (the owner of the node, 2026-12-19, Telegram 2962–2963): who spoke an agent's message — the same words as its first line in Telegram */
     voice: { hq: string; secretary: string; builder: string; matter: string; reminder: string; node: string }
     /** core step 993-11-2 (Roma 3499, the mock 3564–3567) — what the matter's executor does now, the words of the core's progress dictionary */
@@ -313,6 +315,7 @@ const en: ProjectsUi = {
       forwarded: "Forwarded from", earlier: "Show earlier", loading: "Loading…", failed: "The talk did not load. Pull down to try again.",
       steps: "Events",
       who: { you: "You", agent: "Agent", executor: "Executor", clock: "Reminder", node: "Node", party: "{name} · via the agent" },
+      asked: { who: "🗓 Planner", answered: "You answered: {what}", failed: "It did not go through. Try once more, or answer in words.", past: "That hour is behind already. Name another one in words.", noHour: "Nothing fits that day. Name the hour in words." },
       voice: { hq: "🗂 Personal HQ", secretary: "📅 Secretary", builder: "🛠 Builder", matter: "📁 Matter", reminder: "⏰ Reminder", node: "⚙️ Node" },
       acts: { think: "is thinking", read: "is reading", search: "is searching", web: "is searching the web", edit: "is making changes", run: "is working", push: "is sending to GitHub", browse: "is working in the browser", answer: "is writing the answer", remember: "is remembering", remind: "is recalling" },
       run: { head: "🧠 thinking {at} {who}:", who: "secretary", copy: "Copy the steps", steps: { think: "thinks", read: "reads the matter", file: "looks at the attachment", note: "writes into the matter", page: "prepares a page", hand: "hands it to the builder", need: "looks for who can do it", window: "prepares a window for you", answer: "writes the answer", work: "works" } },
@@ -492,6 +495,7 @@ const ru: ProjectsUi = {
       forwarded: "Переслано от", earlier: "Показать раньше", loading: "Загружаю…", failed: "Переписка не загрузилась. Потяните вниз, чтобы повторить.",
       steps: "События",
       who: { you: "Вы", agent: "Агент", executor: "Исполнитель", clock: "Напоминание", node: "Узел", party: "{name} · через агента" },
+      asked: { who: "🗓 Планировщик", answered: "Вы ответили: {what}", failed: "Не вышло. Попробуйте ещё раз или ответьте словами.", past: "Этот час уже прошёл. Назовите другой словами.", noHour: "На этот день ничего не подошло. Назовите час словами." },
       voice: { hq: "🗂 Личный Штаб", secretary: "📅 Секретарь", builder: "🛠 Строитель", matter: "📁 Дело", reminder: "⏰ Напоминание", node: "⚙️ Узел" },
       acts: { think: "думает", read: "читает", search: "ищет", web: "ищет в интернете", edit: "вносит правки", run: "работает", push: "отправляет в GitHub", browse: "работает в браузере", answer: "пишет ответ", remember: "запоминает", remind: "вспоминает" },
       run: { head: "🧠 thinking {at} {who}:", who: "секретарь", copy: "Скопировать шаги", steps: { think: "думает", read: "читает дело", file: "смотрит вложение", note: "записывает в дело", page: "готовит страницу", hand: "передаёт строителю", need: "ищет, кто это сделает", window: "готовит окно для тебя", answer: "пишет ответ", work: "работает" } },

@@ -6,7 +6,7 @@
 
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect } from "react"
-import { backVisible, parentOf } from "@/lib/tg-back.mjs"
+import { backVisible, feedOf, parentOf, standsOn } from "@/lib/tg-back.mjs"
 
 type TelegramWindow = Window & {
   TelegramWebviewProxy?: { postEvent: (type: string, data: string) => void }
@@ -105,7 +105,7 @@ export function TgBridge({ home, under = NONE, top = null }: { home: string; und
   const router = useRouter()
   useEffect(() => {
     const w = window as TelegramWindow
-    const back = () => router.push(parentOf(window.location.pathname, home, under, top))
+    const back = () => { const here = window.location.pathname; router.push(feedOf(here) ?? parentOf(here, home, under, top)) }
     w.__tgBack = back
     // 950-4: leaving the branch takes the handler away — a public page's Back belongs to `tg-back-anywhere`, never to a stale bridge
     return () => { if (w.__tgBack === back) delete w.__tgBack }
@@ -129,7 +129,7 @@ export function TgBridge({ home, under = NONE, top = null }: { home: string; und
     return () => watch.disconnect()
   }, [])
   // 821: Telegram's own Back button — on every screen but the branch's home, and there too when the home opens from elsewhere (`top`).
-  useEffect(() => { tgPost("web_app_setup_back_button", { is_visible: backVisible(path, home, top) }) }, [path, home, top])
+  useEffect(() => { standsOn(path); tgPost("web_app_setup_back_button", { is_visible: backVisible(path, home, top) }) }, [path, home, top])
   // 893-9: the signed launch is kept for this tab — the core's key form checks it with this element's bot (`tg-wait.client.tsx`)
   useEffect(() => { try { const d = new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData"); if (d) sessionStorage.setItem("tg-init", d) } catch { /* no storage */ } }, [])
   return null

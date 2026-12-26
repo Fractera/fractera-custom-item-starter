@@ -8,6 +8,7 @@ import { Widget as Geo } from './dynamic/widget-dynamic-tg-geo'
 import { Widget as Keys } from './dynamic/widget-dynamic-tg-keys'
 import { Widget as Mail } from './dynamic/widget-dynamic-tg-mail'
 import { Widget as Maps } from './dynamic/widget-dynamic-tg-maps'
+import { Widget as Waits } from './dynamic/widget-dynamic-tg-waits'
 import { Widget as Github } from './dynamic/widget-dynamic-tg-github'
 import { Widget as Deploy } from './dynamic/widget-dynamic-tg-deploy'
 import { Widget as Domain } from './dynamic/widget-dynamic-tg-domain'
@@ -60,6 +61,8 @@ export const WIDGETS: Record<string, (lang: string) => ReactNode> = {
   'widget-dynamic-tg-plan': (lang) => <Day lang={lang} talk={projectsUi(lang).tree.chat} which="plan" />,
   'widget-dynamic-tg-deeds': (lang) => <Day lang={lang} talk={projectsUi(lang).tree.chat} which="deeds" />,
   'widget-dynamic-tg-day-map': (lang) => <Day lang={lang} talk={projectsUi(lang).tree.chat} which="map" />,
+  // core step 1015 (the agreed screen 3; Roma, 2026-12-26, Telegram 4776): «Ждут вас» — the matters and the letters that wait for a decision, opened by the home's card.
+  'widget-dynamic-tg-waits': (lang) => <Waits lang={lang} />,
   // 821: «Настройки» — инструкция, владелец, проект, навыки, подписки, MCP.
   'widget-static-tg-settings': (lang) => <Settings lang={lang} />,
   // 840-4: «Как начать» — the first text of the Mini App, always reachable from the drawer.

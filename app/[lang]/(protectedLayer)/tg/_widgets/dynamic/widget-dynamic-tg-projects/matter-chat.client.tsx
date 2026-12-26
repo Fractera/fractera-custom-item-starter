@@ -31,11 +31,13 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
 import { TG_DOCK } from "@/components/tg/tg-dock"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { oneKeyboard } from "@/lib/chat/one-keyboard.mjs"
 import { AT_WORK, type MatterFace, type StoredMessage, toChatMessage } from "@/components/tg/tg-chat-message"
 import { TgBranchHead, TgBranchTiles, TgClosedNotice, useBranchHash, useBranchState, type Here, type Tile } from "./matter-branches.client"
 import { useStayAtEnd } from "@/components/tg/tg-talk-end.client"
+import { useMatterAsk } from "./asked.client"
 import { useMatterField } from "./matter-field.client"
 import { useMatterRun } from "./matter-run.client"
 import { type StandWords, useMatterStands } from "./matter-stands.client"
@@ -137,6 +139,8 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands
   const thinking = useMatterRun({ lang, chat, ui, onStart: onRun, onEnd: useCallback(() => { onRun(); onDone() }, [onRun, onDone]) })
   const stands = useMatterStands({ lang, ui, words: standWords, dialogUi })
   const question = useMatterReview({ file: chat, matter, face, inside: branch !== null, lang, review, reload: onRun })
+  // 1015: opened from «Ждут вас» — the planner's question this matter waits with
+  const asked = useMatterAsk({ lang, matter, inside: branch !== null, rows, ui: ui.asked, onDone: useCallback(() => { onRun(); onDone() }, [onRun, onDone]) })
   // 993-11-3: a build card at work moves in place — the talk reads itself again while the screen is visible
   const moving = rows.some((m) => AT_WORK.includes(m.metadata?.build?.state ?? ""))
   useEffect(() => {
@@ -155,10 +159,12 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands
       {state.error && here?.state === "closed" ? <p className="text-[length:var(--fs-small)] text-destructive" data-block="tg-branch-failed">{state.error}</p> : null}
       {/* the page scrolls, not a box inside it (the mock r1): ten messages read top to bottom, the newest last, the tiles under them */}
       <Chat
-        bottom={<>{thinking ? null : field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />{question.failed}</>}
+        bottom={<>{thinking ? null : field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />{question.failed}{asked.failed ? <Alert className="bg-[var(--tg-card)]" data-block="tg-asked-failed" variant="destructive"><AlertDescription>{asked.failed}</AlertDescription></Alert> : null}</>}
         className="flex-1"
         composerClassName={FIELD}
-        messages={oneKeyboard(question.place(rows, rows.map((m) => toChatMessage(m, lang, ui, face)), stands.message))}
+        keysBusy={asked.busy}
+        messages={oneKeyboard(asked.place(question.place(rows, rows.map((m) => toChatMessage(m, lang, ui, face)), stands.message)))}
+        onKey={asked.onKey}
         onSend={writable ? field.onSend : undefined}
         pickers={field.pickers}
         voice={field.voice}

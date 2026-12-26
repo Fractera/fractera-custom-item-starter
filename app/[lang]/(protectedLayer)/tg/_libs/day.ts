@@ -8,7 +8,7 @@ import { db } from "@/lib/db"
 import { roadKept } from "@/lib/maps/road.mjs"
 import { runningNow } from "@/lib/matters/dispatch.mjs"
 import { listMyPlaces } from "@/lib/projects/my-places.mjs"
-import { projects } from "./projects"
+import { groupsBySlug } from "./projects"
 
 // THE DAY FOR THE SCREENS (core step 1006-2): what `lib/day/day.mjs` gathers, dressed for the Mini App — the path of a matter in the person's
 // words, the colour of its group, the address of its talk. A row of no matter (the calendar's own entry) leads to «Cron».
@@ -56,7 +56,7 @@ export async function dayFor(lang: string, person: Person, span: Span, months: S
   const runs = now >= span.from && now < span.to ? await runningNow() : []
   const [day, planned] = await Promise.all([dayOf(sql, plan, { ...span, now, person, runs }), months ? plannedIn(sql, plan, months) : undefined])
   const faces = await facesOf(sql, day.matters.map((r: Row) => r.file))
-  const groups = new Map(projects(lang).flatMap((s) => s.groups.map((g) => [g.slug, g] as const)))
+  const groups = groupsBySlug(lang)
   const dress = (r: Row) => {
     const [g, i] = String(r.project ?? "").split("/")
     const group = groups.get(g) ?? null

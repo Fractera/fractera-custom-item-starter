@@ -87,6 +87,9 @@ export function projects(lang: string): ProjectSection[] {
   })
 }
 
+/** The groups by their slug: a matter's `project` begins with one — its icon and its colour (the day, what waits for the person). */
+export const groupsBySlug = (lang: string): Map<string, ProjectGroup> => new Map(projects(lang).flatMap((s) => s.groups.map((g) => [g.slug, g] as const)))
+
 /** A catalog address under /tg: `projects/<section>`, `projects/<group>`, `projects/<group>/<item>`, and (912-2) a node of the tree
  *  below the item at any depth — `projects/<group>/<item>/<id>` (one segment whatever the depth: a rename never breaks a link); else null. */
 export function projectPlace(slug: string, lang: string): ProjectPlace | null {

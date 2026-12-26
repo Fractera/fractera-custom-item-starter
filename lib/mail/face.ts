@@ -63,8 +63,11 @@ export function doneCard(l: Letter, { lang, answered, marked, href }: { lang: st
   return smallCard({ title: name, line: (l.did === "marked" ? marked : answered).replace("{at}", () => at), sign: "✉️", href }, { lang })
 }
 
+/** «Марта» of «Марта, хозяйка квартиры»: a name inside a sentence goes without what it is explained by. */
+export const shortName = (who: string) => who.split(",")[0].trim() || who.trim()
+
 /** «Фонд Norte и Марта» — who waits: two by name, the others by their number («Фонд Norte, Марта и ещё 1»). `more` — the words of that number: «и ещё {n}». */
-export function namesOf(list: Letter[], lang: string, more: string, total = list.length): string {
-  const names = [...new Set(list.map((l) => l.who || l.address).filter((n): n is string => Boolean(n)))].slice(0, 2), left = total - names.length
+export function namesOf(list: Pick<Letter, "who" | "address">[], lang: string, more: string, total = list.length): string {
+  const names = [...new Set(list.map((l) => shortName(l.who || l.address || "")).filter(Boolean))].slice(0, 2), left = total - names.length
   return left > 0 && names.length ? `${names.join(", ")} ${more.replace("{n}", String(left))}` : new Intl.ListFormat(lang, { type: "conjunction" }).format(names)
 }

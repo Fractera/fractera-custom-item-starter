@@ -1,0 +1,10 @@
+{
+  "title": "Waiting for you",
+  "description": "What waits for your decision: the questions about your matters and the letters somebody waits an answer to.",
+  "body": [
+    {
+      "kind": "widget-dynamic-tg-waits",
+      "bid": "w8t5s"
+    }
+  ]
+}

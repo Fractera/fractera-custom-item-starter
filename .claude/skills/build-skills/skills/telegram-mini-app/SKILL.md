@@ -95,6 +95,9 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   (`settleChat`), so no road forgets it. A new feed or a new card takes this maker; never a second small card, never a big one left behind an answer.
 - **No new button on the home, ever** (the owner of the node, 2026-12-26, Telegram 4761: «Сегодня почта завтра Messenger послезавтра что ещё домашний пылесос. У нас уже очень много видео
   создано в интерфейсе там три кнопки»). A new thing of the person's day is a row of «Дела»; what waits for them is one card «Ждут вас» under the three buttons.
+  That card (core step 1015) counts what they were asked about their matters and did not answer and the letters somebody waits for, and opens the feed
+  `/tg/waits`; both read `GET tg/api/waits` (no model). Something new that waits for a decision joins it in `lib/waits/`, never a card of its own beside it;
+  a row leads to the place where it is decided, and decided there it is gone from the feed.
 - A screen is seen before it is shown: `npm run eyes -- <the address>/tg/<slug> --width 390 --telegram` (skill
   `use-eyes`); on this computer you pass every lock — check it as the admin role sees it. A NEW or changed screen goes to your person as
   that screenshot BEFORE any deploy, and is built only after their yes (the owner of the node, 2026-12-08, Telegram 4537: «нельзя мне

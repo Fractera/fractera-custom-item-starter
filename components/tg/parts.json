@@ -372,6 +372,34 @@
       "replaces": []
     },
     {
+      "id": "tg-plate",
+      "kind": "composite",
+      "title": {
+        "en": "A plate that needs the person",
+        "ru": "Плашка, которой нужен человек"
+      },
+      "path": "components/tg/tg-plate.tsx",
+      "export": "TgPlate",
+      "what": {
+        "en": "A plate of the Mini App's home that needs the person: a sign on orange with a number or «!» on its corner, what it is and one sentence. With a key of its own (the browser: «Turn on») or, without one, the whole plate opens a screen («Waiting for you»). Two plates in a row keep air between them; as high with one line of words as with two, so nothing jumps.",
+        "ru": "Плашка главной Mini App, которой нужен человек: знак на оранжевом с числом или «!» на углу, что это и одно предложение. Со своей кнопкой (браузер: «Включить») или без неё, тогда вся плашка открывает экран («Ждут вас»). Две плашки подряд держат между собой воздух; высота одна и для строки, и для двух, поэтому ничего не прыгает."
+      },
+      "how": "<TgPlate data-block=\"…\" href sign={<Bell />} mark=\"2\" title text /> · with a key: <TgPlate …><Button size=\"sm\">…</Button></TgPlate>",
+      "words": {
+        "en": [
+          "attention plate",
+          "waiting card",
+          "badge card"
+        ],
+        "ru": [
+          "плашка внимания",
+          "карточка ожидания",
+          "плашка с числом"
+        ]
+      },
+      "replaces": []
+    },
+    {
       "id": "tg-sides",
       "kind": "composite",
       "title": {

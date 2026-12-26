@@ -66,6 +66,10 @@ same thing on the computer.
 `browser/` (the node's browser, core step 1012-2) and `mail/` (the person's mail, 1015) are branches of their own with the Mini App's look: the home pays for them with one small island each. What they share with this branch
 lives in `components/tg/`, `lib/browser/` and `lib/mail/`.
 
+**«Ждут вас»** (core step 1015; the screens agreed in Telegram 4776): one plate of the home under the browser's and the feed `/tg/waits` behind it — the questions about the matters nobody answered
+and the letters somebody waits for, from one door `tg/api/waits` (`lib/waits/`). A press leads to where it is decided: a letter, the matter's chat with the question and its keys (`?ask=<id>`), the
+chat of the day the question was asked in; Telegram's Back returns to the feed.
+
 ## How the element's agent builds it
 
 - Screens are pages of this branch (`_pages/<slug>/`) built from the element's own sections and widgets — the same frame as every

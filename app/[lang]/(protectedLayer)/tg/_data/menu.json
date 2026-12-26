@@ -39,7 +39,10 @@
               "hint": {
                 "en": "Today, the agent and the sections",
                 "ru": "Сегодня, агент и разделы"
-              }
+              },
+              "rows": [
+                "waits"
+              ]
             }
           ]
         },

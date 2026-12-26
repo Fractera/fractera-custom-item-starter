@@ -6,6 +6,7 @@ import { MousePointer2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { startTransition, useCallback, useEffect, useState } from "react"
 import Link from "@/components/tg/tg-link.client"
+import { TgPlate } from "@/components/tg/tg-plate"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { press, readBrowser } from "@/lib/browser/door.client"
@@ -50,20 +51,10 @@ export function BrowserPlate({ lang, ui }: { lang: string; ui: PlateUi }) {
   const n = state.jobsWaiting ?? 0
   const words = plate === "off" ? { title: ui.off, text: ui.offText } : { title: ui.broken, text: fill(ui.brokenText, { why: ui.why[reasonOf(state) ?? "chrome_closed"], n: plural(ui.stand, n, lang) }) }
   return (
-    <section className="-mt-3.5 flex items-center gap-3 rounded-xl border border-(--tg-tile-orange) bg-[color-mix(in_oklab,var(--tg-tile-orange)_13%,var(--tg-card))] px-3 py-2.5" data-block="tg-browser-plate" data-plate={plate}>
-      <Link aria-label={words.title} className="flex min-w-0 flex-1 items-center gap-3" href={`/${lang}/browser`}>
-        <span className="relative grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-(--tg-tile-orange) text-(--tg-tile-fg)">
-          <MousePointer2 aria-hidden className="size-5 fill-current" />
-          {plate === "broken" ? <span aria-hidden className="-top-2 -right-2 absolute grid size-[21px] place-items-center rounded-full border-2 border-[var(--tg-page)] bg-(--tg-tile-red) font-bold text-[13px] leading-none">!</span> : null}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-px">
-          <span className="truncate font-semibold text-[length:var(--fs-body)] leading-tight">{words.title}</span>
-          <span className="text-pretty text-[length:var(--fs-small)] text-foreground leading-snug" role={note ? "alert" : undefined}>{note || words.text}</span>
-        </span>
-      </Link>
+    <TgPlate alert={Boolean(note)} data-block="tg-browser-plate" data-plate={plate} href={`/${lang}/browser`} mark={plate === "broken" ? "!" : null} sign={<MousePointer2 aria-hidden className="size-5 fill-current" />} text={note || words.text} title={words.title}>
       {plate === "off"
         ? <Button aria-busy={busy} className="h-9 rounded-[9px] px-3 font-semibold text-[length:var(--fs-small)] disabled:opacity-100" disabled={busy} onClick={() => void on()} size="sm" type="button">{busy ? <><Spinner aria-hidden />{ui.turning}</> : ui.on}</Button>
         : <Link className={cn(buttonVariants({ size: "sm" }), "h-9 rounded-[9px] px-3 font-semibold text-[length:var(--fs-small)]")} href={`/${lang}/browser/connect`}>{ui.help}</Link>}
-    </section>
+    </TgPlate>
   )
 }
