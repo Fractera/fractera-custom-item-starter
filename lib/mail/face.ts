@@ -28,11 +28,13 @@ export type Topic = { id: string; name: string; own: boolean; threads: number; l
 export type Topics = { since: string; letters: number; gmailLabels: boolean; states: Record<string, number>; topics: Topic[]; unsure: number }
 export type Closed = { id: string; kind: "address" | "domain" | "folder"; value: string; name: string | null; on: boolean; closedAt: number; count: number }
 
+/** An address was typed and its password never given: no letter was read yet. The mail gives such a box a first pass of noughts (✗ 26 Dec 2026, live: «Настройки» showed the address as if it were connected). */
+const neverIn = (s: MailState) => s.state === "no_password" && !s.looked && !s.first?.ended && !s.first?.done
 /** The first thing a person needs here: `absent` — no such element on this node; `connect` — no box, or its password was never given; `day` — the letters. */
 export function stepOf(s: MailState | null): "silent" | "absent" | "connect" | "day" {
   if (!s) return "silent"
   if (!s.here) return "absent"
-  return !s.state || s.state === "none" || (s.state === "no_password" && !s.first) ? "connect" : "day"
+  return !s.state || s.state === "none" || neverIn(s) ? "connect" : "day"
 }
 
 /** These wait for new letters of a password; the others pass by themselves or are the person's own word. */

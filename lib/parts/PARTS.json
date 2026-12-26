@@ -233,6 +233,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-stands.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/review.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/browser-plate.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/mail-plate.client.tsx",
         "components/tg/tg-chat-message.ts",
         "lib/chat/one-keyboard.mjs",
         "lib/chat/one-keyboard.test.mjs"
@@ -1450,6 +1451,7 @@
         "app/[lang]/(protectedLayer)/tg/_components/tg-paper.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-shell.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait-window.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_components/tg-wait.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/acts.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/beside.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/board.client.tsx",
@@ -1667,7 +1669,7 @@
       "replaces": [],
       "usedBy": [
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/browser-plate.client.tsx",
-        "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/waits-plate.client.tsx"
+        "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/mail-plate.client.tsx"
       ]
     },
     {
