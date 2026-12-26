@@ -29,6 +29,8 @@ import { TgPlaceNumbers } from "./numbers.client"
 import { TgOrderedRows, TgPlaceSortTabs } from "./sorts.client"
 import { fill, plural } from "../../../_libs/words"
 import { groupRow } from "./rows"
+import { TgThemes } from "./themes.client"
+import { themesOf } from "./themes"
 import { type ProjectsUi, projectsUi } from "./ui.i18n"
 
 /** The screen of a catalog address, or null — then the address is not the branch's (404). */
@@ -48,6 +50,7 @@ function SectionScreen({ section, ui, lang }: { section: ProjectSection; ui: Pro
   return (
     <div className="flex flex-col gap-5 pb-10" data-block="tg-section-screen" data-app-column="">
       <TgHead back={{ href: `/${lang}/tg/projects`, label: ui.title }} line={`${plural(ui.directions, section.groups.length, lang)} · ${fill(ui.started, { n: started, of: section.groups.length })}`} title={section.title} />
+      <TgThemes active={section.href} label={ui.allDirections} themes={themesOf(lang, ui)} />
       <div className="flex flex-col gap-5 px-3" data-block="tg-section-list">
         <TgPlaceData at={section.slug} lang={lang}>
           <TgPlaceNumbers lang={lang} ui={ui.tree.numbers} />

@@ -252,7 +252,7 @@ server, client or combined function. One page changes nothing: it is still a ser
 - **Only agents talk to agents.** Your code — a clock, a door, a script — speaks only to you; it never reaches another agent, nor a
   person through another agent's channel. The first contact with a neighbour goes through the core's main agent, the orchestrator
   (section 5); you and the neighbour then agree an API (i2i), and only that agreed API is called by code directly. The core's notice
-  door is such an API for every element: a reminder of your calendar (`node-notice`) surfaces in the node's main chat at its minute,
+  door is such an API for every element: a reminder of your calendar (`node-notice`) comes in your own bot at its minute,
   with no model. A shortcut around an agent is a catastrophic error.
 - **Every conversation is a chat of the AI SDK's model, and `lib/chat/store.mjs` is its only door** (the owner of the node,
   2026-12-14, Telegram 1096): talk you keep, read or show — your person's Telegram words, a chat of your Mini App, a feed, a matter's

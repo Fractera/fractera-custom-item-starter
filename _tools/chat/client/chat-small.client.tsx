@@ -10,7 +10,7 @@ import type { ChatSmall } from "../types/chat";
 // малюсенькую карточку»). Большая карточка ждёт человека, тонкая говорит, что с ней он уже разобрался: картинка 36 px, название в одну
 // строку, рядом короткое слово, которое не режется, под ним тихая строка. Во всю ширину ленты — иначе строка с секундами не помещается на телефоне 360 px (на 320 px она ещё и мельче).
 // 🔒 Слова — потребителя: инструмент не знает ни дела, ни письма, ни часа. `href` — только свой путь (`/…`), как у кнопок; без него
-// карточка никуда не ведёт. `waits` — тонкая, но ещё ждёт (под ней стоит другая живая карточка): строка цветом имени, а не тихая.
+// карточка никуда не ведёт. Стрелка стоит по середине карточки, а не у названия (1017; Рома, 4838). `waits` — тонкая, но ещё ждёт (под ней стоит другая живая карточка): строка цветом имени, а не тихая.
 
 const ROW = "my-0.5 flex w-full min-w-0 items-center gap-2.5 self-start rounded-xl bg-[var(--chat-in,var(--card))] p-1.5 pr-3 text-left text-[var(--chat-in-fg,var(--card-foreground))]";
 
@@ -30,10 +30,10 @@ export function ChatSmallView({ small }: { small: ChatSmall }) {
         <span className="flex min-w-0 items-center gap-1" data-block="chat-small-title">
           <span className="min-w-0 flex-1 truncate font-semibold text-[length:var(--fs-body)] leading-tight">{small.title}</span>
           {small.aside ? <span className="shrink-0 text-[length:var(--fs-small)] leading-tight tabular-nums" data-chat-small-aside="">{small.aside}</span> : null}
-          {href ? <ChevronRight aria-hidden className="-mr-1 size-4 shrink-0 opacity-50" /> : null}
         </span>
         <span className={cn("truncate text-[length:var(--fs-small)] leading-tight tabular-nums max-[345px]:text-[length:var(--fs-eyebrow)]", small.waits ? "font-medium text-[var(--chat-name,var(--primary))]" : "text-[var(--chat-in-meta,var(--muted-foreground))]")} data-chat-small-line="">{small.line}</span>
       </span>
+      {href ? <ChevronRight aria-hidden className="-mx-1 size-4 shrink-0 opacity-50" /> : null}
     </>
   );
   return href

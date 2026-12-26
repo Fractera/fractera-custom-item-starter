@@ -165,8 +165,10 @@ export type ProjectsUi = {
   title: string
   /** `{n}` — how many directions */
   line: Plural
-  /** 917: the Projects home lists only what holds something; the catalog by its sections below it */
+  /** 917: the Projects home lists only what holds something; the catalog by the strip of its sections on top (1017) */
   allDirections: string
+  /** 1017: the first key of the strip of themes */
+  everything: string
   sortLabel: string
   /** `{n}` of `{of}` */
   started: string
@@ -197,6 +199,7 @@ const en: ProjectsUi = {
   title: "Projects",
   line: { one: "{n} direction — pick any", other: "{n} directions — pick any" },
   allDirections: "All directions",
+  everything: "All",
   sortLabel: "Order",
   started: "{n} of {of} started",
   more: { one: "{n} more direction", other: "{n} more directions" },
@@ -204,7 +207,7 @@ const en: ProjectsUi = {
   pages: { one: "{n} page", other: "{n} pages" },
   tasks: { one: "{n} task in Cron", other: "{n} tasks in Cron" },
   today: { one: "{n} task today", other: "{n} tasks today" },
-  homeEmpty: "No matters yet. Tell the agent about a task or a trouble — it takes it on and it appears here. Or open a direction below.",
+  homeEmpty: "No matters yet. Tell the agent about a task or a trouble — it takes it on and it appears here. Or choose a theme above.",
   waiting: { title: "Waiting for your decision", clarify: "Clarify" },
   statPages: "pages on the site",
   statActive: "active in Cron",
@@ -377,6 +380,7 @@ const ru: ProjectsUi = {
   title: "Проекты",
   line: { one: "{n} направление — выберите любое", few: "{n} направления — выберите любое", many: "{n} направлений — выберите любое", other: "{n} направления — выберите любое" },
   allDirections: "Все направления",
+  everything: "Все",
   sortLabel: "Порядок",
   started: "начато {n} из {of}",
   more: { one: "ещё {n} направление", few: "ещё {n} направления", many: "ещё {n} направлений", other: "ещё {n} направления" },
@@ -384,7 +388,7 @@ const ru: ProjectsUi = {
   pages: { one: "{n} страница", few: "{n} страницы", many: "{n} страниц", other: "{n} страницы" },
   tasks: { one: "{n} задача в Cron", few: "{n} задачи в Cron", many: "{n} задач в Cron", other: "{n} задачи в Cron" },
   today: { one: "{n} задача сегодня", few: "{n} задачи сегодня", many: "{n} задач сегодня", other: "{n} задачи сегодня" },
-  homeEmpty: "Дел пока нет. Расскажите агенту о задаче или проблеме — он возьмёт её в работу, и она появится здесь. Или откройте направление ниже.",
+  homeEmpty: "Дел пока нет. Расскажите агенту о задаче или проблеме — он возьмёт её в работу, и она появится здесь. Или выберите тему выше.",
   waiting: { title: "Ждёт вашего решения", clarify: "Уточнить" },
   statPages: "страниц на сайте",
   statActive: "активных в Cron",
