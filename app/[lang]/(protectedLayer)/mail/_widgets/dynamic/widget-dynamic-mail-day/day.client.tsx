@@ -35,7 +35,8 @@ export function MailDayScreen({ lang, words: w, talk }: { lang: string; words: M
   useEffect(() => { const url = new URL(window.location.href); for (const k of ["side", "day"]) url.searchParams.delete(k); window.history.replaceState(window.history.state, "", url) }, [])
 
   const step = state === "wait" ? "wait" : stepOf(state)
-  useEffect(() => { if (step === "connect") router.replace(`${base}/connect`) }, [step, base, router])
+  // «no box» is asked once more before it leads away: the first answer may be seconds old, from before the sign-in (✗ 26 Dec 2026, on the bench: a box just connected sent the person back to connect it)
+  useEffect(() => { if (step === "connect") void load().then((s) => { if (stepOf(s) === "connect") router.replace(`${base}/connect`) }) }, [step, base, router, load])
   const read = useCallback(async (fresh = true) => { const d = await askMail<MailDay>(lang, `day=${day}`, { fresh }); setGot((g) => ({ ...g, [day]: d?.waiting ? d : null })) }, [lang, day])
   useEffect(() => {
     if (step !== "day") return

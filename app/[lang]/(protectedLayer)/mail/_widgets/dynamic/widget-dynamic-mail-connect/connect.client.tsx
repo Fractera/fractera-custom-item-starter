@@ -36,7 +36,8 @@ export function Connect({ lang, words: w }: { lang: string; words: MailWords }) 
   const [busy, setBusy] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const router = useRouter(), checked = useRef(false)
-  const keep = useCallback((more: Kept) => setHave((h) => { const next = { ...h, ...more }; try { sessionStorage.setItem(KEPT, JSON.stringify(next)) } catch { /* no storage: only this opening remembers */ } return next }), [])
+  // 🔒 written at once, not with the next frame: the very next line may leave for the secure window (✗ 26 Dec 2026, on the bench: back from it nothing was checked)
+  const keep = useCallback((more: Kept) => { const next = { ...kept(), ...more }; try { sessionStorage.setItem(KEPT, JSON.stringify(next)) } catch { /* no storage: only this opening remembers */ } setHave((h) => ({ ...h, ...more })) }, [])
   const c = w.connect
 
   const known = state !== "wait" && state?.here ? state : null, address = (have.address ?? known?.box?.address ?? "").trim()
@@ -46,13 +47,13 @@ export function Connect({ lang, words: w }: { lang: string; words: MailWords }) 
     setBusy(c.checking)
     const r = await actMail<MailState & { check?: { signedIn?: boolean } }>(lang, { do: "name", address: box, consent: agreed, ...(server ? { host: server } : {}) })
     setBusy(null)
-    if (r.ok && r.check?.signedIn !== false) { try { sessionStorage.removeItem(KEPT) } catch { /* none */ } router.replace(`/${lang}/mail?side=chat`); return "in" }
+    if (r.ok && r.check?.signedIn !== false) { try { sessionStorage.removeItem(KEPT) } catch { /* none */ } await load(); router.replace(`/${lang}/mail?side=chat`); return "in" }
     if (r.error === "no_password") return "no_password"
     if (r.error === "servers_unknown") setHost((h) => h ?? "")
     if (r.error === "no_consent") setStep("allow")
     setNote(r.why ?? reasonOf(r as MailState)?.why ?? (r.error === "silent" ? w.silent : c.failed))
     return "said"
-  }, [c, lang, router, w.silent])
+  }, [c, lang, load, router, w.silent])
 
   // the opening: what was begun goes on — a tick given before leads to the second step, letters given in the window are checked at once
   useEffect(() => {
