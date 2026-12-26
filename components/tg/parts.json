@@ -264,13 +264,13 @@
       "kind": "composite",
       "title": {
         "en": "Head of a branch without a drawer",
-        "ru": "Шапка ветки без бокового меню"
+        "ru": "Верх экрана ветки без бокового меню"
       },
       "path": "components/tg/tg-branch-head.tsx",
       "export": "TgBranchHead",
       "what": {
         "en": "A white band with the way back, the title and one quiet line — the head of a branch that opens from the Mini App and has no drawer of its own (the browser, the mail). `back` leads to another screen (`href`) or to the step before on the same one (`onPress`).",
-        "ru": "Белая полоса с возвратом, заголовком и одной тихой строкой — шапка ветки, которая открывается из Mini App и не имеет своего бокового меню (браузер, почта). `back` ведёт на другой экран (`href`) или на прежний шаг этого же (`onPress`)."
+        "ru": "Белая полоса с возвратом, заголовком и одной тихой строкой — верх экрана ветки, которая открывается из Mini App и не имеет своего бокового меню (браузер, почта). `back` ведёт на другой экран (`href`) или на прежний шаг этого же (`onPress`)."
       },
       "how": "<TgBranchHead title line back={{ href, label }} />",
       "words": {
@@ -280,9 +280,9 @@
           "way back"
         ],
         "ru": [
-          "шапка ветки",
-          "заголовок экрана",
-          "назад"
+          "заголовок экрана настроек",
+          "полоса с возвратом",
+          "назад на прежний экран"
         ]
       },
       "replaces": []
@@ -376,13 +376,13 @@
       "kind": "composite",
       "title": {
         "en": "A head with the sides of one thing",
-        "ru": "Шапка со сторонами одного дела"
+        "ru": "Верх экрана со сторонами одного дела"
       },
       "path": "components/tg/tg-sides.client.tsx",
       "export": "TgSidesHead",
       "what": {
         "en": "The sticky head of a screen that has sides: where the person is, the branch's menu, acts of the screen (a calendar) and the tabs — a matter and a day have three (chat, artifact, map), the mail of a day two (chat, letters).",
-        "ru": "Прилипающая шапка экрана со сторонами: где человек, меню ветки, действия экрана (календарь) и вкладки — у дела и дня их три (чат, артефакт, карта), у почты дня две (чат, письма)."
+        "ru": "Прилипающий верх экрана со сторонами: где человек, меню ветки, действия экрана (календарь) и вкладки — у дела и дня их три (чат, артефакт, карта), у почты дня две (чат, письма)."
       },
       "how": "<TgSidesHead crumb title menu={…} acts={…} sides={[{ key, label, Icon }]} label value onChange />",
       "words": {
@@ -393,8 +393,8 @@
         ],
         "ru": [
           "стороны дела",
-          "вкладки",
-          "шапка с вкладками"
+          "вкладки дела",
+          "чат и артефакт рядом"
         ]
       },
       "replaces": []

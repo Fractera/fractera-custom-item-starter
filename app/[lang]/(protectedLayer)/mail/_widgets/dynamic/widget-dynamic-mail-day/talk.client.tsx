@@ -9,6 +9,7 @@ import { TG_DOCK } from "@/components/tg/tg-dock"
 import { toTalkEnd, useStayAtEnd } from "@/components/tg/tg-talk-end.client"
 import { Button } from "@/components/ui/button"
 import { isoOf } from "@/lib/day-words.mjs"
+import { oneKeyboard } from "@/lib/chat/one-keyboard.mjs"
 import { type MailDay, type MailState, namesOf } from "@/lib/mail/face"
 import { lastChoice } from "@/lib/matters/choice.mjs"
 import { fill, plural } from "@/lib/words"
@@ -60,7 +61,9 @@ export function MailTalk({ lang, day, today, state, data, words: w, talk: ui, on
 
   if (!talk) return failed ? <MailGone absent={false} onAgain={() => void read()} words={w} /> : <DayWait />
   const thinking = mine !== null || talk.busy, f = ui.field
-  const messages = [...live, ...kept, ...(mine ? [{ id: "mail-mine", from: "user" as const, text: mine }] : [])]
+  // nothing was said yet on the day of the connection: the talk begins with what the person did, and the first check stands last, by the field (the agreed screen 7)
+  const said = kept.length > 0 || mine !== null, chose: ChatMessage[] = checked && !said ? [{ id: "mail-chose", from: "user", text: fill(w.first.chose, { what: w.first.enter }), note: {} }] : []
+  const messages: ChatMessage[] = [...live, ...chose, ...kept, ...(mine ? [{ id: "mail-mine", from: "user" as const, text: mine }] : [])]
   const pickers: ChatPicker[] = [
     { id: "model", label: f.model, value: how.model, options: MODELS.map((v) => ({ value: v, label: v.charAt(0).toUpperCase() + v.slice(1), hint: f.models[v] })), onChange: (model) => setPicked({ ...how, model }) },
     { id: "effort", label: f.effort, value: how.model === "opus" ? how.effort : "medium", options: EFFORTS.map((v) => ({ value: v, label: v, short: f.effortShort.replace("{e}", v), hint: f.efforts[v] })), disabled: how.model !== "opus", onChange: (effort) => setPicked({ ...how, effort }) },
@@ -71,24 +74,23 @@ export function MailTalk({ lang, day, today, state, data, words: w, talk: ui, on
     <div className="flex flex-1 flex-col px-3" data-block="mail-talk" data-thinking={thinking || undefined} ref={box}>
       <Chat
         bottom={<>
-          {/* the talk begins under the first check; with nothing said yet the check is the last thing here, as in the agreed screen */}
-          {check && !messages.length ? check : null}
+          {check && !said ? check : null}
           {note ? <p className="self-center rounded-xl bg-[var(--tg-card)] px-3 py-2 text-[length:var(--fs-small)] text-destructive" data-block="mail-talk-note" role="alert">{note}</p> : null}
         </>}
         className="flex-1"
         composerClassName={TG_DOCK}
         keysBusy={thinking}
         look="bubbles"
-        messages={messages}
+        messages={oneKeyboard(messages, { closed: thinking })}
         onSend={behind ? undefined : onSend}
         pickers={pickers}
         size="large"
         thinking={thinking ? { text: t.thinking } : null}
         top={<>
           {talk.before ? <Button className="self-center" onClick={() => void earlier()} size="sm" type="button" variant="outline">{t.earlier}</Button> : null}
-          {check && messages.length ? check : null}
+          {check && said ? check : null}
         </>}
-        ui={{ ...ui.chat, placeholder: t.placeholder, emptyTitle: check ? "" : behind ? t.emptyPast.title : t.empty.title, emptyNote: check ? "" : behind ? t.emptyPast.text : t.empty.text }}
+        ui={{ ...ui.chat, placeholder: t.placeholder, emptyTitle: behind ? t.emptyPast.title : t.empty.title, emptyNote: behind ? t.emptyPast.text : t.empty.text }}
         voice={voice}
       />
       {behind ? <div className={TG_DOCK} data-block="mail-talk-behind"><Button className="h-12 w-full rounded-xl text-[length:var(--fs-body)]" onClick={onToday} type="button">{t.toToday}</Button></div> : null}

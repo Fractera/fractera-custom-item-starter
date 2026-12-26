@@ -302,6 +302,7 @@
   "app/[lang]/(protectedLayer)/mail/[...slug]/page.tsx",
   "app/[lang]/(protectedLayer)/mail/_components/README.md",
   "app/[lang]/(protectedLayer)/mail/_components/digest-sheet.client.tsx",
+  "app/[lang]/(protectedLayer)/mail/_components/letter-page.tsx",
   "app/[lang]/(protectedLayer)/mail/_components/letter-rows.client.tsx",
   "app/[lang]/(protectedLayer)/mail/_components/mail-gone.client.tsx",
   "app/[lang]/(protectedLayer)/mail/_components/use-mail.client.ts",

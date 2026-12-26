@@ -21,7 +21,7 @@ export function TgNotice({ tone, about, aside, title, text, rows, Icon = LockKey
         <p className="text-pretty text-[length:var(--fs-body)] text-muted-foreground leading-snug" data-block="tgntc2">{text}</p>
         {rows?.length ? (
           <dl className="mt-2" data-block="tg-notice-rows">
-            {rows.map((r) => <div className="flex min-h-10 items-center justify-between gap-3 border-border border-t text-[length:var(--fs-body)]" data-block="tg-notice-row" key={r.label}><dt>{r.label}</dt><dd className="font-semibold tabular-nums">{r.value}</dd></div>)}
+            {rows.map((r) => <div className="flex min-h-10 items-center justify-between gap-3 border-border border-t text-[length:var(--fs-body)]" data-block="tg-notice-row" key={r.label}><dt data-block="tgntc3">{r.label}</dt><dd className="font-semibold tabular-nums" data-block="tgntc4">{r.value}</dd></div>)}
           </dl>
         ) : null}
         {children ? <div className="mt-3 flex flex-col gap-1.5" data-block="tg-notice-acts">{children}</div> : null}

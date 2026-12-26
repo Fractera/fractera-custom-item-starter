@@ -91,7 +91,7 @@ export function Connect({ lang, words: w }: { lang: string; words: MailWords }) 
         <TgBranchHead back={{ href: `/${lang}/tg/settings`, label: w.back }} line={a.line} title={a.title} />
         <div className="flex flex-col gap-3 px-3 pt-3.5 pb-6" data-block="mail-allow">
           <dl className={cn(TG_SETTING, "px-3.5 py-1")} data-block="mail-allow-terms">
-            {[a.does, a.sees, a.never].map((s, i) => <div className={cn("flex flex-col gap-0.5 py-3 leading-snug", i > 0 && "border-border border-t")} data-block="mail-allow-term" key={s.title}><dt className="text-[length:var(--fs-small)] text-muted-foreground">{s.title}</dt><dd className={cn("text-pretty text-[length:var(--fs-body)]", i === 0 && "font-semibold")}>{s.text}</dd></div>)}
+            {[a.does, a.sees, a.never].map((s, i) => <div className={cn("flex flex-col gap-0.5 py-3 leading-snug", i > 0 && "border-border border-t")} data-block="mail-allow-term" key={s.title}><dt data-block="cynzh" className="text-[length:var(--fs-small)] text-muted-foreground">{s.title}</dt><dd data-block="g0kub" className={cn("text-pretty text-[length:var(--fs-body)]", i === 0 && "font-semibold")}>{s.text}</dd></div>)}
           </dl>
           <Field className={cn(TG_SETTING, "min-h-14 items-center gap-3 px-3.5")} data-block="mail-allow-agree" orientation="horizontal">
             <Checkbox checked={have.agreed === true} className={TICK} id="mail-agree" onCheckedChange={(v) => keep({ agreed: v === true })} />

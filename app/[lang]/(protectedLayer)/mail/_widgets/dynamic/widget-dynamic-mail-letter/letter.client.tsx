@@ -46,7 +46,7 @@ export function LetterScreen({ lang, id, words: w }: { lang: string; id: string;
     setSaid(r.ok ? l.quietDone : r.why ?? w.box.failed)
     if (r.ok) setGot({ ...got, card: { ...card, state: "know" } })
   }
-  const row = (name: string, value: string) => <div className="flex gap-3" data-block="mail-letter-row" key={name}><dt className="w-14 shrink-0 text-muted-foreground">{name}</dt><dd className="min-w-0 break-words">{value}</dd></div>
+  const row = (name: string, value: string) => <div className="flex gap-3" data-block="mail-letter-row" key={name}><dt data-block="yyii9" className="w-14 shrink-0 text-muted-foreground">{name}</dt><dd data-block="bdvsz" className="min-w-0 break-words">{value}</dd></div>
   // the line of an act goes on two lines when it must: it says what will happen
   const under = (words: string) => <span className="text-pretty text-[length:var(--fs-small)] text-muted-foreground leading-snug">{words}</span>
   const body = (t: Text) => (
