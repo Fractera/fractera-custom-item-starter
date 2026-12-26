@@ -7,11 +7,18 @@ import type { BrowserState } from "./face"
 export const doorOf = (lang: string) => `/${lang}/browser/api/browser`
 export type Pressed = { ok: boolean; error?: string; state?: BrowserState } & Record<string, unknown>
 
-export async function readBrowser(lang: string, fresh = false): Promise<BrowserState | null> {
+async function asked(lang: string, fresh: boolean): Promise<BrowserState | null> {
   try {
     const { body } = await askDoor<{ ok?: boolean; state?: BrowserState }>(doorOf(lang), { fresh })
     return body?.ok && body.state ? body.state : null
   } catch { return null }
+}
+/** A silence is asked once more: the first question after a restart comes before «Браузер» is awake (✗ 25 Dec 2026, live: 502, and no plate on that opening). */
+export async function readBrowser(lang: string, fresh = false): Promise<BrowserState | null> {
+  const first = await asked(lang, fresh)
+  if (first) return first
+  await new Promise((done) => setTimeout(done, 2000))
+  return asked(lang, true)
 }
 
 export async function press(lang: string, body: Record<string, unknown>): Promise<Pressed> {
