@@ -17,7 +17,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { smallCard } from "@/lib/chat/small-card.mjs"
 import { placeQuestion } from "@/lib/projects/review-place.mjs"
-import type { MatterFace } from "../../../_components/tg-chat-message"
+import type { MatterFace } from "@/components/tg/tg-chat-message"
 import { TgMatterSheet } from "./matter-window.client"
 import type { TreeUi } from "./ui.i18n"
 

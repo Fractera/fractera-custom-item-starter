@@ -1,0 +1,11 @@
+{
+  "title": "Do not read",
+  "description": "The senders whose letters code drops before the model sees them.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-mail-closed",
+      "bid": "ma5n0"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "By topic",
+  "description": "All the mail since the element began, by topic and by who waits for whom.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-mail-topics",
+      "bid": "ma3t0"
+    }
+  ]
+}

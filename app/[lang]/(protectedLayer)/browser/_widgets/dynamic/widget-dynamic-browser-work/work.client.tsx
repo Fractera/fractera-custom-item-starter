@@ -5,41 +5,15 @@
 import { ChevronRight } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import Link from "@/components/tg/tg-link.client"
-import { Badge } from "@/components/ui/badge"
+import { TG_SETTING, TgTurn, TgWay } from "@/components/tg/tg-settings.client"
+import { TgStateLine } from "@/components/tg/tg-state-line"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
-import { StateLine } from "../../../_components/state-line"
 import { press, readBrowser } from "@/lib/browser/door.client"
 import { type BrowserState, reasonOf } from "@/lib/browser/face"
 import { type BrowserWords, put } from "../../../_libs/words.i18n"
-
-const CARD = "rounded-xl bg-[var(--tg-card)]"
-/** The shadcn switch at the size of a phone's own (50 × 30). */
-const BIG = "h-[30px] w-[50px] [&_[data-slot=switch-thumb]]:size-[26px] [&_[data-slot=switch-thumb]]:shadow-sm [&_[data-slot=switch-thumb]]:data-[state=checked]:translate-x-[21px] [&_[data-slot=switch-thumb]]:data-[state=unchecked]:translate-x-px"
-
-function Turn({ said, on, disabled, onTurn, soon }: { said: { title: string; text: string }; on: boolean; disabled?: boolean; onTurn?: (v: boolean) => void; soon?: string }) {
-  return (
-    <div className="flex items-center gap-3.5" data-block="browser-turn">
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5" data-block="browser-turn-words">
-        <span className="font-semibold text-[length:var(--fs-body)]">{said.title}</span>
-        <span className="text-pretty text-[length:var(--fs-small)] text-muted-foreground leading-snug">{said.text}</span>
-      </div>
-      <span className="flex shrink-0 flex-col items-center gap-1.5">
-        <Switch aria-label={said.title} checked={on} className={BIG} disabled={disabled} onCheckedChange={onTurn} />
-        {soon ? <Badge data-block="brsn1" variant="secondary">{soon}</Badge> : null}
-      </span>
-    </div>
-  )
-}
-
-function Way({ href, title, soon }: { href?: string; title: string; soon?: string }) {
-  const body = <><span className="min-w-0 flex-1 truncate">{title}</span>{soon ? <Badge data-block="brsn2" variant="secondary">{soon}</Badge> : <ChevronRight aria-hidden className="size-4 text-muted-foreground opacity-60" />}</>
-  const look = cn(CARD, "flex min-h-[47px] items-center gap-2 px-3.5 text-[length:var(--fs-body)]")
-  return href ? <Link className={cn(look, "active:bg-muted")} href={href}>{body}</Link> : <div className={cn(look, "text-muted-foreground")} data-block="browser-way-soon">{body}</div>
-}
 
 export function Work({ lang, words: w }: { lang: string; words: BrowserWords }) {
   const [state, setState] = useState<BrowserState | null | "wait">("wait")
@@ -86,19 +60,19 @@ export function Work({ lang, words: w }: { lang: string; words: BrowserWords }) 
     : { dot: "green" as const, title: w.ready.title, text: state.browser?.name ? put(w.ready.text, { name: state.browser.name }) : w.readyNoName }
   return (
     <div className="flex flex-col gap-3 px-3 pt-3.5" data-block="browser-work-body">
-      <div className={cn(CARD, "flex flex-col gap-3 px-3.5 py-3")} data-block="browser-mine">
-        <Turn disabled={turning !== null} on={turning ?? Boolean(state.allowed)} onTurn={(v) => void turn(v)} said={w.mine} />
+      <div className={cn(TG_SETTING, "flex flex-col gap-3 px-3.5 py-3")} data-block="browser-mine">
+        <TgTurn {...w.mine} disabled={turning !== null} on={turning ?? Boolean(state.allowed)} onTurn={(v) => void turn(v)} />
         <Link className="flex items-center gap-2 border-border border-t pt-3" data-block="browser-mine-state" href={`${base}/why`}>
-          <StateLine busy={line.title === w.checking.title} dot={line.dot} text={line.text} title={line.title} />
+          <TgStateLine busy={line.title === w.checking.title} dot={line.dot} text={line.text} title={line.title} />
           {why ? <ChevronRight aria-hidden className="size-4 text-muted-foreground opacity-60" /> : null}
         </Link>
       </div>
       {note ? <p className="px-3.5 text-[length:var(--fs-small)] text-destructive" data-block="browser-note" role="alert">{note}</p> : null}
-      <div className={cn(CARD, "px-3.5 py-3")} data-block="browser-self"><Turn disabled on={false} said={w.self} soon={w.soon} /></div>
+      <div className={cn(TG_SETTING, "px-3.5 py-3")} data-block="browser-self"><TgTurn {...w.self} disabled on={false} soon={w.soon} /></div>
       <div className="flex flex-col gap-2" data-block="browser-ways">
-        <Way href={`${base}/connect`} title={w.other} />
-        <Way soon={w.soon} title={w.consents} />
-        <Way href={`${base}/journal`} title={w.journal} />
+        <TgWay href={`${base}/connect`} title={w.other} />
+        <TgWay soon={w.soon} title={w.consents} />
+        <TgWay href={`${base}/journal`} title={w.journal} />
       </div>
       <Sheet onOpenChange={setSheet} open={sheet}>
         <SheetContent className="gap-0 rounded-t-[22px] px-[18px] pt-2.5 pb-7" data-block="browser-connect-sheet" showCloseButton={false} side="bottom">

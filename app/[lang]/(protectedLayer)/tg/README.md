@@ -61,6 +61,11 @@ same thing on the computer.
   `meta.json`: `"project": "<group>/<item>"`), its tasks in the calendar (`data/cron.json`, the same `project`). Skill
   `telegram-mini-app`, §3b.
 
+## The branches that open from here
+
+`browser/` (the node's browser, core step 1012-2) and `mail/` (the person's mail, 1015) are branches of their own with the Mini App's look: the home pays for them with one small island each. What they share with this branch
+lives in `components/tg/`, `lib/browser/` and `lib/mail/`.
+
 ## How the element's agent builds it
 
 - Screens are pages of this branch (`_pages/<slug>/`) built from the element's own sections and widgets — the same frame as every

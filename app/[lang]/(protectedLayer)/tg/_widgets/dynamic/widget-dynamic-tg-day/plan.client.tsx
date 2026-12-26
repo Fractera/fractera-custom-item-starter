@@ -4,7 +4,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { dayLine } from "@/lib/day-words.mjs"
-import { TgDayActs, useTgDay } from "../../../_components/tg-day.client"
+import { TgDayActs } from "@/components/tg/tg-day-pick.client"
+import { useTgDay } from "../../../_components/tg-day.client"
 import { useDayData, useDayOffer, useDayWays } from "../../../_components/tg-day-data.client"
 import type { TgDayUi } from "../../../_components/tg-day.i18n"
 import type { PlaceFinderUi } from "../../../_components/tg-place-finder.i18n"

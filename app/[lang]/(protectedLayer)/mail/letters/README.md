@@ -1,0 +1,1 @@
+# One letter — `/<lang>/mail/letters/<id>` (core step 1015): a record of the mail under one route template, not a folder of `_pages/`. The page holds the id alone; the letter is asked by the island and read from the box at that very minute. No build cost: drawn at its first visit.

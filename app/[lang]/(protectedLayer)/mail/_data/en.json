@@ -1,0 +1,11 @@
+{
+  "title": "The mail of today",
+  "description": "The letters of one day: who waits for an answer, what is dealt with and what need not be opened.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-mail-day",
+      "bid": "ma1d0"
+    }
+  ]
+}

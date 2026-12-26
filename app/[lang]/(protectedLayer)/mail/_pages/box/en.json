@@ -1,0 +1,11 @@
+{
+  "title": "Mail settings",
+  "description": "The state of the box, the digest, what is urgent, whose letters are not read and how to turn the mail off.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-mail-box",
+      "bid": "ma4b0"
+    }
+  ]
+}

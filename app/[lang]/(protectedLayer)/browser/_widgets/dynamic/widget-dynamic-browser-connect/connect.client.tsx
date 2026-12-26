@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { doorOf, press } from "@/lib/browser/door.client"
 import type { BrowserState } from "@/lib/browser/face"
 import { oneKeyboard } from "@/lib/chat/one-keyboard.mjs"
-import { BrowserNotice } from "../../../_components/browser-notice"
+import { TgNotice } from "@/components/tg/tg-notice"
 import { drawing } from "../../../_libs/drawings"
 import { shrink } from "./photo.client"
 import { ConnectTop, type Mark } from "./top.client"
@@ -160,10 +160,10 @@ export function Connect({ lang, ui, workWord }: { lang: string; ui: ConnectUi; w
       <div className="flex flex-1 flex-col px-3" data-block="browser-connect-talk" ref={box}>
         <Chat
           bottom={done ? (
-            <BrowserNotice site={ui.done.site} text={ui.done.text} title={ui.done.title} tone="done">
+            <TgNotice about={ui.done.site} text={ui.done.text} title={ui.done.title} tone="done">
               <Button className="h-11 rounded-[11px] text-[length:var(--fs-body)]" onClick={() => router.push(`/${lang}/tg`)} type="button">{ui.done.back}</Button>
               <Button className="h-11 rounded-[11px] text-[length:var(--fs-body)]" disabled type="button" variant="secondary">{ui.done.practise}<Badge data-block="brcs1" variant="outline">{ui.done.soon}</Badge></Button>
-            </BrowserNotice>
+            </TgNotice>
           ) : null}
           className="flex-1"
           composerClassName={TG_DOCK}

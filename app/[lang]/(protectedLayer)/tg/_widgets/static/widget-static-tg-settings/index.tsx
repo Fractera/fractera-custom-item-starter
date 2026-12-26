@@ -5,6 +5,8 @@
 // «Гаджеты» — «единственное что в них будет это возможность их настроить»: each row opens the window «Скоро» with Roma's words.
 
 import { TgHead } from "../../../_components/tg-head.client"
+import { TgMailSetting } from "../../../_components/tg-mail-row.client"
+import { mailRowUi } from "../../../_components/tg-mail-row.i18n"
 import { TgSoon } from "../../../_components/tg-soon.client"
 import { tgSoonUi } from "../../../_components/tg-soon.i18n"
 import { appDialogUi } from "@/components/dialog/app-dialog.i18n"
@@ -43,6 +45,8 @@ export function Widget({ lang }: { lang: string }) {
               { icon: "key-round", title: ui.keys, hint: ui.keysHint, href: `/${lang}/tg/keys` },
             ]}
           />
+          {/* 1015: the person's mail — connected or not, and does it work */}
+          <TgMailSetting lang={lang} ui={mailRowUi(lang)} />
           <TgMapsRow lang={lang} ui={ui.maps} />
         </TgGroup>
         {kinds.length ? (

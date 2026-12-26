@@ -1,0 +1,11 @@
+{
+  "title": "How to sort",
+  "description": "The usual mode and Turbo: who sorts the letters and which company sees them.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-mail-mode",
+      "bid": "ma6m0"
+    }
+  ]
+}

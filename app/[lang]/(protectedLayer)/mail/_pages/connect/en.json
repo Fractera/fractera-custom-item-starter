@@ -1,0 +1,11 @@
+{
+  "title": "Connect the mail",
+  "description": "What the agent does with the mail, who sees the letters, the address of the box and the way to the secure window of its password.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-mail-connect",
+      "bid": "ma2c0"
+    }
+  ]
+}

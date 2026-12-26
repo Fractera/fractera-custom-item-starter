@@ -1,0 +1,11 @@
+{
+  "title": "Not now",
+  "description": "The exact reason why the mail is not read now, and what to do about it.",
+  "keywords": "",
+  "body": [
+    {
+      "kind": "widget-dynamic-mail-why",
+      "bid": "ma7w0"
+    }
+  ]
+}

@@ -15,6 +15,8 @@ import type { DayTimeless } from "../../../_libs/day"
 import { TgDayBar, useTgDay } from "../../../_components/tg-day.client"
 import { useDayData, useDayOffer, useDayWays } from "../../../_components/tg-day-data.client"
 import type { TgDayUi } from "../../../_components/tg-day.i18n"
+import { TgMailDay } from "../../../_components/tg-mail-row.client"
+import type { MailRowUi } from "../../../_components/tg-mail-row.i18n"
 import type { PlaceFinderUi } from "../../../_components/tg-place-finder.i18n"
 import { dialTo, TgDial } from "../../../_components/tg-dial.client"
 import { useActing } from "./acts.client"
@@ -30,7 +32,7 @@ import { TimelessRows } from "./timeless"
 import type { DayUi } from "./ui.i18n"
 import { DayWait } from "./wait"
 
-export type DayScreenProps = { which: "plan" | "deeds" | "map"; lang: string; ui: DayUi; plan: PlanUi; talk: TalkWords; finder: PlaceFinderUi; words: TgDayUi }
+export type DayScreenProps = { which: "plan" | "deeds" | "map"; lang: string; ui: DayUi; plan: PlanUi; talk: TalkWords; finder: PlaceFinderUi; words: TgDayUi; mail: MailRowUi }
 
 const minuteNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() }
 /** This phone's minute, moving with its clock while the screen is seen. */
@@ -80,10 +82,10 @@ const PlanIt = ({ lang, iso, words }: { lang: string; iso: string; words: TgDayU
 
 export function TgDayScreen(p: DayScreenProps) {
   const now = useMinute()
-  return p.which === "plan" ? <PlanScreen finder={p.finder} lang={p.lang} now={now} plan={p.plan} talk={p.talk} ui={p.ui} words={p.words} /> : <DayScreen lang={p.lang} minute={now} ui={p.ui} which={p.which} words={p.words} />
+  return p.which === "plan" ? <PlanScreen finder={p.finder} lang={p.lang} now={now} plan={p.plan} talk={p.talk} ui={p.ui} words={p.words} /> : <DayScreen lang={p.lang} mail={p.mail} minute={now} ui={p.ui} which={p.which} words={p.words} />
 }
 
-function DayScreen({ which, lang, ui, words, minute }: Pick<DayScreenProps, "lang" | "ui" | "words"> & { which: "deeds" | "map"; minute: number }) {
+function DayScreen({ which, lang, ui, words, minute, mail }: Pick<DayScreenProps, "lang" | "ui" | "words" | "mail"> & { which: "deeds" | "map"; minute: number }) {
   const { day: iso, today, pick } = useTgDay()
   const { day, planned, state, again, done } = useDayData(lang, iso)
   const { ways, away, again: roadsAgain, state: counted } = useDayWays(lang, iso, day)
@@ -100,6 +102,8 @@ function DayScreen({ which, lang, ui, words, minute }: Pick<DayScreenProps, "lan
   return (
     <div className={cn("flex flex-col gap-2", which === "deeds" && !bare ? "h-dvh" : "min-h-dvh")} data-app-column="" data-block="tg-day-screen" data-tg-day={bare ? "empty" : state}>
       <TgDayBar back={{ href: `/${lang}/tg`, label: ui.home }} day={iso} lang={lang} onPick={pick} planned={planned} title={which === "map" ? ui.map.title : ui[which]} today={today} words={words} />
+      {/* 1015: the mail of a day is a matter of one day — the first of today's */}
+      {which === "deeds" && iso === today ? <div className="px-3 empty:hidden" data-block="tg-day-mail"><TgMailDay lang={lang} ui={mail} /></div> : null}
       {bare ? (
         <div className="px-3" data-block="tg-day-empty"><EmptyState data-block="lko9e" action={offer ? <div className="mt-2" data-block="tg-day-empty-act">{offer}</div> : undefined} hint={ahead ? words.planHint : undefined} title={ahead ? ui.emptyAhead : ui.emptyPast} /></div>
       ) : day && which === "map" ? (

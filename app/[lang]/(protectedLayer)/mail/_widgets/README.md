@@ -1,0 +1,1 @@
+# The widgets of the branch «mail»: one per agreed screen, listed in `index.tsx`; each is a server head and one island that asks `../api/mail` (core step 1015). `widget-dynamic-mail-letter` is drawn by `../letters/[letter]/page.tsx`.

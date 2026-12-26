@@ -1,6 +1,6 @@
-// @local — a kept message of a matter's talk as the chat tool draws it (node steps 968-A2, 968-B4, 993-11): its text, its files at their part's
-// address, its keys, its card, its quote, who spoke and when. Two screens read a talk: the matter's own (`widget-dynamic-tg-projects`) and
-// «План» of a day (core step 1006-4), so the drawing of one message lives here, once. No screen's words in it — they come as `ui`.
+// @part tg-chat-message — a kept message of a talk as the chat tool draws it (node steps 968-A2, 968-B4, 993-11): its text, its files at their part's address, its keys, its
+// card, its quote, who spoke and when. Three screens read a talk: a matter's own, «План» of a day (core step 1006-4) and the mail of a day (1015), so the drawing of one
+// message lives here, once. No screen's words in it — they come as `ui`.
 
 import type { ChatAttachment, ChatCard, ChatMessage, ChatQuote, ChatSmall } from "@/_tools/chat/types/chat"
 import { settledOf, smallCard } from "@/lib/chat/small-card.mjs"

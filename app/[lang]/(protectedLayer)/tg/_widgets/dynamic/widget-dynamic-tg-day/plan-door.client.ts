@@ -3,7 +3,7 @@
 // says «nothing is thought over» ends the reading. Its door — tg/api/plan. Bound to this widget.
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import type { StoredMessage } from "../../../_components/tg-chat-message"
+import type { StoredMessage } from "@/components/tg/tg-chat-message"
 import { currentPoint } from "../../../_components/tg-location.client"
 
 export type PlanPoint = { lat: number; lon: number; name?: string; address?: string }

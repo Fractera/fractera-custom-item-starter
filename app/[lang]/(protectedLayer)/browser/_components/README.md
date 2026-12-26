@@ -1,1 +1,1 @@
-# The head and the state line of the branch «browser» (core step 1012-2): the agreed screens 4–6 share them.
+# Nothing of the branch «browser» stands here: its head, its state line, its switches and its notice are the parts `tg-branch-head`, `tg-state-line`, `tg-settings` and `tg-notice` of `components/tg/`, shared with the branch `mail/` (core steps 1012-2, 1015).

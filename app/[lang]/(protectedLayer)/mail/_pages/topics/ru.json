@@ -1,0 +1,10 @@
+{
+  "title": "По темам",
+  "description": "Вся почта с запуска элемента по темам и по тому, кто кого ждёт.",
+  "body": [
+    {
+      "kind": "widget-dynamic-mail-topics",
+      "bid": "ma3t0"
+    }
+  ]
+}

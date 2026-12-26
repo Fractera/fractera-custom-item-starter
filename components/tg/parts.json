@@ -258,6 +258,228 @@
         ]
       },
       "replaces": []
+    },
+    {
+      "id": "tg-branch-head",
+      "kind": "composite",
+      "title": {
+        "en": "Head of a branch without a drawer",
+        "ru": "Шапка ветки без бокового меню"
+      },
+      "path": "components/tg/tg-branch-head.tsx",
+      "export": "TgBranchHead",
+      "what": {
+        "en": "A white band with the way back, the title and one quiet line — the head of a branch that opens from the Mini App and has no drawer of its own (the browser, the mail). `back` leads to another screen (`href`) or to the step before on the same one (`onPress`).",
+        "ru": "Белая полоса с возвратом, заголовком и одной тихой строкой — шапка ветки, которая открывается из Mini App и не имеет своего бокового меню (браузер, почта). `back` ведёт на другой экран (`href`) или на прежний шаг этого же (`onPress`)."
+      },
+      "how": "<TgBranchHead title line back={{ href, label }} />",
+      "words": {
+        "en": [
+          "branch head",
+          "screen header",
+          "way back"
+        ],
+        "ru": [
+          "шапка ветки",
+          "заголовок экрана",
+          "назад"
+        ]
+      },
+      "replaces": []
+    },
+    {
+      "id": "tg-state-line",
+      "kind": "composite",
+      "title": {
+        "en": "A state with its dot",
+        "ru": "Состояние с точкой"
+      },
+      "path": "components/tg/tg-state-line.tsx",
+      "export": "TgStateLine",
+      "what": {
+        "en": "What a helper of the node is doing now: a dot — green works, orange needs somebody, grey is the person's own word — a title and what to do about it; `busy` turns the dot into a spinner.",
+        "ru": "Что сейчас с помощником узла: точка — зелёная работает, оранжевая ждёт кого-то, серая это слово самого человека, — заголовок и что с этим делать; `busy` вместо точки крутит спиннер."
+      },
+      "how": "<TgStateLine dot=\"green\" title text />",
+      "words": {
+        "en": [
+          "status line",
+          "state dot",
+          "reason"
+        ],
+        "ru": [
+          "строка состояния",
+          "точка состояния",
+          "причина"
+        ]
+      },
+      "replaces": []
+    },
+    {
+      "id": "tg-settings",
+      "kind": "composite",
+      "title": {
+        "en": "Settings on cards",
+        "ru": "Настройки на карточках"
+      },
+      "path": "components/tg/tg-settings.client.tsx",
+      "export": "TgTurn",
+      "what": {
+        "en": "The settings of a branch, each on a card of its own (`TG_SETTING`): a named switch of a phone's size (`TgTurn` — words, one more line, what stands before them, «soon») and a way on (`TgWay` — a value beside it, a press in place, a red one that takes something away).",
+        "ru": "Настройки ветки, каждая на своей карточке (`TG_SETTING`): переключатель телефонного размера с именем (`TgTurn` — слова, ещё строка, что стоит перед ними, «скоро») и путь дальше (`TgWay` — значение рядом, нажатие на месте, красный — тот, что отнимает)."
+      },
+      "how": "<div className={TG_SETTING}><TgTurn title text on onTurn /></div> · <TgWay href title aside=\"2\" />",
+      "words": {
+        "en": [
+          "settings switch",
+          "big toggle",
+          "settings card"
+        ],
+        "ru": [
+          "переключатель",
+          "настройка",
+          "карточка настройки"
+        ]
+      },
+      "replaces": []
+    },
+    {
+      "id": "tg-notice",
+      "kind": "composite",
+      "title": {
+        "en": "A notice inside a talk",
+        "ru": "Уведомление внутри разговора"
+      },
+      "path": "components/tg/tg-notice.tsx",
+      "export": "TgNotice",
+      "what": {
+        "en": "What happened with a helper of the node, inside a talk: the thing it speaks of on a coloured band (a site, a mailbox), what happened, its numbers and what to press. Four tones: done, need, ask, stop.",
+        "ru": "Что случилось с помощником узла, внутри разговора: о чём речь на цветной полосе (сайт, ящик), что случилось, числа и что нажать. Четыре тона: сделано, нужны вы, вопрос, остановлено."
+      },
+      "how": "<TgNotice tone=\"done\" about=\"anna@…\" title text rows={[{ label, value }]}><Button/></TgNotice>",
+      "words": {
+        "en": [
+          "notice card",
+          "event card",
+          "talk notice"
+        ],
+        "ru": [
+          "карточка события",
+          "уведомление",
+          "плашка в чате"
+        ]
+      },
+      "replaces": []
+    },
+    {
+      "id": "tg-sides",
+      "kind": "composite",
+      "title": {
+        "en": "A head with the sides of one thing",
+        "ru": "Шапка со сторонами одного дела"
+      },
+      "path": "components/tg/tg-sides.client.tsx",
+      "export": "TgSidesHead",
+      "what": {
+        "en": "The sticky head of a screen that has sides: where the person is, the branch's menu, acts of the screen (a calendar) and the tabs — a matter and a day have three (chat, artifact, map), the mail of a day two (chat, letters).",
+        "ru": "Прилипающая шапка экрана со сторонами: где человек, меню ветки, действия экрана (календарь) и вкладки — у дела и дня их три (чат, артефакт, карта), у почты дня две (чат, письма)."
+      },
+      "how": "<TgSidesHead crumb title menu={…} acts={…} sides={[{ key, label, Icon }]} label value onChange />",
+      "words": {
+        "en": [
+          "sides",
+          "tabs of a matter",
+          "sticky head"
+        ],
+        "ru": [
+          "стороны дела",
+          "вкладки",
+          "шапка с вкладками"
+        ]
+      },
+      "replaces": []
+    },
+    {
+      "id": "tg-day-pick",
+      "kind": "composite",
+      "title": {
+        "en": "The calendar behind a button",
+        "ru": "Календарь за кнопкой"
+      },
+      "path": "components/tg/tg-day-pick.client.tsx",
+      "export": "TgDayActs",
+      "what": {
+        "en": "Picks a day in a head of the Mini App: the calendar opens under its button, days that hold something wear a dot, days outside `from`–`till` cannot be chosen; `TgDayActs` adds the press back to today.",
+        "ru": "Выбор дня в шапке Mini App: календарь открывается под кнопкой, у дней, где что-то есть, точка, дни вне `from`–`till` не выбрать; `TgDayActs` добавляет возврат к сегодня."
+      },
+      "how": "<TgDayActs day today planned words lang onPick from till />",
+      "words": {
+        "en": [
+          "day picker",
+          "calendar button",
+          "choose a day"
+        ],
+        "ru": [
+          "выбор дня",
+          "календарь",
+          "другой день"
+        ]
+      },
+      "replaces": []
+    },
+    {
+      "id": "tg-chat-message",
+      "kind": "composite",
+      "title": {
+        "en": "A kept message as the chat tool draws it",
+        "ru": "Сохранённое сообщение для инструмента «Чат»"
+      },
+      "path": "components/tg/tg-chat-message.ts",
+      "export": "toChatMessage",
+      "what": {
+        "en": "Turns a message of this element's chat store (`UIMessage` with its metadata) into the chat tool's message: words, files behind the door, keys, a card, a quote, who spoke and when, the thin card of what was dealt with.",
+        "ru": "Превращает сообщение склада разговоров элемента (`UIMessage` с его метаданными) в сообщение инструмента «Чат»: слова, файлы за дверью, кнопки, карточка, цитата, кто и когда говорил, тонкая карточка разобранного."
+      },
+      "how": "messages.map((m) => toChatMessage(m, lang, words))",
+      "words": {
+        "en": [
+          "chat message",
+          "stored message",
+          "draw a talk"
+        ],
+        "ru": [
+          "сообщение чата",
+          "сохранённое сообщение",
+          "лента разговора"
+        ]
+      },
+      "replaces": []
+    },
+    {
+      "id": "tg-outside",
+      "kind": "composite",
+      "title": {
+        "en": "A page of somebody else, outside Telegram",
+        "ru": "Чужая страница вне Telegram"
+      },
+      "path": "components/tg/tg-outside.client.ts",
+      "export": "openOutside",
+      "what": {
+        "en": "Opens an outside page (Google's, GitHub's) in the person's own browser, where they are signed in: inside Telegram by its own event, in an ordinary browser in a new tab. Only in answer to a press; https only.",
+        "ru": "Открывает чужую страницу (Google, GitHub) в браузере человека, где он уже вошёл: внутри Telegram его собственным событием, в обычном браузере новой вкладкой. Только в ответ на нажатие; только https."
+      },
+      "how": "onClick={() => openOutside(\"https://…\")}",
+      "words": {
+        "en": [
+          "open link outside",
+          "external browser"
+        ],
+        "ru": [
+          "открыть в браузере",
+          "внешняя ссылка"
+        ]
+      },
+      "replaces": []
     }
   ]
 }
