@@ -182,7 +182,7 @@
         "en": "Chat",
         "ru": "Чат"
       },
-      "version": "1.12.0",
+      "version": "1.13.0",
       "parts": [
         {
           "id": "tool-voice-input",
@@ -193,8 +193,8 @@
       "source": {
         "from": "core",
         "tool": "tool-chat",
-        "version": "1.12.0",
-        "bodyHash": "8e64d39e95934595"
+        "version": "1.13.0",
+        "bodyHash": "10fe906fed628ce7"
       },
       "what": {
         "en": "One conversation for the whole project, in two states. Given a send handler it is a full chat — a feed plus an input field with file attachment; without one it is a read-only feed, which is exactly what a log needs. A message carries text, who wrote it, when, an optional mark of which channel made it, and up to six kinds of attachment: four the library knows by itself — audio, image, video, document — and two of ours, a place and a calendar event.",
@@ -263,7 +263,7 @@
         "components/ui/spinner",
         "lib/utils"
       ],
-      "bodyHash": "8e64d39e95934595"
+      "bodyHash": "10fe906fed628ce7"
     },
     {
       "id": "tool-flow-view",
@@ -569,6 +569,7 @@
       },
       "usedBy": [
         "_tools/terminal-paste/client/terminal-paste-dialog.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/new-rule.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx"
       ],
       "body": [
@@ -1212,8 +1213,11 @@
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-box/index.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-closed/index.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-group/group.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-letter/letter.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-mode/index.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/new-rule.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/rules.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-topics/topics.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-why/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-waits/index.tsx"
@@ -1249,6 +1253,7 @@
       },
       "replaces": [],
       "usedBy": [
+        "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-work/work.client.tsx",
         "app/[lang]/(protectedLayer)/browser/layout.tsx",
         "app/[lang]/(protectedLayer)/design/layout.tsx",
         "app/[lang]/(protectedLayer)/mail/layout.tsx",
@@ -1373,6 +1378,8 @@
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/talk.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-mode/index.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/new-rule.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/rules.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/plan-talk.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-maps/maps.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/shared.client.tsx",
@@ -1443,6 +1450,8 @@
         "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-why/why.client.tsx",
         "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-work/work.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-box/box.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/steps.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/letters.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-mode/index.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-why/why.client.tsx",
@@ -1546,6 +1555,8 @@
         "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-skills/skills.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_components/letter-rows.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/letters.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-group/group.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-group/offers.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-letter/letter.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-topics/topics.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-mail-row.client.tsx",
@@ -1637,7 +1648,8 @@
       "replaces": [],
       "usedBy": [
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-box/box.client.tsx",
-        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx"
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/steps.client.tsx"
       ]
     },
     {
@@ -1799,8 +1811,10 @@
         "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-work/work.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-box/box.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-closed/closed.client.tsx",
-        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/steps.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/letters.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/new-rule.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/rules.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-why/why.client.tsx"
       ]
     },
@@ -1989,6 +2003,7 @@
         ]
       },
       "usedBy": [
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/agent.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/artifact.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
@@ -2056,6 +2071,8 @@
         "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-connect/connect.client.tsx",
         "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-why/why.client.tsx",
         "app/[lang]/(protectedLayer)/design/_widgets/dynamic/widget-dynamic-design-skills/skills.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_components/label.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/steps.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-letter/letter.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-mode/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-home-agent.client.tsx",
@@ -2138,11 +2155,15 @@
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-box/box.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-closed/closed.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/steps.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/day.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/first.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/talk.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-group/group.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-letter/reminder.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-mode/index.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/new-rule.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/rules.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-topics/topics.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-why/why.client.tsx",
         "app/[lang]/(protectedLayer)/prototypes/_widgets/dynamic/widget-dynamic-prototypes-list/index.tsx",
@@ -2380,7 +2401,7 @@
         "app/[lang]/(protectedLayer)/admin/_components/site-settings-editors/feature-switches.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/index.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
-        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/steps.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-paper.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/plan-windows.client.tsx",
         "app/[lang]/(publicLayer)/_widgets/static/widget-static-hello-agentic/phone.client.tsx",
@@ -2411,6 +2432,7 @@
       },
       "usedBy": [
         "_tools/thread-timeline/client/timeline-step.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/steps.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-home-agent.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-shell.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/file.client.tsx",
@@ -2561,7 +2583,7 @@
       "usedBy": [
         "app/[lang]/(protectedLayer)/admin/_components/design-editors/design-brief.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-closed/closed.client.tsx",
-        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/steps.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/plan-windows.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-mail/mail.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx",
@@ -2631,7 +2653,7 @@
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/server-table-tools.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-closed/closed.client.tsx",
-        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/steps.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-topics/topics.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-add-item.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-wait-answer.client.tsx",
@@ -3024,6 +3046,7 @@
         "app/[lang]/(protectedLayer)/mail/_components/digest-sheet.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-box/box.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-closed/closed.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/rules.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-shell.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/plan-windows.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/screen.client.tsx",
@@ -3062,7 +3085,9 @@
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-closed/closed.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/wait.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-group/group.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-letter/letter.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/rules.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-topics/topics.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-why/why.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-agent.client.tsx",
@@ -3129,7 +3154,9 @@
       "usedBy": [
         "_tools/chat/client/chat-composer.client.tsx",
         "app/[lang]/(architectLayer)/_components/live-log.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/agent.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/connect.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/new-rule.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-why/why.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-done-form.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-numbers.tsx",
@@ -3172,6 +3199,8 @@
         "app/[lang]/(protectedLayer)/admin/_components/site-settings-editors/features-editor.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-site-settings/field-row.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/new-rule.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/rules.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-mail/mail.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-places/place-window.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/near.client.tsx",

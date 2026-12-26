@@ -1,7 +1,7 @@
 "use client"
 // @local — the window «Создаём ключ вместе» (core step 1015; Roma, 2026-12-26, Telegram 4888: «следующее за ним окно активации через браузер … общий для всех сценариев»): which browser must be open, who does what, and where the
 // work stands. «Браузер» opens Google's page and types the name; from «create» on it looks at nothing: the key is made and copied by the person. This page never holds it.
-import { Bot, CircleAlert } from "lucide-react"
+import { Bot } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Spinner } from "@/components/ui/spinner"
@@ -40,9 +40,8 @@ export function WithAgent({ s, stand, browser }: { s: ConnectWords["agent"]; sta
   return (
     <>
       <StepTitle>{s.title}</StepTitle>
-      <Alert className="rounded-xl border-(--tg-tile-orange) bg-(--tg-tile-orange)/10 px-3.5 py-3" data-block="mail-agent-browser">
-        <CircleAlert aria-hidden className="text-(--tg-tile-red)" />
-        <AlertTitle className="line-clamp-none font-semibold text-[length:var(--fs-body)]">{s.checkTitle}</AlertTitle>
+      <Alert className="rounded-xl border-(--tg-tile-orange) bg-[color-mix(in_oklab,var(--tg-tile-orange)_13%,var(--tg-card))] px-3.5 py-3" data-block="mail-agent-browser">
+        <AlertTitle className="line-clamp-none font-semibold text-[length:var(--fs-body)]"><span aria-hidden className="mr-2">❗️</span>{s.checkTitle}</AlertTitle>
         <AlertDescription className={cn("gap-0.5 text-foreground", BODY)}><span>{s.checkText}</span><b className="break-words font-semibold" data-block="mail-agent-name">{name}</b>{browser?.claude ? <span className={SMALL}>{fill(s.account, { account: browser.claude })}</span> : null}</AlertDescription>
       </Alert>
       {said ? (
