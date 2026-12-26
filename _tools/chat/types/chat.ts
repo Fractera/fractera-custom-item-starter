@@ -93,6 +93,22 @@ export type ChatQuote = { title: string; text?: string | null };
  */
 export type ChatSmall = { title: string; line: string; aside?: string | null; picture?: string | null; sign?: string | null; href?: string | null; waits?: boolean };
 
+/**
+ * 1.12.0 (узел 1015, согласованные экраны 11 и 13): готовая вещь, которая ждёт слова человека, — карточка во всю ширину ленты: чья она (`from`), вопрос (`title`,
+ * под ним `sub`), строки «имя — значение» (`href` — свой путь, куда строка ведёт), текст (`body`) и его смысл на языке человека (`meaning`), почему не
+ * получилось (`note`) и кнопки внутри: `main` — главная. С чем разобрались, рисует `small`. Слова — потребителя.
+ */
+export type ChatForm = {
+  from: string;
+  title: string;
+  sub?: string | null;
+  rows?: { label: string; value: string; href?: string | null }[];
+  body?: string | null;
+  meaning?: string | null;
+  note?: string | null;
+  keys?: (ChatButton & { main?: boolean })[];
+};
+
 /** Одно сообщение ленты. */
 export type ChatMessage = {
   id: string;
@@ -132,6 +148,8 @@ export type ChatMessage = {
   card?: ChatCard | null;
   /** 1.11.0: сообщение стоит тонкой карточкой — без пузыря, кнопок и фото. Не дана — сообщение прежнее. */
   small?: ChatSmall | null;
+  /** 1.12.0: сообщение стоит карточкой, которая ждёт слова: её вопрос, строки, текст и кнопки. Не дана — сообщение прежнее. */
+  form?: ChatForm | null;
   /**
    * 1.10.0 (узел 1011; Рома, 2026-12-24, 4384: «у карточки дела надписи сверху внизу снип всегда с картинкой»): подпись стоит НАД фото, как
    * у карточки в боте (`show_caption_above_media`). Строки, что начинаются с «> », рисуются цитатой, как `<blockquote>` Telegram.

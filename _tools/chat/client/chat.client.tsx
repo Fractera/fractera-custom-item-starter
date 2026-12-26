@@ -16,6 +16,7 @@ import { ChatBubbles, ChatThinkingBubble } from "./chat-bubbles.client";
 import { ChatComposer } from "./chat-composer.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
+import { ChatFormView } from "./chat-form.client";
 import { ChatSmallView } from "./chat-small.client";
 import { ChatSteps } from "./chat-steps.client";
 import type { ChatButton, ChatMessage, ChatPicker, ChatSendPayload, ChatThinking, ChatUi, ChatVoice } from "../types/chat";
@@ -60,6 +61,7 @@ import type { ChatButton, ChatMessage, ChatPicker, ChatSendPayload, ChatThinking
 // `keysBusy` — пока потребитель занят; `note` сообщения — тонкая строка посреди ленты; **жирное** внутри слов пузыря. Без них лента прежняя.
 // 1.11.0 (узел 1016; Рома, 2026-12-26, 4778, 4779): `small` сообщения — тонкая карточка на месте большой, когда человек с ней уже разобрался
 // (chat-small): маленькая картинка, название в одну строку, тихая строка с временем. Без неё сообщение прежнее.
+// 1.12.0 (узел 1015, экраны 11 и 13): `form` сообщения — готовая вещь, которая ждёт слова человека (chat-form): строки со своими путями, текст, кнопки внутри.
 
 export default function Chat({
   messages,
@@ -139,6 +141,7 @@ export default function Chat({
           ) : (
             messages.map(message => {
               if (message.small) return <ChatSmallView key={message.id} small={message.small} />;
+              if (message.form) return <ChatFormView busy={keysBusy} form={message.form} key={message.id} onKey={onKey ? (k => onKey(k, message)) : undefined} time={message.time ?? message.at} />;
               const split = photos === "large" ? splitPhotos(message.attachments) : { photos: [], rest: message.attachments ?? [] };
               return (
                 <Message from={message.from} key={message.id} data-chat-row="">
