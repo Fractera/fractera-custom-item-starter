@@ -63,9 +63,13 @@ itself. This repository is the template from which your Personal HQ and every ne
   <a href="https://github.com/Fractera/web4-node-starter-kit/fork"><img src="https://raw.githubusercontent.com/Fractera/web4-node-starter-kit/main/public/video/git-fork.gif" alt="Fork Fractera on GitHub" width="400"></a>
 </p>
 
+<img align="left" width="150" height="164" src="public/images/readme/launch-fork.webp" alt="Fractera | Get it free">
+
 ## Get it free
 
 You install Fractera, not this template alone. Nine steps take you from Claude on your computer to your own Mini App in Telegram.
+
+<br clear="left">
 
 1. **Install Claude for your computer** — [claude.com/download](https://claude.com/download) — and sign in. You need the Pro plan
    or higher, which includes Claude Code.
@@ -96,9 +100,13 @@ Without Claude for the computer: install Claude Code CLI ([code.claude.com/docs/
 
 See a live node: **[fractera.ai](https://fractera.ai/en)**. The site itself runs on one.
 
+<img align="left" width="150" height="164" src="public/images/readme/ai-project-management.webp" alt="Fractera | A proactive AI agent that runs your tasks and projects">
+
 ## A proactive AI agent that runs your tasks and projects
 
 One sentence is enough.
+
+<br clear="left">
 
 ### How it works
 
@@ -114,9 +122,13 @@ to book, and it speaks up without being asked if something better turns up.
 For example, you mention Barcelona at breakfast. By the last sip of coffee the project has three flights, three hotels near the beach and
 tickets to the Sagrada Família. You tick the ones you want. The agent gets the booking ready, and the payment button is yours to press.
 
+<img align="left" width="150" height="164" src="public/images/readme/site.webp" alt="Fractera | AI website builder: a site or Telegram app for your business">
+
 ## AI website builder: a site or Telegram app for your business
 
 Tell the chat what you do for a living, see a preview, and publish it if you are happy.
+
+<br clear="left">
 
 ### How it works
 
@@ -132,9 +144,13 @@ until you have seen it.
 For example: “My coffee shop is called Cherry. We bake cakes to order and deliver them to parties.” A few designs arrive, you say yes to
 one, and back comes a link to a site where guests choose a filling, order delivery and leave reviews.
 
+<img align="left" width="150" height="164" src="public/images/readme/nextjs-boilerplate.webp" alt="Fractera | AI content creation: text, audio and video">
+
 ## AI content creation: text, audio and video
 
 Publish by the calendar, or whenever the mood takes you.
+
+<br clear="left">
 
 ### How it works
 
@@ -150,9 +166,13 @@ from the news, and you can see which pieces people liked most.
 For example, a bakery has a channel. Monday brings three ideas, you answer with a voice note, and on Thursday at 8 in the morning
 followers watch a short film about a new loaf.
 
+<img align="left" width="150" height="164" src="public/images/readme/launch-talk.webp" alt="Fractera | Sales automation for customer conversations">
+
 ## Sales automation for customer conversations
 
 It uses your CRM or a customer base of its own, and nobody in it is forgotten.
+
+<br clear="left">
 
 ### How it works
 
@@ -168,9 +188,13 @@ lost. People stay longer, and each of them is worth more to you over the years.
 For example, you deliver tea. Peter has been with you from the start, but for a year every order was 10% smaller than the last. The agent
 pointed it out. With your agreement Peter got a box of new teas and 15% off, and now he orders a quarter more than he used to.
 
+<img align="left" width="150" height="164" src="public/images/readme/launch-screen.webp" alt="Fractera | AI assistant for browser automation">
+
 ## AI assistant for browser automation
 
 You are on the phone, the agent is on the server, and the clicking happens in a browser.
+
+<br clear="left">
 
 ### How it works
 
@@ -186,9 +210,35 @@ receive the outcome instead of forty open tabs.
 For example, last week you saw a video about building a robot with AI. The agent finds it in your YouTube history, learns what is needed,
 writes the list of parts, fills the basket and hands you the link to pay. After that it follows the parcel and builds the robot with you.
 
+<img align="left" width="150" height="164" src="public/images/readme/launch-request.webp" alt="Fractera | AI email assistant that remembers your tasks">
+
+## AI email assistant that remembers your tasks
+
+People write you letters, and what reaches you in Telegram is tasks and answers ready to go.
+
+<br clear="left">
+
+### How it works
+
+The agent reads your ordinary Gmail and picks out the letters that need you: a question to answer, a bill to pay, a date to keep. A
+request becomes a task. For the rest it drafts a reply, and the reply leaves after your yes. Then it does the waiting, and it finds the
+answer even in the spam folder. If a site offers only a form, the agent in the browser fills it in, and the answer lands in the same task.
+
+### What you gain
+
+The inbox is no longer a second list of things to do. Who promised to write back, and by what day, is not yours to remember: one short
+summary comes in the morning, and the newsletters wait aside.
+
+For example, Maria asks for a Napoleon cake with cherries by Saturday. The agent opens a task with that date and writes a reply with the
+price. You send it from the bus. Her yes comes in the evening, and the next step is there already: buy cherries.
+
+<img align="left" width="150" height="164" src="public/images/readme/ai-microservices-marketplace.webp" alt="Fractera | AI marketplace of real products">
+
 ## AI marketplace of real products
 
 A new idea may take an hour to build, or a couple of minutes if somebody has already built it.
+
+<br clear="left">
 
 ### How it works
 
@@ -204,9 +254,13 @@ since the job calls for a server and a vector store. Expect a month to make one;
 
 The shops, services and prices in these examples are invented.
 
+<img align="left" width="150" height="164" src="public/images/readme/microservices-for-ai-agents.webp" alt="Fractera | Microservice architecture for a multi-agent AI workspace">
+
 ## Microservice architecture for a multi-agent AI workspace
 
 The foundation is laid. Switch on the services that today's work asks for.
+
+<br clear="left">
 
 ### How it works
 
@@ -239,9 +293,13 @@ public pages, writes to you about the changes and goes back to sleep.
 Nodes joined into a network are the direction we go. For now each node works alone. Telegram is a separate company, and we do not speak in
 its name.
 
+<img align="left" width="150" height="164" src="public/images/readme/which-ai-model-for-which-task.webp" alt="Fractera | Opus, Sonnet or Haiku: the right Claude model for every task">
+
 ## Opus, Sonnet or Haiku: the right Claude model for every task
 
 Say it all at once, by voice or by hand, in any order.
+
+<br clear="left">
 
 ### How it works
 
@@ -255,9 +313,13 @@ The limit of the strong model goes where strength is needed. The subscription re
 For example, a single message kept three models busy: the interview went to Haiku, the business card to Sonnet, and the button for the site to
 Opus.
 
+<img align="left" width="150" height="164" src="public/images/readme/zero-token-architecture.webp" alt="Fractera | Zero-token architecture: repeat tasks run without AI calls">
+
 ## Zero-token architecture: repeat tasks run without AI calls
 
 A script can do the thousandth reminder as well as a genius can.
+
+<br clear="left">
 
 ### Why it is economical.
 
@@ -278,9 +340,13 @@ token count smaller, on the Claude subscription you pay for anyway.
 Type or send a voice message. The agent sorts your topics into sections of a Mini App that appears after the installation, where files, tasks
 and notes are one touch away.
 
+<img align="left" width="150" height="164" src="public/images/readme/home-server-vs-vps.webp" alt="Fractera | Self-hosted AI on your own computer or server">
+
 ## Self-hosted AI on your own computer or server
 
 The agent moves in with you.
+
+<br clear="left">
 
 You can keep Fractera at home or on a rented server. Neither is better in everything:
 
@@ -297,9 +363,13 @@ You can keep Fractera at home or on a rented server. Neither is better in everyt
 
 Try it at home first. When you want a server, launch it, and leave the computer as it is.
 
+<img align="left" width="150" height="164" src="public/images/readme/miniapp.webp" alt="Fractera | Two Telegram Mini Apps to run your AI team">
+
 ## Two Telegram Mini Apps to run your AI team
 
 One is for your life and work, the other for the machine.
+
+<br clear="left">
 
 ### How it works
 
@@ -315,9 +385,13 @@ thousand.
 For example, the café Cherry runs its orders, shifts and purchases in a Personal HQ. The Pult sees that some requests cost too much and
 proposes how to fix them.
 
+<img align="left" width="150" height="164" src="public/images/readme/launch-voice.webp" alt="Fractera | An AI helper for work and personal life">
+
 ## An AI helper for work and personal life
 
 Good ideas ignore the working day.
+
+<br clear="left">
 
 You think of a slogan on a walk, agree on a deal at dinner, and remember the milk in the middle of a launch. Work and home are one stream now.
 
@@ -328,9 +402,13 @@ Fractera follows that stream: you change the subject in a second, and it still k
 - **Carry less in your head.** Remembering is its job, making things is yours.
 - **Spend smarter.** A narrow context costs fewer tokens and gives a clearer answer.
 
+<img align="left" width="150" height="164" src="public/images/readme/launch-first.webp" alt="Fractera | What artificial intelligence can do for you">
+
 ## What artificial intelligence can do for you
 
 Small things and large ones, from a nudge at noon to a shop with your name on the door.
+
+<br clear="left">
 
 - Nudges you at the hour and in the place that matter
 - Makes sites and shops on a domain of yours
@@ -339,9 +417,13 @@ Small things and large ones, from a nudge at noon to a shop with your name on th
 - Makes a course out of a book
 - Does the shopping, and pays nothing before your yes
 
+<img align="left" width="150" height="164" src="public/images/readme/launch-start.webp" alt="Fractera | How to set up an AI agent in 3 steps">
+
 ## How to set up an AI agent in 3 steps
 
 You will not write a line of code.
+
+<br clear="left">
 
 1. **Install.** Paste the link to your fork into Claude; one command does the rest.
 2. **Connect your AI.** Sign in with your Claude subscription.
@@ -349,10 +431,14 @@ You will not write a line of code.
 
 The full road is in [Get it free](#get-it-free).
 
+<img align="left" width="150" height="164" src="public/images/readme/ai-agent-security.webp" alt="Fractera | Private or cloud AI: how they compare">
+
 ## Private or cloud AI: how they compare
 
 Claude thinks inside both, and both speak first. Duet wins on the start: open it and go. Fractera wins on control: you decide which model
 takes a matter, what else runs beside it and what it may spend.
+
+<br clear="left">
 
 Here are the strong and weak sides of each.
 
@@ -434,9 +520,13 @@ Telegram.
 In your own Chrome, with the Claude extension. You write from the phone, and it moves the pointer, opens tabs, fills in fields and presses
 buttons, say, to add records at a domain registrar. Passwords, “Buy”, “Pay” and “Publish” it leaves to you.
 
+<img align="left" width="150" height="164" src="public/images/readme/launch-agent.webp" alt="Fractera | Get your own proactive AI agent for free">
+
 ## Get your own proactive AI agent for free
 
 Really yours: it lives in your Telegram and on a computer you own.
+
+<br clear="left">
 
 **[Fork Fractera and install it](https://github.com/Fractera/web4-node-starter-kit/fork)** · [Read more on fractera.ai](https://fractera.ai/en)
 
@@ -464,3 +554,4 @@ The licence: [MIT](LICENSE).
 <p align="center">
   <a href="https://github.com/Fractera/fractera-custom-item-starter"><img src="https://raw.githubusercontent.com/Fractera/web4-node-starter-kit/main/public/video/git-star.gif" alt="Star this repository on GitHub" width="400"></a>
 </p>
+
