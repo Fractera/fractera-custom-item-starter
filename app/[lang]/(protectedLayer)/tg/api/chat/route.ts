@@ -13,7 +13,9 @@ import { eraseHeard } from "@/lib/engine/erase.mjs"
 import { branchMoved, said as heard } from "@/lib/engine/loop.mjs"
 import { byOf } from "@/lib/matters/choice.mjs"
 import { keepRaise, lastRunModel, raiseOf } from "@/lib/matters/raises.mjs"
+import { facesOf } from "@/lib/projects/matter-card.mjs"
 import { storageFor } from "@/lib/projects/store.mjs"
+import { getNode } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp, adminSessionOfMiniApp } from "../../_libs/admin-only"
 
 // 968-A3: the Mini App's matter chat — GET a page (`?chat=<id>&around=<message>…`), POST the person's words (`?chat=<id>`, body
@@ -23,6 +25,7 @@ import { adminOfMiniApp, adminSessionOfMiniApp } from "../../_libs/admin-only"
 // never to the face. The answer carries `run`: started · queued · { ok: false, reason } — the words are in the chat whatever happened.
 // core step 993-11-2 (Roma 3499, the mock 3564–3567): GET `?chat=<id>&run=1` → `{ ok, run }` — what the matter's executor does at this
 // minute (`runNow`: running with its act, queued, or not), for the chat's live bubble; asked by the open screen, never kept.
+// core step 1016 (Roma 4778): a page that holds the morning question, or one dealt with (`metadata.settled`), says how the matter shows itself — `face: { title, picture, sign }`, for its small card.
 export const dynamic = "force-dynamic"
 const NO_STORE = { "Cache-Control": "no-store" }
 
@@ -33,8 +36,10 @@ export async function GET(req: NextRequest) {
     const run = await runNow(req.nextUrl.searchParams.get("chat") ?? "")
     return NextResponse.json({ ok: run !== null, run }, { headers: NO_STORE })
   }
-  const { status, body } = await pageOf(chatSql, Object.fromEntries(req.nextUrl.searchParams))
-  return NextResponse.json(body, { status, headers: NO_STORE })
+  const { status, body } = (await pageOf(chatSql, Object.fromEntries(req.nextUrl.searchParams))) as Page
+  const small = body.messages?.some((m) => m.metadata?.settled || m.metadata?.review) ? await getNode(chatSql, body.chat).catch(() => null) : null
+  const face = small ? (await facesOf(chatSql, [small], { root: elementDir(), href: req.nextUrl.pathname.split("/")[1] || "en" }))[small.id] : null
+  return NextResponse.json({ ...body, ...(face ? { face } : {}) }, { status, headers: NO_STORE })
 }
 
 export async function POST(req: NextRequest) {
@@ -92,4 +97,5 @@ export async function POST(req: NextRequest) {
 }
 
 type Input = { text?: unknown; branch?: unknown; replyTo?: unknown; state?: unknown; reason?: unknown; files?: unknown; title?: unknown; model?: unknown; effort?: unknown; by?: unknown }
+type Page = { status: number; body: { chat?: string; messages?: { metadata?: Record<string, unknown> }[] } }
 type Kept = { status: number; body: { ok: boolean; id?: string; error?: string }; files?: { filename?: string; mediaType: string }[] }

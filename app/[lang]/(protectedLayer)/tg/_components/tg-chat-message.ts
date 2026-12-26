@@ -2,10 +2,13 @@
 // address, its keys, its card, its quote, who spoke and when. Two screens read a talk: the matter's own (`widget-dynamic-tg-projects`) and
 // «План» of a day (core step 1006-4), so the drawing of one message lives here, once. No screen's words in it — they come as `ui`.
 
-import type { ChatAttachment, ChatCard, ChatMessage, ChatQuote } from "@/_tools/chat/types/chat"
+import type { ChatAttachment, ChatCard, ChatMessage, ChatQuote, ChatSmall } from "@/_tools/chat/types/chat"
+import { settledOf, smallCard } from "@/lib/chat/small-card.mjs"
 
 type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string; data?: { rows?: { label: string; href: string }[][] } & Partial<ChatCard> & Partial<ChatQuote> }
-export type StoredMessage = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string; review?: string; matter?: string; ask?: string; note?: boolean; below?: boolean; href?: string; past?: { text: string; href?: string }; build?: { state?: string } } }
+export type StoredMessage = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string; review?: string; matter?: string; ask?: string; note?: boolean; below?: boolean; href?: string; past?: ChatSmall; small?: ChatSmall; settled?: unknown; build?: { state?: string } } }
+/** How a matter shows itself on a small card: its title, its drawn cover, without one the sign of its section (`facesOf`, lib/projects/matter-card.mjs). */
+export type MatterFace = { title: string; picture: string | null; sign: string }
 /** The words it needs: who wrote (the store's closed list of authors) and whose voice an agent spoke with. */
 export type ChatMessageWords = { who: Record<string, string>; voice: Record<string, string> }
 
@@ -34,8 +37,14 @@ function voiceOf(m: StoredMessage, voice: ChatMessageWords["voice"]): string {
   return m.metadata?.author === "agent" ? voice.hq : ""
 }
 
-/** A kept `UIMessage` → the chat tool's message: its text parts, its files at their part's address, who and when. */
-export function toChatMessage(m: StoredMessage, lang: string, ui: ChatMessageWords): ChatMessage {
+/** Core step 1016 (Roma, 2026-12-26, Telegram 4778, 4779): a message whose question was dealt with stands as the small card of its matter; the store may say the card itself (`small` — the chat of a day). */
+function smallOf(m: StoredMessage, lang: string, face: MatterFace | null): ChatSmall | null {
+  const settled = settledOf(m.metadata?.settled)
+  return m.metadata?.small ?? (settled ? smallCard({ title: "", ...face, at: settled.at, to: settled.to }, { lang }) : null)
+}
+
+/** A kept `UIMessage` → the chat tool's message: its text parts, its files at their part's address, who and when. `face` — the matter of this talk, for its small cards. */
+export function toChatMessage(m: StoredMessage, lang: string, ui: ChatMessageWords, face: MatterFace | null = null): ChatMessage {
   const files: ChatAttachment[] = m.parts.flatMap((p, idx) => p.type !== "file" ? [] : [{
     kind: KIND(p.mediaType),
     url: p.url?.startsWith("storage:") ? `/${lang}/tg/api/chat/file?message=${encodeURIComponent(m.id)}&idx=${idx}` : p.url,
@@ -67,5 +76,6 @@ export function toChatMessage(m: StoredMessage, lang: string, ui: ChatMessageWor
     // 4384: the matter's card wears its words above the photo, as in the bot
     photoBelow: m.metadata?.below === true,
     quote: (m.parts.find((p) => p.type === "data-quote")?.data ?? null) as ChatQuote | null,
+    small: smallOf(m, lang, face),
   }
 }

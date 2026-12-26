@@ -8,13 +8,16 @@
 // the sheet of times; both go through the matter's one door `tg/api/next` with the question's id, so the question here and the core's card
 // in the bot's chat become the outcome (990-3). The tap is answered on the screen before the door is; a refusal gives the keys back and says
 // so. Opened from the card (`?review=`) the Mini App closes after the press — the person is back in the morning message.
+// Core step 1016 (Roma, 2026-12-26, Telegram 4778): what was dealt with — by a key here, by words, anywhere — stands as the matter's small card; its deed is kept by the engine, whichever road closed the matter.
 // Bound to this widget: its sheet is the matter's own.
 import { type MouseEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
-import type { ChatMessage } from "@/_tools/chat/types/chat"
+import type { ChatMessage, ChatSmall } from "@/_tools/chat/types/chat"
 import { tgPost } from "@/components/tg/tg-bridge.client"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { smallCard } from "@/lib/chat/small-card.mjs"
 import { placeQuestion } from "@/lib/projects/review-place.mjs"
+import type { MatterFace } from "../../../_components/tg-chat-message"
 import { TgMatterSheet } from "./matter-window.client"
 import type { TreeUi } from "./ui.i18n"
 
@@ -43,31 +46,30 @@ function laterAt(days: number, now = new Date()): Date {
   return d
 }
 
-// the day and the hour as the talk's own bubbles say them: Intl with the page's language
+// the day as the talk's own bubbles say it: Intl with the page's language
 const dayWords = (d: Date, lang: string) => d.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "long" })
-const timeWords = (d: Date, lang: string) => d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })
 
-export function useMatterReview({ file, matter, inside, lang, review, reload }: {
-  file: string; matter: string; /** a branch is open — the question belongs to the matter's own talk */ inside: boolean; lang: string; review: MatterReview; reload: () => void
+export function useMatterReview({ file, matter, face, inside, lang, review, reload }: {
+  file: string; matter: string; /** its cover, when the talk knows it already */ face: MatterFace | null; /** a branch is open — the question belongs to the matter's own talk */ inside: boolean; lang: string; review: MatterReview; reload: () => void
 }): {
   place: (rows: Kept[], talk: ChatMessage[], stand: ChatMessage | null) => ChatMessage[]
   onOpen: (e: MouseEvent) => void; failed: ReactNode; sheet: ReactNode
 } {
   const { ui, closed, onDone } = review
   const asked = useAsked()
-  const [settled, setSettled] = useState<{ id: string; text: string } | null>(null)
+  const [settled, setSettled] = useState<{ id: string; small: ChatSmall } | null>(null)
   const [sheet, setSheet] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const busy = useRef(false)
 
-  const press = useCallback(async (id: string, act: Record<string, unknown>, outcome: string) => {
+  const press = useCallback(async (id: string, act: Record<string, unknown>, to: number | null = null) => {
     if (busy.current) return
     busy.current = true
     setSheet(null)
     setFailed(false)
-    setSettled({ id, text: outcome })
+    setSettled({ id, small: smallCard({ title: matter, ...face, at: Date.now(), to }, { lang }) })
     try {
-      const r = await fetch(`/${lang}/tg/api/next`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ file, review: id, outcome, ...act }) })
+      const r = await fetch(`/${lang}/tg/api/next`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ file, review: id, ...act }) })
       if (!((await r.json()) as { ok?: boolean }).ok) throw new Error("refused")
       reload()
       onDone()
@@ -79,7 +81,7 @@ export function useMatterReview({ file, matter, inside, lang, review, reload }: 
     } finally {
       busy.current = false
     }
-  }, [file, lang, asked, reload, onDone])
+  }, [file, matter, face, lang, asked, reload, onDone])
 
   const onOpen = useCallback((e: MouseEvent) => {
     const link = (e.target as HTMLElement).closest?.("a[data-chat-key]") as HTMLAnchorElement | null
@@ -92,13 +94,12 @@ export function useMatterReview({ file, matter, inside, lang, review, reload }: 
     if (busy.current) return
     setFailed(false)
     if (act === "later") setSheet(id)
-    else void press(id, { do: "close", said: ui.closedSaid }, ui.closedOut.replace("{at}", timeWords(new Date(), lang)))
-  }, [file, lang, press, ui])
+    else void press(id, { do: "close", said: ui.closedSaid })
+  }, [file, press, ui])
 
   const move = (days: number) => {
     const at = laterAt(days)
-    if (sheet) void press(sheet, { do: "move", when: Math.floor(at.getTime() / 1000), said: ui.movedSaid.replace("{when}", dayWords(at, lang)) },
-      ui.movedOut.replace("{when}", `${dayWords(at, lang)}, ${timeWords(at, lang)}`))
+    if (sheet) void press(sheet, { do: "move", when: Math.floor(at.getTime() / 1000), said: ui.movedSaid.replace("{when}", dayWords(at, lang)) }, at.getTime())
   }
 
   return {

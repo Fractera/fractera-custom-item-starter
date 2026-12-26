@@ -9,6 +9,7 @@ import { ChatAttachments } from "./chat-attachments.client";
 import { ChatCardView } from "./chat-card.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
+import { ChatSmallView } from "./chat-small.client";
 import { ChatSteps } from "./chat-steps.client";
 import type { ChatButton, ChatMessage, ChatQuote, ChatThinking, ChatUi } from "../types/chat";
 
@@ -122,7 +123,7 @@ function runOf(list: ChatMessage[], i: number) {
   const m = list[i];
   const prev = list[i - 1];
   const next = list[i + 1];
-  const same = (a: ChatMessage | undefined) => Boolean(a) && !a!.note && a!.from === m.from && (a!.who ?? "") === (m.who ?? "") && (a!.day ?? "") === (m.day ?? "");
+  const same = (a: ChatMessage | undefined) => Boolean(a) && !a!.note && !a!.small && a!.from === m.from && (a!.who ?? "") === (m.who ?? "") && (a!.day ?? "") === (m.day ?? "");
   return { newDay: Boolean(m.day) && m.day !== prev?.day, first: !same(prev), last: !same(next) };
 }
 
@@ -191,7 +192,7 @@ export function ChatBubbles({ messages, ui, photos, large, onKey, keysBusy }: {
                 {m.day}
               </div>
             ) : null}
-            {m.note ? <ChatNote href={m.note.href} text={m.text ?? ""} /> : <Message className={cn("max-w-[85%] gap-0", first && "mt-2")} data-chat-row="" from={m.from}>
+            {m.small ? <ChatSmallView small={m.small} /> : m.note ? <ChatNote href={m.note.href} text={m.text ?? ""} /> : <Message className={cn("max-w-[85%] gap-0", first && "mt-2")} data-chat-row="" from={m.from}>
               {keys.length > 0 ? (
                 <div className="flex w-fit min-w-[min(15.5rem,100%)] max-w-full flex-col gap-1 group-[.is-user]:ml-auto" data-block="chat-bubble-keys">
                   {bubble}

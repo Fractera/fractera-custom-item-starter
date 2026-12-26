@@ -16,6 +16,7 @@ import { ChatBubbles, ChatThinkingBubble } from "./chat-bubbles.client";
 import { ChatComposer } from "./chat-composer.client";
 import { ChatKeyboard, keyboardRows } from "./chat-keyboard.client";
 import { ChatPhotos, splitPhotos } from "./chat-photo.client";
+import { ChatSmallView } from "./chat-small.client";
 import { ChatSteps } from "./chat-steps.client";
 import type { ChatButton, ChatMessage, ChatPicker, ChatSendPayload, ChatThinking, ChatUi, ChatVoice } from "../types/chat";
 
@@ -57,6 +58,8 @@ import type { ChatButton, ChatMessage, ChatPicker, ChatSendPayload, ChatThinking
 // (chat-steps): строка на шаг, растёт, «</>» копирует. Без них облачко прежнее — одна мерцающая строка.
 // 1.9.0 (узел 1011-11; Рома, 2026-12-24, 4252, 4270, 4293): `onKey` — кнопки сообщения с `press` действуют на месте (выбор, «Дальше»), `on` — выбранная,
 // `keysBusy` — пока потребитель занят; `note` сообщения — тонкая строка посреди ленты; **жирное** внутри слов пузыря. Без них лента прежняя.
+// 1.11.0 (узел 1016; Рома, 2026-12-26, 4778, 4779): `small` сообщения — тонкая карточка на месте большой, когда человек с ней уже разобрался
+// (chat-small): маленькая картинка, название в одну строку, тихая строка с временем. Без неё сообщение прежнее.
 
 export default function Chat({
   messages,
@@ -135,6 +138,7 @@ export default function Chat({
             <ChatBubbles keysBusy={keysBusy} large={large} messages={messages} onKey={onKey} photos={photos} ui={ui} />
           ) : (
             messages.map(message => {
+              if (message.small) return <ChatSmallView key={message.id} small={message.small} />;
               const split = photos === "large" ? splitPhotos(message.attachments) : { photos: [], rest: message.attachments ?? [] };
               return (
                 <Message from={message.from} key={message.id} data-chat-row="">

@@ -6,7 +6,7 @@
 import { X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Chat from "@/_tools/chat/client/chat.client"
-import type { ChatButton, ChatMessage, ChatPicker, ChatSendPayload, ChatUi, ChatVoice } from "@/_tools/chat/types/chat"
+import type { ChatButton, ChatMessage, ChatPicker, ChatSendPayload, ChatSmall, ChatUi, ChatVoice } from "@/_tools/chat/types/chat"
 import { TG_DOCK } from "@/components/tg/tg-dock"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -101,7 +101,7 @@ export function PlanTalk({ lang, day, today, change, offer, ui, way, talk: words
   ]
   const voice = useMemo<ChatVoice>(() => ({ lang, url: `/${lang}/tg/api/transcribe` }), [lang])
 
-  const messages = useMemo<(ChatMessage & { past: { text: string; href?: string } | null })[]>(() => {
+  const messages = useMemo<(ChatMessage & { past: ChatSmall | null })[]>(() => {
     const rows = talk?.messages ?? [], at = q ? rows.findLastIndex((m) => m.metadata?.ask === q.id) : -1
     return rows.map((m, i) => ({
       ...toChatMessage(m, lang, words), who: null, day: null, past: m.metadata?.past ?? null,

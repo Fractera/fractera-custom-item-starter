@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Chat from "@/_tools/chat/client/chat.client"
-import type { ChatButton, ChatMessage, ChatPicker, ChatSendPayload, ChatVoice } from "@/_tools/chat/types/chat"
+import type { ChatButton, ChatMessage, ChatPicker, ChatSendPayload, ChatSmall, ChatVoice } from "@/_tools/chat/types/chat"
 import { TG_DOCK } from "@/components/tg/tg-dock"
 import { toTalkEnd, useStayAtEnd } from "@/components/tg/tg-talk-end.client"
 import { Badge } from "@/components/ui/badge"
@@ -21,7 +21,7 @@ import type { ConnectUi } from "./ui.i18n"
 
 type Known = { id: string; name?: string | null }
 type Said = { ok?: boolean; error?: string; step?: number; marks?: Mark[]; check?: "look" | "check" | "probe" | null; draw?: number | null; again?: number | null; proven?: boolean; state?: BrowserState; browsers?: Known[]; answer?: string }
-type Line = ChatMessage & { past?: { text: string } | null }
+type Line = ChatMessage & { past?: ChatSmall | null }
 const FRESH: Mark[] = ["now", "next", "next", "next", "next"]
 const MODELS = ["sonnet", "haiku", "opus"], EFFORTS = ["low", "medium", "high"]
 const rest = (ms: number) => new Promise((r) => setTimeout(r, ms))

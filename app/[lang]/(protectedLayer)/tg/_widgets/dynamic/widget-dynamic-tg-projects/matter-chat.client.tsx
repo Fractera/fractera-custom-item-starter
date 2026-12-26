@@ -23,6 +23,7 @@
 // core step 993-11-5: what stands in the agent's way — the subscription, Claude's question, the person's card — is the talk's last message with
 // «📲 Открыть» and a window that comes up here (matter-stands).
 // core step 993-11-4: the secretary's morning question is a message of this talk with its two keys (review.client).
+// core step 1016 (Roma, 2026-12-26, Telegram 4778): dealt with — by a key, by words, by the voice — it stands as the matter's small card; a run that ends reads the matter anew too, for its words may have closed it.
 // core step 993-11-3: a build's card (`data-card`) is drawn at the top of its bubble — state, model, bar, steps ✅ ⏳ ○ — and moves in place:
 // while a build card stands at work, the talk reads itself again every 10 s while visible; its words (the order) give way to the card.
 
@@ -32,7 +33,7 @@ import { TG_DOCK } from "@/components/tg/tg-dock"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Button } from "@/components/ui/button"
 import { oneKeyboard } from "@/lib/chat/one-keyboard.mjs"
-import { AT_WORK, type StoredMessage, toChatMessage } from "../../../_components/tg-chat-message"
+import { AT_WORK, type MatterFace, type StoredMessage, toChatMessage } from "../../../_components/tg-chat-message"
 import { TgBranchHead, TgBranchTiles, TgClosedNotice, useBranchHash, useBranchState, type Here, type Tile } from "./matter-branches.client"
 import { useStayAtEnd } from "@/components/tg/tg-talk-end.client"
 import { useMatterField } from "./matter-field.client"
@@ -42,7 +43,7 @@ import { type MatterReview, useMatterReview } from "./review.client"
 import type { TreeUi } from "./ui.i18n"
 
 type Stored = StoredMessage
-type Page = { ok?: boolean; messages?: Stored[]; before?: boolean }
+type Page = { ok?: boolean; messages?: Stored[]; before?: boolean; face?: MatterFace }
 export type MatterChatState = "loading" | "empty" | "ready" | "failed"
 
 const PAGE = 10
@@ -60,6 +61,7 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands
   const [busy, setBusy] = useState(false)
   const [tiles, setTiles] = useState<Tile[]>([])
   const [here, setHere] = useState<Here | null>(null)
+  const [face, setFace] = useState<MatterFace | null>(null)
   const [tick, setTick] = useState(0)
   // loaded once, the talk stays on the screen while it is read again — the field keeps what is being written
   const [loaded, setLoaded] = useState(false)
@@ -79,7 +81,9 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands
     const r = await fetch(`/${lang}/tg/api/chat?${q}`, { cache: "no-store" }).catch(() => null)
     if (!r) return null
     if (r.status === 404) return { ok: true, messages: [], before: false }
-    return r.ok ? ((await r.json()) as Page) : null
+    const p = r.ok ? ((await r.json()) as Page) : null
+    if (p?.face) setFace(p.face)
+    return p
   }, [lang, chat, branch])
 
   useEffect(() => {
@@ -129,9 +133,10 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands
   const field = useMatterField({ lang, chat, matter, branch, ui, rows, reload })
   // the run began (the words it answers) or ended (its answer) — the talk reads itself again
   const onRun = useCallback(() => { void reload() }, [reload])
-  const thinking = useMatterRun({ lang, chat, ui, onStart: onRun, onEnd: onRun })
+  const { onDone } = review
+  const thinking = useMatterRun({ lang, chat, ui, onStart: onRun, onEnd: useCallback(() => { onRun(); onDone() }, [onRun, onDone]) })
   const stands = useMatterStands({ lang, ui, words: standWords, dialogUi })
-  const question = useMatterReview({ file: chat, matter, inside: branch !== null, lang, review, reload: onRun })
+  const question = useMatterReview({ file: chat, matter, face, inside: branch !== null, lang, review, reload: onRun })
   // 993-11-3: a build card at work moves in place — the talk reads itself again while the screen is visible
   const moving = rows.some((m) => AT_WORK.includes(m.metadata?.build?.state ?? ""))
   useEffect(() => {
@@ -153,7 +158,7 @@ export function TgMatterChat({ lang, chat, matter, ui, dialogUi, onState, stands
         bottom={<>{thinking ? null : field.status}<TgBranchTiles inside={Boolean(here)} lang={lang} tiles={tiles} ui={ui.branch} />{question.failed}</>}
         className="flex-1"
         composerClassName={FIELD}
-        messages={oneKeyboard(question.place(rows, rows.map((m) => toChatMessage(m, lang, ui)), stands.message))}
+        messages={oneKeyboard(question.place(rows, rows.map((m) => toChatMessage(m, lang, ui, face)), stands.message))}
         onSend={writable ? field.onSend : undefined}
         pickers={field.pickers}
         voice={field.voice}
