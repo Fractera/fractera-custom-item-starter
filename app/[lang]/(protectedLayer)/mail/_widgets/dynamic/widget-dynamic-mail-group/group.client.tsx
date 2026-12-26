@@ -10,7 +10,7 @@ import { isoOf } from "@/lib/day-words.mjs"
 import { actMail, askMail } from "@/lib/mail/door.client"
 import type { Letter, MailRule, Offer } from "@/lib/mail/face"
 import { plural } from "@/lib/words"
-import { LetterRow } from "../../../_components/letter-rows.client"
+import { GroupRow } from "../../../_components/letter-rows.client"
 import { MailGone } from "../../../_components/mail-gone.client"
 import type { RulesWords } from "../../../_libs/rules.i18n"
 import type { MailWords } from "../../../_libs/words.i18n"
@@ -42,9 +42,9 @@ export function Group({ lang, rule, w, r }: { lang: string; rule: string; w: Mai
       <div className="flex flex-col gap-3 px-3 pt-3.5" data-block="mail-group-body">
         {got === "wait" ? <Skeleton className="h-64 rounded-xl" /> : !known ? <MailGone absent={got?.here === false} onAgain={() => { setGot("wait"); void read() }} words={w} /> : (
           <>
-            <p className="px-1.5 pt-1 font-bold text-[length:var(--fs-h3)] leading-tight tabular-nums" data-block="mail-group-count" role="heading" aria-level={2}>{known.unread ? plural(offers ? r.fresh : r.unread, known.unread, lang) : r.read}</p>
+            <p className="px-1.5 pt-1 font-bold text-[length:var(--fs-h3-md)] leading-tight tabular-nums" data-block="mail-group-count" role="heading" aria-level={2}>{known.unread ? plural(offers ? r.fresh : r.unread, known.unread, lang) : r.read}</p>
             {known.list.length && offers ? <Offers day={day} lang={lang} list={known.list as Offer[]} phrase={known.phrase ?? null} reading={known.reading === true && !tired} word={r.reading} />
-              : known.list.length ? <TgGroup>{(known.list as (Letter & { unread?: boolean })[]).map((l, i) => <LetterRow day={day} divided={i > 0} key={l.id} lang={lang} letter={l} unread={l.unread === true} />)}</TgGroup> : <TgNote>{r.empty}</TgNote>}
+              : known.list.length ? <TgGroup>{(known.list as (Letter & { unread?: boolean })[]).map((l, i) => <GroupRow at={l.at} block="mail-group-letter" day={day} divided={i > 0} href={`/${lang}/mail/letters/${l.id}`} key={l.id} lang={lang} line={l.line ?? l.address ?? ""} unread={l.unread === true} who={l.who || l.address || "—"} />)}</TgGroup> : <TgNote>{r.empty}</TgNote>}
             {known.next ? <Button className="self-center" onClick={() => void read(known.next)} type="button" variant="outline">{w.talk.earlier}</Button> : null}
           </>
         )}

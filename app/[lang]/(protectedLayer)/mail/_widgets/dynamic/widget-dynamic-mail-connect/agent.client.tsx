@@ -24,7 +24,7 @@ export function useGuide(lang: string) {
     const r = await press(lang, { do: "guide", what: "google_app_password", ...more })
     if (!live.current) return
     const g = r as unknown as Partial<Guide>
-    setStand(r.ok && g.state && typeof g.state === "string" ? g.state : r.error === "forbidden" || r.error === "not_ready" ? "not_ready" : "trouble")
+    setStand(r.ok && g.state && typeof g.state === "string" ? g.state : r.error === "busy" ? "opening" : r.error === "forbidden" || r.error === "not_ready" ? "not_ready" : "trouble")
   }, [lang])
   useEffect(() => {
     if (stand !== "opening") return

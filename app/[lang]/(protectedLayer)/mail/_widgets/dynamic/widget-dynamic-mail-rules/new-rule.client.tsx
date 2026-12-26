@@ -22,16 +22,17 @@ type Got = { draft: RuleDraft; fits: { count: number; list: Letter[] }; unclear?
 export function NewRule({ lang, r, onBack, onKept }: { lang: string; r: RulesWords; onBack: () => void; onKept: () => void }) {
   const [text, setText] = useState(""), [got, setGot] = useState<Got | null>(null), [changing, setChanging] = useState(false)
   const [chat, setChat] = useState(true), [busy, setBusy] = useState(false), [note, setNote] = useState("")
+  const [asking, setAsking] = useState<string | null>(null) // the mail did not understand and asked back: the answer goes to that very draft
   const saying = !got || changing, g = r.got, f = r.fresh
 
   const check = async () => {
     setNote("")
     setBusy(true)
-    const a = await actMail<Got>(lang, { do: "rule-try", text: text.trim(), ...(got ? { draft: got.draft.id } : {}) })
+    const a = await actMail<Got>(lang, { do: "rule-try", text: text.trim(), ...(got || asking ? { draft: got?.draft.id ?? asking } : {}) })
     setBusy(false)
     if (!a.ok || !a.draft || !a.fits) { setNote(a.unclear ?? a.why ?? r.failed); return }
-    if (a.unclear) { setNote(a.unclear); return }
-    setGot({ draft: a.draft, fits: a.fits }); setChanging(false); setText(""); window.scrollTo({ top: 0 })
+    if (a.unclear) { setNote(a.unclear); if (!got) setAsking(a.draft.id); return }
+    setGot({ draft: a.draft, fits: a.fits }); setAsking(null); setChanging(false); setText(""); window.scrollTo({ top: 0 })
   }
   const keep = async () => {
     if (!got) return
@@ -46,7 +47,7 @@ export function NewRule({ lang, r, onBack, onKept }: { lang: string; r: RulesWor
     <div className="flex min-h-dvh flex-col" data-app-column="" data-block="mail-rule-new" data-step={saying ? "say" : "got"}>
       <TgBranchHead back={{ onPress: back, label: r.back }} line={f.line} title={r.title} />
       <div className="flex flex-col gap-3 px-3 pt-3.5 pb-6" data-block="mail-rule-new-body">
-        <p className="px-1.5 pt-1 font-bold text-[length:var(--fs-h3)] leading-tight" data-block="mail-rule-new-title" id="mail-rule-title" role="heading" aria-level={2}>{!saying ? g.title : changing ? g.changeTitle : f.title}</p>
+        <p className="px-1.5 pt-1 font-bold text-[length:var(--fs-h3-md)] leading-tight" data-block="mail-rule-new-title" id="mail-rule-title" role="heading" aria-level={2}>{!saying ? g.title : changing ? g.changeTitle : f.title}</p>
         {saying ? (
           <>
             <div className={cn(TG_SETTING, "p-3")} data-block="mail-rule-say"><VoiceControl describedBy="mail-rule-hint" disabled={busy} id="mail-rule-text" labelledBy="mail-rule-title" lang={lang} onChange={setText} placeholder={changing ? g.changeHint : f.hint} rows={5} value={text} variant="textarea" /></div>

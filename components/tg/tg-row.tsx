@@ -39,6 +39,8 @@ export type TgRowViewProps = {
   dim?: boolean
   /** core step 993-11-4: a long title takes two lines at most (a proposal's words, up to 160 characters) */
   clamp?: boolean
+  /** core step 1015 (the agreed groups of the mail): the title is a name and the line under it what that one says — the name in bold */
+  strong?: boolean
   /** core step 996: a press in place, not an address (an area to choose, the window of a map) — a real button in the same look */
   onPress?: () => void
   /** core step 1015 (the agreed screens 3 and 8): a row of three lines — a title, its hint and an hour — has its tile in the middle, not at the first line */
@@ -47,17 +49,17 @@ export type TgRowViewProps = {
   pressed?: boolean
 }
 
-export function TgRowView({ media, picture, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim, clamp, middle, onPress, pressed }: TgRowViewProps) {
+export function TgRowView({ media, picture, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim, clamp, strong, middle, onPress, pressed }: TgRowViewProps) {
   const body = (
     <>
       {media ? <ItemMedia className={cn("size-9 rounded-[10px]", picture ? "bg-muted" : tone ? `${TILE[tone]} text-(--tg-tile-fg)` : "bg-muted text-foreground", middle && "group-has-[[data-slot=item-description]]/item:translate-y-0 group-has-[[data-slot=item-description]]/item:self-center")} variant={picture ? "image" : "default"}>{media}</ItemMedia> : null}
       <ItemContent className="min-w-0 gap-0.5">
         {stamp ? (
           <div className="flex min-w-0 items-baseline gap-3" data-block="tg-row-title-line">
-            <ItemTitle className="block min-w-0 flex-1 truncate text-[length:var(--fs-body)] leading-snug">{title}</ItemTitle>
+            <ItemTitle className={cn("block min-w-0 flex-1 truncate text-[length:var(--fs-body)] leading-snug", strong && "font-semibold")}>{title}</ItemTitle>
             <span className="shrink-0 text-[length:var(--fs-small)] text-muted-foreground tabular-nums">{stamp}</span>
           </div>
-        ) : <ItemTitle className={cn("text-[length:var(--fs-body)] leading-snug", clamp && "line-clamp-2")}>{title}</ItemTitle>}
+        ) : <ItemTitle className={cn("text-[length:var(--fs-body)] leading-snug", clamp && "line-clamp-2", strong && "font-semibold")}>{title}</ItemTitle>}
         {hint ? <ItemDescription className="line-clamp-1 text-[length:var(--fs-small)]">{hint}</ItemDescription> : null}
         {children}
       </ItemContent>

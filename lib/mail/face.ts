@@ -57,9 +57,11 @@ const dayOf = (iso: string, lang: string) => { const [y, m, d] = iso.split("-").
 /** «15 декабря». */
 export const dayWord = (iso: string | null | undefined, lang: string) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? dayOf(iso, lang) : "")
 
-/** «11:48» for a letter of this day, «18 дек» for an older one — on the clock of whoever reads. */
+/** «11:48» for a letter of this day, «вчера» for one of the day before, «18 дек» for an older one — on the clock of whoever reads. */
 export function hourOf(at: number, day: string, lang: string): string {
   const d = new Date(at * 1000), iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+  const [y, m, n] = day.split("-").map(Number), eve = new Date(y, m - 1, n - 1).toDateString() === d.toDateString()
+  if (eve) return new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(-1, "day")
   return iso === day ? new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(d) : new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(d).replace(".", "")
 }
 

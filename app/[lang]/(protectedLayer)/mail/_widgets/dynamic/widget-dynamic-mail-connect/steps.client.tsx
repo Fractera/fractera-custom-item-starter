@@ -18,7 +18,7 @@ import type { MailWords } from "../../../_libs/words.i18n"
 export const GOOGLE = "https://myaccount.google.com/apppasswords"
 const HELP = "https://support.google.com/accounts/answer/185833"
 export const CARD = cn(TG_SETTING, "flex flex-col gap-3 px-3.5 py-3.5"), BODY = "text-[length:var(--fs-body)] leading-snug", SMALL = "text-pretty text-[length:var(--fs-small)] text-muted-foreground leading-snug"
-export const StepTitle = ({ children }: { children: ReactNode }) => <p className="text-balance px-1.5 pt-1 font-bold text-[length:var(--fs-h3)] leading-tight" data-block="mail-step-title" role="heading" aria-level={2}>{children}</p>
+export const StepTitle = ({ children }: { children: ReactNode }) => <p className="text-balance px-1.5 pt-1 font-bold text-[length:var(--fs-h3-md)] leading-tight" data-block="mail-step-title" role="heading" aria-level={2}>{children}</p>
 
 export function Why({ lang, w, s, address, agreed, onAddress, onAgree }: { lang: string; w: MailWords; s: ConnectWords["why"]; address: string; agreed: boolean; onAddress: (v: string) => void; onAgree: (v: boolean) => void }) {
   return (

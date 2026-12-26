@@ -71,7 +71,7 @@ export function Rules({ lang, w, r }: { lang: string; w: MailWords; r: RulesWord
     <div className="flex min-h-dvh flex-col" data-app-column="" data-block="mail-rules" data-first={first || undefined}>
       {head}
       <div className="flex flex-col gap-3 px-3 pt-3.5 pb-6" data-block="mail-rules-body">
-        {first ? <p className="px-1.5 pt-1 font-bold text-[length:var(--fs-h3)] leading-tight" data-block="mlrl5" role="heading" aria-level={2}>{r.title}</p> : null}
+        {first ? <p className="px-1.5 pt-1 font-bold text-[length:var(--fs-h3-md)] leading-tight" data-block="mlrl5" role="heading" aria-level={2}>{r.title}</p> : null}
         {list.length < 2 ? <p className="text-pretty px-1.5 text-[length:var(--fs-body)] leading-snug" data-block="mlrl6">{r.lead}</p> : null}
         <ul className="flex flex-col gap-3" data-block="mail-rules-list">{list.map((rule) => <RuleCard busy={busy} key={rule.id} onRemove={() => setGone(rule)} onTell={(v) => { setList((was) => (Array.isArray(was) ? was.map((x) => (x.id === rule.id ? { ...x, chat: v } : x)) : was)); void act({ do: "rule-chat", id: rule.id, chat: v }) }} r={r} rule={rule} />)}</ul>
         {note ? <p className="px-3.5 text-[length:var(--fs-small)] text-destructive" data-block="mail-rules-note" role="alert">{note}</p> : null}

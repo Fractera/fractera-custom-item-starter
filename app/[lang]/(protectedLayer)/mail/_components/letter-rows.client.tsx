@@ -10,13 +10,22 @@ import type { MailWords } from "../_libs/words.i18n"
 
 const I = "size-[18px]"
 
-/** `unread` — came to a group and was not seen there yet: its dot stands beside the hour. */
-export function LetterRow({ letter: l, lang, day, divided, unread }: { letter: Letter; lang: string; day: string; divided?: boolean; unread?: boolean }) {
+export function LetterRow({ letter: l, lang, day, divided }: { letter: Letter; lang: string; day: string; divided?: boolean }) {
   const { title, hint } = linesOf(l, lang), waits = l.state === "wait_me" || l.state === "act", mine = l.state === "wait_them"
   return (
     <TgRowView divided={divided} hint={hint} href={`/${lang}/mail/letters/${l.id}`} media={l.amount && !waits ? <FileText aria-hidden className={I} /> : <Mail aria-hidden className={I} />} middle title={title} tone={waits ? "blue" : mine ? "orange" : l.amount ? "teal" : "gray"}>
-      <span className="flex items-center gap-2 text-[length:var(--fs-small)] text-muted-foreground tabular-nums" data-unread={unread || undefined}>{hourOf(l.at, day, lang)}{unread ? <span aria-hidden className="size-2.5 rounded-full bg-primary" /> : null}</span>
+      <span className="text-[length:var(--fs-small)] text-muted-foreground tabular-nums">{hourOf(l.at, day, lang)}</span>
     </TgRowView>
+  )
+}
+
+/** A letter of a group (the agreed drawings of the rules and of the mailings): a dot while it is not read, who in bold, what in one line, the hour at the right. */
+export function GroupRow({ who, line, at, href, unread, lang, day, divided, block }: { who: string; line: string; at: number; href: string | null; unread: boolean; lang: string; day: string; divided: boolean; block: string }) {
+  return (
+    <div className="relative pl-3" data-block={block} data-unread={unread || undefined}>
+      {unread ? <span aria-hidden className="absolute top-[19px] left-3 z-10 size-2 rounded-full bg-primary" /> : null}
+      <TgRowView divided={divided} hint={line} href={href} stamp={hourOf(at, day, lang)} strong title={who} />
+    </div>
   )
 }
 
