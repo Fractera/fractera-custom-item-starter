@@ -2765,6 +2765,8 @@
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-site-settings/socials-field.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/add-user.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/user-dialog.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/new-rule.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-rules/rules.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-add-item.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/add-node.client.tsx",
         "app/[lang]/(publicLayer)/_widgets/static/widget-static-hello-agentic/phone.client.tsx",
