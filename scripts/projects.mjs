@@ -150,7 +150,7 @@ import { VALUE_FLAGS, plainOf } from '../lib/projects/args.mjs'
 import { RENAMED, verbOf } from '../lib/projects/verbs.mjs'
 import { choiceButtonOf, draftOf, proposeMatter, recentDrafts } from '../lib/projects/choices.mjs'
 import { coverStep } from '../lib/covers/step.mjs'
-import { getMessage, lastCard, markCardBuild, replaceParts } from '../lib/chat/store.mjs'
+import { getMessage, lastCard, markCardBuild, markSmall, replaceParts } from '../lib/chat/store.mjs'
 import { BUILD_COLORS, buildCardOf, labelOf } from '../lib/projects/build-card.mjs'
 import { cardRowsOf, feedButtons, feedCardOf, placeAskOf } from '../lib/projects/feed-card.mjs'
 import { attrsOfArgs, keepNote, noteOfArgs, remindLine, shapeAnswer, takeNote, timeOfArgs } from '../lib/matters/attrs.mjs'
@@ -893,7 +893,10 @@ if (cmd === 'cover') {
   writeFileSync(look, await renderSnippet({ title: node.title, description: '', picture: kept.png, root: ROOT }))
   const last = await lastCard(sql, id)
   let shown = 'no card of this matter in Telegram yet — its next card shows it'
-  if (last?.metadata?.tg) {
+  if (last?.metadata?.cardSettled) { // 1016: dealt with already — its thin card is drawn once more, with the cover, at the element's next minute
+    await markSmall(sql, last.id, null)
+    shown = `its thin card ${last.metadata.tg.msg} shows it within a minute`
+  } else if (last?.metadata?.tg) {
     const text = last.parts.filter((p) => p.type === 'text').map((p) => p.text).join('\n')
     // 983-7: a build's card stays a build's card — its state and lines, the new cover in its picture (the end card shows the builder's shot)
     const build = last.metadata.build

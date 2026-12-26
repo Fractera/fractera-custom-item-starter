@@ -8,7 +8,7 @@ import { personLang, sendToOwner } from "./telegram"
 import { runMatterClock, wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
 import { ownSiteUrl } from "../own-site"
-import { engineMinute, loopTurn, keepDayTrue, keepEveryTime, nudgeTogether, runBound, sweepTurn, type Bound } from "./events/thread-bound"
+import { engineMinute, loopTurn, keepDayTrue, keepEveryTime, nudgeTogether, runBound, smallTurn, sweepTurn, type Bound } from "./events/thread-bound"
 import { atLeave, dueAs, toldAtLeave } from "../day/leave.mjs"
 import { lastsWords } from "../day-words.mjs"
 import { CATCH_UP, CATCH_UP_STOP, firstMinute, lateWords, markLate, MINUTE } from "./late.mjs"
@@ -142,6 +142,8 @@ async function checkMinute(minute: Date) {
   loopTurn().then((said) => { if (said) console.log(`[cron] ${slot} the loop → ${said}`) }, (e) => console.warn(`[cron] the loop: ${(e as Error).message}`))
   // 1011-12: an erased matter's files, vectors and card, until every store has said they are gone
   sweepTurn().then((said) => { if (said) console.log(`[cron] ${slot} the sweep → ${said}`) }, (e) => console.warn(`[cron] the sweep: ${(e as Error).message}`))
+  // 1016: the big card of what the person dealt with gives way to its thin one in the bot's chat
+  smallTurn().then((said) => { if (said) console.log(`[cron] ${slot} the small cards → ${said}`) }, (e) => console.warn(`[cron] the small cards: ${(e as Error).message}`))
   // 1009: the calendar changed — today's roads are counted again: when to set off, and what the person no longer makes
   try {
     const kept = await keepDayTrue(new Date())

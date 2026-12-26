@@ -9,6 +9,7 @@ import { takeInAll } from "../../engine/events.mjs"
 import { finishOwed } from "../../engine/hand.mjs"
 import { work } from "../../engine/loop.mjs"
 import { liveIo } from "../../engine/live.mjs"
+import { settleOver, smallInBot } from "../../projects/small-in-bot.mjs"
 import { botOf, removeCard, sendWithButtons, siteOf } from "../../projects/telegram.mjs"
 import { readSchedule, scheduleFileOf } from "../pen.mjs"
 import { elementDir, type CronSchedule } from "../due"
@@ -148,13 +149,26 @@ export const keepEveryTime = async (now: Date): Promise<{ file: Row; entry: Row;
 const calendarAt = (dir: string) => { try { return statSync(scheduleFileOf(dir)).mtimeMs } catch { return 0 } }
 let seen: number | null = null
 /** 1011-2: the engine's own part of the minute, before anything rings — what a stop left half done is finished, and once the calendar changed (or the server has
- *  just begun) what an older hand wrote is taken in. → a line for the log, or null */
+ *  just begun) what an older hand wrote is taken in, and matters that are over settle the questions that never heard of it (core step 1016). → a line for the log, or null */
 export async function engineMinute(): Promise<string | null> {
-  const dir = elementDir(), sql = await executor(), owed = await finishOwed(sql, dir)
-  const took = calendarAt(dir) === seen ? 0 : await takeInAll(sql, dir)
+  const dir = elementDir(), sql = await executor(), owed = await finishOwed(sql, dir), same = calendarAt(dir) === seen
+  const took = same ? 0 : await takeInAll(sql, dir), over = same ? 0 : await settleOver(sql)
   seen = calendarAt(dir)
-  return [owed ? `${owed} fact(s) finished after a stop` : "", took ? `${took} matter(s) taken in` : ""].filter(Boolean).join(", ") || null
+  return [owed ? `${owed} fact(s) finished after a stop` : "", took ? `${took} matter(s) taken in` : "", over ? `${over} message(s) of finished matters settled` : ""].filter(Boolean).join(", ") || null
 }
+
+let shrinking = false
+/** Core step 1016: what is dealt with stands small in the bot's chat too — a few messages a turn, one turn at a time. Beside the minute: it waits for the network. → a line for the log, or null */
+export async function smallTurn(): Promise<string | null> {
+  if (shrinking || !botOf(process.env)) return null
+  shrinking = true
+  try {
+    const { small, left } = await smallInBot(await executor(), { env: process.env, root: elementDir(), lang: personLang() })
+    return small || left ? `${small} card(s) made small${left ? `, ${left} still to come` : ""}` : null
+  } finally { shrinking = false }
+}
+/** They have just pressed: the big card goes at once, nobody waits for it. */
+export const smallNow = () => { smallTurn().catch((e) => console.warn(`[engine] the small cards: ${(e as Error).message}`)) }
 
 /** 1011-12: what an erased matter still has outside the tables — files, vectors, the graph, its card in the bot. Beside the minute: it waits for the network. → a line for the log, or null */
 export async function sweepTurn(): Promise<string | null> {

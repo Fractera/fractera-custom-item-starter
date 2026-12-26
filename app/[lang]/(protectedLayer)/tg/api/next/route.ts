@@ -1,5 +1,6 @@
 // @api the next contact of a matter — the Mini App's «Другое время» moves its minute, «Не напоминать» makes the matter quiet
 import { NextRequest, NextResponse } from "next/server"
+import { smallNow } from "@/lib/cron/events/thread-bound"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { saidNow } from "@/lib/day/say.mjs"
 import { db } from "@/lib/db"
@@ -40,11 +41,13 @@ export async function POST(req: NextRequest) {
     if (b.do === "quiet") {
       // the step kept without words is in the person's language — the door's own address says it (/<lang>/tg/api/next)
       const r = await quietFile(sql, elementDirOf(), file, said, new Date(), req.nextUrl.pathname.split("/")[1] ?? "en")
+      smallNow()
       return answer({ ok: true, off: r.off.length })
     }
     // 990-3: after a decision from the secretary's question, its card is rewritten at once (best effort — the follow does it later anyway)
     const review = typeof b.review === "string" ? b.review : null
     const settle = async () => {
+      smallNow()
       if (review) await settleCore({ from: selfId(elementDirOf()), notice: review })
     }
     if (b.do === "close") {
