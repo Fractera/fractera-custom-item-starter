@@ -14,6 +14,8 @@ import { adminOfMiniApp, fromOwnPage } from "../../../tg/_libs/admin-only"
 //   GET ?step=now|profile        → the helper's step (`step`, `marks`, `draw`, `state`, `browsers`), the contract is «Браузер»'s GET /api/contract
 //   POST { do: "on" | "off", initData } → { ok, state } | { ok: false, error, state }   not_ready · stale · not-owner · silent
 //   POST { do: "check" | "probe" | "browser" | "ask", …, initData } → the helper's answer as it is
+//   GET ?guide=1                 → { ok, state }     where the guide to a Google key stands
+//   POST { do: "guide", what, go?, initData } → { ok, state }   Google's page of app passwords opens in the person's Chrome, the name is typed; the key is made by the person and seen by nobody (core step 1015)
 //   POST { do: "link", initData } → { ok }   this element's bot writes to the person: the helper opens in Telegram on the computer
 // 🔒 A press goes on only with a signature of the core: the core checks the launch Telegram signed for this element's bot and that the person is the
 // owner of the node, and signs ONE press (`/api/node/press`). An agent has no such launch. This element signs nothing itself.
@@ -54,6 +56,9 @@ export async function GET(req: NextRequest) {
   if (who !== 200) return say({ ok: false }, who)
   const step = req.nextUrl.searchParams.get("step")
   if (step !== null) { const h = await helper(step === "profile"); return say(h, h.ok ? 200 : 502) }
+  if (req.nextUrl.searchParams.get("guide")) {
+    try { const r = await neighbourFetch(GATE, "/api/guide", { signal: AbortSignal.timeout(8000) }), g = (await r.json().catch(() => null)) as Said | null; return g?.ok ? say(g) : say({ ok: false, error: g?.error ?? "silent" }, 502) } catch { return say({ ok: false, error: "silent" }, 502) }
+  }
   const n = Number(req.nextUrl.searchParams.get("journal"))
   if (!n) { const s = await state(); return s ? say({ ok: true, state: s }) : say({ ok: false, error: "silent" }, 502) }
   const q = new URLSearchParams({ limit: String(Math.min(50, Math.max(1, Math.trunc(n)))) }), before = req.nextUrl.searchParams.get("before")
@@ -95,7 +100,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ lang: stri
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null
   const act = typeof b?.do === "string" ? b.do : "", initData = typeof b?.initData === "string" ? b.initData : ""
   if (act === "link") return (await link(lang, initData)) ? say({ ok: true }) : say({ ok: false, error: "not-sent" }, 502)
-  if (act !== "on" && act !== "off" && !HELPS.has(act)) return say({ ok: false, error: "bad-body" }, 400)
+  if (act !== "on" && act !== "off" && act !== "guide" && !HELPS.has(act)) return say({ ok: false, error: "bad-body" }, 400)
   // the number of the switch is asked first, so the signed minute is spent on the press alone
   const now = act === "on" || act === "off" ? await helper(true) : null
   if (now && typeof now.rev !== "number") return say({ ok: false, error: "silent" }, 502)
@@ -107,6 +112,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ lang: stri
     const after = r.body.state ? { here: true, ...r.body.state } : await state()
     return say({ ok: r.body.ok === true, ...(r.body.ok ? {} : { error: r.body.error ?? "silent" }), ...(after ? { state: after } : {}) }, r.status)
   }
+  if (act === "guide") { const g = await pressed("/api/guide", { what: "google_app_password", name: lang === "ru" ? "Личный Штаб" : "Personal HQ", ...(b?.go === true ? { go: true } : {}) }, s.token, 75_000); return say(g.body, g.status) }
   const { do: _, initData: __, ...rest } = b as Record<string, unknown>
   const r = await pressed("/api/connect", { ...rest, do: act, lang }, s.token, act === "probe" ? 150_000 : 75_000)
   return say(r.body.state ? { ...r.body, state: { here: true, ...r.body.state } } : r.body, r.status)

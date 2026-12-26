@@ -11,6 +11,13 @@ export type BrowserState = {
   ready?: "yes" | "no" | "checking"
   reason?: string | null
   account?: string | null
+  /** under which Claude account the browser is led, masked; `stale` — the account changed after the last check, `ready` is worth nothing until a new one */
+  claude?: string | null
+  stale?: boolean
+  /** the browser and the account before the last change, until the person has read of it */
+  was?: { browser?: { name?: string | null } | null; claude?: string | null; at?: number } | null
+  /** when it was last really asked, unix seconds */
+  checkedAt?: number | null
   jobsWaiting?: number
   browser?: { id?: string; name?: string | null } | null
   /** since when it stands as it does, unix seconds */
@@ -37,3 +44,6 @@ export function plateOf(s: BrowserState | null): "off" | "broken" | null {
   if (!s.allowed) return "off"
   return s.ready === "no" && (s.jobsWaiting ?? 0) > 0 ? "broken" : null
 }
+
+/** The guide to a Google key (core step 1015): where the work in the person's Chrome stands. From `create` on nobody looks at the page. */
+export type Guide = { state: "opening" | "sign_in" | "create" | "not_offered" | "trouble"; reason?: string | null }
