@@ -6,6 +6,8 @@
 //   { do: 'find', words }                                   → { ok, files: [{ id, title, project, state }] } — at most 3, by meaning and words
 //   { do: 'propose', project, title, text, choice, recommend } → { ok, id } — a PROPOSAL (972): the person's press in its start window
 //                                                               («В работу / Позже / Обсудить / Удалить») bears the file or drops it
+//   { do: 'account' }                                       → { ok, heard } — the Claude account of the browser was changed: this element's bot says whether it still answers (core step 1015,
+//                                                               `lib/browser/moved.mjs`); answered at once, the check goes on by itself
 // Only the core calls it (this element's own key) — 403 to a neighbour. A place is an existing <group>/<item> of the map: an item is a
 // line of this element's code (it rides a commit), so this door never adds one.
 import { find } from '../../../lib/projects/mirror.mjs'
@@ -15,8 +17,8 @@ const clip = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); 
 const refuse = (status, error, reason) => ({ status, body: { error, reason } })
 
 /** @param {any} input @param {{ kind: string, id?: string } | null | undefined} caller
- *  @param {{ sql?: (text: string, params?: unknown[]) => Promise<Record<string, any>[]>, ask?: Function, map?: () => Record<string, Array<[string, string]>> }} [deps] */
-export async function handle(input, caller, { sql, ask, map = () => ({}) } = {}) {
+ *  @param {{ sql?: (text: string, params?: unknown[]) => Promise<Record<string, any>[]>, ask?: Function, map?: () => Record<string, Array<[string, string]>>, moved?: () => Promise<any> }} [deps] */
+export async function handle(input, caller, { sql, ask, map = () => ({}), moved } = {}) {
   if (caller?.kind !== 'node') return refuse(403, 'forbidden', 'only the core hands matters to these Projects')
   const act = input && typeof input === 'object' ? input.do : null
   if (act === 'probe') return { status: 200, body: { ok: true, projects: true, map: map() } }
@@ -34,5 +36,9 @@ export async function handle(input, caller, { sql, ask, map = () => ({}) } = {})
     if (r.error) return refuse(422, 'refused', r.error)
     return { status: 200, body: { ok: true, id: r.id } }
   }
-  return refuse(400, 'bad_request', 'do is probe | find | propose')
+  if (act === 'account' && moved) {
+    void moved().catch(() => {})
+    return { status: 200, body: { ok: true, heard: true } }
+  }
+  return refuse(400, 'bad_request', 'do is probe | find | propose | account')
 }

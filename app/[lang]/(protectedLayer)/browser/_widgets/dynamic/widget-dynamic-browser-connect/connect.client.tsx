@@ -10,7 +10,7 @@ import { TG_DOCK } from "@/components/tg/tg-dock"
 import { toTalkEnd, useStayAtEnd } from "@/components/tg/tg-talk-end.client"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { doorOf, press } from "@/lib/browser/door.client"
+import { doorOf, hearMessage, press } from "@/lib/browser/door.client"
 import type { BrowserState } from "@/lib/browser/face"
 import { oneKeyboard } from "@/lib/chat/one-keyboard.mjs"
 import { TgNotice } from "@/components/tg/tg-notice"
@@ -72,10 +72,11 @@ export function Connect({ lang, ui, workWord }: { lang: string; ui: ConnectUi; w
   useEffect(() => {
     if (hello.current) return
     hello.current = true
+    void hearMessage(lang)
     add("assistant", ui.hello)
     add("assistant", ui.atComputer, { buttons: [key(ui.yes, "yes"), key(ui.link, "link"), key(ui.later, "later")] })
     void ask().then((s) => { if (s.ok) { now.current = s; if (s.marks) setMarks(s.marks) } })
-  }, [add, ask, ui])
+  }, [add, ask, lang, ui])
 
   /** «Сделал, проверь»: what it does is the step's own (`check` of the contract). */
   const check = useCallback(async () => {

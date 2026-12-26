@@ -30,6 +30,15 @@ export async function checkBrowser(lang: string): Promise<BrowserState | null> {
   } catch { return null }
 }
 
+/** The bot's message about the browser brought the person here by its key: it goes from the chat. «Понятно» (`?heard=1`) is that alone — the app may close; its other keys (`?seen=1`) lead to work, and the page stays. → may it close */
+export async function hearMessage(lang: string): Promise<boolean> {
+  const q = new URLSearchParams(window.location.search), all = q.get("heard") === "1"
+  if (!all && q.get("seen") !== "1") return false
+  window.history.replaceState(null, "", window.location.pathname)
+  await fetch(doorOf(lang), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "heard", ...(all ? {} : { only: true }) }), signal: AbortSignal.timeout(8000) }).catch(() => null)
+  return all
+}
+
 /** Where the guide to a Google key stands now; null — silent. */
 export async function askGuide(lang: string): Promise<Guide | null> {
   try { const { body } = await askDoor<{ ok?: boolean } & Guide>(`${doorOf(lang)}?guide=1`, { fresh: true }); return body?.ok && body.state ? body : null } catch { return null }

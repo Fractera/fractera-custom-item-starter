@@ -6,13 +6,14 @@ import { ChevronRight } from "lucide-react"
 import { useEffect, useState } from "react"
 import Link from "@/components/tg/tg-link.client"
 import { TG_SETTING, TgTurn, TgWay } from "@/components/tg/tg-settings.client"
+import { tgPost } from "@/components/tg/tg-bridge.client"
 import { TgStateLine } from "@/components/tg/tg-state-line"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { agoOf } from "@/lib/browser/ago.mjs"
-import { press } from "@/lib/browser/door.client"
+import { hearMessage, press } from "@/lib/browser/door.client"
 import { cardOf, reasonOf } from "@/lib/browser/face"
 import { useFreshBrowser } from "@/lib/browser/fresh.client"
 import { type BrowserWords, put } from "../../../_libs/words.i18n"
@@ -27,7 +28,8 @@ export function Work({ lang, words: w }: { lang: string; words: BrowserWords }) 
   useEffect(() => {
     // the plate of the home could not turn it on: the sheet stands at once
     if (new URLSearchParams(window.location.search).get("connect") === "1") { setSheet(true); window.history.replaceState(null, "", window.location.pathname) }
-  }, [])
+    void hearMessage(lang).then((over) => { if (over) tgPost("web_app_close") })
+  }, [lang])
 
   const turn = async (on: boolean) => {
     setNote("")

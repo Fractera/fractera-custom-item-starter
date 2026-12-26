@@ -2,6 +2,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { checkInit } from "@/lib/auth/telegram-ticket.mjs"
 import type { BrowserState } from "@/lib/browser/face"
+import { browserCheck, browserDoors, browserState, GATE } from "@/lib/browser/neighbour"
+import { heard } from "@/lib/browser/moved.mjs"
 import { allowed, token } from "@/lib/cron/telegram"
 import { coreUrlOf, neighbourFetch } from "@/lib/neighbour.mjs"
 import { sendWithButtons } from "@/lib/projects/telegram.mjs"
@@ -15,6 +17,7 @@ import { adminOfMiniApp, fromOwnPage } from "../../../tg/_libs/admin-only"
 //   POST { do: "on" | "off", initData } → { ok, state } | { ok: false, error, state }   not_ready · stale · not-owner · silent
 //   POST { do: "check" | "probe" | "browser" | "ask", …, initData } → the helper's answer as it is
 //   POST { do: "fresh" } → { ok, state }              a check of this minute, no press: it moves nothing and opens no tab (core step 1015, Roma 4868, 4873)
+//   POST { do: "heard", only? } → { ok, more }       «Понятно» under the bot's message after a change of the Claude account: it goes (`lib/browser/moved.mjs`)
 //   GET ?guide=1                 → { ok, state }     where the guide to a Google key stands
 //   POST { do: "guide", what, go?, initData } → { ok, state }   Google's page of app passwords opens in the person's Chrome, the name is typed; the key is made by the person and seen by nobody (core step 1015)
 //   POST { do: "link", initData } → { ok }   this element's bot writes to the person: the helper opens in Telegram on the computer
@@ -22,16 +25,7 @@ import { adminOfMiniApp, fromOwnPage } from "../../../tg/_libs/admin-only"
 // owner of the node, and signs ONE press (`/api/node/press`). An agent has no such launch. This element signs nothing itself.
 export const dynamic = "force-dynamic"
 
-const GATE = "provides:browser-gate"
 const say = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } })
-const absent = (e: unknown) => /no element on this node gives/i.test(String((e as Error)?.message))
-
-async function state(): Promise<BrowserState | null> {
-  try {
-    const r = await neighbourFetch(GATE, "/api/state", { signal: AbortSignal.timeout(4000) })
-    return r.ok ? { here: true, ...((await r.json()) as Omit<BrowserState, "here">) } : null
-  } catch (e) { return absent(e) ? { here: false } : null }
-}
 
 /** One press of the person, signed by the core; a word of refusal otherwise. */
 async function signed(initData: string): Promise<{ token?: string; error?: string }> {
@@ -61,7 +55,7 @@ export async function GET(req: NextRequest) {
     try { const r = await neighbourFetch(GATE, "/api/guide", { signal: AbortSignal.timeout(8000) }), g = (await r.json().catch(() => null)) as Said | null; return g?.ok ? say(g) : say({ ok: false, error: g?.error ?? "silent" }, 502) } catch { return say({ ok: false, error: "silent" }, 502) }
   }
   const n = Number(req.nextUrl.searchParams.get("journal"))
-  if (!n) { const s = await state(); return s ? say({ ok: true, state: s }) : say({ ok: false, error: "silent" }, 502) }
+  if (!n) { const s = await browserState(); return s ? say({ ok: true, state: s }) : say({ ok: false, error: "silent" }, 502) }
   const q = new URLSearchParams({ limit: String(Math.min(50, Math.max(1, Math.trunc(n)))) }), before = req.nextUrl.searchParams.get("before")
   if (before && /^\d{1,9}$/.test(before)) q.set("before", before)
   try {
@@ -83,14 +77,6 @@ async function pressed(path: string, body: object, token: string, ms: number): P
   } catch { return { status: 502, body: { ok: false, error: "silent" } } }
 }
 
-/** A real question to the person's browser: a run of a model in «Браузер», one at a time and one a minute by its own rule. */
-async function fresh(): Promise<BrowserState | null> {
-  try {
-    const r = await neighbourFetch(GATE, "/api/check", { method: "POST", body: "{}", signal: AbortSignal.timeout(75_000) }), b = (await r.json().catch(() => null)) as Said | null
-    return b?.ok && b.state ? { here: true, ...b.state } : null
-  } catch { return null }
-}
-
 /** «Пришли ссылку на компьютер»: a message of this element's own bot, to the very person who pressed — Telegram on the computer opens the helper
  *  inside itself. Never the neighbour's page: it would open in a browser. */
 async function link(lang: string, initData: string): Promise<boolean> {
@@ -108,7 +94,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ lang: stri
   const lang = LANGS.has((await ctx.params).lang) ? (await ctx.params).lang : "en"
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null
   const act = typeof b?.do === "string" ? b.do : "", initData = typeof b?.initData === "string" ? b.initData : ""
-  if (act === "fresh") { const c = await fresh(); return c ? say({ ok: true, state: c }) : say({ ok: false, error: "silent" }, 502) }
+  if (act === "fresh") { const c = await browserCheck(); return c ? say({ ok: true, state: c }) : say({ ok: false, error: "silent" }, 502) }
+  if (act === "heard") return say({ ...(await heard(browserDoors, { only: b?.only === true })) })
   if (act === "link") return (await link(lang, initData)) ? say({ ok: true }) : say({ ok: false, error: "not-sent" }, 502)
   if (act !== "on" && act !== "off" && act !== "guide" && !HELPS.has(act)) return say({ ok: false, error: "bad-body" }, 400)
   // the number of the switch is asked first, so the signed minute is spent on the press alone
@@ -119,7 +106,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ lang: stri
   if (now) {
     const r = await pressed("/api/gate", { my: act === "on", rev: now.rev }, s.token, 75_000)
     // turned: the answer carries the switch alone, the state is asked anew
-    const after = r.body.state ? { here: true, ...r.body.state } : await state()
+    const after = r.body.state ? { here: true, ...r.body.state } : await browserState()
     return say({ ok: r.body.ok === true, ...(r.body.ok ? {} : { error: r.body.error ?? "silent" }), ...(after ? { state: after } : {}) }, r.status)
   }
   if (act === "guide") { const g = await pressed("/api/guide", { what: "google_app_password", name: lang === "ru" ? "Личный Штаб" : "Personal HQ", ...(b?.go === true ? { go: true } : {}) }, s.token, 75_000); return say(g.body, g.status) }
