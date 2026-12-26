@@ -232,6 +232,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-run.client.ts",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-stands.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/review.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/browser-plate.client.tsx",
         "components/tg/tg-chat-message.ts",
         "lib/chat/one-keyboard.mjs",
         "lib/chat/one-keyboard.test.mjs"
@@ -1731,6 +1732,7 @@
         "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-waits/feed.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/index.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/today.client.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-settings/browser-row.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-settings/maps-row.client.tsx"
       ]
     },
@@ -1898,6 +1900,7 @@
         "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-work/work.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-box/box.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/letters.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-letter/reminder.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-why/why.client.tsx"
       ]
     },
@@ -2134,6 +2137,7 @@
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/day.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/first.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/talk.client.tsx",
+        "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-letter/reminder.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-mode/index.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-topics/topics.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-why/why.client.tsx",
