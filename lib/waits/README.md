@@ -4,4 +4,4 @@ The card «Ждут вас» of the Mini App's home and the feed it opens (`/tg/
 letter in the element that gives `mailbox`; decided — it is gone from both, and the row with it.
 
 `open.mjs` — the questions about the matters that were shown and not answered, and where each one stands; `face.ts` — pure: the numbers, the one sentence of
-the card, the rows of the feed; `door.client.ts` — the browser side of the door `app/[lang]/(protectedLayer)/tg/api/waits`. Samples: `npm run test:waits`.
+the card, the rows of the feed; `drafts.mjs` — a reply that is ready and waits for «да» stands in place of its letter; `door.client.ts` — the browser side of the door `app/[lang]/(protectedLayer)/tg/api/waits`. Samples: `npm run test:waits`.

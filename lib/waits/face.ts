@@ -12,7 +12,7 @@ export type Waits = { matters: WaitMatter[]; letters: Letter[] | null; more: num
 export type WaitSum = { matters: number; matter: string | null; letters: number; people: number; act: boolean; who: string[] }
 /** `post` — what is answered: one letter, several. `crowd` — how the language calls two, three … who wait together, by their number. */
 export type WaitWords = { matter: string; matters: Plural; reply: Plural; post: [string, string]; act: Plural; crowd: string[]; people: Plural; more: string }
-export type WaitRowWords = { letter: string; till: string }
+export type WaitRowWords = { letter: string; till: string; draft: string; ready: string }
 /** `at` — since when it waits, `till` — until what day, in words; '' — no day is named. */
 export type WaitRow = { key: string; at: number; till: string; title: string; hint: string; href: string; matter?: WaitMatter }
 
@@ -55,6 +55,7 @@ export function rowsOf(w: Waits, lang: string, words: WaitRowWords): { now: Wait
   const matters = w.matters.map((m): WaitRow => ({ key: m.id, at: m.at, till: "", title: m.title, hint: askOf(m.text, m.title), href: m.href, matter: m }))
   const letter = (l: Letter): WaitRow => {
     const { title, hint } = linesOf(l, lang), day = dayWord(l.term, lang), who = shortName(l.who || "")
+    if (l.draft) return { key: l.id, at: l.at, till: day ? fill(words.till, { day }) : "", title: fill(words.draft, { who: who || l.address || "" }), hint: words.ready, href: `/${lang}/mail?side=chat&day=${l.draft}` }
     return { key: l.id, at: l.at, till: day ? fill(words.till, { day }) : "", title: l.state === "wait_me" && who ? fill(words.letter, { who }) : title, hint, href: `/${lang}/mail/letters/${l.id}` }
   }
   const all = w.letters ?? [], due = (l: Letter) => Boolean(dayWord(l.term, lang))

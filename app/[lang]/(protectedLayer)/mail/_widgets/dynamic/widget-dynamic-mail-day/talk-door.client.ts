@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react"
 import type { StoredMessage } from "@/components/tg/tg-chat-message"
 
-type Read = { messages: StoredMessage[]; before: boolean; busy: boolean }
+type Read = { messages: StoredMessage[]; before: boolean; busy: boolean; going?: number }
 /** An answer takes seconds, two thoughts at the most; after this the screen stops looking — coming back to it reads the talk anyway. */
 const LOOK_MS = 2500, LOOK_MAX = 80
 
@@ -17,7 +17,7 @@ export function useMailTalk(lang: string, day: string) {
     if (r?.ok) setTalk((had) => {
       // what was opened above stays while the newest page is read again
       const first = r.messages[0]?.metadata?.at ?? 0, older = r.before ? had?.messages.filter((m) => (m.metadata?.at ?? 0) < first && !r.messages.some((x) => x.id === m.id)) ?? [] : []
-      return { messages: [...older, ...r.messages], before: r.before && older.length ? Boolean(had?.before) : r.before, busy: r.busy }
+      return { messages: [...older, ...r.messages], before: r.before && older.length ? Boolean(had?.before) : r.before, busy: r.busy, going: r.going }
     })
     return r?.ok ? r : null
   }, [door, day])
@@ -27,7 +27,7 @@ export function useMailTalk(lang: string, day: string) {
     document.addEventListener("visibilitychange", back)
     return () => document.removeEventListener("visibilitychange", back)
   }, [read])
-  const busy = Boolean(talk?.busy)
+  const busy = Boolean(talk?.busy || talk?.going)
   useEffect(() => {
     if (!busy) return
     let n = 0

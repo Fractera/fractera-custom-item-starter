@@ -17,6 +17,8 @@ export type MailState = {
 export type Letter = {
   id: string; who: string | null; address: string | null; line: string | null; topic: string | null; state: string; request?: boolean; term?: string | null; amount?: string | null
   sure?: boolean; by?: string; letters?: number; at: number; spam?: boolean; files?: string[]; did?: "answered" | "marked"; doneAt?: number
+  /** a reply to it is ready: the day whose chat holds it */
+  draft?: string
 }
 export type MailDay = {
   day: string; since: string; letters: number; total: number; waiting: Letter[]; done: Letter[]; rest: Letter[]

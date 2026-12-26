@@ -2,6 +2,7 @@
 // @local — one letter (core step 1015, the agreed screen 9): the gist in the person's language, the sender's own text as it is, four things to do with it. The text is read from the box at this minute and kept nowhere. Links in it are
 // words, not links: «Почта» opens none. What has no code behind it yet says «скоро».
 import { Ban, CalendarPlus, FileBox, Send } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 import { TgBranchHead } from "@/components/tg/tg-branch-head"
 import { TgGroup } from "@/components/tg/tg-list.client"
@@ -22,7 +23,7 @@ const I = "size-[18px]"
 
 export function LetterScreen({ lang, id, words: w }: { lang: string; id: string; words: MailWords }) {
   const [got, setGot] = useState<Got | null | "wait">("wait"), [said, setSaid] = useState(""), [busy, setBusy] = useState(false)
-  const l = w.letter
+  const l = w.letter, router = useRouter()
   const read = useCallback(async () => {
     setGot("wait")
     try { const r = await fetch(`${mailDoor(lang)}?letter=${encodeURIComponent(id)}`, { cache: "no-store" }); setGot((await r.json().catch(() => null)) as Got | null) } catch { setGot(null) }
@@ -50,6 +51,14 @@ export function LetterScreen({ lang, id, words: w }: { lang: string; id: string;
     setSaid(r.ok ? l.quietDone : r.why ?? w.box.failed)
     if (r.ok) setGot({ ...got, card: { ...card, state: "know" } })
   }
+  // «Ответить»: the chat of today asks what to say, the letter goes along
+  const reply = async () => {
+    setBusy(true)
+    const r = await fetch(`/${lang}/mail/api/talk`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ day: today, reply: card.id }) }).then((x) => x.json() as Promise<{ ok: boolean }>).catch(() => null)
+    if (r?.ok) return router.push(`/${lang}/mail?side=chat`)
+    setBusy(false)
+    setSaid(w.box.failed)
+  }
   const row = (name: string, value: string) => <div className="flex gap-3" data-block="mail-letter-row" key={name}><dt data-block="yyii9" className="w-14 shrink-0 text-muted-foreground">{name}</dt><dd data-block="bdvsz" className="min-w-0 break-words">{value}</dd></div>
   // the line of an act goes on two lines when it must: it says what will happen
   const under = (words: string) => <span className="text-pretty text-[length:var(--fs-small)] text-muted-foreground leading-snug">{words}</span>
@@ -70,7 +79,7 @@ export function LetterScreen({ lang, id, words: w }: { lang: string; id: string;
           {body(last)}
         </section>
         <TgGroup foot={said ? <p className="px-4 text-[length:var(--fs-small)]" data-block="mail-letter-said" role="status">{said}</p> : null} title={l.what}>
-          <TgRowView media={<Send aria-hidden className={I} />} soon={l.soon} title={l.reply.title} tone="blue">{under(l.reply.text)}</TgRowView>
+          <TgRowView media={<Send aria-hidden className={I} />} onPress={() => { if (!busy) void reply() }} title={l.reply.title} tone="blue">{under(l.reply.text)}</TgRowView>
           <TgRowView divided media={<CalendarPlus aria-hidden className={I} />} soon={l.soon} title={l.plan.title} tone="indigo">{under(l.plan.text)}</TgRowView>
           <TgRowView divided media={<FileBox aria-hidden className={I} />} soon={l.soon} title={l.matter.title} tone="orange">{under(l.matter.text)}</TgRowView>
           <TgRowView divided hint={l.quiet.text} media={<Ban aria-hidden className={I} />} onPress={() => { if (!busy) void quiet() }} pressed={card.state === "know" || card.state === "noise"} title={l.quiet.title} tone="gray" />

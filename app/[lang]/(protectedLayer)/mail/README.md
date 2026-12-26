@@ -7,7 +7,7 @@ those of «Почта вашего узла», the living page of the element th
 | Route | What it shows | Screen |
 |---|---|---|
 | `/<lang>/tg/deeds`, the first row · `/<lang>/tg/settings`, the row «Почта» | the ways in; nothing stands in «Дела» while no box is connected | 4 |
-| `/<lang>/mail` | the mail of a day: «Письма» — who waits, what is dealt with (thin cards), what needs no answer; «Чат» — a question about the letters, the first check on the day of the connection | 7, 8, 10 |
+| `/<lang>/mail` | the mail of a day: «Письма» — who waits, what is dealt with (thin cards), what needs no answer; «Чат» — a question about the letters, the first check on the day of the connection, a reply that waits for «да», whom to answer | 7, 8, 10, 11, 13, 14 |
 | `/<lang>/mail/letters/<id>` | one letter: the gist, the sender's text, what to do with it; `?remind=1` — «Напомнить вечером» of the bot: the reminder is set and a strip above the letter says when | 9, 21 |
 | `/<lang>/mail/connect` | what is allowed and who sees the letters; the address and the way to the secure window | 5, 6 |
 | `/<lang>/mail/topics`, `/topics/<id>` | the whole mail by topic and by who waits for whom | 22 |

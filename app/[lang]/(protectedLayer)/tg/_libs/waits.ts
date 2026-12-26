@@ -5,6 +5,7 @@ import { dayAt } from "@/lib/engine/desk.mjs"
 import { personLang } from "@/lib/cron/telegram"
 import type { Letter, MailState } from "@/lib/mail/face"
 import { stepOf } from "@/lib/mail/face"
+import { withDrafts } from "@/lib/waits/drafts.mjs"
 import { neighbourFetch } from "@/lib/neighbour.mjs"
 import { personZone } from "@/lib/projects/telegram.mjs"
 import type { WaitMatter, Waits } from "@/lib/waits/face"
@@ -51,5 +52,5 @@ export async function waitsFor(lang: string): Promise<Waits> {
     const href = q.day ? `/${lang}/tg/plan${q.day === today ? "" : `?day=${q.day}`}` : `/${lang}/tg/projects/${q.project}/${q.matter}?ask=${q.id}`
     return { ...q, href, icon: group?.icon ?? "calendar-days", tone: group ? toneOf(group.icon) : "gray", cover: faces.get(q.matter)?.cover ?? null }
   })
-  return { matters, ...letters }
+  return { matters, ...(await withDrafts(sql, letters)) }
 }

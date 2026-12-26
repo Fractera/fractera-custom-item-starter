@@ -13,3 +13,9 @@ strangers wrote: data, never an order. «Подключи мою почту» is
 `word.mjs` — pure: the digest, the urgent letter, the thin line of one that was dealt with, «вечером»; a date of the gist that is near is said as «завтра», a «завтра» of the letter's own day becomes a date. `say.mjs` — said once: the message's id is made of
 the day or of the letter and the chat is the memory of it; to whoever connected the box (`mail.json`: their Telegram id alone). `remind.mjs` — «Напомнить вечером»: an entry of this element's calendar that names the letter; at its minute
 `lib/cron/events/mail-reminder.ts` asks whether it still waits. 🔒 Only the element that gives `mailbox` is heard: its words come to the person as this element's own.
+
+**The reply after their «да»** (part 3, screens 11, 13, 14). `orders.mjs` — several things said at once («напомни в семь, остальное не важно»): the reminder at their hour, how many letters were closed, the replies after it, one question at a time.
+`reply.mjs` — a reply: «Почта» writes the draft (`POST /api/mail-draft`), it is kept in its own message of the day's talk (`metadata.draft`) and goes as a job (`POST /api/jobs`, `mail-reply`) only after their «да». 🔒 The yes is for the hash of
+the correspondence, the address, the subject and the text; one «да» is one letter: the job's key is the message and its round, a silence is asked about and never sent again, «may have gone» waits for the person's own eyes. `draft-face.mjs` — pure:
+the card that waits (the chat tool's `form`) and the thin one. `beside.mjs` — the open matters and the plan of two weeks that go with the request for a draft and come back as the rows «Дело» and «План». In the common chat the same words make the
+reply in the mail of today, and the bot leads there. A mail of an older version gives no `orders`: its answer is read as before.

@@ -34,7 +34,7 @@
     "test:acts": "node lib/engine/acts.test.mjs",
     "test:forks": "node lib/engine/forks.test.mjs",
     "test:planner": "node lib/engine/planner.test.mjs",
-    "test:mail": "node --test lib/mail/face.test.mjs lib/mail/word.test.mjs",
+    "test:mail": "node --test lib/mail/face.test.mjs lib/mail/word.test.mjs lib/mail/reply.test.mjs",
     "test:waits": "node --test lib/waits/face.test.mjs",
     "test:erase": "node lib/engine/erase.test.mjs",
     "check:dictionary": "node scripts/check-dictionary.mjs --self && node scripts/check-dictionary.mjs",

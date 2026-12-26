@@ -6,7 +6,7 @@ import type { ChatAttachment, ChatCard, ChatMessage, ChatQuote, ChatSmall } from
 import { settledOf, smallCard } from "@/lib/chat/small-card.mjs"
 
 type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string; data?: { rows?: { label: string; href: string }[][] } & Partial<ChatCard> & Partial<ChatQuote> }
-export type StoredMessage = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string; review?: string; matter?: string; ask?: string; note?: boolean; below?: boolean; href?: string; past?: ChatSmall; small?: ChatSmall; settled?: unknown; build?: { state?: string } } }
+export type StoredMessage = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string; review?: string; matter?: string; ask?: string; note?: boolean; below?: boolean; href?: string; past?: ChatSmall; small?: ChatSmall; settled?: unknown; draft?: { state: string; hash?: string }; build?: { state?: string } } }
 /** How a matter shows itself on a small card: its title, its drawn cover, without one the sign of its section (`facesOf`, lib/projects/matter-card.mjs). */
 export type MatterFace = { title: string; picture: string | null; sign: string }
 /** The words it needs: who wrote (the store's closed list of authors) and whose voice an agent spoke with. */
