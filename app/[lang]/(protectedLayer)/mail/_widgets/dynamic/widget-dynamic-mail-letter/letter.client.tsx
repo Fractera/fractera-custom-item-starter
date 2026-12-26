@@ -14,9 +14,10 @@ import { hourOf, type Letter } from "@/lib/mail/face"
 import { fill } from "@/lib/words"
 import { MailGone } from "../../../_components/mail-gone.client"
 import type { MailWords } from "../../../_libs/words.i18n"
+import { LetterReminder } from "./reminder.client"
 
 type Text = { id: string; mine: boolean; from: string | null; address: string | null; at: number; text: string; cut?: boolean; files?: string[]; spam?: boolean }
-type Got = { ok?: boolean; here?: boolean; error?: string; why?: string; card?: Letter; letters?: Text[] }
+type Got = { ok?: boolean; here?: boolean; error?: string; why?: string; card?: Letter; letters?: Text[]; remind?: string }
 const I = "size-[18px]"
 
 export function LetterScreen({ lang, id, words: w }: { lang: string; id: string; words: MailWords }) {
@@ -30,10 +31,13 @@ export function LetterScreen({ lang, id, words: w }: { lang: string; id: string;
 
   const card = got !== "wait" ? got?.card : undefined
   const head = <TgBranchHead back={{ href: `/${lang}/mail`, label: l.back }} line={card?.address ?? ""} plain title={card?.who ?? card?.address ?? "…"} />
-  if (got === "wait") return <div aria-busy="true" className="flex min-h-dvh flex-col" data-app-column="" data-block="mail-letter-wait">{head}<div className="flex flex-col gap-6 px-3 pt-3.5" data-block="mllt0"><Skeleton className="h-56 rounded-xl" /><Skeleton className="h-60 rounded-xl" /></div></div>
+  // it stands in one place whatever the letter does: read, still being read, not in the box any more
+  const reminder = <div className="px-3 pt-3.5 empty:hidden" data-block="mllt5" key="reminder"><LetterReminder id={id} lang={lang} stands={got !== "wait" ? got?.remind ?? null : null} words={l.remind} /></div>
+  if (got === "wait") return <div aria-busy="true" className="flex min-h-dvh flex-col" data-app-column="" data-block="mail-letter-wait">{head}{reminder}<div className="flex flex-col gap-6 px-3 pt-3.5" data-block="mllt0"><Skeleton className="h-56 rounded-xl" /><Skeleton className="h-60 rounded-xl" /></div></div>
   if (!got?.ok || !card || !got.letters) return (
     <div className="flex min-h-dvh flex-col" data-app-column="" data-block="mail-letter-none">
       {head}
+      {reminder}
       {got?.error && got.error !== "silent" ? <p className="px-6 pt-10 text-center text-[length:var(--fs-body)]" data-block="mllt1" role="alert">{got.error === "closed" ? l.closed : got.why ?? l.gone}</p> : <MailGone absent={got?.here === false} onAgain={() => void read()} words={w} />}
     </div>
   )
@@ -59,6 +63,7 @@ export function LetterScreen({ lang, id, words: w }: { lang: string; id: string;
   return (
     <div className="flex min-h-dvh flex-col pb-10" data-app-column="" data-block="mail-letter" data-state={card.state}>
       {head}
+      {reminder}
       <div className="flex flex-col gap-6 px-3 pt-3.5" data-block="mail-letter-body">
         <section className="flex flex-col gap-3 rounded-xl bg-[var(--tg-card)] p-3.5" data-block="mail-letter-card">
           <p className="flex items-start gap-2 text-balance font-semibold text-[length:var(--fs-lead)] leading-snug" data-block="mail-letter-gist"><span className="min-w-0 flex-1">{card.line ?? card.who}</span>{last.spam ? <Badge data-block="mllt4" variant="secondary">{l.spam}</Badge> : null}</p>

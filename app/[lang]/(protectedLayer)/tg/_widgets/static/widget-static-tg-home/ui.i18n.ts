@@ -37,7 +37,7 @@ const en: HomeUi = {
   geo: "Geo", geoHint: { idle: "reminders by place", none: "no reminders by place yet", count: { one: "{n} reminder", other: "{n} reminders" }, nearest: "the nearest {d} away" },
   browser: {
     off: "The browser is off", offText: "Turn it on and I can search and fill in forms on sites", on: "Turn on", turning: "Checking", broken: "The browser is unavailable", brokenText: "{why}, {n}", help: "Help",
-    stand: { one: "{n} matter waits", other: "{n} matters wait" }, stale: "Close the app and open it again", failed: "It did not go through. Try again",
+    stand: { one: "{n} matter waits", other: "{n} matters wait" }, stale: "Close the app and open it again", failed: "It did not go through. Try again", works: "The browser is on", since: "Works since {at}",
     why: { forbidden: "It is off", chrome_closed: "Chrome on the laptop is closed", away: "The laptop is asleep or offline", no_extension: "The extension is missing", not_seen: "Signed in with another account", claude_limit: "Claude's limit is used up" },
   },
   waits: {
@@ -65,7 +65,7 @@ const ru: HomeUi = {
   geo: "Geo", geoHint: { idle: "напоминания по месту", none: "напоминаний по месту пока нет", count: { one: "{n} напоминание", few: "{n} напоминания", many: "{n} напоминаний", other: "{n} напоминания" }, nearest: "ближайшее в {d}" },
   browser: {
     off: "Браузер выключен", offText: "Включите, и я смогу искать и заполнять формы на сайтах", on: "Включить", turning: "Проверяю", broken: "Браузер недоступен", brokenText: "{why}, {n}", help: "Помочь",
-    stand: { one: "{n} дело стоит", few: "{n} дела стоят", many: "{n} дел стоят", other: "{n} дела стоят" }, stale: "Закройте приложение и откройте снова", failed: "Не вышло. Попробуйте ещё раз",
+    stand: { one: "{n} дело стоит", few: "{n} дела стоят", many: "{n} дел стоят", other: "{n} дела стоят" }, stale: "Закройте приложение и откройте снова", failed: "Не вышло. Попробуйте ещё раз", works: "Браузер включён", since: "Работает с {at}",
     why: { forbidden: "Он выключен", chrome_closed: "Chrome на ноутбуке закрыт", away: "Ноутбук спит или без сети", no_extension: "Нет расширения", not_seen: "Вход под другим аккаунтом", claude_limit: "Лимит Claude исчерпан" },
   },
   waits: {

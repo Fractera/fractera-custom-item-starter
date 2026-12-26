@@ -1,0 +1,20 @@
+// npm run test:mail-word — the door by which the mail says that there is something to tell the person (core step 1015, part 2): who may call, what a body must be, what is dropped, what a silent Telegram answers.
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { handle, wordOfMail } from './mail-word.mjs'
+
+const HOST = { id: 'g110', who: 'Hosting', address: 'billing@hosting.example', line: 'The payment failed', state: 'act', term: '2026-12-28', at: 1798355700, proven: true, links: true }
+const DIGEST = { kind: 'digest', day: '2026-12-27', waiting: [HOST], waitingAll: 3, due: [], rest: 41, closed: [{ name: 'My bank', count: 2 }, { name: '' }], urgent: ['g110', '../x'] }
+
+test('the door hears the mail alone: a neighbour with a good key is refused, a broken body too; what is no field of ours is dropped', async () => {
+  const said = [], io = { mail: async () => 'cyj9t', say: async (w) => { said.push(w); return { said: true } } }, ask = (b, caller) => handle(b, caller, io)
+  assert.deepEqual(await ask(DIGEST, { kind: 'element', id: 'cyj9t' }), { status: 200, body: { ok: true, said: true } }); assert.equal((await ask(DIGEST, { kind: 'node' })).status, 200)
+  assert.deepEqual([(await ask(DIGEST, { kind: 'element', id: 'evil1' })).status, (await ask(DIGEST, null)).status, (await handle(DIGEST, { kind: 'element', id: 'evil1' }, { ...io, mail: async () => null })).status], [403, 401, 403]); assert.equal(said.length, 2)
+  for (const b of [null, {}, { kind: 'digest', day: 'завтра' }, { kind: 'urgent', letters: [] }, { kind: 'urgent', letters: [{ id: '../x', at: 1 }] }, { kind: 'say', text: 'hello' }]) assert.equal((await ask(b, { kind: 'node' })).status, 422)
+  const w = wordOfMail({ kind: 'urgent', letters: [{ ...HOST, text: 'the whole letter', href: 'https://evil.example', proven: 'yes' }] }); assert.deepEqual([w.letters[0].text, w.letters[0].href, w.letters[0].proven], [undefined, undefined, undefined])
+  assert.deepEqual(await handle(DIGEST, { kind: 'node' }, { say: async () => ({ silent: 'telegram: 502' }) }), { status: 503, body: { ok: false, error: 'silent', reason: 'Telegram did not take it: call again at the next look' } })
+})
+test('a digest is taken as it may be said: at most five who wait, three that are due, three closed by the name the person gave them', () => {
+  const w = wordOfMail({ ...DIGEST, waiting: Array.from({ length: 9 }, (_, i) => ({ ...HOST, id: `g${i}` })), waitingAll: 2, due: Array.from({ length: 9 }, () => HOST) })
+  assert.deepEqual([w.waiting.length, w.waitingAll, w.due.length, w.closed, w.urgent], [5, 5, 3, [{ name: 'My bank', count: 2 }], ['g110']])
+})

@@ -5,7 +5,8 @@ screens open inside Telegram and nothing of them leads out of it (4664, 4667). T
 
 | Route | What it shows | Agreed screen |
 |---|---|---|
-| `/<lang>/tg`, the plate under «Сегодня» | «Браузер выключен · Включить», «Браузер недоступен · Помочь», nothing when all is well | 25, 26, 27 |
+| `/<lang>/tg`, the plate under «Сегодня» | «Браузер выключен · Включить», «Браузер недоступен · Помочь»; on the day it was turned on — one thin line in its place, the way in (4793); then nothing | 25, 26, 27 |
+| `/<lang>/tg/settings`, the row «Браузер» | the door to these screens that is always there: is it on, since when, why not (Roma, 4795: «настройки браузера должны жить внутри кнопки настройки») | — |
 | `/<lang>/browser` | the switch «Мой браузер», the live state, the ways on; the sheet «Сначала подключим браузер» | 4, 6 |
 | `/<lang>/browser/why` | every reason, the one that holds now is marked | 5 |
 | `/<lang>/browser/connect` | the helper: five steps, one at a time, each checked by a deed | 7, 8, 9 |

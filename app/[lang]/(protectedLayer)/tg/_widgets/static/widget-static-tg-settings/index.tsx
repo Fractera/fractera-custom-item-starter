@@ -7,6 +7,7 @@
 import { TgHead } from "../../../_components/tg-head.client"
 import { TgMailSetting } from "../../../_components/tg-mail-row.client"
 import { mailRowUi } from "../../../_components/tg-mail-row.i18n"
+import { TgBrowserRow } from "./browser-row.client"
 import { TgSoon } from "../../../_components/tg-soon.client"
 import { tgSoonUi } from "../../../_components/tg-soon.i18n"
 import { appDialogUi } from "@/components/dialog/app-dialog.i18n"
@@ -47,6 +48,8 @@ export function Widget({ lang }: { lang: string }) {
           />
           {/* 1015: the person's mail — connected or not, and does it work */}
           <TgMailSetting lang={lang} ui={mailRowUi(lang)} />
+          {/* 4793: the browser's screens have a door of their own here, whatever stands on the home */}
+          <TgBrowserRow lang={lang} ui={ui.browser} />
           <TgMapsRow lang={lang} ui={ui.maps} />
         </TgGroup>
         {kinds.length ? (

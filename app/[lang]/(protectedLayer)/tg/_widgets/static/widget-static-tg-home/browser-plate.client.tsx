@@ -1,21 +1,24 @@
 "use client"
 // @local — the plate of the browser under «Сегодня» (core step 1012-2; the screens 25, 26, 27 agreed in Telegram 4571–4577, 4664): it is off — «Включить»
-// turns it on right here; it is unavailable while matters wait for it — «Помочь»; all is well or no such element on this node — nothing stands here.
+// turns it on right here; it is unavailable while matters wait for it — «Помочь»; it works since today — one thin line in the plate's place, the way to its
+// screens (Roma, 2026-12-26, Telegram 4793: «Я нажал включить и всё исчезло»); all is well longer than that, or no such element on this node — nothing.
 // 🔒 The Mini App pays for the browser with this file alone (Telegram 4630): its screens live in the branch `browser/` and load when opened.
 import { MousePointer2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { startTransition, useCallback, useEffect, useState } from "react"
+import { ChatSmallView } from "@/_tools/chat/client/chat-small.client"
 import Link from "@/components/tg/tg-link.client"
 import { TgPlate } from "@/components/tg/tg-plate"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { press, readBrowser } from "@/lib/browser/door.client"
-import { type BrowserState, plateOf, type Reason, reasonOf } from "@/lib/browser/face"
+import { type BrowserState, plateOf, type Reason, reasonOf, worksSinceToday } from "@/lib/browser/face"
+import { smallCard, stampOf } from "@/lib/chat/small-card.mjs"
 import type { Plural } from "../../../_libs/words"
 import { fill, plural } from "../../../_libs/words"
 import { cn } from "@/lib/utils"
 
-export type PlateUi = { off: string; offText: string; on: string; turning: string; broken: string; brokenText: string; help: string; stand: Plural; why: Record<Reason, string>; stale: string; failed: string }
+export type PlateUi = { off: string; offText: string; on: string; turning: string; broken: string; brokenText: string; help: string; stand: Plural; why: Record<Reason, string>; stale: string; failed: string; works: string; since: string }
 const KEPT = "tg-browser-plate" // the last answer: the plate stands from the first frame of the next opening, nothing jumps
 
 export function BrowserPlate({ lang, ui }: { lang: string; ui: PlateUi }) {
@@ -36,7 +39,8 @@ export function BrowserPlate({ lang, ui }: { lang: string; ui: PlateUi }) {
     return () => window.removeEventListener("tg-refresh", again)
   }, [lang, take])
 
-  const plate = plateOf(state)
+  const plate = plateOf(state), since = worksSinceToday(state)
+  if (since) return <div className="-mt-3.5" data-block="tg-browser-thin"><ChatSmallView small={smallCard({ title: ui.works, line: fill(ui.since, { at: stampOf(since, { lang }) }), sign: "🌐", href: `/${lang}/browser` })} /></div>
   if (!plate || !state) return null
   const on = async () => {
     setBusy(true)

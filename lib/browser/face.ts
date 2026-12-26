@@ -13,6 +13,8 @@ export type BrowserState = {
   account?: string | null
   jobsWaiting?: number
   browser?: { id?: string; name?: string | null } | null
+  /** since when it stands as it does, unix seconds */
+  since?: number | null
 }
 
 /** The exact reason of «no», or null: it works, or is being looked at. What is missing comes before the switch: with it off, the person moves it and
@@ -20,6 +22,13 @@ export type BrowserState = {
 export function reasonOf(s: BrowserState): Reason | null {
   if (s.ready === "no") return REASONS.find((r) => r === s.reason) ?? "chrome_closed"
   return s.allowed ? null : "forbidden"
+}
+
+/** It works since today: the plate that asked for the press leaves one thin line in its place, the way to its screens (✗ 2026-12-26, Roma, Telegram 4793: «Я нажал включить и всё исчезло … где вообще управление браузером»).
+ *  It stands till the end of that day, opened or not; then the home is quiet again (screen 27) and its row stays in «Настройки». → the moment (ms), or null */
+export function worksSinceToday(s: BrowserState | null, now = new Date()): number | null {
+  if (!s?.here || !s.allowed || s.ready !== "yes" || !s.since) return null
+  return new Date(s.since * 1000).toDateString() === now.toDateString() ? s.since * 1000 : null
 }
 
 /** What stands under «Сегодня»: `off` — screen 26, `broken` — screen 25 (only while matters wait for it), null — screen 27, all is well. */
