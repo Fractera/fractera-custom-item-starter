@@ -11,7 +11,7 @@ export function Offers({ list, lang, day, phrase, reading, word }: { list: Offer
       {reading || phrase ? <p aria-live="polite" className={reading ? "text-pretty px-1.5 text-[length:var(--fs-body)] text-muted-foreground leading-snug" : "text-pretty px-1.5 text-[length:var(--fs-body)] leading-snug"} data-block="mail-offers-phrase">{reading ? word : /[.!?…]$/.test(phrase ?? "") ? phrase : `${phrase}.`}</p> : null}
       <TgGroup>
         {list.map((o, i) => (
-          <GroupRow at={o.at} block="mail-offer" day={day} divided={i > 0} href={o.thread ? `/${lang}/mail/letters/${o.thread}` : null} key={o.id} lang={lang} line={o.line || o.subject} unread={o.unread === true} who={o.from} />
+          <GroupRow at={o.at} address="mail-offer" day={day} divided={i > 0} href={o.thread ? `/${lang}/mail/letters/${o.thread}` : null} key={o.id} lang={lang} line={o.line || o.subject} unread={o.unread === true} who={o.from} />
         ))}
       </TgGroup>
     </>

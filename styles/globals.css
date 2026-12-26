@@ -448,6 +448,8 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   mask: none;
 }
 
+/* 1015: the frame of a card that is being checked lights up and fades (the home's «Проверяю браузер…») */
+@keyframes frame-breathe { 0%, 100% { opacity: 1 } 50% { opacity: .5 } }
 @keyframes pill-spin {
   to { --pill-angle: 360deg; }
 }

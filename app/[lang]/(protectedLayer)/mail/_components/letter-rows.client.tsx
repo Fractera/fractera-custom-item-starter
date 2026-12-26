@@ -20,9 +20,9 @@ export function LetterRow({ letter: l, lang, day, divided }: { letter: Letter; l
 }
 
 /** A letter of a group (the agreed drawings of the rules and of the mailings): a dot while it is not read, who in bold, what in one line, the hour at the right. */
-export function GroupRow({ who, line, at, href, unread, lang, day, divided, block }: { who: string; line: string; at: number; href: string | null; unread: boolean; lang: string; day: string; divided: boolean; block: string }) {
+export function GroupRow({ who, line, at, href, unread, lang, day, divided, address }: { who: string; line: string; at: number; href: string | null; unread: boolean; lang: string; day: string; divided: boolean; address: string }) {
   return (
-    <div className="relative pl-3" data-block={block} data-unread={unread || undefined}>
+    <div className="relative pl-3" data-block={address} data-unread={unread || undefined}>
       {unread ? <span aria-hidden className="absolute top-[19px] left-3 z-10 size-2 rounded-full bg-primary" /> : null}
       <TgRowView divided={divided} hint={line} href={href} stamp={hourOf(at, day, lang)} strong title={who} />
     </div>

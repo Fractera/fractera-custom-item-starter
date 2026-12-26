@@ -39,7 +39,7 @@ export function BrowserPlate({ lang, ui }: { lang: string; ui: PlateUi }) {
     return (
       <div aria-busy={checking} aria-live="polite" className="-mt-3.5 relative" data-block="tg-browser-thin" data-card={card}>
         <ChatSmallView small={smallCard({ title: checking ? ui.checking : ui.works, line, sign: checking ? "⏳" : "🌐", href })} />
-        {checking ? <span aria-hidden className="pointer-events-none absolute inset-0 animate-pulse rounded-xl border-(--tg-tile-orange) border-2 ring-(--tg-tile-orange)/25 ring-4 motion-reduce:animate-none" data-block="tg-browser-frame" /> : null}
+        {checking ? <span aria-hidden className="pointer-events-none absolute inset-0 animate-[frame-breathe_2s_ease-in-out_infinite] rounded-xl border-(--tg-tile-orange) border-2 ring-(--tg-tile-orange)/25 ring-4 motion-reduce:animate-none" data-block="tg-browser-frame" /> : null}
       </div>
     )
   }

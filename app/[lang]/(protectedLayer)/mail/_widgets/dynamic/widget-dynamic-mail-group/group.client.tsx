@@ -44,7 +44,7 @@ export function Group({ lang, rule, w, r }: { lang: string; rule: string; w: Mai
           <>
             <p className="px-1.5 pt-1 font-bold text-[length:var(--fs-h3-md)] leading-tight tabular-nums" data-block="mail-group-count" role="heading" aria-level={2}>{known.unread ? plural(offers ? r.fresh : r.unread, known.unread, lang) : r.read}</p>
             {known.list.length && offers ? <Offers day={day} lang={lang} list={known.list as Offer[]} phrase={known.phrase ?? null} reading={known.reading === true && !tired} word={r.reading} />
-              : known.list.length ? <TgGroup>{(known.list as (Letter & { unread?: boolean })[]).map((l, i) => <GroupRow at={l.at} block="mail-group-letter" day={day} divided={i > 0} href={`/${lang}/mail/letters/${l.id}`} key={l.id} lang={lang} line={l.line ?? l.address ?? ""} unread={l.unread === true} who={l.who || l.address || "—"} />)}</TgGroup> : <TgNote>{r.empty}</TgNote>}
+              : known.list.length ? <TgGroup>{(known.list as (Letter & { unread?: boolean })[]).map((l, i) => <GroupRow at={l.at} address="mail-group-letter" day={day} divided={i > 0} href={`/${lang}/mail/letters/${l.id}`} key={l.id} lang={lang} line={l.line ?? l.address ?? ""} unread={l.unread === true} who={l.who || l.address || "—"} />)}</TgGroup> : <TgNote>{r.empty}</TgNote>}
             {known.next ? <Button className="self-center" onClick={() => void read(known.next)} type="button" variant="outline">{w.talk.earlier}</Button> : null}
           </>
         )}

@@ -15,6 +15,7 @@ import { actMail, askMail } from "@/lib/mail/door.client"
 import type { MailRule } from "@/lib/mail/face"
 import { cn } from "@/lib/utils"
 import { Label } from "../../../_components/label.client"
+import { Label as FieldLabel } from "@/components/ui/label"
 import { MailGone } from "../../../_components/mail-gone.client"
 import type { RulesWords } from "../../../_libs/rules.i18n"
 import type { MailWords } from "../../../_libs/words.i18n"
@@ -34,7 +35,7 @@ function RuleCard({ rule, r, busy, onTell, onRemove }: { rule: MailRule; r: Rule
       <p className="text-balance break-words font-semibold text-[length:var(--fs-body)] leading-tight" data-block="mlrl2">{rule.name}</p>
       <p className="text-pretty break-words text-[length:var(--fs-small)] leading-snug" data-block="mlrl3">{rule.text}</p>
       <div className="flex items-center justify-between gap-3 border-border border-t pt-3" data-block="mlrl4">
-        <label className="flex-1 text-[length:var(--fs-body)]" htmlFor={id}>{r.tell}</label>
+        <FieldLabel className="flex-1 font-normal text-[length:var(--fs-body)] leading-snug" htmlFor={id}>{r.tell}</FieldLabel>
         <Switch checked={rule.chat} className="h-[30px] w-[50px] [&_[data-slot=switch-thumb]]:size-[26px] [&_[data-slot=switch-thumb]]:data-[state=checked]:translate-x-[21px]" disabled={busy} id={id} onCheckedChange={onTell} />
       </div>
     </li>
