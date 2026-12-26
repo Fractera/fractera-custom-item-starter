@@ -194,7 +194,7 @@
         "from": "core",
         "tool": "tool-chat",
         "version": "1.11.1",
-        "bodyHash": "b2c539570e579f4d"
+        "bodyHash": "a208e8a876f2ce09"
       },
       "what": {
         "en": "One conversation for the whole project, in two states. Given a send handler it is a full chat — a feed plus an input field with file attachment; without one it is a read-only feed, which is exactly what a log needs. A message carries text, who wrote it, when, an optional mark of which channel made it, and up to six kinds of attachment: four the library knows by itself — audio, image, video, document — and two of ours, a place and a calendar event.",
