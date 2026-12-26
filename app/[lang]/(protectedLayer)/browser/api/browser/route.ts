@@ -95,7 +95,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ lang: stri
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null
   const act = typeof b?.do === "string" ? b.do : "", initData = typeof b?.initData === "string" ? b.initData : ""
   if (act === "fresh") { const c = await browserCheck(); return c ? say({ ok: true, state: c }) : say({ ok: false, error: "silent" }, 502) }
-  if (act === "heard") return say({ ...(await heard(browserDoors, { only: b?.only === true })) })
+  if (act === "heard") return say(await heard(browserDoors, { only: b?.only === true }))
   if (act === "link") return (await link(lang, initData)) ? say({ ok: true }) : say({ ok: false, error: "not-sent" }, 502)
   if (act !== "on" && act !== "off" && act !== "guide" && !HELPS.has(act)) return say({ ok: false, error: "bad-body" }, 400)
   // the number of the switch is asked first, so the signed minute is spent on the press alone

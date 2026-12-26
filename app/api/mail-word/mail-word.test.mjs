@@ -24,3 +24,9 @@ test('a group of letters: its rule by a known colour, how many are unread; witho
   assert.equal(wordOfMail({ ...G, unread: 0, at: undefined, readAt: 1798355800 }).readAt, 1798355800)
   for (const b of [{ ...G, rule: null }, { ...G, rule: { id: '../x', name: 'Work' } }, { ...G, at: undefined }]) assert.equal(wordOfMail(b), null)
 })
+test('the mailings: their phrase passes with the group and with the digest, a count of nothing does not', () => {
+  const G = { kind: 'group', rule: { id: 'offers', name: 'Offers', color: 'grey' }, unread: 12, last: null, at: 1798355700 }
+  assert.equal(wordOfMail({ ...G, phrase: ' Nothing  urgent ' }).phrase, 'Nothing urgent'); assert.ok(!('phrase' in wordOfMail(G))); assert.ok(!('phrase' in wordOfMail({ ...G, phrase: { a: 1 } })))
+  assert.deepEqual(wordOfMail({ ...DIGEST, offers: { unread: 12, phrase: 'Two sales' } }).offers, { unread: 12, phrase: 'Two sales' })
+  for (const offers of [undefined, null, 'x', { unread: 0, phrase: 'x' }, { unread: -1 }]) assert.ok(!('offers' in wordOfMail({ ...DIGEST, offers })))
+})

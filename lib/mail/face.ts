@@ -88,6 +88,9 @@ export function namesOf(list: Pick<Letter, "who" | "address">[], lang: string, m
 
 /** A label of the mail (core step 1015, Roma, Telegram 4896): Gmail keeps its name, the colour lives here. */
 export type LabelColor = "red" | "orange" | "yellow" | "green" | "blue" | "violet" | "grey"
-export type MailRule = { id: string; fixed?: boolean; name: string; text: string; label: { name: string; color: LabelColor }; chat: boolean; letters?: number; unread?: number }
+/** `ready` — it is there from the first day; `phrase` — all the unread mailings of `offers` in one phrase (Roma, 4918, 4922). */
+export type MailRule = { id: string; fixed?: boolean; ready?: boolean; phrase?: string | null; name: string; text: string; label: { name: string; color: LabelColor }; chat: boolean; letters?: number; unread?: number }
+/** One mailing of the group `offers`: `thread` opens its letter, `line` is there once the mail has read it. */
+export type Offer = { id: string; thread?: string | null; from: string; subject: string; line?: string | null; until?: string | null; at: number; unread?: boolean }
 /** How a rule was understood: kept by nobody until the person says so. */
 export type RuleDraft = { id: string; name: string; letters: string; text: string; label: { name: string; color: LabelColor } }

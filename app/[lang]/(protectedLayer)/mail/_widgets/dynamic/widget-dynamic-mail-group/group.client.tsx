@@ -8,32 +8,43 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isoOf } from "@/lib/day-words.mjs"
 import { actMail, askMail } from "@/lib/mail/door.client"
-import type { Letter, MailRule } from "@/lib/mail/face"
+import type { Letter, MailRule, Offer } from "@/lib/mail/face"
 import { plural } from "@/lib/words"
 import { LetterRow } from "../../../_components/letter-rows.client"
 import { MailGone } from "../../../_components/mail-gone.client"
 import type { RulesWords } from "../../../_libs/rules.i18n"
 import type { MailWords } from "../../../_libs/words.i18n"
+import { Offers } from "./offers.client"
 
-type Got = { rule: MailRule; unread: number; list: (Letter & { unread?: boolean })[]; next?: string | null; here?: boolean }
+/** The mail reads its mailings while the person looks: asked again every few seconds, and no longer than it may think. */
+const AGAIN = 4000, TRIES = 22
+type Got = { rule: MailRule; unread: number; list: ((Letter | Offer) & { unread?: boolean })[]; next?: string | null; here?: boolean; reading?: boolean; phrase?: string | null }
 
 export function Group({ lang, rule, w, r }: { lang: string; rule: string; w: MailWords; r: RulesWords["group"] }) {
-  const [got, setGot] = useState<Got | null | "wait">("wait"), seen = useRef(false), day = isoOf(new Date())
+  const [got, setGot] = useState<Got | null | "wait">("wait"), seen = useRef(false), tries = useRef(0), [tired, setTired] = useState(false), day = isoOf(new Date())
   const read = useCallback(async (cursor: string | null = null) => {
     const a = await askMail<Got>(lang, `group=${encodeURIComponent(rule)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, { fresh: true })
     setGot((had) => (a?.list ? (cursor && had && had !== "wait" ? { ...had, list: [...had.list, ...a.list], next: a.next ?? null } : a) : cursor ? had : null))
-    if (a?.list && a.unread > 0 && !seen.current) { seen.current = true; void actMail(lang, { do: "group-seen", id: rule }) }
+    if (a?.list && a.unread > 0 && !seen.current && !(a.reading && tries.current < TRIES)) { seen.current = true; void actMail(lang, { do: "group-seen", id: rule }) }
   }, [lang, rule])
   useEffect(() => { void read() }, [read])
+  // seen only when its words have come: a group that was seen has no phrase about the unread ones
+  useEffect(() => {
+    if (got === "wait" || !got?.reading || tired) return
+    const t = setTimeout(() => { tries.current += 1; if (tries.current >= TRIES) setTired(true); void read() }, AGAIN)
+    return () => clearTimeout(t)
+  }, [got, read, tired])
   const known = got !== "wait" && got?.rule ? got : null
+  const offers = rule === "offers"
   return (
     <div className="flex min-h-dvh flex-col pb-10" data-app-column="" data-block="mail-group" data-rule={rule}>
       <TgBranchHead back={{ href: `/${lang}/mail`, label: w.back }} line={r.back} title={known?.rule.label.name ?? "…"} />
       <div className="flex flex-col gap-3 px-3 pt-3.5" data-block="mail-group-body">
         {got === "wait" ? <Skeleton className="h-64 rounded-xl" /> : !known ? <MailGone absent={got?.here === false} onAgain={() => { setGot("wait"); void read() }} words={w} /> : (
           <>
-            <p className="px-1.5 pt-1 font-bold text-[length:var(--fs-h3)] leading-tight tabular-nums" data-block="mail-group-count" role="heading" aria-level={2}>{known.unread ? plural(r.unread, known.unread, lang) : r.read}</p>
-            {known.list.length ? <TgGroup>{known.list.map((l, i) => <LetterRow day={day} divided={i > 0} key={l.id} lang={lang} letter={l} unread={l.unread === true} />)}</TgGroup> : <TgNote>{r.empty}</TgNote>}
+            <p className="px-1.5 pt-1 font-bold text-[length:var(--fs-h3)] leading-tight tabular-nums" data-block="mail-group-count" role="heading" aria-level={2}>{known.unread ? plural(offers ? r.fresh : r.unread, known.unread, lang) : r.read}</p>
+            {known.list.length && offers ? <Offers day={day} lang={lang} list={known.list as Offer[]} phrase={known.phrase ?? null} reading={known.reading === true && !tired} word={r.reading} />
+              : known.list.length ? <TgGroup>{(known.list as (Letter & { unread?: boolean })[]).map((l, i) => <LetterRow day={day} divided={i > 0} key={l.id} lang={lang} letter={l} unread={l.unread === true} />)}</TgGroup> : <TgNote>{r.empty}</TgNote>}
             {known.next ? <Button className="self-center" onClick={() => void read(known.next)} type="button" variant="outline">{w.talk.earlier}</Button> : null}
           </>
         )}

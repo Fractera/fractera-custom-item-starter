@@ -24,7 +24,7 @@ import { personOf } from "../../../tg/_libs/person"
 //   GET ?closed=1                         → { ok, list }
 //   GET ?letter=<id>                      → { ok, card, letters, remind? }                      its text is read from the box at that minute and kept nowhere; `remind` — «Напомню сегодня в 19:00», when a reminder of it stands
 //   GET ?rules=1                          → { ok, list }                                         the rules of the person, the first one is always there (Roma, 4896)
-//   GET ?group=<rule>[&cursor]            → { ok, rule, unread, list, next }                     the letters of one rule, the unread ones first
+//   GET ?group=<rule>[&cursor]            → { ok, rule, unread, list, next }                     the letters of one rule, the unread ones first; `offers` — by mailings, with { phrase, reading }
 //   POST { do: "name", address, consent, host?, port? } → the state · { ok: false, error: "no_password" } — the box waits for the 16 letters · "servers_unknown", "no_consent", "bad_input"
 //   POST { do: "password" }               → { ok, url }                                          a one-time address of the core's secure form; 🔒 the password never comes through this element
 //   POST { do: "set", … }                 → { ok, settings, off? }
