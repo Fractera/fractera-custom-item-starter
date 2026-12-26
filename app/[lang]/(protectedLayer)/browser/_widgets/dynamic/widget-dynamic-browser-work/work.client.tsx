@@ -3,7 +3,7 @@
 // reason, the ways on. The switch moves at once and comes back by itself when the browser is not ready — then the sheet offers to connect it. What
 // has no code behind it yet is named «скоро», never hidden and never a dead button.
 import { ChevronRight } from "lucide-react"
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "@/components/tg/tg-link.client"
 import { TG_SETTING, TgTurn, TgWay } from "@/components/tg/tg-settings.client"
 import { TgStateLine } from "@/components/tg/tg-state-line"
@@ -11,53 +11,51 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
-import { press, readBrowser } from "@/lib/browser/door.client"
-import { type BrowserState, reasonOf } from "@/lib/browser/face"
+import { agoOf } from "@/lib/browser/ago.mjs"
+import { press } from "@/lib/browser/door.client"
+import { cardOf, reasonOf } from "@/lib/browser/face"
+import { useFreshBrowser } from "@/lib/browser/fresh.client"
 import { type BrowserWords, put } from "../../../_libs/words.i18n"
 
 export function Work({ lang, words: w }: { lang: string; words: BrowserWords }) {
-  const [state, setState] = useState<BrowserState | null | "wait">("wait")
+  const { state, look, asked, now, took, check } = useFreshBrowser(lang)
   const [turning, setTurning] = useState<boolean | null>(null) // where the finger has put the switch, until the answer
   const [sheet, setSheet] = useState(false)
   const [note, setNote] = useState("")
   const base = `/${lang}/browser`
 
-  const load = useCallback(async (fresh: boolean) => setState(await readBrowser(lang, fresh)), [lang])
   useEffect(() => {
     // the plate of the home could not turn it on: the sheet stands at once
     if (new URLSearchParams(window.location.search).get("connect") === "1") { setSheet(true); window.history.replaceState(null, "", window.location.pathname) }
-    void load(false)
-    const back = () => { if (document.visibilityState === "visible") void load(true) }
-    document.addEventListener("visibilitychange", back)
-    return () => document.removeEventListener("visibilitychange", back)
-  }, [load])
+  }, [])
 
   const turn = async (on: boolean) => {
     setNote("")
     setTurning(on)
     const r = await press(lang, { do: on ? "on" : "off" })
-    if (r.state) setState(r.state)
+    if (r.state) took(r.state)
     setTurning(null)
     if (r.ok) return
     if (r.error === "not_ready") setSheet(true)
     else setNote(r.error === "stale" || r.error === "no-data" ? w.stale : r.error === "not-owner" || r.error === "not-hq" ? w.notOwner : w.failed)
   }
 
-  if (state === "wait") return (
+  if (!state && !asked) return (
     <div aria-busy="true" className="flex flex-col gap-3 px-3 pt-3.5" data-block="browser-work-wait">
       <Skeleton className="h-[8.6rem] rounded-xl" /><Skeleton className="h-[5.6rem] rounded-xl" /><Skeleton className="h-[47px] rounded-xl" /><Skeleton className="h-[47px] rounded-xl" /><Skeleton className="h-[47px] rounded-xl" />
     </div>
   )
   if (!state?.here) return (
     <div className="flex flex-col items-center gap-3 px-6 pt-16 text-center" data-block="browser-silent" role="alert">
-      <p data-block="brsl1">{w.silent}</p><Button className="h-11" onClick={() => { setState("wait"); void load(true) }} variant="secondary">{w.again}</Button>
+      <p data-block="brsl1">{w.silent}</p><Button className="h-11" onClick={check} variant="secondary">{w.again}</Button>
     </div>
   )
-  const why = reasonOf(state)
-  const line = turning || (state.allowed && state.ready === "checking") ? { dot: "gray" as const, ...w.checking }
+  const card = cardOf(state, look), why = look === "silent" ? null : reasonOf(state)
+  const line = turning || card === "checking" ? { dot: "gray" as const, ...w.checking }
     : why && why !== "forbidden" && !state.allowed ? { dot: "orange" as const, title: w.notYet, text: w.lack[why] }
     : why ? { dot: why === "forbidden" ? "gray" as const : "orange" as const, title: w.why[why].title, text: why === "not_seen" && state.account ? put(w.seenAs, { account: state.account }) : w.why[why].text }
-    : { dot: "green" as const, title: w.ready.title, text: state.browser?.name ? put(w.ready.text, { name: state.browser.name }) : w.readyNoName }
+    : card === "broken" ? { dot: "orange" as const, ...w.notChecked }
+    : { dot: "green" as const, title: w.ready.title, text: [state.browser?.name ? put(w.ready.text, { name: state.browser.name }) : w.readyNoName, state.claude ? put(w.claude, { account: state.claude }) : null, state.checkedAt ? put(w.checked, { ago: agoOf(state.checkedAt, { lang, now }) }) : null].filter(Boolean).join(". ") }
   return (
     <div className="flex flex-col gap-3 px-3 pt-3.5" data-block="browser-work-body">
       <div className={cn(TG_SETTING, "flex flex-col gap-3 px-3.5 py-3")} data-block="browser-mine">
@@ -66,6 +64,7 @@ export function Work({ lang, words: w }: { lang: string; words: BrowserWords }) 
           <TgStateLine busy={line.title === w.checking.title} dot={line.dot} text={line.text} title={line.title} />
           {why ? <ChevronRight aria-hidden className="size-4 text-muted-foreground opacity-60" /> : null}
         </Link>
+        {state.allowed && line.title !== w.checking.title ? <Button className="-mt-2 ml-5 h-9 self-start px-0 font-normal text-[length:var(--fs-body)]" data-block="browser-check-now" onClick={check} type="button" variant="link">{w.checkNow}</Button> : null}
       </div>
       {note ? <p className="px-3.5 text-[length:var(--fs-small)] text-destructive" data-block="browser-note" role="alert">{note}</p> : null}
       <div className={cn(TG_SETTING, "px-3.5 py-3")} data-block="browser-self"><TgTurn {...w.self} disabled on={false} soon={w.soon} /></div>

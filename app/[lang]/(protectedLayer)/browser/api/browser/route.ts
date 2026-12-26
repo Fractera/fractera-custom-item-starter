@@ -14,6 +14,7 @@ import { adminOfMiniApp, fromOwnPage } from "../../../tg/_libs/admin-only"
 //   GET ?step=now|profile        → the helper's step (`step`, `marks`, `draw`, `state`, `browsers`), the contract is «Браузер»'s GET /api/contract
 //   POST { do: "on" | "off", initData } → { ok, state } | { ok: false, error, state }   not_ready · stale · not-owner · silent
 //   POST { do: "check" | "probe" | "browser" | "ask", …, initData } → the helper's answer as it is
+//   POST { do: "fresh" } → { ok, state }              a check of this minute, no press: it moves nothing and opens no tab (core step 1015, Roma 4868, 4873)
 //   GET ?guide=1                 → { ok, state }     where the guide to a Google key stands
 //   POST { do: "guide", what, go?, initData } → { ok, state }   Google's page of app passwords opens in the person's Chrome, the name is typed; the key is made by the person and seen by nobody (core step 1015)
 //   POST { do: "link", initData } → { ok }   this element's bot writes to the person: the helper opens in Telegram on the computer
@@ -27,7 +28,7 @@ const absent = (e: unknown) => /no element on this node gives/i.test(String((e a
 
 async function state(): Promise<BrowserState | null> {
   try {
-    const r = await neighbourFetch(GATE, "/api/state", { signal: AbortSignal.timeout(1000) })
+    const r = await neighbourFetch(GATE, "/api/state", { signal: AbortSignal.timeout(4000) })
     return r.ok ? { here: true, ...((await r.json()) as Omit<BrowserState, "here">) } : null
   } catch (e) { return absent(e) ? { here: false } : null }
 }
@@ -82,6 +83,14 @@ async function pressed(path: string, body: object, token: string, ms: number): P
   } catch { return { status: 502, body: { ok: false, error: "silent" } } }
 }
 
+/** A real question to the person's browser: a run of a model in «Браузер», one at a time and one a minute by its own rule. */
+async function fresh(): Promise<BrowserState | null> {
+  try {
+    const r = await neighbourFetch(GATE, "/api/check", { method: "POST", body: "{}", signal: AbortSignal.timeout(75_000) }), b = (await r.json().catch(() => null)) as Said | null
+    return b?.ok && b.state ? { here: true, ...b.state } : null
+  } catch { return null }
+}
+
 /** «Пришли ссылку на компьютер»: a message of this element's own bot, to the very person who pressed — Telegram on the computer opens the helper
  *  inside itself. Never the neighbour's page: it would open in a browser. */
 async function link(lang: string, initData: string): Promise<boolean> {
@@ -99,6 +108,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ lang: stri
   const lang = LANGS.has((await ctx.params).lang) ? (await ctx.params).lang : "en"
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null
   const act = typeof b?.do === "string" ? b.do : "", initData = typeof b?.initData === "string" ? b.initData : ""
+  if (act === "fresh") { const c = await fresh(); return c ? say({ ok: true, state: c }) : say({ ok: false, error: "silent" }, 502) }
   if (act === "link") return (await link(lang, initData)) ? say({ ok: true }) : say({ ok: false, error: "not-sent" }, 502)
   if (act !== "on" && act !== "off" && act !== "guide" && !HELPS.has(act)) return say({ ok: false, error: "bad-body" }, 400)
   // the number of the switch is asked first, so the signed minute is spent on the press alone

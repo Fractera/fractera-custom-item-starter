@@ -36,9 +36,10 @@ const en: HomeUi = {
   plan: "Plan", planHint: "the day by hours", deeds: "Matters", deedsHint: "what goes on now", dayMap: "Day map", dayMapHint: "where to go",
   geo: "Geo", geoHint: { idle: "reminders by place", none: "no reminders by place yet", count: { one: "{n} reminder", other: "{n} reminders" }, nearest: "the nearest {d} away" },
   browser: {
-    off: "The browser is off", offText: "Turn it on and I can search and fill in forms on sites", on: "Turn on", turning: "Checking", broken: "The browser is unavailable", brokenText: "{why}, {n}", help: "Help",
-    stand: { one: "{n} matter waits", other: "{n} matters wait" }, stale: "Close the app and open it again", failed: "It did not go through. Try again", works: "The browser is on", since: "Works since {at}",
-    why: { forbidden: "It is off", chrome_closed: "Chrome on the laptop is closed", away: "The laptop is asleep or offline", no_extension: "The extension is missing", not_seen: "Signed in with another account", claude_limit: "Claude's limit is used up" },
+    off: "The browser is off", offText: "Turn it on and I can search and fill in forms on sites", on: "Turn on", turning: "Checking", broken: "The browser does not answer", choose: "Choose the browser", help: "Help",
+    stand: { one: "{n} matter waits", other: "{n} matters wait" }, stale: "Close the app and open it again", silent: "I could not check it. Refresh the screen", failed: "It did not go through. Try again",
+    works: "The browser is connected", checked: "Checked {ago}", checking: "Checking the browser…", checkingText: "It takes a few seconds",
+    why: { forbidden: "It is off", chrome_closed: "Chrome on the laptop is closed", away: "The laptop is asleep or offline", no_extension: "The extension is missing", not_seen: "Signed in with another account", choose: "There are several under the new account", claude_limit: "Claude's limit is used up" },
   },
   mail: { none: "The mail is not connected", noneText: "Connect Gmail and I will tell you who waits for an answer", lost: "The mail is not read", lostText: "Google does not take the password any more. Give a new one", works: "The mail is connected" },
 }
@@ -60,9 +61,10 @@ const ru: HomeUi = {
   plan: "План", planHint: "день по часам", deeds: "Дела", deedsHint: "что идёт сейчас", dayMap: "Карта дня", dayMapHint: "куда ехать",
   geo: "Geo", geoHint: { idle: "напоминания по месту", none: "напоминаний по месту пока нет", count: { one: "{n} напоминание", few: "{n} напоминания", many: "{n} напоминаний", other: "{n} напоминания" }, nearest: "ближайшее в {d}" },
   browser: {
-    off: "Браузер выключен", offText: "Включите, и я смогу искать и заполнять формы на сайтах", on: "Включить", turning: "Проверяю", broken: "Браузер недоступен", brokenText: "{why}, {n}", help: "Помочь",
-    stand: { one: "{n} дело стоит", few: "{n} дела стоят", many: "{n} дел стоят", other: "{n} дела стоят" }, stale: "Закройте приложение и откройте снова", failed: "Не вышло. Попробуйте ещё раз", works: "Браузер включён", since: "Работает с {at}",
-    why: { forbidden: "Он выключен", chrome_closed: "Chrome на ноутбуке закрыт", away: "Ноутбук спит или без сети", no_extension: "Нет расширения", not_seen: "Вход под другим аккаунтом", claude_limit: "Лимит Claude исчерпан" },
+    off: "Браузер выключен", offText: "Включите, и я смогу искать и заполнять формы на сайтах", on: "Включить", turning: "Проверяю", broken: "Браузер не отвечает", choose: "Выберите браузер", help: "Помочь",
+    stand: { one: "{n} дело стоит", few: "{n} дела стоят", many: "{n} дел стоят", other: "{n} дела стоят" }, stale: "Закройте приложение и откройте снова", silent: "Проверить не вышло. Обновите экран", failed: "Не вышло. Попробуйте ещё раз",
+    works: "Браузер на связи", checked: "Проверено {ago}", checking: "Проверяю браузер…", checkingText: "Это несколько секунд",
+    why: { forbidden: "Он выключен", chrome_closed: "Chrome на ноутбуке закрыт", away: "Ноутбук спит или без сети", no_extension: "Нет расширения", not_seen: "Вход под другим аккаунтом", choose: "Под новым аккаунтом их несколько", claude_limit: "Лимит Claude исчерпан" },
   },
   mail: { none: "Почта не подключена", noneText: "Подключите Gmail, и я скажу, кто ждёт ответа", lost: "Почта не читается", lostText: "Google больше не принимает пароль. Дайте новый", works: "Почта подключена" },
 }

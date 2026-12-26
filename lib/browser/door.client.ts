@@ -21,6 +21,15 @@ export async function readBrowser(lang: string, fresh = false): Promise<BrowserS
   return asked(lang, true)
 }
 
+/** A check of this minute, asked without a press: it never moves the switch and opens no tab; null — nothing came. */
+export async function checkBrowser(lang: string): Promise<BrowserState | null> {
+  try {
+    const r = await fetch(doorOf(lang), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "fresh" }) })
+    const b = (await r.json().catch(() => null)) as { ok?: boolean; state?: BrowserState } | null
+    return b?.ok && b.state ? b.state : null
+  } catch { return null }
+}
+
 /** Where the guide to a Google key stands now; null — silent. */
 export async function askGuide(lang: string): Promise<Guide | null> {
   try { const { body } = await askDoor<{ ok?: boolean } & Guide>(`${doorOf(lang)}?guide=1`, { fresh: true }); return body?.ok && body.state ? body : null } catch { return null }
