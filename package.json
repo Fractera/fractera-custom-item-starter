@@ -121,6 +121,7 @@
     "check:chat-store": "node scripts/check-chat-store.mjs && node scripts/check-chat-store.test.mjs",
     "test:chat": "node --test lib/chat/store.test.mjs lib/chat/branches.test.mjs lib/chat/one-keyboard.test.mjs lib/chat/small-card.test.mjs lib/tg-stands.test.mjs lib/chat/doors.test.mjs lib/matters/dispatch.test.mjs lib/matters/matter-now.test.mjs lib/matters/hand.test.mjs lib/matters/builder.test.mjs lib/matters/attrs.test.mjs lib/matters/raises.test.mjs && node scripts/chat.test.mjs",
     "chat": "node scripts/chat.mjs",
+    "mail": "node scripts/mail.mjs",
     "bench:chat": "node lib/chat/store.bench.mjs",
     "test:openai-errors": "node scripts/test-openai-errors.mjs",
     "prototype": "node scripts/prototype.mjs",
