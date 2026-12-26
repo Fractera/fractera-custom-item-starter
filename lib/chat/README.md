@@ -10,6 +10,9 @@ tables, a second declaration, a new table named for talk and a lost column of th
 - `tables.mjs` — `CHAT_TABLES` (put into the server's SCHEMA by `lib/db/index.ts`) and `ensureChatTables(sql)` for a script.
 - `store.mjs` — the door. Every function takes the executor `sql(text, params) → rows`: the server's or a script's
   (`lib/projects/store.mjs` → `sqlFor(root)`); one statement per call (the data door has no transaction).
+- `small-card.mjs` — what is dealt with stands small (core step 1016; the owner of the node, 2026-12-26, Telegram 4778, 4779): the one maker of the thin card for every feed. `settleChat(sql, chat, { at, did, to? })` keeps the
+  deed — `metadata.settled` on a question (its keys go, its words stay), `metadata.cardSettled` on the matter's card in the bot's chat (`owedSmall`, `markSmall`) — and is called by the engine's hand alone, with the
+  fact that closed the matter or gave it another hour; the words are made at every reading. `one-keyboard.mjs` — one live set of keys in a talk; a card before it becomes the thin one (`past`).
 - `store.test.mjs` — the samples (`npm run test:chat`, in prebuild). `store.bench.mjs` — the measurement (`npm run bench:chat`, by hand).
 
 ## Use

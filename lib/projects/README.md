@@ -18,8 +18,14 @@ its id: once answered, the place door turns only that message — in Telegram an
 **One matter — one card in the chat, the last one** (972-7; Roma, Telegram 1502: «во всём чате всегда существуют только одна последняя
 карточка … удалить все ранее созданные карточки с проектом с тем же идентификатором»). The new card goes first, then `leaveOneCard`
 (`one-card.mjs`) deletes every earlier card of the same matter in the same chat (`metadata.cardGone` on its message). Telegram lets a bot
-delete its message only within 48 hours of its sending: an older card is folded — its buttons go, its words say the new one is below. Only
+delete its message only within 48 hours of its sending: an older card is folded into the thin one that says the new card is below. Only
 the matter's cards: the answers stay in the talk; a message with buttons, a reminder and another person's chat are never touched.
+
+**A matter the person dealt with — its card stands small** (core step 1016; Roma, 2026-12-26, Telegram 4778: «вместо этого рисовать на её месте другую карточку»). The engine
+marks the card with the deed (`cardSettled`); within a minute, or at once after a press, `small-in-bot.mjs` puts the thin photo in its place (`editMessageMedia`, of any
+age): the cover, the name, «Вы отметили это …», no caption, no keys. A photo message never becomes a text one, and an iPhone draws no photo lower than 74 points of 300
+(Telegram-iOS, `ChatMessageItemCommon.swift`), so it is 1200×296 (`lib/snippet/strip.mjs`), its lower right corner left for the hour of the message. A tap opens the
+picture, not the matter. Finished matters of an older template are found by `settleOver` and made thin a few a turn.
 
 ## The eight parts — one message, Bot API `sendPhoto`, the caption above the photo (`show_caption_above_media`, ≤ 1024)
 

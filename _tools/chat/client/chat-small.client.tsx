@@ -8,7 +8,7 @@ import type { ChatSmall } from "../types/chat";
 // ТОНКАЯ КАРТОЧКА (узел 1016; Рома, 2026-12-26, 4778: «вместо этого рисовать на её месте другую карточку … слева очень маленькую [картинку]
 // справа название дела в одну линию сколько поместится … Внизу текст вы отметили это»; 4779: «должны превращаться буквально в одну
 // малюсенькую карточку»). Большая карточка ждёт человека, тонкая говорит, что с ней он уже разобрался: картинка 36 px, название в одну
-// строку, рядом короткое слово, которое не режется, под ним тихая строка. Во всю ширину ленты — иначе строка с секундами не помещается на телефоне 360 px.
+// строку, рядом короткое слово, которое не режется, под ним тихая строка. Во всю ширину ленты — иначе строка с секундами не помещается на телефоне 360 px (на 320 px она ещё и мельче).
 // 🔒 Слова — потребителя: инструмент не знает ни дела, ни письма, ни часа. `href` — только свой путь (`/…`), как у кнопок; без него
 // карточка никуда не ведёт. `waits` — тонкая, но ещё ждёт (под ней стоит другая живая карточка): строка цветом имени, а не тихая.
 
@@ -32,7 +32,7 @@ export function ChatSmallView({ small }: { small: ChatSmall }) {
           {small.aside ? <span className="shrink-0 text-[length:var(--fs-small)] leading-tight tabular-nums" data-chat-small-aside="">{small.aside}</span> : null}
           {href ? <ChevronRight aria-hidden className="-mr-1 size-4 shrink-0 opacity-50" /> : null}
         </span>
-        <span className={cn("truncate text-[length:var(--fs-small)] leading-tight tabular-nums", small.waits ? "font-medium text-[var(--chat-name,var(--primary))]" : "text-[var(--chat-in-meta,var(--muted-foreground))]")} data-chat-small-line="">{small.line}</span>
+        <span className={cn("truncate text-[length:var(--fs-small)] leading-tight tabular-nums max-[345px]:text-[length:var(--fs-eyebrow)]", small.waits ? "font-medium text-[var(--chat-name,var(--primary))]" : "text-[var(--chat-in-meta,var(--muted-foreground))]")} data-chat-small-line="">{small.line}</span>
       </span>
     </>
   );

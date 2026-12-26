@@ -87,6 +87,14 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   `tg/day/<id>`, core step 1009); the reminder of a matter with a road comes at the minute to set off. What would make a day lighter — one trip
   for three, a thing for a queue — is one card above the map of «Карта дня» («Принять», «Не надо», the way back) and one line of the chat,
   its button `tg/geochron?day=YYYY-MM-DD`. All of it — `lib/day/README.md`.
+- **Big waits, small is done** (core step 1016; the owner of the node, 2026-12-26, Telegram 4778: «огромные карточки мешают … Маленькие карточки не мешают
+  работе это хорошо значит я с ними уже что-то сделал», 4779: «везде лента должна быть аккуратная чистая тонкая»). A big card in a feed means «your person is needed here». The moment
+  they dealt with it — a key, words, the voice, whatever it was: closed, moved, put in the plan, answered — one thin card stands in its place: a small picture on the left, the name in
+  one line, «Вы отметили это 25 дек, 11:45:22» under it. It holds in EVERY feed: the bot's chat, a matter, a day, the mail. One maker — `lib/chat/small-card.mjs`, the chat tool draws it
+  (`small`), in the bot `lib/projects/small-in-bot.mjs`. 🔒 The deed settles a question, never the key alone: the engine marks it with the very fact that closed the matter
+  (`settleChat`), so no road forgets it. A new feed or a new card takes this maker; never a second small card, never a big one left behind an answer.
+- **No new button on the home, ever** (the owner of the node, 2026-12-26, Telegram 4761: «Сегодня почта завтра Messenger послезавтра что ещё домашний пылесос. У нас уже очень много видео
+  создано в интерфейсе там три кнопки»). A new thing of the person's day is a row of «Дела»; what waits for them is one card «Ждут вас» under the three buttons.
 - A screen is seen before it is shown: `npm run eyes -- <the address>/tg/<slug> --width 390 --telegram` (skill
   `use-eyes`); on this computer you pass every lock — check it as the admin role sees it. A NEW or changed screen goes to your person as
   that screenshot BEFORE any deploy, and is built only after their yes (the owner of the node, 2026-12-08, Telegram 4537: «нельзя мне
