@@ -94,7 +94,7 @@ export function Connect({ lang, words: w, steps: s }: { lang: string; words: Mai
     : at === "opening" ? null
     : at === "sign_in" ? main(a.signed, () => void guide.go({ go: true }))
     : at === "create" ? main(a.copied, () => void key())
-    : at === "not_ready" ? <><Link className={cn(buttonVariants(), BIG)} href={`/${lang}/browser/work`}>{a.settings}</Link>{second(a.self, () => to("self"))}</>
+    : at === "not_ready" ? <><Link className={cn(buttonVariants(), BIG)} href={`/${lang}/browser`}>{a.settings}</Link>{second(a.self, () => to("self"))}</>
     : at === "not_offered" ? main(a.self, () => to("self"))
     : <>{main(a.again, () => void guide.go())}{second(a.self, () => to("self"))}</>
   return (
