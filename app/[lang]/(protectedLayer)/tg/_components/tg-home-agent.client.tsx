@@ -2,7 +2,8 @@
 // @local — the top of this element's Mini App home, the same as the top of the node's Pult (node step 840-4; the owner's mock A, Telegram 969,
 // 971: «небо и земля от того как выглядит верхняя часть твоего пульта»): «● элемент в сети · обновлено», the card «Агент элемента» (model ·
 // effort, its own account, the badge; a tap opens the model choice), «Топливо подписки» — the context window big with its bar and the
-// 5-hour and 7-day use in two columns — and «Ждёт вас». One answer of the branch's door `../api/agent`; ↻ in the head asks again.
+// 5-hour and 7-day use in two columns. Above them, under the plates of the home, «Ждёт вас» and «Уведомления» (core step 1015; Roma, 2026-12-26, Telegram 4860:
+// they were hidden under the fuel). One answer of the branch's door `../api/agent`; ↻ in the head asks again.
 
 import { ChevronRight } from "lucide-react"
 import { startTransition, useCallback, useEffect, useState } from "react"
@@ -14,6 +15,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Eyebrow, Metric, Small } from "@/components/ui/typography"
 import { askDoor } from "@/lib/early-door.mjs"
 import { cn } from "@/lib/utils"
+import { askWaits, lastWaits } from "@/lib/waits/door.client"
+import { repeated, type Waits } from "@/lib/waits/face"
 import type { Agent } from "./tg-agent.client"
 import type { TgAgentUi } from "./tg-agent.i18n"
 import { TgModelPick } from "./tg-model-pick.client"
@@ -82,6 +85,7 @@ function AccountSwitch({ signIn, ui }: { signIn: string; ui: TgAgentUi }) {
 function AgentWait() {
   return (
     <div aria-busy="true" className="flex flex-col gap-6" data-block="tg-home-agent-wait">
+      <Skeleton className="h-[8.5rem] w-full rounded-xl" />
       <Skeleton className="-mt-4 ml-4 h-[1.3rem] w-40" />
       <Skeleton className="h-[5.9rem] w-full rounded-xl" />
       <div className="flex flex-col gap-1.5" data-block="tg-home-agent-wait-fuel">
@@ -89,7 +93,6 @@ function AgentWait() {
         <Skeleton className="h-[8.2rem] w-full rounded-xl" />
         <Skeleton className="h-[6.9rem] w-full rounded-xl" />
       </div>
-      <Skeleton className="h-[13rem] w-full rounded-xl" />
     </div>
   )
 }
@@ -98,12 +101,22 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
   const [got, setGot] = useState<Answer | "loading" | "error">("loading")
   const [at, setAt] = useState<Date | null>(null)
   const [open, setOpen] = useState(false)
+  const [waits, setWaits] = useState<Waits | null>(() => lastWaits())
   const load = useCallback((fresh = true) => {
     askDoor<{ ok?: boolean } & Partial<Answer>>(`/${lang}/tg/api/agent`, { fresh })
       // 1013: a transition — an early answer is drawn after the screen is awake, never in one piece with its waking
       .then(({ body: b }) => startTransition(() => { setGot(b?.ok && b.agent ? (b as Answer) : "error"); setAt(new Date()) }))
       .catch(() => setGot("error"))
+    void askWaits(lang, fresh).then((w) => { if (w) startTransition(() => setWaits(w)) })
   }, [lang])
+  useEffect(() => {
+    const back = () => { if (document.visibilityState === "visible") load() } // answered in a matter or in the bot — gone from here
+    document.addEventListener("visibilitychange", back)
+    return () => document.removeEventListener("visibilitychange", back)
+  }, [load])
+  // a notice that repeats a question of «Ждёт вас» is closed as «Понятно» closes it: the question is answered there, and nothing of it stays behind
+  const twice = got !== "loading" && got !== "error" ? repeated(got.notices ?? [], waits?.matters ?? []).map((n) => n.id).join(" ") : ""
+  useEffect(() => { for (const id of twice.split(" ").filter(Boolean)) void fetch(`/${lang}/tg/api/agent`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ act: "seen", id, lang }) }).catch(() => null) }, [twice, lang])
   useEffect(() => {
     load(false) // the answer the screen's first frame already asked for
     const again = () => load()
@@ -113,7 +126,10 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
 
   if (got === "loading") return <AgentWait />
   const time = at ? at.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : ""
-  if (got === "error") return <Small data-block="tg-home-agent-error" className="px-4">{ui.noAnswer}</Small>
+  const said = got === "error" ? null : got, hidden = new Set(twice.split(" "))
+  // 893 (Roma 2827, 2849, 2860, 2864): two carousels — what waits for the person's hands and the notices; a card opens its window
+  const rows = <TgWait asks={said?.asks ?? []} dialogUi={dialogUi} lang={lang} notices={(said?.notices ?? []).filter((n) => !hidden.has(n.id))} reload={() => load()} title={(n) => (n ? fill(ui.asksCount, { n }) : ui.asks)} ui={waitUi} waits={waits} />
+  if (got === "error") return <>{rows}<Small data-block="tg-home-agent-error" className="px-4">{ui.noAnswer}</Small></>
   const a = got.agent
   const c = got.context
   const model = a.ultracode ? "Ultracode" : a.model ? `${a.model.charAt(0).toUpperCase()}${a.model.slice(1)}` : ui.defaultModel
@@ -125,10 +141,10 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
       <Small data-block="tgh04">{x?.resetsAt ? fill(ui.resets, { time: new Date(x.resetsAt).toLocaleString(lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }) }) : ui.notMeasured}</Small>
     </div>
   )
-  const asks = got.asks ?? []
   const out = a.claude && (a.claude.state === "none" || a.claude.state === "inactive") ? a.claude : null
   return (
     <div className="flex flex-col gap-6" data-block="tg-home-agent">
+      {rows}
       <Small data-block="tg-home-online" className="-mt-4 flex items-center gap-1.5 px-4">
         <span aria-hidden className="size-1.5 rounded-full bg-(--tg-tile-green)" />
         {fill(ui.online, { time })}
@@ -167,9 +183,6 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
           </div>
         )}
       </Group>
-      {/* 893 (Roma 2827, 2849, 2860, 2864): two carousels — the cards for the person's hands and the notices; a card opens its window */}
-      <TgWait asks={asks} dialogUi={dialogUi} lang={lang} notices={got.notices ?? []} reload={() => load()} title={(n) => (n ? fill(ui.asksCount, { n }) : ui.asks)} ui={waitUi} />
-      {asks.length ? null : <Small data-block="tgh12" className="-mt-5 block px-4">{ui.asksNone}</Small>}
     </div>
   )
 }

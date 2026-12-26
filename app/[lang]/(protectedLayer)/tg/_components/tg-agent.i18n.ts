@@ -7,7 +7,7 @@ export type TgAgentUi = {
   /** 840-4 (the owner, Telegram 954): the fuel under the agent's card and its model choice */
   fuel: string; fiveHour: string; sevenDay: string; resets: string; notMeasured: string; change: string
   natives: string; more: string; less: string; off: string
-  online: string; windowOf: string; usedOf: string; asks: string; asksCount: string; asksNone: string; badge: { coding: string; waiting: string; sleeping: string }
+  online: string; windowOf: string; usedOf: string; asks: string; asksCount: string; badge: { coding: string; waiting: string; sleeping: string }
   modelPick: string; effortPick: string; effortFixed: string; switchTo: string; switching: string; willSwitch: string; asleepNoSwitch: string; switchFailed: string
   /** 898-6 (core step 898; Roma 3034): the account the agent runs on does not work — the crimson card instead of the fuel */
   inactive: string; none: string; inactiveWhy: string; noneWhy: string; signIn: string; nodeOnly: string
@@ -22,8 +22,8 @@ const en: TgAgentUi = {
   subscription: "Claude Code subscription", own: "its own account", node: "the node's subscription", notSigned: "not signed in yet",
   bot: "Telegram bot", noBot: "not connected yet",
   natives: "Native elements", more: "More · {n}", less: "Collapse", off: "off",
-  online: "element online · updated {time}", windowOf: "Context window · {size} tokens", usedOf: "{used} of {size} used", asks: "Waiting for you", asksCount: "Waiting for confirmation · {n}",
-  asksNone: "Nothing waits — all done ✓", badge: { coding: "working", waiting: "waiting", sleeping: "asleep" },
+  online: "element online · updated {time}", windowOf: "Context window · {size} tokens", usedOf: "{used} of {size} used", asks: "Waiting for you", asksCount: "Waiting for you · {n}",
+  badge: { coding: "working", waiting: "waiting", sleeping: "asleep" },
   fuel: "Subscription fuel", fiveHour: "5 hours", sevenDay: "7 days", resets: "resets {time}", notMeasured: "not measured yet", change: "Change",
   modelPick: "Model", effortPick: "Effort", effortFixed: "This model runs on effort medium.", switchTo: "Switch", switching: "Switching…",
   willSwitch: "I switch to {m} when the current turn ends", asleepNoSwitch: "The agent is asleep — write to it, and the model can be changed.",
@@ -43,8 +43,8 @@ const ru: TgAgentUi = {
   subscription: "Подписка Claude Code", own: "свой аккаунт", node: "подписка узла", notSigned: "вход ещё не выполнен",
   bot: "Telegram-бот", noBot: "ещё не подключён",
   natives: "Нативные элементы", more: "Ещё · {n}", less: "Свернуть", off: "выключен",
-  online: "элемент в сети · обновлено {time}", windowOf: "Контекстное окно · {size} токенов", usedOf: "занято {used} из {size}", asks: "Ждёт вас", asksCount: "Ждёт подтверждения · {n}",
-  asksNone: "Ничего не ждёт — всё сделано ✓", badge: { coding: "работает", waiting: "ждёт", sleeping: "спит" },
+  online: "элемент в сети · обновлено {time}", windowOf: "Контекстное окно · {size} токенов", usedOf: "занято {used} из {size}", asks: "Ждёт вас", asksCount: "Ждёт вас · {n}",
+  badge: { coding: "работает", waiting: "ждёт", sleeping: "спит" },
   fuel: "Топливо подписки", fiveHour: "5 часов", sevenDay: "7 дней", resets: "сброс {time}", notMeasured: "ещё не замерен", change: "Сменить",
   modelPick: "Модель", effortPick: "Усилие", effortFixed: "У этой модели усилие medium.", switchTo: "Переключить", switching: "Переключаю…",
   willSwitch: "Переключусь на {m}, когда закончу текущий ход", asleepNoSwitch: "Агент спит — напишите ему, и модель можно будет сменить.",

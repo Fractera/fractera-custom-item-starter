@@ -11,6 +11,8 @@ export type TgWaitUi = {
   attach: string; removeFile: string; filesMax: string; fileTooBig: string; fileFailed: string
   /** core step 945 (the owner of the node, Telegram 239, the mock he accepted): the checklist of linked steps; the cards behind this one */
   stepOf: string; moreAfter: string
+  /** core step 1015 (Roma, Telegram 4857): the questions about matters and the letters in the same row; `letter`, `till`, `draft`, `ready` — the words of a row (`lib/waits/face.ts`) */
+  question: string; letter1: string; answer: string; none: string; moreWaits: string; letter: string; till: string; draft: string; ready: string
 }
 
 const en: TgWaitUi = {
@@ -26,6 +28,7 @@ const en: TgWaitUi = {
   answerEmpty: "Write the answer or attach a file first.", attach: "Attach a photo or a document", removeFile: "Remove {name}",
   filesMax: "Five files at most.", fileTooBig: "«{name}» is larger than 7 MB.", fileFailed: "«{name}» was not attached: {reason}",
   stepOf: "step {n} of {of}", moreAfter: "After this one — {n} more",
+  question: "✋ Question", letter1: "✉️ Letter", answer: "Answer", none: "Nothing waits — all done ✓", moreWaits: "{n} more wait for you", letter: "{who} waits for an answer", till: "by {day}", draft: "The answer: {who}", ready: "ready, it needs your “yes”",
 }
 
 const ru: TgWaitUi = {
@@ -41,6 +44,7 @@ const ru: TgWaitUi = {
   answerEmpty: "Сначала напишите ответ или приложите файл.", attach: "Приложить фото или документ", removeFile: "Убрать {name}",
   filesMax: "Не больше пяти файлов.", fileTooBig: "«{name}» больше 7 МБ.", fileFailed: "«{name}» не приложен: {reason}",
   stepOf: "шаг {n} из {of}", moreAfter: "После этой — ещё {n}",
+  question: "✋ Вопрос", letter1: "✉️ Письмо", answer: "Ответить", none: "Ничего не ждёт — всё сделано ✓", moreWaits: "Ещё {n} ждут вас", letter: "{who} ждёт ответа", till: "до {day}", draft: "Ответ: {who}", ready: "готов, нужно ваше «да»",
 }
 
 const ALL: Record<string, TgWaitUi> = { en, ru }

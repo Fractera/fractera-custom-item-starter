@@ -1,5 +1,5 @@
 import type { PlateUi } from "./browser-plate.client"
-import type { WaitsPlateUi } from "./waits-plate.client"
+import type { MailPlateUi } from "./mail-plate.client"
 import type { TgGeoHintUi } from "../../../_components/tg-geo-hint.client"
 import type { TgSearchUi } from "../../../_components/tg-search.client"
 // Words of the Mini App's home screen (node step 821). `en` is the base, `ru` the translation; the server picks one language.
@@ -18,8 +18,8 @@ export type HomeUi = {
   geo: string; geoHint: TgGeoHintUi
   /** 1012-2: the plate of the browser under «Сегодня» */
   browser: PlateUi
-  /** 1015: «Ждут вас» — the plate under it */
-  waits: WaitsPlateUi
+  /** 1015: the plate of the mail under it */
+  mail: MailPlateUi
 }
 
 const en: HomeUi = {
@@ -40,11 +40,7 @@ const en: HomeUi = {
     stand: { one: "{n} matter waits", other: "{n} matters wait" }, stale: "Close the app and open it again", failed: "It did not go through. Try again", works: "The browser is on", since: "Works since {at}",
     why: { forbidden: "It is off", chrome_closed: "Chrome on the laptop is closed", away: "The laptop is asleep or offline", no_extension: "The extension is missing", not_seen: "Signed in with another account", claude_limit: "Claude's limit is used up" },
   },
-  waits: {
-    title: "Waiting for you", matter: "The matter “{title}” waits for a decision", matters: { one: "{n} matter waits for a decision", other: "{n} matters wait for a decision" },
-    reply: { one: "{who} waits for an answer to {what}", other: "{who} wait for an answer to {what}" }, post: ["a letter", "their letters"], act: { one: "{who} waits for you in the mail", other: "{who} wait for you in the mail" },
-    crowd: ["", "", "two people", "three people", "four people", "five people", "six people", "seven people"], people: { one: "{n} person", other: "{n} people" }, more: "and {n} more",
-  },
+  mail: { none: "The mail is not connected", noneText: "Connect Gmail and I will tell you who waits for an answer", lost: "The mail is not read", lostText: "Google does not take the password any more. Give a new one", works: "The mail is connected" },
 }
 
 const ru: HomeUi = {
@@ -68,11 +64,7 @@ const ru: HomeUi = {
     stand: { one: "{n} дело стоит", few: "{n} дела стоят", many: "{n} дел стоят", other: "{n} дела стоят" }, stale: "Закройте приложение и откройте снова", failed: "Не вышло. Попробуйте ещё раз", works: "Браузер включён", since: "Работает с {at}",
     why: { forbidden: "Он выключен", chrome_closed: "Chrome на ноутбуке закрыт", away: "Ноутбук спит или без сети", no_extension: "Нет расширения", not_seen: "Вход под другим аккаунтом", claude_limit: "Лимит Claude исчерпан" },
   },
-  waits: {
-    title: "Ждут вас", matter: "Дело «{title}» ждёт решения", matters: { one: "{n} дело ждёт решения", few: "{n} дела ждут решения", many: "{n} дел ждут решения", other: "{n} дела ждут решения" },
-    reply: { one: "{who} ждёт ответа на {what}", other: "{who} ждут ответа на {what}" }, post: ["письмо", "письма"], act: { one: "{who} ждёт вас в почте", other: "{who} ждут вас в почте" },
-    crowd: ["", "", "двое", "трое", "четверо", "пятеро", "шестеро", "семеро"], people: { one: "{n} человек", few: "{n} человека", many: "{n} человек", other: "{n} человека" }, more: "и ещё {n}",
-  },
+  mail: { none: "Почта не подключена", noneText: "Подключите Gmail, и я скажу, кто ждёт ответа", lost: "Почта не читается", lostText: "Google больше не принимает пароль. Дайте новый", works: "Почта подключена" },
 }
 
 const ALL: Record<string, HomeUi> = { en, ru }

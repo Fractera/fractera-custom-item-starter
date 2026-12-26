@@ -41,6 +41,16 @@ export const asksPassword = (r: MailReason | null | undefined) => BY_PASSWORD.ha
 /** Why the mail is not read now, or null: it is. */
 export const reasonOf = (s: MailState | null): MailReason | null => s?.reasons?.[0] ?? null
 
+/** What the home says of the mail: `connect` — nobody connected it, `password` — Google does not take its password, `works` — connected today; null — nothing to say: all is well, the person turned it off, or there is none here. */
+export type MailPlate = { kind: "connect" | "password" | "works"; address?: string | null }
+export function mailPlate(s: MailState | null, now = new Date()): MailPlate | null {
+  const step = stepOf(s)
+  if (step === "connect") return { kind: "connect" }
+  if (step !== "day" || !s || s.state === "off" || s.settings?.on === false) return null
+  if (asksPassword(reasonOf(s)) || s.state === "no_password") return { kind: "password" }
+  return s.consentAt && new Date(s.consentAt * 1000).toDateString() === now.toDateString() ? { kind: "works", address: s.box?.address ?? null } : null
+}
+
 const dayOf = (iso: string, lang: string) => { const [y, m, d] = iso.split("-").map(Number); return new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(new Date(y, m - 1, d)) }
 /** «15 декабря». */
 export const dayWord = (iso: string | null | undefined, lang: string) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? dayOf(iso, lang) : "")
