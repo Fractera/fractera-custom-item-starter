@@ -91,7 +91,9 @@ export type ChatQuote = { title: string; text?: string | null };
  * 11:45:22»). `aside` — короткое слово в строке названия, которое не режется («18:00», «→ 28 дек, 10:00»). `href` — свой путь
  * потребителя, куда она ведёт. `waits` — тонкая, но ещё ждёт человека: строка заметная. Слова — потребителя.
  */
-export type ChatSmall = { title: string; line: string; aside?: string | null; picture?: string | null; sign?: string | null; href?: string | null; waits?: boolean };
+export type ChatSmall = { title: string; line: string; aside?: string | null; picture?: string | null; sign?: string | null; href?: string | null; waits?: boolean; tone?: ChatTone | null };
+/** 1.13.0 (узел 1015; Рома, 2026-12-26, 4903: «красный бордюр … ярлычок как картинку слева»): цвет ярлыка группы — на месте картинки стоит ярлык этого цвета, а у той, что ещё ждёт, и рамка. Краски даёт место ленты: `--chat-label-<цвет>`. */
+export type ChatTone = "red" | "orange" | "yellow" | "green" | "blue" | "violet" | "grey";
 
 /**
  * 1.12.0 (узел 1015, согласованные экраны 11 и 13): готовая вещь, которая ждёт слова человека, — карточка во всю ширину ленты: чья она (`from`), вопрос (`title`,

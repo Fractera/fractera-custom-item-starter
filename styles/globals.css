@@ -1171,6 +1171,16 @@ html[data-app-width="narrow"] { --app-w: 64rem; }
   --tg-tile-indigo: #6366f1;
   --tg-tile-red: #ef4444;
   --tg-tile-gray: #8e8e93;
+  --tg-tile-yellow: #eab308;
+  /* 1015 (Roma, 2026-12-26, Telegram 4896, 4903): the colours of a label of the mail, the same in the feed, in the rules and in the picture of the bot (lib/mail/groups.mjs) */
+  --chat-label-red: var(--tg-tile-red);
+  --chat-label-orange: var(--tg-tile-orange);
+  --chat-label-yellow: var(--tg-tile-yellow);
+  --chat-label-green: var(--tg-tile-green);
+  --chat-label-blue: var(--tg-tile-blue);
+  --chat-label-violet: var(--tg-tile-purple);
+  --chat-label-grey: var(--tg-tile-gray);
+  --chat-label-fg: var(--tg-tile-fg);
   /* 984 (Roma, 2026-12-18, Telegram 2508–2548): the matter of this minute, and nothing else, wears this yellow; its words are the ink above */
   --tg-now: #ffd60a;
   /* 1006 (the stills Roma agreed, Telegram 3955): the quiet words beside a title — a colour of its own, not a share of the text's; two thirds of the

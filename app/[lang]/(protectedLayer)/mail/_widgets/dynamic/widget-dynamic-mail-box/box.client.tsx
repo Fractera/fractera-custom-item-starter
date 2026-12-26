@@ -69,7 +69,7 @@ export function Box({ lang, words: w }: { lang: string; words: MailWords }) {
       <div className={cn(TG_SETTING, "px-3.5 py-3")} data-block="mail-box-spam"><TgTurn {...b.spam} disabled={off || soon("spamOut") || turning !== null} on={turned("spamOut", s.spamOut)} onTurn={(v) => void set("spamOut", v, { spamOut: v })} soon={soon("spamOut") ? b.soon : null} /></div>
       <div className="flex flex-col gap-2" data-block="mail-box-ways">
         <TgWay aside={String(state.counts?.closed ?? 0)} href={`${base}/closed`} title={b.closed} />
-        <TgWay aside={state.counts?.rules ? String(state.counts.rules) : null} soon={b.soon} title={b.rules} />
+        <TgWay aside={state.counts?.rules ? String(state.counts.rules) : null} href={`${base}/rules`} title={b.rules} />
         <TgWay aside={b.modeNow} href={`${base}/mode`} title={b.mode} />
         {off ? <TgWay disabled={turning !== null} onPress={() => void set("on", true, { on: true })} title={b.on} /> : <TgWay danger disabled={turning !== null} onPress={() => setSheet("off")} title={b.off} />}
       </div>

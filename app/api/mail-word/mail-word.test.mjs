@@ -18,3 +18,9 @@ test('a digest is taken as it may be said: at most five who wait, three that are
   const w = wordOfMail({ ...DIGEST, waiting: Array.from({ length: 9 }, (_, i) => ({ ...HOST, id: `g${i}` })), waitingAll: 2, due: Array.from({ length: 9 }, () => HOST) })
   assert.deepEqual([w.waiting.length, w.waitingAll, w.due.length, w.closed, w.urgent], [5, 5, 3, [{ name: 'My bank', count: 2 }], ['g110']])
 })
+test('a group of letters: its rule by a known colour, how many are unread; without a rule or an hour it is refused', () => {
+  const G = { kind: 'group', rule: { id: 'asked', name: 'Work', color: 'red' }, unread: 5, last: HOST, at: 1798355700 }, w = wordOfMail(G)
+  assert.deepEqual([w.rule, w.unread, w.last.id], [G.rule, 5, 'g110']); assert.equal(wordOfMail({ ...G, rule: { ...G.rule, color: 'url(evil)' } }).rule.color, 'grey')
+  assert.equal(wordOfMail({ ...G, unread: 0, at: undefined, readAt: 1798355800 }).readAt, 1798355800)
+  for (const b of [{ ...G, rule: null }, { ...G, rule: { id: '../x', name: 'Work' } }, { ...G, at: undefined }]) assert.equal(wordOfMail(b), null)
+})

@@ -1,7 +1,8 @@
 "use client";
 // @local — a file of the tool chat, not a part of its own: what is dealt with already, one thin card in its place (1.11.0, node step 1016)
 
-import { Check, ChevronRight } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Check, ChevronRight, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ChatSmall } from "../types/chat";
 
@@ -14,13 +15,19 @@ import type { ChatSmall } from "../types/chat";
 
 const ROW = "my-0.5 flex w-full min-w-0 items-center gap-2.5 self-start rounded-xl bg-[var(--chat-in,var(--card))] p-1.5 pr-3 text-left text-[var(--chat-in-fg,var(--card-foreground))]";
 
+/** 1.13.0: the colour of a label, given by the place of the feed; without it — the theme's own. */
+const labelOf = (tone: NonNullable<ChatSmall["tone"]>) => ({ "--label": `var(--chat-label-${tone}, var(--primary))` }) as CSSProperties;
+
 export function ChatSmallView({ small }: { small: ChatSmall }) {
+  const label = small.tone ? labelOf(small.tone) : undefined, row = cn(ROW, label && small.waits && "ring-2 ring-[var(--label)] ring-inset");
   const href = small.href && /^\/(?!\/)/.test(small.href) ? small.href : null;
   const body = (
     <>
       {small.picture ? (
         // eslint-disable-next-line @next/next/no-img-element -- a picture behind the consumer's own locked door: next/image cannot fetch it
         <img alt="" className="size-9 shrink-0 rounded-[0.5rem] bg-muted object-cover" data-block="chat-small-picture" decoding="async" draggable={false} loading="lazy" src={small.picture} />
+      ) : small.tone ? (
+        <span aria-hidden className={cn("flex size-9 shrink-0 items-center justify-center rounded-[0.5rem] bg-[var(--label)] text-[var(--chat-label-fg,var(--primary-foreground))]", !small.waits && "opacity-55")} data-block="chat-small-label"><Tag className="size-5" /></span>
       ) : (
         <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-[0.5rem] bg-muted text-[length:var(--fs-lead)] text-muted-foreground" data-block="chat-small-sign">
           {small.sign ? small.sign : <Check className="size-5" />}
@@ -37,6 +44,6 @@ export function ChatSmallView({ small }: { small: ChatSmall }) {
     </>
   );
   return href
-    ? <a className={cn(ROW, "active:opacity-80")} data-chat-small={small.waits ? "waits" : "done"} href={href}>{body}</a>
-    : <div className={ROW} data-block="chat-small" data-chat-small={small.waits ? "waits" : "done"}>{body}</div>;
+    ? <a className={cn(row, "active:opacity-80")} data-chat-small={small.waits ? "waits" : "done"} href={href} style={label}>{body}</a>
+    : <div className={row} data-block="chat-small" data-chat-small={small.waits ? "waits" : "done"} style={label}>{body}</div>;
 }

@@ -10,11 +10,12 @@ import type { MailWords } from "../_libs/words.i18n"
 
 const I = "size-[18px]"
 
-export function LetterRow({ letter: l, lang, day, divided }: { letter: Letter; lang: string; day: string; divided?: boolean }) {
+/** `unread` — came to a group and was not seen there yet: its dot stands beside the hour. */
+export function LetterRow({ letter: l, lang, day, divided, unread }: { letter: Letter; lang: string; day: string; divided?: boolean; unread?: boolean }) {
   const { title, hint } = linesOf(l, lang), waits = l.state === "wait_me" || l.state === "act", mine = l.state === "wait_them"
   return (
     <TgRowView divided={divided} hint={hint} href={`/${lang}/mail/letters/${l.id}`} media={l.amount && !waits ? <FileText aria-hidden className={I} /> : <Mail aria-hidden className={I} />} middle title={title} tone={waits ? "blue" : mine ? "orange" : l.amount ? "teal" : "gray"}>
-      <span className="text-[length:var(--fs-small)] text-muted-foreground tabular-nums">{hourOf(l.at, day, lang)}</span>
+      <span className="flex items-center gap-2 text-[length:var(--fs-small)] text-muted-foreground tabular-nums" data-unread={unread || undefined}>{hourOf(l.at, day, lang)}{unread ? <span aria-hidden className="size-2.5 rounded-full bg-primary" /> : null}</span>
     </TgRowView>
   )
 }

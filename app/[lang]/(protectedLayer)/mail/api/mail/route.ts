@@ -4,6 +4,8 @@ import { chatSql } from "@/lib/chat/server"
 import { messagesById } from "@/lib/chat/store.mjs"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { personLang } from "@/lib/cron/telegram"
+import { smallNow } from "@/lib/cron/events/thread-bound"
+import { readGroup } from "@/lib/mail/groups.mjs"
 import { launchDay } from "@/lib/mail/launch"
 import { forgetLetter, reminderOf, remindOfLetter } from "@/lib/mail/remind.mjs"
 import { keepWhom, saidWill } from "@/lib/mail/say.mjs"
@@ -21,11 +23,15 @@ import { personOf } from "../../../tg/_libs/person"
 //   GET ?list=1[&topic][&state][&important][&cursor] → { ok, list, next }
 //   GET ?closed=1                         → { ok, list }
 //   GET ?letter=<id>                      → { ok, card, letters, remind? }                      its text is read from the box at that minute and kept nowhere; `remind` — «Напомню сегодня в 19:00», when a reminder of it stands
+//   GET ?rules=1                          → { ok, list }                                         the rules of the person, the first one is always there (Roma, 4896)
+//   GET ?group=<rule>[&cursor]            → { ok, rule, unread, list, next }                     the letters of one rule, the unread ones first
 //   POST { do: "name", address, consent, host?, port? } → the state · { ok: false, error: "no_password" } — the box waits for the 16 letters · "servers_unknown", "no_consent", "bad_input"
 //   POST { do: "password" }               → { ok, url }                                          a one-time address of the core's secure form; 🔒 the password never comes through this element
 //   POST { do: "set", … }                 → { ok, settings, off? }
 //   POST { do: "close", value, name? } · { do: "switch", id, on } · { do: "open", id } → { ok, list }   whose letters are not read
 //   POST { do: "topic", name }            → the topics
+//   POST { do: "rule-try", text, draft? } → { ok, draft, fits, unclear? }                        how a rule was understood; nothing is kept · { do: "rule-keep", id, chat } · { do: "rule-chat", id, chat } · { do: "rule-drop", id }
+//   POST { do: "group-seen", id }         → { ok }                                               the person opened the group: its card in the chat turns thin
 //   POST { do: "mark", id, topic?, state?, remember? } → { ok, thread, rule? }
 //   POST { do: "look" }                   → { ok, began }
 //   POST { do: "remind" | "unremind", id } → { ok, when }                                       «Напомнить вечером» of an urgent letter: an entry of this element's own calendar, never a thing of the mail
@@ -53,11 +59,13 @@ const q = (path: string, more: Record<string, string | null | undefined> = {}) =
 export async function GET(req: NextRequest) {
   const who = await adminOfMiniApp(req)
   if (who !== 200) return say({ ok: false }, who)
-  const at = req.nextUrl.searchParams, day = at.get("day"), letter = at.get("letter")
-  if ((day !== null && !DAY.test(day)) || (letter !== null && !ID.test(letter))) return say({ ok: false, error: "bad_input" }, 400)
+  const at = req.nextUrl.searchParams, day = at.get("day"), letter = at.get("letter"), group = at.get("group")
+  if ((day !== null && !DAY.test(day)) || (letter !== null && !ID.test(letter)) || (group !== null && !ID.test(group))) return say({ ok: false, error: "bad_input" }, 400)
   const r = day ? await ask(q("/api/mail-day", { day, zone: personZone(process.env) }))
     : letter ? await ask(q("/api/mail-letter", { id: letter }), { ms: 30_000 })
     : at.get("topics") ? await ask(q("/api/mail-topics"))
+    : at.get("rules") ? await ask(q("/api/mail-rules"))
+    : group ? await ask(q("/api/mail-group", { id: group, cursor: at.get("cursor") }))
     : at.get("closed") ? await ask(q("/api/mail-closed"))
     : at.get("list") ? await ask(q("/api/mail-threads", { topic: at.get("topic"), state: at.get("state"), important: at.get("important"), cursor: at.get("cursor") }))
     : await ask(q("/api/mailbox"))
@@ -119,6 +127,16 @@ async function done(b: Json, who: string | null): Promise<Got> {
   if (b.do === "mark" && id) {
     const topic = typeof b.topic === "string" && ID.test(b.topic) ? { topic: b.topic } : {}, state = ["wait_me", "wait_them", "act", "know", "noise"].includes(String(b.state)) ? { state: b.state } : {}
     return post("/api/mail-threads", { id, ...topic, ...state, ...(b.remember === "thread" || b.remember === "sender" ? { remember: b.remember } : {}) })
+  }
+  // a rule is understood by a model that reads the freshest letters: it may think for half a minute
+  if (b.do === "rule-try" && words(b.text, 600)) return post("/api/mail-rules", { text: words(b.text, 600), zone: personZone(process.env), ...(typeof b.draft === "string" && ID.test(b.draft) ? { draft: b.draft } : {}) }, 120_000)
+  if (b.do === "rule-keep" && id) return post("/api/mail-rules", { keep: id, chat: b.chat === true }, 45_000)
+  if (b.do === "rule-chat" && id && typeof b.chat === "boolean") return post("/api/mail-rules", { id, chat: b.chat })
+  if (b.do === "rule-drop" && id) return ask("/api/mail-rules", { method: "DELETE", body: { id, lang }, ms: 45_000 })
+  if (b.do === "group-seen" && id) {
+    const r = await post("/api/mail-group", { id, seen: true })
+    if (r.status === 200 && await readGroup({ sql: chatSql, lang, zone: personZone(process.env) }, id)) smallNow()
+    return r
   }
   if (b.do === "look") return post("/api/mail-look", {})
   if ((b.do === "remind" || b.do === "unremind") && id) return remind(id, b.do === "remind")

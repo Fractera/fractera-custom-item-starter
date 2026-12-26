@@ -85,3 +85,9 @@ export function namesOf(list: Pick<Letter, "who" | "address">[], lang: string, m
   const names = [...new Set(list.map((l) => shortName(l.who || l.address || "")).filter(Boolean))].slice(0, 2), left = total - names.length
   return left > 0 && names.length ? `${names.join(", ")} ${more.replace("{n}", String(left))}` : new Intl.ListFormat(lang, { type: "conjunction" }).format(names)
 }
+
+/** A label of the mail (core step 1015, Roma, Telegram 4896): Gmail keeps its name, the colour lives here. */
+export type LabelColor = "red" | "orange" | "yellow" | "green" | "blue" | "violet" | "grey"
+export type MailRule = { id: string; fixed?: boolean; name: string; text: string; label: { name: string; color: LabelColor }; chat: boolean; letters?: number; unread?: number }
+/** How a rule was understood: kept by nobody until the person says so. */
+export type RuleDraft = { id: string; name: string; letters: string; text: string; label: { name: string; color: LabelColor } }
