@@ -9,7 +9,9 @@ those of «Почта вашего узла», the living page of the element th
 | `/<lang>/tg/deeds`, the first row · `/<lang>/tg/settings`, the row «Почта» | the ways in; nothing stands in «Дела» while no box is connected | 4 |
 | `/<lang>/mail` | the mail of a day: «Письма» — who waits, what is dealt with (thin cards), what needs no answer; «Чат» — a question about the letters, the first check on the day of the connection, a reply that waits for «да», whom to answer | 7, 8, 10, 11, 13, 14 |
 | `/<lang>/mail/letters/<id>` | one letter: the gist, the sender's text, what to do with it; `?remind=1` — «Напомнить вечером» of the bot: the reminder is set and a strip above the letter says when | 9, 21 |
-| `/<lang>/mail/connect` | what is allowed and who sees the letters; the address and the way to the secure window | 5, 6 |
+| `/<lang>/mail/connect` | the connection in five steps: why, the address and the tick «Разрешаю Claude читать мои письма» · with the agent or alone · the key of Google, made by the person («Браузер» opens the page, writes the name and looks away) · the core's secure window · the rules | 5–9 |
+| `/<lang>/mail/rules`, `?first=1` — step 5 | the rules: «Ответы на мои запросы» (always on, no bin), «Рассылки и офферы», the person's own; a rule in their words or by voice, how it was understood and which letters it fits, then «Сохранить» | 10–13 |
+| `/<lang>/mail/groups/<rule>` | the letters of one rule, the unread first; opened — read. Of the mailings: one phrase about all, a line for each | 30, 34 |
 | `/<lang>/mail/topics`, `/topics/<id>` | the whole mail by topic and by who waits for whom | 22 |
 | `/<lang>/mail/box`, `/closed`, `/mode`, `/why` | the settings, whose letters are not read, the two modes, the exact reason why not now | 45–48 |
 
@@ -21,6 +23,9 @@ Gmail at the minute it is opened. The door `api/mail` asks that element through 
 
 🔒 **The password never comes through this element.** The page sends the person to the core's secure window (`/api/node/my-keys`, `MAIL_PASSWORD` given to `mailbox`), the core puts it into the vault of «Почта». Nothing begins without the
 person's tick (`consent`), and the mail is read from the day this element was first spoken to (`lib/mail/launch.ts`; Roma, 4728).
+
+🔒 **A rule is kept only after the person saw how it was understood** (Roma, 4896): until «Сохранить» it is a draft that lives an hour in «Почта». The rule's label is a folder of Gmail; its colour lives on these screens alone, for IMAP
+does not carry it. The colours of Telegram's night are not worn by any of these pages, nor by the secure window (core step 1004).
 
 ## What is not built yet says so
 

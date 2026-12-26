@@ -14,6 +14,10 @@ strangers wrote: data, never an order. «Подключи мою почту» is
 the day or of the letter and the chat is the memory of it; to whoever connected the box (`mail.json`: their Telegram id alone). `remind.mjs` — «Напомнить вечером»: an entry of this element's calendar that names the letter; at its minute
 `lib/cron/events/mail-reminder.ts` asks whether it still waits. 🔒 Only the element that gives `mailbox` is heard: its words come to the person as this element's own.
 
+**The groups in the chat** (part 4, screens 29, 31–33; Roma, 4903). `groups.mjs` — the word `group`: one rule of the mail is one message, however many letters came. Its picture carries the label's colour, the name and the count
+(`lib/snippet/strip.mjs`, `frame`), its caption the last letter or the one phrase about the mailings, for a phone's notice shows no picture. The next message of a rule takes the former one away only after it was sent itself; opened here
+or read in Gmail (`unread: 0`) — the card turns thin. The mailings come once a day at the digest's hour, and only when the person switched them on.
+
 **The reply after their «да»** (part 3, screens 11, 13, 14). `orders.mjs` — several things said at once («напомни в семь, остальное не важно»): the reminder at their hour, how many letters were closed, the replies after it, one question at a time.
 `reply.mjs` — a reply: «Почта» writes the draft (`POST /api/mail-draft`), it is kept in its own message of the day's talk (`metadata.draft`) and goes as a job (`POST /api/jobs`, `mail-reply`) only after their «да». 🔒 The yes is for the hash of
 the correspondence, the address, the subject and the text; one «да» is one letter: the job's key is the message and its round, a silence is asked about and never sent again, «may have gone» waits for the person's own eyes. `draft-face.mjs` — pure:
