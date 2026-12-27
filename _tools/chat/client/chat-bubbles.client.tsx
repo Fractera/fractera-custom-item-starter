@@ -193,7 +193,7 @@ export function ChatBubbles({ messages, ui, photos, large, onKey, keysBusy }: {
                 {m.day}
               </div>
             ) : null}
-            {m.small ? <ChatSmallView small={m.small} /> : m.form ? <ChatFormView busy={keysBusy} form={m.form} onKey={onKey ? (k => onKey(k, m)) : undefined} time={time} /> : m.note ? <ChatNote href={m.note.href} text={m.text ?? ""} /> : <Message className={cn("max-w-[85%] gap-0", first && "mt-2")} data-chat-row="" from={m.from}>
+            {m.small ? <ChatSmallView busy={keysBusy} onKey={onKey ? (k => onKey(k, m)) : undefined} small={m.small} /> : m.form ? <ChatFormView busy={keysBusy} form={m.form} onKey={onKey ? (k => onKey(k, m)) : undefined} time={time} /> : m.note ? <ChatNote href={m.note.href} text={m.text ?? ""} /> : <Message className={cn("max-w-[85%] gap-0", first && "mt-2")} data-chat-row="" from={m.from}>
               {keys.length > 0 ? (
                 <div className="flex w-fit min-w-[min(15.5rem,100%)] max-w-full flex-col gap-1 group-[.is-user]:ml-auto" data-block="chat-bubble-keys">
                   {bubble}

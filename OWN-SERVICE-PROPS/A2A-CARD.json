@@ -182,7 +182,9 @@
               "errors": {
                 "401": "bad_key"
               },
-              "callers": []
+              "callers": [
+                "core"
+              ]
             },
             {
               "skill": "pages",
@@ -235,7 +237,9 @@
                 "403": "node_only",
                 "422": "no_app"
               },
-              "callers": []
+              "callers": [
+                "core"
+              ]
             },
             {
               "skill": "reminder-done",
@@ -258,7 +262,9 @@
                 "403": "forbidden",
                 "404": "no-entry"
               },
-              "callers": []
+              "callers": [
+                "core"
+              ]
             },
             {
               "skill": "hq",
@@ -284,7 +290,9 @@
                 "403": "forbidden",
                 "422": "no-place"
               },
-              "callers": []
+              "callers": [
+                "core"
+              ]
             },
             {
               "skill": "maps-ready",
@@ -330,7 +338,9 @@
                 "401": "bad_key",
                 "422": "bad_input"
               },
-              "callers": []
+              "callers": [
+                "*"
+              ]
             },
             {
               "skill": "mail-word",
@@ -736,7 +746,9 @@
       "tags": [
         "http-door"
       ],
-      "examples": [],
+      "examples": [
+        "GET /api/tg-menu?lang=ru — the menu of this element's Mini App, for the core's Working process"
+      ],
       "inputModes": [
         "application/json"
       ],

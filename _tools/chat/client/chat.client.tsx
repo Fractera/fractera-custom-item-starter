@@ -140,7 +140,7 @@ export default function Chat({
             <ChatBubbles keysBusy={keysBusy} large={large} messages={messages} onKey={onKey} photos={photos} ui={ui} />
           ) : (
             messages.map(message => {
-              if (message.small) return <ChatSmallView key={message.id} small={message.small} />;
+              if (message.small) return <ChatSmallView busy={keysBusy} key={message.id} onKey={onKey ? (k => onKey(k, message)) : undefined} small={message.small} />;
               if (message.form) return <ChatFormView busy={keysBusy} form={message.form} key={message.id} onKey={onKey ? (k => onKey(k, message)) : undefined} time={message.time ?? message.at} />;
               const split = photos === "large" ? splitPhotos(message.attachments) : { photos: [], rest: message.attachments ?? [] };
               return (

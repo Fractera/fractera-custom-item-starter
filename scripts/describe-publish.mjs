@@ -50,7 +50,7 @@ function coreUrl() {
 
 const WORDS = {
   "summary-not-written": "shortDescription in OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json is empty or still the template/birth text — write what this element does (skill passport-description)",
-  "provides-bad-shape": "provides must be 1–20 different names of latin letters, digits and dashes (for example price-list)",
+  "provides-bad-shape": "provides must be 1–40 different names of latin letters, digits and dashes (for example price-list); a core older than 1.3.47 takes 20",
   "not-a-born-element": "the node does not know this element as a born one",
   "registry-failed": "the node could not write its registry",
   "temporary-address": "the core refused a request through its temporary public address",

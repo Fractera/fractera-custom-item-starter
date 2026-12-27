@@ -90,25 +90,48 @@ export type ChatQuote = { title: string; text?: string | null };
  * картинка (`picture`) или знак (`sign`, нет его — галочка), название в одну строку, тихая строка под ним («Вы отметили это 25 дек,
  * 11:45:22»). `aside` — короткое слово в строке названия, которое не режется («18:00», «→ 28 дек, 10:00»). `href` — свой путь
  * потребителя, куда она ведёт. `waits` — тонкая, но ещё ждёт человека: строка заметная. Слова — потребителя.
+ * 1.15.0 (узел 1024; Рома, 2026-12-27, карточка 8b980b93): `act` — кнопка справа на месте стрелки («Вернуть», «Отменить»): сделанное словами берут
+ * назад там же, где о нём сказано. С ней название и строка не режутся на первой строке, а переходят на вторую; `href` ведёт по словам карточки.
  */
-export type ChatSmall = { title: string; line: string; aside?: string | null; picture?: string | null; sign?: string | null; href?: string | null; waits?: boolean; tone?: ChatTone | null };
+export type ChatSmall = { title: string; line: string; aside?: string | null; picture?: string | null; sign?: string | null; href?: string | null; waits?: boolean; tone?: ChatTone | null; act?: ChatButton | null };
 /** 1.13.0 (узел 1015; Рома, 2026-12-26, 4903: «красный бордюр … ярлычок как картинку слева»): цвет ярлыка группы — на месте картинки стоит ярлык этого цвета, а у той, что ещё ждёт, и рамка. Краски даёт место ленты: `--chat-label-<цвет>`. */
 export type ChatTone = "red" | "orange" | "yellow" | "green" | "blue" | "violet" | "grey";
+
+/**
+ * 1.14.0 (узел 1015; Рома, 2026-12-27, 5122: «уйдёт этот ответ ниже комментарий … предназначен только для вас и является переводом он не будет
+ * отправлен»): слова над двумя частями карточки. Даны — `body` стоит в рамке под `goes`, и уходит только он; `meaning` — на сером под `mine`. Не даны — карточка
+ * прежняя. `was` карточки — каким был текст до правки человека: новые слова стоят жирным в обеих частях, а переписан он больше чем наполовину — без пометок.
+ */
+export type ChatFormHeads = { goes: string; mine?: string | null };
+
+/**
+ * 1.15.0 (узел 1024; Рома, 2026-12-27, карточки 8b980b93 и 951a0ec3): что это за карточка, говорит её полоса — `ask`: вопрос о дне (календарь, цвет имени),
+ * `done`: что сделано (зелёная, галочка), `list`: просто список (серая, календарь). Краски — те же роли места ленты, что у имени и ярлыков. Не дана — прежняя, с конвертом.
+ */
+export type ChatStrip = "ask" | "done" | "list";
 
 /**
  * 1.12.0 (узел 1015, согласованные экраны 11 и 13): готовая вещь, которая ждёт слова человека, — карточка во всю ширину ленты: чья она (`from`), вопрос (`title`,
  * под ним `sub`), строки «имя — значение» (`href` — свой путь, куда строка ведёт), текст (`body`) и его смысл на языке человека (`meaning`), почему не
  * получилось (`note`) и кнопки внутри: `main` — главная. С чем разобрались, рисует `small`. Слова — потребителя.
+ * 1.15.0 (узел 1024): `strip` — чья это карточка по смыслу; с ней вопроса может не быть (`title`), всё сказано полосой. У строки `aside` — тихое слово справа («было
+ * 18:00», «не трогал»), `done` — галочка на месте `label` (само слово тогда читает экранный диктор). `pair` — кнопки в две колонки. `foot` — тихая строка внизу: слова и,
+ * если есть что нажать, одна кнопка (`act`).
  */
 export type ChatForm = {
   from: string;
-  title: string;
+  strip?: ChatStrip | null;
+  title?: string | null;
   sub?: string | null;
-  rows?: { label: string; value: string; href?: string | null }[];
+  rows?: { label: string; value: string; href?: string | null; aside?: string | null; done?: boolean }[];
   body?: string | null;
   meaning?: string | null;
+  heads?: ChatFormHeads | null;
+  was?: { body?: string | null; meaning?: string | null } | null;
   note?: string | null;
   keys?: (ChatButton & { main?: boolean })[];
+  pair?: boolean;
+  foot?: { text: string; act?: ChatButton | null } | null;
 };
 
 /** Одно сообщение ленты. */
