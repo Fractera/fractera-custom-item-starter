@@ -2,7 +2,7 @@
 // @local — a file of the tool chat, not a part of its own: the card that waits for the person's word on something ready (1.12.0, node step 1015)
 
 import type { CSSProperties } from "react";
-import { Calendar, Check, ChevronRight, Eye, Mail, Send } from "lucide-react";
+import { Calendar, Check, ChevronRight, Eye, Mail, Send, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ChatAct, actOf } from "./chat-act.client";
@@ -17,6 +17,8 @@ import type { ChatButton, ChatForm, ChatStrip } from "../types/chat";
 // только для человека. Нет `meaning` — часть одна.
 // 1.15.0 (узел 1024, рисунки с «Да» 8b980b93 и 951a0ec3): `strip` — карточка о делах дня: вопрос, сделанное или список; её строки не режутся, справа тихое слово, на месте
 // часа галочка; кнопки в две колонки (`pair`); внизу тихая строка, у неё бывает одна кнопка (`foot`). Без `strip` карточка прежняя до точки.
+// 1.16.0 (узел 1015, рисунки 1a и 3a с «Да» d29df406): полоса письма внутри дела — `came` (пришло, зелёная) и `fail` (ушло не всем, серая): знак — конверт, адрес
+// остаётся цветом текста (`plain`); строка `failed` — красный крестик на месте галочки.
 
 const own = (href?: string | null) => (href && /^\/(?!\/)/.test(href) ? href : null);
 const ROW = "flex min-h-11 min-w-0 items-center gap-3 px-3.5 py-2 text-[length:var(--fs-body)]", META = "text-[var(--chat-in-meta,var(--muted-foreground))]";
@@ -26,10 +28,12 @@ const strip = (paint: string, share: number, words: number) => ({
   "--strip": `color-mix(in oklab, ${paint} ${share}%, var(--chat-in, var(--card)))`,
   "--strip-fg": `color-mix(in oklab, ${paint} ${words}%, var(--chat-in-fg, var(--card-foreground)))`,
 }) as CSSProperties;
-const STRIPS: Record<ChatStrip, { Sign: typeof Mail; paint: CSSProperties }> = {
+const STRIPS: Record<ChatStrip, { Sign: typeof Mail; paint: CSSProperties; plain?: boolean }> = {
   ask: { Sign: Calendar, paint: strip("var(--chat-name, var(--primary))", 16, 100) },
   done: { Sign: Check, paint: strip("var(--chat-label-green, var(--primary))", 24, 66) },
   list: { Sign: Calendar, paint: strip("var(--chat-label-grey, var(--muted-foreground))", 24, 74) },
+  came: { Sign: Mail, paint: strip("var(--chat-label-green, var(--primary))", 24, 66), plain: true },
+  fail: { Sign: Mail, paint: strip("var(--chat-label-grey, var(--muted-foreground))", 24, 74), plain: true },
 };
 
 /** Слова текста, которых не было до правки; переписанный больше чем наполовину — новый текст, в нём отмечать нечего. */
@@ -78,8 +82,8 @@ export function ChatFormView({ form, time, onKey, busy }: { form: ChatForm; time
   return (
     <section aria-label={form.title || form.from} className="my-1.5 flex w-full min-w-0 flex-col self-start overflow-hidden rounded-2xl bg-[var(--chat-in,var(--card))] text-[var(--chat-in-fg,var(--card-foreground))]" data-block="chat-form">
       <header className={cn("flex min-w-0 items-center justify-between gap-3 p-2", look ? "bg-[var(--strip)]" : "bg-[color-mix(in_oklab,var(--chat-name,var(--primary))_16%,var(--chat-in,var(--card)))]")} data-block="chat-form-head" data-chat-strip={look ? form.strip : undefined} style={look?.paint}>
-        <span className={cn("flex min-w-0 items-center gap-1.5 rounded-lg bg-[var(--chat-in,var(--card))] px-2.5 py-1 text-[length:var(--fs-small)]", look && "font-medium text-[var(--strip-fg)]")}>
-          <Sign aria-hidden className={cn("size-4 shrink-0", !look && "opacity-70")} />
+        <span className={cn("flex min-w-0 items-center gap-1.5 rounded-lg bg-[var(--chat-in,var(--card))] px-2.5 py-1 text-[length:var(--fs-small)]", look && !look.plain && "font-medium text-[var(--strip-fg)]")}>
+          <Sign aria-hidden className={cn("size-4 shrink-0", (!look || look.plain) && "opacity-70")} />
           <span className="truncate">{form.from}</span>
         </span>
         {time ? <time className={cn("shrink-0 pr-1.5 font-semibold text-[length:var(--fs-small)] tabular-nums", look ? "text-[var(--strip-fg)]" : "text-[var(--chat-name,var(--primary))]")}>{time}</time> : null}
@@ -96,9 +100,11 @@ export function ChatFormView({ form, time, onKey, busy }: { form: ChatForm; time
             {form.rows.map((r, i) => {
               const href = own(r.href), body = (
                 <>
-                  {r.done
+                  {r.failed
+                    ? <X aria-hidden={!r.label} aria-label={r.label || undefined} className="size-5 shrink-0 text-destructive" data-block="chat-form-failed" role={r.label ? "img" : undefined} strokeWidth={2.6} />
+                    : r.done
                     ? <Check aria-hidden={!r.label} aria-label={r.label || undefined} className="size-5 shrink-0 text-[color-mix(in_oklab,var(--chat-label-green,var(--primary))_76%,var(--chat-in-fg,var(--card-foreground)))]" role={r.label ? "img" : undefined} strokeWidth={2.6} />
-                    : <span className={cn("shrink-0", META, look ? "w-11 tabular-nums" : "w-12")}>{r.label}</span>}
+                    : <span className={cn("shrink-0", META, look ? "w-11 tabular-nums" : "min-w-14 whitespace-nowrap")}>{r.label}</span>}
                   {/* a quiet word stands at the right while the name keeps its room; on a narrow phone it goes under the name */}
                   <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3" data-block="chat-form-value">
                     <span className={cn("min-w-0 font-semibold", look ? "line-clamp-2 grow basis-[6.5rem] break-words leading-snug" : "flex-1 truncate")}>{r.value}</span>
@@ -127,7 +133,7 @@ export function ChatFormView({ form, time, onKey, busy }: { form: ChatForm; time
         {keys.length ? (
           <div className={form.pair ? "grid grid-cols-2 gap-2 [&>:last-child:nth-child(odd)]:col-span-2" : "flex flex-col gap-2"} data-block="chat-form-keys">
             {keys.map((k) => {
-              const key = cn("h-auto w-full whitespace-normal rounded-xl px-3 py-2 text-[length:var(--fs-body)] font-semibold leading-tight", look ? "min-h-11" : "min-h-12"), kind = k.main ? "default" : "secondary";
+              const key = cn("h-auto w-full whitespace-normal rounded-xl px-3 py-2 text-[length:var(--fs-body)] font-semibold leading-tight", look && !look.plain ? "min-h-11" : "min-h-12"), kind = k.main ? "default" : "secondary";
               return k.press
                 ? <Button className={key} data-chat-key={k.press} disabled={busy} key={k.press} onClick={() => onKey?.(k)} type="button" variant={kind}>{k.label}</Button>
                 : <a className={cn(buttonVariants({ variant: kind }), key)} data-chat-key="" href={k.href} key={k.href}>{k.label}</a>;

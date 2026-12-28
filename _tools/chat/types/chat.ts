@@ -107,8 +107,9 @@ export type ChatFormHeads = { goes: string; mine?: string | null };
 /**
  * 1.15.0 (узел 1024; Рома, 2026-12-27, карточки 8b980b93 и 951a0ec3): что это за карточка, говорит её полоса — `ask`: вопрос о дне (календарь, цвет имени),
  * `done`: что сделано (зелёная, галочка), `list`: просто список (серая, календарь). Краски — те же роли места ленты, что у имени и ярлыков. Не дана — прежняя, с конвертом.
+ * 1.16.0 (узел 1015; «Да» d29df406): письмо внутри дела — `came`: пришло (зелёная, конверт), `fail`: ушло не всем (серая, конверт); адрес в них цветом текста.
  */
-export type ChatStrip = "ask" | "done" | "list";
+export type ChatStrip = "ask" | "done" | "list" | "came" | "fail";
 
 /**
  * 1.12.0 (узел 1015, согласованные экраны 11 и 13): готовая вещь, которая ждёт слова человека, — карточка во всю ширину ленты: чья она (`from`), вопрос (`title`,
@@ -117,13 +118,14 @@ export type ChatStrip = "ask" | "done" | "list";
  * 1.15.0 (узел 1024): `strip` — чья это карточка по смыслу; с ней вопроса может не быть (`title`), всё сказано полосой. У строки `aside` — тихое слово справа («было
  * 18:00», «не трогал»), `done` — галочка на месте `label` (само слово тогда читает экранный диктор). `pair` — кнопки в две колонки. `foot` — тихая строка внизу: слова и,
  * если есть что нажать, одна кнопка (`act`).
+ * 1.16.0 (узел 1015): `failed` — красный крестик там же, где галочка: этому не ушло; `label` читает экранный диктор. Вместе с `done` верх берёт `failed`.
  */
 export type ChatForm = {
   from: string;
   strip?: ChatStrip | null;
   title?: string | null;
   sub?: string | null;
-  rows?: { label: string; value: string; href?: string | null; aside?: string | null; done?: boolean }[];
+  rows?: { label: string; value: string; href?: string | null; aside?: string | null; done?: boolean; failed?: boolean }[];
   body?: string | null;
   meaning?: string | null;
   heads?: ChatFormHeads | null;

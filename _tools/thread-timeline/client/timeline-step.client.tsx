@@ -4,9 +4,9 @@
 // началось», «Что решили» …) with its time on the right; the title; what came back as a paragraph and the result as points; its photos
 // and videos; its place (917); the status at the bottom. The fold of 912-3 stays (3624: «кнопка которая открывает их вниз»): it opens the
 // whole text, the task and what the place offers at the end (the way to the chat, 3650); one step is open at a time (3655). A step of the
-// chat lists its branch inside its card; a fork deeper than one level is the big card of its diagram (3570, 3656).
+// chat lists its branch inside its card (1.5.0: a letter has an envelope for the dot and a quiet line for the chip); a fork deeper than one level is the big card of its diagram (3570, 3656).
 
-import { ChevronDown, MapPin } from "lucide-react"
+import { ChevronDown, Mail, MapPin } from "lucide-react"
 import type { ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -80,7 +80,9 @@ export function TimelineStepRow({ step, view, level }: { step: TimelineStep; vie
     >
       <div className="flex items-center justify-between gap-3 text-[length:var(--fs-eyebrow)] uppercase tracking-wider text-muted-foreground" data-block="thread-timeline-head">
         <span className="flex min-w-0 items-center gap-2" data-block="thread-timeline-label">
-          <span aria-hidden className={DOT} data-block="thread-timeline-dot" />
+          {step.sign === "letter"
+            ? <Mail aria-hidden className="size-[1.125rem] shrink-0 text-primary" data-block="thread-timeline-sign" />
+            : <span aria-hidden className={DOT} data-block="thread-timeline-dot" />}
           <span className="truncate">{labelOf(step, ui, step.id === view.startId)}</span>
         </span>
         {time ? <span className="shrink-0 tabular-nums" data-block="thread-timeline-time">{time}</span> : null}
@@ -101,7 +103,9 @@ export function TimelineStepRow({ step, view, level }: { step: TimelineStep; vie
         </div>
       ) : null}
       <div className="mt-2.5 flex min-h-8 items-center justify-between gap-2" data-block="thread-timeline-foot">
-        <Badge className={CHIP} data-block="thread-timeline-status" variant="secondary">{ui.statuses[step.status]}</Badge>
+        {step.why?.trim()
+          ? <p className="min-w-0 text-pretty text-[length:var(--fs-small)] text-muted-foreground leading-snug" data-block="thread-timeline-why">{step.why}</p>
+          : <Badge className={CHIP} data-block="thread-timeline-status" variant="secondary">{ui.statuses[step.status]}</Badge>}
         {foldable ? (
           <CollapsibleTrigger asChild>
             <Button aria-label={open ? ui.close : ui.open} className="-mr-2 text-muted-foreground" size="icon" variant="ghost">

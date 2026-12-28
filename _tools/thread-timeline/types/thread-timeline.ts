@@ -26,6 +26,10 @@ export type TimelineStep = {
   media?: { id: string; type: string }[]
   /** 917: where the step happened — a name the person said and/or a point; what a press on it offers is the caller's (`placeAction`) */
   place?: { name: string | null; lat: number | null; lon: number | null } | null
+  /** 1.5.0 (node step 1015, the drawing 1b): the step is a letter - an envelope stands for the dot of the status */
+  sign?: "letter" | null
+  /** 1.5.0: one quiet line in the place of the status chip - why the step is here («Ответ на письмо от 10:12») */
+  why?: string | null
 }
 
 export type { Plural, StepKinds, ThreadTimelineUi } from "./thread-timeline.i18n"
