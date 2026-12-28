@@ -20,6 +20,8 @@ const dir = mkdtempSync(join(tmpdir(), 'quiz-version-'))
 try {
   mkdirSync(join(dir, 'scripts')); mkdirSync(join(dir, 'development-docs', 'product'), { recursive: true })
   for (const f of ['quiz-version.mjs', 'quiz-tree.mjs', 'quiz-plan.mjs', 'quiz-text.mjs']) copyFileSync(join(here, f), join(dir, 'scripts', f))
+  mkdirSync(join(dir, 'lib'), { recursive: true }) // 1034: the script lives by the person's clock
+  for (const f of ['clock.mjs', 'clock-here.mjs', 'live-env.mjs']) copyFileSync(join(here, '..', 'lib', f), join(dir, 'lib', f))
   const g = (...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8' }).trim()
   g('init', '-q'); g('config', 'user.email', 'test@example.invalid'); g('config', 'user.name', 'test')
   const file = join(dir, 'development-docs', 'product', 'quiz.json')

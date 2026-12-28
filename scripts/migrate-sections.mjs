@@ -9,6 +9,8 @@
 // Every rename is data — scripts/migrate-sections.map.json. What a script cannot judge (the word «block» in a sentence of your own)
 // is listed in the report with its line: read each, change the sense «section», keep the sense «address» (`data-block`). Then
 // `npm run prebuild`, `npx tsc --noEmit`, the build, eyes on your pages, one commit. An element already migrated is told so.
+import '../lib/clock-here.mjs'
+import { dayOf } from '../lib/clock.mjs'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix, resolve } from 'node:path'
@@ -356,7 +358,7 @@ if (CHECK) {
 }
 
 // ── 13. Do it, or show it ──────────────────────────────────────────────────────────────────────────────────────────────
-const date = new Date().toISOString().slice(0, 10)
+const date = dayOf()
 const report = [
   `# Migration «block → section» — ${date}`,
   '',

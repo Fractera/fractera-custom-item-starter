@@ -19,6 +19,8 @@
 // 🔒 A PROVEN VERSION IS HISTORY: an operation that would change the tree of a version called working is refused — use `change` or `drop`
 // from the version being built now. `done` closes it at once: what follows in the same batch cannot change its tree either.
 
+import '../lib/clock-here.mjs'
+import { dayOf } from '../lib/clock.mjs'
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -58,7 +60,7 @@ const history = (quiz) => new Map(versions(quiz).filter((s) => s.done).map((s) =
   [s.n, new Map(entries(quiz).map((e) => [e.node, formIn(e, s.n)]).filter(([, f]) => f).map(([node, f]) => [node, f.a]))]))
 
 /** Apply a list of operations to a copy: `{ ok: true, quiz, said }`, or `{ ok: false, refused }` and nothing is changed. */
-export function applyOps(source, ops, { today = new Date().toISOString().slice(0, 10), random = Math.random } = {}) {
+export function applyOps(source, ops, { today = dayOf(), random = Math.random } = {}) {
   if (!Array.isArray(ops) || !ops.length) return { ok: false, refused: ['a list of operations is expected: [ { "op": "…" }, … ]'] }
   const quiz = structuredClone({ ...EMPTY, ...source })
   quiz.tree = Array.isArray(quiz.tree) ? quiz.tree : []

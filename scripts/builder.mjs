@@ -9,6 +9,7 @@
 //   npm run builder -- merge              ONLY the builder itself, in its copy: the node checks the copy (the whole prebuild, a real build) and
 //                                         puts its commits into the main code — or prints the red lines, the next thing to fix
 // Lines start with ===BUILD…=== for the agent; the reasons are in words.
+import '../lib/clock-here.mjs'
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

@@ -20,6 +20,8 @@
 // appends the row «reverted — do not repeat» to the journal and commits only these two paths as `evolve(<agent>/<what>): revert <commit> —
 // <why>` (`git commit -- <paths>`: work someone else staged stays staged and out of the commit). It refuses when the path has uncommitted
 // changes, when the commit does not touch the path, or when later changes overlap and the reverse patch does not apply.
+import '../lib/clock-here.mjs'
+import { dayOf } from '../lib/clock.mjs'
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync, statSync, readdirSync, rmSync } from 'node:fs'
 import { join, dirname, relative, basename } from 'node:path'
@@ -119,7 +121,7 @@ if (revert !== null) {
   const subject = git(['log', '-1', '--format=%s', full]).out.trim()
   const label = `${/^evolve\(([^)/]+)\//.exec(subject)?.[1] ?? agentId()}/${T.what}`
   const cell = (s) => String(s).replace(/\s+/g, ' ').replaceAll('|', '/').replaceAll('»', '"').trim()
-  const row = `| ${new Date().toISOString().slice(0, 10)} | revert | reverted ${short} «${cell(cut(subject, 90))}» — ${cell(why)}; do not repeat unless the reason is new | «${cell(said)}» | this commit |`
+  const row = `| ${dayOf()} | revert | reverted ${short} «${cell(cut(subject, 90))}» — ${cell(why)}; do not repeat unless the reason is new | «${cell(said)}» | this commit |`
   const file = join(ROOT, JOURNAL)
   const text = existsSync(file) ? readFileSync(file, 'utf8') : `${JOURNAL_HEAD.join('\n')}\n`
   const eol = text.includes('\r\n') ? '\r\n' : '\n'

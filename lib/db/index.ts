@@ -29,7 +29,7 @@ const SCHEMA = `
     media_width  INTEGER,
     media_height INTEGER,
     media_blur   TEXT,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
   );
   -- ── Шаги разработки (владелец 2026-08-17) ─────────────────────────────────
   --

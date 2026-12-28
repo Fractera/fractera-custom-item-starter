@@ -10,6 +10,11 @@
 // 314-2: имя подписчика — из паспорта элемента (`lib/own-id.ts`), а не "root": у источника одна запись на имя.
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return
+  // 1034: the person's clock before the first hour is read — the calendar, the day of a matter and every «today» below count in it
+  const { setClock } = await import("./lib/clock.mjs")
+  const clock = setClock()
+  if (clock.from === "machine") console.warn(`[clock] nobody said the person's time zone: this element lives by the machine's, ${clock.tz}`)
+  else console.log(`[clock] ${clock.tz} (the ${clock.from}'s)`)
   // 869: the element's .env.local is applied at start and followed — a key a screen writes is live without a deploy.
   const { startLiveEnv } = await import("./lib/live-env.mjs")
   startLiveEnv()

@@ -7,6 +7,7 @@
 // The core records the need (its door POST /api/node/needs, the node key, no model) and wakes its main agent — the same way as
 // `npm run ask-core`. The main agent finds who does it by the A2A cards; nobody does — it asks the architect to build it. The answer
 // comes into your input as «Answer from the core to «<need>»: …» — continue your work with it, do not guess meanwhile.
+import '../lib/clock-here.mjs'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ROOT, env, coreUrl, coreGet } from './core-door.mjs'

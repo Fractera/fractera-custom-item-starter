@@ -20,6 +20,7 @@
 // or door.
 // 🔒 The core is reached on the machine's loopback, its port asked from the node (NODE_DOMAIN_FILE → logs/runtime.json), never
 // remembered: the public address of the core asks for a sign-in.
+import '../lib/clock-here.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 

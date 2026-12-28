@@ -229,6 +229,8 @@ t('the commands in a real folder: an operation list from stdin or a file; a refu
   try {
     mkdirSync(join(dir, 'scripts'))
     for (const f of readdirSync(here).filter((x) => /^quiz-(plan|text|tree|edit)\.mjs$/.test(x))) copyFileSync(join(here, f), join(dir, 'scripts', f))
+    mkdirSync(join(dir, 'lib'), { recursive: true }) // 1034: the script lives by the person's clock
+    for (const f of ['clock.mjs', 'clock-here.mjs', 'live-env.mjs']) copyFileSync(join(here, '..', 'lib', f), join(dir, 'lib', f))
     const file = join(dir, 'development-docs', 'product', 'quiz.json')
     const run = (script, args, input) => { const r = spawnSync('node', [join(dir, 'scripts', script), ...args], { encoding: 'utf8', input: input ?? '' }); return { code: r.status, out: r.stdout + r.stderr } }
     const first = run('quiz-edit.mjs', [], JSON.stringify([{ op: 'quiz', language: 'ru' }, { op: 'add', to: '0', title: 'Каталог', a: 'карточки', mark: 'answered' }]))

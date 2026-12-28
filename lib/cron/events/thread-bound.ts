@@ -1,3 +1,4 @@
+import { dayOf } from "@/lib/clock.mjs"
 import { statSync } from "node:fs"
 import { MINUTE_FILES_MAX, alarmBrief, atMinute, coreDelivered, fileHref, isCheck, keepChecks, minuteText, ownFiles, reviewTask, togetherAtMinute } from "../../projects/clock.mjs"
 import { reviewRoute } from "../../matters/hand.mjs"
@@ -100,7 +101,7 @@ export async function nudgeTogether(list: CronSchedule[], minute: Date): Promise
 async function reviewChecks(sql: (text: string, params?: unknown[]) => Promise<Row[]>, through: { s: CronSchedule; file: Row }[]): Promise<Result> {
   const parts = []
   for (const t of through) parts.push({ file: t.file, s: t.s, brief: await alarmBrief(sql, { file: t.file, step: null }) })
-  const day = new Date().toISOString().slice(0, 10)
+  const day = dayOf()
   const route = reviewRoute()
   const r = await runMatter(sql, { chat: `review-${day}`, title: personLang() === "ru" ? "Утренний разбор" : "Morning review", text: reviewTask(parts, personLang()), why: "clock", model: route.model, effort: route.effort, kind: "review" })
   return r.ok ? { ok: true, detail: `the secretary's review ${r.started ? "started" : `queued (${r.queued})`} for ${through.length} check(s) on ${route.model}` } : { ok: false, detail: `the review did not start: ${r.reason}` }

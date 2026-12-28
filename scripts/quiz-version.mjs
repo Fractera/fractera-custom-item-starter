@@ -11,6 +11,8 @@
 //
 // Pure helpers are exported for the test (scripts/quiz-version.test.mjs); the command runs git in this element's folder only.
 
+import '../lib/clock-here.mjs'
+import { dayOf } from '../lib/clock.mjs'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -52,7 +54,7 @@ if (isMain) {
   const tags = () => git('tag', '--list', 'quiz-v*').split('\n').filter(Boolean)
   const file = join(root, QUIZ_FILE)
   const read = () => { try { return JSON.parse(readFileSync(file, 'utf8')) } catch { return null } }
-  const today = new Date().toISOString().slice(0, 10)
+  const today = dayOf()
   const [cmd, arg] = process.argv.slice(2)
   const commitAndTag = (quiz, n, message) => {
     writeFileSync(file, JSON.stringify(quiz, null, 2) + '\n')

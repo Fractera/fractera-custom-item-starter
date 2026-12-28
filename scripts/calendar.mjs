@@ -7,6 +7,7 @@
 // Why a command and not a hand edit — the pen's header (the owner of the node, 2026-11-08: a hand-written `saidAt` made the core's
 // canvas call an entry «missed» before it existed). 912-5: an entry that belongs to a file of the Mini App's Projects (`thread`) is
 // changed only through that file — `npm run projects -- next | step | state` — and refused here: the file holds its id.
+import '../lib/clock-here.mjs'
 import { boundWhy, catalogOf, elementDirOf, entryOf, lineOf, newEntry, readSchedule } from '../lib/cron/pen.mjs'
 import { editCalendar } from '../lib/engine/hand.mjs'
 

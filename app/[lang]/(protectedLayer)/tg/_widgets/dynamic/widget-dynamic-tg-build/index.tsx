@@ -36,7 +36,7 @@ export function Widget({ lang }: { lang: string }) {
   const quizHint = !stats ? ui.quizNone : stats.questions ? fill(ui.quizLine, { p: stats.percent, open: stats.open }) : ui.quizDraft
   // the repository is the line, the day of the last push the value on the right (390 px: «example/name · отправлено …» was cut)
   const repoHint = repo ? (repo.pushedAt ? repo.repo : fill(ui.githubNever, { repo: repo.repo })) : ui.githubNone
-  const pushed = repo?.pushedAt ? new Date(`${repo.pushedAt}T12:00:00Z`).toLocaleDateString(lang, { day: "numeric", month: "short" }) : null
+  const pushed = repo?.pushedAt ? new Date(`${repo.pushedAt}T12:00:00Z`).toLocaleDateString(lang, { day: "numeric", month: "short", timeZone: "UTC" }) : null
   return (
     <div className="flex flex-col gap-5 pb-10" data-block="tg-build" data-app-column="">
       <TgHead line={line} title={ui.site} />

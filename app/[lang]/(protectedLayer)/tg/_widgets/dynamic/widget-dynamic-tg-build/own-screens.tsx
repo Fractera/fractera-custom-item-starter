@@ -43,7 +43,7 @@ export function StudyScreen({ lang }: { lang: string }) {
             <TgRows
               rows={studies.map((s) => {
                 // the day of the study and how far REA's ledger is checked — the agent's own notes stay the agent's
-                const date = s.date ? new Date(`${s.date}T12:00:00Z`).toLocaleDateString(lang, { day: "numeric", month: "short" }) : ""
+                const date = s.date ? new Date(`${s.date}T12:00:00Z`).toLocaleDateString(lang, { day: "numeric", month: "short", timeZone: "UTC" }) : ""
                 return {
                   icon: "folder-search",
                   tone: "indigo" as const,

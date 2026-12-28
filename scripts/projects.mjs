@@ -125,6 +125,8 @@
 // person's «не напоминай про …» (`quiet`) or closing silences it. 912-4: the same run puts every changed matter's card into this element's vector collection `threads` — the
 // core's hook searches it before each message of the person and names the matter a vague phrase means (`⟦threads · …⟧`). The three numbers count by the calendar's own rule (`lib/cron/occurs.mjs` over data/cron.json).
 // Lines start with ===PROJECTS_…=== for the agent; no key and no value is ever printed.
+import '../lib/clock-here.mjs'
+import { dayOf, wallOf } from '../lib/clock.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -346,7 +348,7 @@ async function heardTime(node, { at: raw, wall, since, said, spot = null, minute
 const armNow = (file, step = file.next_step) => armCheck(sql, CAL, file, new Date(), step)
 const CHECK_SAY = `say it in this same answer, the day and the hour in words — «напомню завтра в ${CHECK_TIME} — или назови своё время» — and the time they name replaces it`
 const href = (project, id) => `/${LANG}/tg/projects/${project}${id ? `/${id}` : ''}`
-const dateOf = (unix) => (unix ? new Date(unix * 1000).toISOString().slice(0, 16).replace('T', ' ') : '—')
+const dateOf = (unix) => (unix ? wallOf(new Date(unix * 1000)) : '—')
 const clip = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t }
 const numbers = (n) => `${n.records} record(s) · ${n.withTasks} with tasks · ${n.today} today`
 const at = async (id) => `${placeOf((await getNode(sql, id)).project)} › ${(await pathOf(sql, id)).map((p) => p.title).join(' › ')}`
@@ -1088,9 +1090,9 @@ if (cmd === 'artifact') {
 
 const happened = (raw) => {
   if (!raw) return undefined
-  const d = Date.parse(`${raw}T12:00:00Z`)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(d)) fail('--happened is YYYY-MM-DD', 2)
-  return Math.floor(d / 1000)
+  const [y, m, d] = String(raw).split('-').map(Number), noon = new Date(y, m - 1, d, 12) // 1034: noon of the person's own day — Greenwich's noon is the next day east of +12
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || dayOf(noon) !== raw) fail('--happened is YYYY-MM-DD', 2)
+  return Math.floor(noon / 1000)
 }
 const source = { channel: 'agent', session: env.CLAUDE_SESSION_ID ?? null }
 async function itemMustExist(project) {
