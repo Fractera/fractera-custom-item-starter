@@ -5,6 +5,8 @@
 //   npm run clock -- moved "<city or zone>" --by "<their words>" [--chat <id>]  THEY say that they themselves are in another place now («прилетели, мы в Лондоне», «я переехал в Мадрид»): they are asked once whose clock it is
 //                                                                   from now on, with a list under the input line; nothing is switched before they choose. Not a plan to go, not a trip of the past, not somebody else
 //   npm run clock -- set "<city or zone>" --by "<their words>" [--chat <id>]    only when THEY named their city («Владивосток · 23:24», «я живу по Лондону»): never your guess, never the machine's zone
+// For the node's hand alone, no agent runs it: `take <zone> --from <element> [--who <id>] [--against <zone>]` — one person, one clock: they said it in another element of theirs (core step 1036-8). It is taken here without a word;
+//   only a question about it that stands in this chat gives way to what stands now.
 // For the node's hook alone, no agent runs them: `moved … --router` and `press "<text>" --chat <id> --router` — is this message a key of the list that stands («Лондон · 09:12», «Остаюсь по Мадриду»); one line of JSON comes back.
 import '../lib/clock-here.mjs'
 import { zoneHere, zoneNow } from '../lib/clock.mjs'
@@ -18,7 +20,7 @@ import { elementDirOf, readSchedule } from '../lib/cron/pen.mjs'
 import { redrawPages } from '../lib/pages-redraw.mjs'
 import { elementEnv, sqlFor } from '../lib/projects/store.mjs'
 import { botOf, linkLang, personSpeaks } from '../lib/projects/telegram.mjs'
-import { cityOf, zoneSaid } from '../lib/zones.mjs'
+import { cityOf, nameOf, zoneSaid } from '../lib/zones.mjs'
 
 const ROOT = process.cwd(), env = elementEnv(ROOT), LANG = personSpeaks(env) ?? linkLang(env), now = new Date()
 const [cmd, ...rest] = process.argv.slice(2)
@@ -54,8 +56,8 @@ if (cmd === 'ask') {
 }
 
 /** They have said whose clock it is: it is kept, the pages are drawn anew by it, what waited is taken up, and the chat reads what stands now. */
-async function choose({ tz, chat, by }) {
-  const sql = sqlHere(), was = zoneNow(), first = zoneHere(env).from !== 'person', { zone, asked, stays } = clockChosen(DATA, { tz, who: chat, by, source: 'words' }, now), dir = elementDirOf()
+async function choose({ tz, chat, by, who = chat, against, source = 'words' }) {
+  const sql = sqlHere(), was = zoneNow(), first = zoneHere(env).from !== 'person', { zone, asked, stays } = clockChosen(DATA, { tz, who, by, source, ...(against ? { against } : {}) }, now), dir = elementDirOf()
   if (zone.tz !== was) await redrawPages(env) // pages drawn by the former wall are thrown away, as after a press on a screen; an element that is off draws them when it rises
   const change = first || zone.tz === was ? null : changeOf(readSchedule(dir), { was, tz: zone.tz, now: now.getTime() })
   return { tz: zone.tz, stays, ...(await settleClock({ sql, dir, env, lang: LANG, was, first, asked, stays, change, chat, now })) }
@@ -71,6 +73,15 @@ if (cmd === 'set') {
   if (!DATA) fail('this element has no data folder (SERVICE_DATA_DIR)')
   const { tz: kept, words, jobs, said } = await choose({ tz, chat: chatOf(), by })
   console.log(`===CLOCK_SET=== ${cityOf(kept, LANG)} (${kept}), ${wall(kept)} there now · ${said?.ok ? `they have read it in their chat: «${said.text}» — do not repeat it` : `their chat was not reached (${said?.detail}): tell them «${said?.text}»`}${words ? ` · ${words} of their words are thought over within a minute` : ''}${jobs ? ` · ${jobs} waiting for you: your alarm rings at the next minute` : ''}`)
+  process.exit(0)
+}
+
+if (cmd === 'take') {
+  const tz = nameOf(placed()), from = String(flag('--from') ?? '').trim(), against = nameOf(flag('--against') ?? '')
+  if (!tz || !from) fail('take "<zone>" --from <element> [--who <id>] [--against <zone>] — the clock they confirmed in another element of theirs, given by the node')
+  if (!DATA) fail('this element has no data folder (SERVICE_DATA_DIR)')
+  const { tz: kept, words, jobs, said } = await choose({ tz, chat: null, by: from, who: flag('--who') ?? '', against, source: 'shared' })
+  console.log(`===CLOCK_TAKEN=== ${kept}, ${wall(kept)} there now; said in «${from}»${said ? ` · the question that stood here is closed${said.ok ? '' : ` (their chat was not reached: ${said.detail})`}` : ''}${words + jobs ? ` · what waited for the hour is taken up: ${words + jobs}` : ''}`)
   process.exit(0)
 }
 
