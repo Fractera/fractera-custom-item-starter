@@ -54,7 +54,7 @@ does not get the tab: it has its own header.
 
 ## A change is data — no build
 
-The menu is read from the files on request (ISR): after an edit run `npm run pages:refresh`; the next visit on this computer shows it — on the own domain the pages
+The menu is read from the files on request (ISR): after an edit run `npm run pages:refresh`; the next visit to the node itself shows it — on the own domain the pages
 in the Cloudflare copy keep the old menu until «Deploy» or «Update copies» (skill `use-page-tree`). Other
 services of the node draw the same menu through this element's door `/api/menu/<lang>` — they pick it up on their next render,
 do not promise it at once.

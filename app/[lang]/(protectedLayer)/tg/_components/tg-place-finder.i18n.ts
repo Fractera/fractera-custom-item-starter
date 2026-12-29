@@ -19,7 +19,7 @@ const en: PlaceFinderUi = {
   why: {
     "not-found": "There is no such place on your map. Write it another way, or tap the map.", "no-area": "This place needs a map nobody loaded yet.", "no-area-named": "This place needs one more map: {name}.",
     "link-unreadable": "This link gives no point. Write the name or the address.", wait: "The map is still getting ready for the search. Try in a minute.",
-    silent: "Geochron does not answer now, try in a minute. Your places are in their place.", none: "This computer has no Geochron yet, and it looks places up. Tell me «I need maps» in the chat, and I will order it.",
+    silent: "Geochron does not answer now, try in a minute. Your places are in their place.", none: "There is no Geochron here yet, and it looks places up. Tell me «I need maps» in the chat, and I will order it.",
   },
   noMap: "There is no map of your area yet. Load it, and a place is found by words and by a finger.", load: "Load the map", notDrawn: "This phone cannot draw the map. A place is still found by words.", notGiven: "The map does not open now. A place is still found by words.",
   told: "You told me", toldInstead: "The map «{name}» has no such place. But you once told me:", toldBare: "The map has no such place. But you once told me:",
@@ -34,7 +34,7 @@ const ru: PlaceFinderUi = {
   why: {
     "not-found": "На твоей карте такого нет. Напиши иначе или ткни в карту.", "no-area": "Для этого места нужна карта, которую ещё никто не загрузил.", "no-area-named": "Для этого места нужна ещё одна карта: {name}.",
     "link-unreadable": "Из этой ссылки точку не достать. Напиши название или адрес.", wait: "Карта ещё готовится к поиску. Попробуй через минуту.",
-    silent: "Геохрон сейчас не отвечает, попробуй через минуту. Твои места целы.", none: "На этом компьютере ещё нет Геохрона, а места ищет он. Скажи мне в чате «нужны карты», и я его закажу.",
+    silent: "Геохрон сейчас не отвечает, попробуй через минуту. Твои места целы.", none: "Геохрона здесь ещё нет, а места ищет он. Скажи мне в чате «нужны карты», и я его закажу.",
   },
   noMap: "Карты твоего района ещё нет. Загрузи её, и место найдётся словами и пальцем.", load: "Загрузить карту", notDrawn: "Этот телефон не рисует карту. Словами место всё равно найдётся.", notGiven: "Карта сейчас не открывается. Словами место всё равно найдётся.",
   told: "Ты рассказывал", toldInstead: "На карте «{name}» такого нет. Зато ты однажды рассказывал:", toldBare: "На карте такого нет. Зато ты однажды рассказывал:",

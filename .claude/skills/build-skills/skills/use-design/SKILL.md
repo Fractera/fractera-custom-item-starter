@@ -58,7 +58,7 @@ the core.
 | the door | `GET/PATCH /<lang>/admin/api/settings/design` — the session of the architect or of this application's administrator (step 580); JSON merge patch, `null` returns a key to its default |
 | the only writer of the file | `lib/architect/design-config-writer.ts` (the core's key door `app/api/settings/design` uses it too) |
 | the brief | `lib/design-brief.ts` (shape: `lib/design-brief-shape.ts`, `npm run test:design-brief`), widget `widget-dynamic-design-brief` |
-| the core's button | «Build → Design» of this element: a core page with the link the browser picks (this computer — the local port) |
+| the core's button | «Build → Design» of this element: a core page with the link the browser picks (on the node's machine — the local port) |
 | the design studio | `app/[lang]/(protectedLayer)/design/` — `/<lang>/design`: the sets, the prototypes' screens, the projects' designs (950); its door `design/api/studio` asks the core with your own key |
 
 ## The design studio — `/<lang>/design` (core step 950; Roma, Telegram 506, 530, 531)

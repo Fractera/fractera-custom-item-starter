@@ -50,7 +50,7 @@ So nothing private goes into page data; private data comes only through a door t
 - **Owner at this machine:** a request to `localhost`/`127.0.0.1` with no Cloudflare headers passes as the architect, a band
   warns about it (`lib/auth/owner-at-machine.ts`).
 - **Temporary Cloudflare address**: the architect layer opens to anyone with the link — a conscious trade-off of the owner.
-- So a lock is proven only as a stranger, and you can be one from this very computer: through the public address (own domain
+- So a lock is proven only as a stranger, and you can be one from the node's machine too: through the public address (own domain
   or subdomain) the request comes via Cloudflare and is not the owner. **A door:** `curl` it there without a session → expect
   401/403. **A page:** `curl` returns the same HTML to everyone (200) — that proves nothing; the dialog is seen only in a
   private browser window on the public address, so ask the person or say it is not checked. On the temporary address the

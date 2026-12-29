@@ -2,7 +2,7 @@
 // element's agent (node step 648): a browser with no window opens a page, clicks, takes a screenshot and tells what lies on top of what.
 //
 // The node keeps ONE browser for all its elements, like REA and the study browser (`npm run study`). Two ways to it, the same answer:
-// - the core's `scripts/eyes.mjs` is readable from here (the person's computer) — it is run directly and may open any address;
+// - the core's `scripts/eyes.mjs` is readable from here (a home node, no wall) — it is run directly and may open any address;
 // - it is not (a dedicated server: this element runs as its own user behind the wall — core step 963, fractera.ai's report 2026-12-13) —
 //   the core's door `POST /api/node/eyes` with this element's own key looks at a page of THIS element's own server only: give a path
 //   («/en», «/ru/tg») or `http://localhost:<your port>/…`. No model, no agent woken, nobody's tokens.

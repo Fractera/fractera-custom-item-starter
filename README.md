@@ -5,7 +5,7 @@
 </p>
 
 **A proactive AI agent for Telegram, on Claude Code: it writes to you first.** An open alternative to Claude Duet that stays at home: the
-agent lives on your own computer and keeps the expensive model for the work that deserves it.
+agent lives on your own node and keeps the expensive model for the work that deserves it.
 
 Open source · Your data stays yours · Anthropic AI models · Telegram Mini App · Free
 
@@ -301,7 +301,7 @@ A script can do the thousandth reminder as well as a genius can.
 
 ### Why it is economical.
 
-What you ask for again and again turns into a script, and a script does not call the AI. The node counts its own vectors on your computer. All
+What you ask for again and again turns into a script, and a script does not call the AI. The node counts its own vectors on its own machine. All
 that you told it lies in a tree and a graph, and the way to it needs no language model.
 
 ### Your data stays yours.
@@ -479,7 +479,7 @@ OpenAI key, a server and a domain. You pay their owners directly.
 **What does Telegram see?**
 The conversation with the bot, and only that. Such chats are kept in Telegram's cloud: encrypted on the way and in storage, but without the
 end-to-end encryption of secret chats. So never type a password or a key into the chat. The node has a secure form for them. It opens within
-Telegram, yet it is a page of your node, and what you enter goes over HTTPS to your computer. Projects, code and memory do not pass through
+Telegram, yet it is a page of your node, and what you enter goes over HTTPS to the machine your node runs on. Projects, code and memory do not pass through
 Telegram.
 
 **How does the agent act on websites and in apps?**

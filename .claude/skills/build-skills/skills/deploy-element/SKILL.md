@@ -19,7 +19,7 @@ description: >
 
 | Change | Visible on the live site |
 |---|---|
-| page data — texts, order of a sequence (`<lang>.json`, `meta.json`) | without a build on this computer: `npm run pages:refresh`, or by itself within 5 minutes; on the own domain the Cloudflare copy keeps the old page until «Deploy» or «Update copies» |
+| page data — texts, order of a sequence (`<lang>.json`, `meta.json`) | without a build on the node itself: `npm run pages:refresh`, or by itself within 5 minutes; on the own domain the Cloudflare copy keeps the old page until «Deploy» or «Update copies» |
 | code — a widget, a component, a tool, a section, styles, a door | only after a build: «Deploy», or «Preview» → «Accept» |
 
 A page that names a widget not built yet: the running site skips that item (a server log line) until the build — tell the person.
@@ -33,7 +33,7 @@ A page that names a widget not built yet: the running site skips that item (a se
 | **Live site** | the element's address | what visitors see | after «Accept» or «Deploy» |
 
 **Preview before deploy is a full production build** (minutes) plus a second server of this element (~120 MB) kept until the
-person decides. It is not a development mode: a code change made after it needs a new build. It answers only on this computer.
+person decides. It is not a development mode: a code change made after it needs a new build. It answers only on the node's machine (localhost).
 Its window has no highlight — to point at a place on the page, use the tab «Live site» after «Accept».
 
 ## What to advise the person
@@ -42,7 +42,7 @@ Its window has no highlight — to point at a place on the page, use the tab «L
   works, or they say they are unsure. «Reject» leaves the live site untouched, and the reason they give comes back to you as a task.
 - **«Deploy» directly** for a small change they are sure of: the old version keeps serving until the build ends, and a way back
   stays on the same page.
-- **Nothing** on this computer for a data change: `npm run pages:refresh` and «reload the page». Visitors of the own domain see it
+- **Nothing** on the node itself for a data change: `npm run pages:refresh` and «reload the page». Visitors of the own domain see it
   after «Deploy» or «Update copies» on the core's «Domain activation».
 - Do not leave a preview hanging: until «Accept» or «Reject» it holds memory and stops the next deploy.
 

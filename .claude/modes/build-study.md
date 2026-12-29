@@ -19,15 +19,15 @@ Yes — it is behaviour (screens, flows, states, errors, rules): take it. No —
 
 ## Study — before you start
 
-1. **The person asked for it.** A study costs tokens of the person's subscription and memory of this computer: name both before you
+1. **The person asked for it.** A study costs tokens of the person's subscription and memory of the node's machine: name both before you
    start — REA and the node's study browser hold up to about 1 GB while they run.
 2. **The site's rules:** `npm run study -- rules <url>`. `DISALLOWED` or `UNKNOWN` → no automated study of that site: a series of
    screenshots from the person (skill `product-clone`, §3) or similar sites whose rules allow it. Then read its terms of use: a ban on
    scraping, crawling, automated access or reverse engineering — the same answer, quoting the clause.
 3. **Internal pages only in a test account the person confirmed.** `npm run study -- login <site>` opens the node's login window on
-   this computer: the person ticks three statements, types the site name and signs in. You never ask for a password and never create
+   the node's machine (a server has no screen): the person ticks three statements, types the site name and signs in. You never ask for a password and never create
    an account. `npm run study -- accounts` shows which sites are signed in.
-4. **The machine.** When this computer lacks the power a task needs, and the task is critical to the person's business, offer a
+4. **The machine.** When the node's machine lacks the power a task needs, and the task is critical to the person's business, offer a
    consultation on moving to a stronger rented computer with Fractera installed there — never «we cannot» (owner of the node, 2026-10-25).
 
 ## Study — how

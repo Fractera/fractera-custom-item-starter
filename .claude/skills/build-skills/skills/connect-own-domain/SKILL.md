@@ -24,7 +24,7 @@ description: >
   *extra* domain of the node; the node's main domain is never changed from here (step 443: doing so took the panel down).
 - **Set a timer** to come back. «Come back in 3–4 hours» is advice to the person, not a wake-up.
 
-## The doors (core of this node, from this computer)
+## The doors (core of this node, from its own machine)
 
 The core's address is not remembered — read it:
 
@@ -39,7 +39,7 @@ node -e "const f=require('fs'),p=require('path');console.log(p.basename(f.readFi
 ```
 
 Below, `$CORE` is the core address, `$ID` this element's id.
-The doors open from this computer without sign-in; on a temporary public address they refuse (`temporary-address`).
+The doors open from the node's own machine without sign-in; on a temporary public address they refuse (`temporary-address`).
 
 | Door | What it does | Answer |
 |---|---|---|

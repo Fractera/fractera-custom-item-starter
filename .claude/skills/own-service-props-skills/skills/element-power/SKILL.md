@@ -16,7 +16,7 @@ to turn you on or off changes nothing in git, so it is working (a short answer).
 ## What «off» means
 
 An element that is off stays in the node — in the menu, the Passport and Projects — but its process does not run, its site does not answer
-on this computer, and neighbours do not get it over A2A. Its code, data and settings stay. The flag is the node's (its registry and pm2),
+on the node's machine, and neighbours do not get it over A2A. Its code, data and settings stay. The flag is the node's (its registry and pm2),
 not yours: the same element can be off on one machine and on on another.
 
 ## Your default — in your passport

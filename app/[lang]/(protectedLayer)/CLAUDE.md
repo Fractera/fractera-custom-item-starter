@@ -8,4 +8,4 @@
   `build-widget`); a widget built only from `components/ui` (skill `use-shadcn`).
 - A page here is a prerendered shell with dynamic islands: `auth()`, `cookies()` or `headers()` in a layout make the whole layer dynamic
   (`check:protected` refuses it); an island asks its door after hydration.
-- On this computer you pass every lock: check a page as the role sees it, not as the owner.
+- On localhost of the node's machine you pass every lock: check a page as the role sees it, not as the owner.

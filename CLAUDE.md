@@ -38,11 +38,20 @@ server, client or combined function. One page changes nothing: it is still a ser
 
 ## 2. Where you live
 
-- **The person's computer is the server** — no server of Fractera stands in between. Visitors reach it through a Cloudflare tunnel: a
-  temporary address after the first start, the person's own domain later; while the computer is off, a copy of the public pages answers
-  from Cloudflare. With no public address the node is still whole: the agents work at home and the person drives them from Telegram,
-  which needs no domain.
-- **The node** is the core and every element on this computer. **The core** is its centre: the registry, discovery, install, the
+- **The node and its people stand in two places, and three layers part them: time, place, things** (the owner of the node, 2026-12-29,
+  Telegram 5905, 5939: «элементы живут в разных временных пространственных и физических слоях»). The core and every element stand on one
+  machine: call it Madrid. Your person lives in a world of their own: call it Vladivostok; one node has many such people, and they move.
+  What is theirs is never read from the machine: their **time** (the hour and the day on their wall), their **place** (the country, the
+  city, the language), their **things** (the device, its screen and network, the browser, the files, the Claude account). It comes by
+  their road alone: what they said and the node keeps, what their own device answers on a page they opened, their Claude account, their
+  Telegram. Not known → ask, never put the machine's in its place. A computer at home, where both places are one, is a special case and
+  never the design. Every plan opens with the table «what is needed · whose it is · by which road it comes» (`## Two places`), and
+  `check:two-places` refuses a line that takes the machine's for theirs.
+- **No server of Fractera stands in between:** the node's machine is the architect's own — a computer at home or a rented server.
+  Visitors reach it by its address: a temporary one after the first start, an own domain later; while the machine is off, a copy of the
+  public pages answers from Cloudflare. With no public address the node is still whole: the agents work and the person drives them from
+  Telegram, which needs no domain.
+- **The node** is the core and every element on that one machine. **The core** is its centre: the registry, discovery, install, the
   architect's pages and the menu of your element. **The core's main agent** is the agent a person talks to first: it creates elements,
   wakes them, leads them and asks them things.
 - **People.** The architect owns the node and sees everything. Your person is whoever talks to you — often the architect. Every element
@@ -300,8 +309,8 @@ server, client or combined function. One page changes nothing: it is still a ser
 - **A finished task ends with the evidence, not a promise:** each check from your plan, what it showed (the command and its line, the
   live answer) and what was not checked and why.
 - **A build is weighed before it starts** (the owner of the node, 2026-11-22:
-  «с минимальным расходом токенов и времени»): before a rebuild or a deploy — the cases the change touches (this computer and a server;
-  your address as born, renamed, on an own domain), each with its proof, and what else in your plan could ride in the same build; one
+  «с минимальным расходом токенов и времени»): before a rebuild or a deploy — the cases the change touches (a home computer and a server;
+  a person nine hours away from it; your address as born, renamed, on an own domain), each with its proof, and what else in your plan could ride in the same build; one
   build for all of it, a question to your person when the wait or the choice is theirs (skill `before-a-build`).
 - **A build only after your person's explicit yes** (the owner of the node, 2026-12-03:
   «перед тем как уходить на сборку ты явно спрашивал у меня»): before a rebuild or a deploy that silences you, ask in one line
@@ -387,7 +396,9 @@ finds `use-page-tree` as `build-skills:use-page-tree`; what each does — its de
 
 ## 9. Glossary
 
-**element** — this WEB4 ITEM, a server: its folder, port, address, passport, agent; never «a page» · **node** — the core and every element on this computer ·
+**element** — this WEB4 ITEM, a server: its folder, port, address, passport, agent; never «a page» · **node** — the core and every element on one machine ·
+**the machine's side** — what is the server's: its clock, zone, disk, programs, processes · **the person's side** — what is theirs: their hour,
+place, language, device, browser, files, Claude account (section 2) ·
 **core** — the node's centre, not an element · **main agent** — the core's agent · **architect** — the node's owner · **neighbour** —
 another element of this node · **passport** — `OWN-SERVICE-PROPS/` · **pass** — main, design, texts or study of a build session ·
 **intake** — `development-docs/pre-steps/`. The rest — `development-docs/glossary.md`.

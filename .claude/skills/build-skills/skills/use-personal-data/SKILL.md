@@ -11,7 +11,7 @@ description: >
 
 **Process: build** — this skill changes the element as a thing: code, commit, rebuild; confirm with the three lines of `.claude/modes/build.md` («Confirm the request first»).
 
-The rule everything turns on: **the model receives the CASE, never the PERSON.** The person stays on the owner's computer.
+The rule everything turns on: **the model receives the CASE, never the PERSON.** The person stays on the node.
 
 ## 1. Two tables, one join, and the join happens here
 
@@ -24,7 +24,7 @@ The rule everything turns on: **the model receives the CASE, never the PERSON.**
 your route joins it to the person here; only the joined result reaches the screen. Tables live in your own store (skill
 `use-own-stores`). Erasure is then one `DELETE` of the person's row; a name copied into every case, log and prompt cannot be erased.
 
-## 2. What leaves this computer, and what does not
+## 2. What leaves the node, and what does not
 
 - **Leaves:** every model call (skill `use-ai-generation`) and voice transcription (a voice is biometric; people say their name).
 - **Stays:** your stores — rows, files, vectors (embedded by the node's own `embeddings`, no outside model) and the graph (no model) —

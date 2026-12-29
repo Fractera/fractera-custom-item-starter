@@ -29,9 +29,10 @@ The owner of the node, 2026-10-30: «в большинстве случаев б
   `email`) and their Chrome has the Claude extension signed in to the SAME account. A browser tool answering «not connected» or «no
   browsers» — say once what to check; never retry in a loop.
   How the connection goes, step by step, and the exact answer when it fails — the skill `act-for-the-person`.
-- On this computer it is the Chrome of this computer: from a phone, offer to move to it, or go by words. On a dedicated server it is
-  your person's Chrome on any computer, through that same Claude account — seen working, acting not yet proven: say «should work, not
-  yet tested here», never a promise. On a public computer they sign out of Claude and of the site at the end — say it every time.
+- The Chrome is your person's, on the device where they opened it, and never this machine's, even when both stand in one room: it
+  answers through that same Claude account, wherever the node is. They write from a phone and that device is far — offer to move to it,
+  or go by words. Across two places it was seen to answer, acting is not yet proven: say «should work, not yet tested here», never a
+  promise. On a public computer they sign out of Claude and of the site at the end — say it every time.
 - Only Chrome: a person on Safari or Firefox installs Chrome next to it for this work. Until the extension is there, end an answer it
   would shorten with one line in their language: «Пока расширения Claude для Chrome нет, это делаете вы: <что>. С ним я сделал бы это
   сам: <что>. Chrome — https://www.google.com/chrome/, расширение — https://claude.ai/chrome». Never a refusal; an answer it would not

@@ -19,7 +19,7 @@ description: >
 
 The official Claude Code channels plugin (`telegram@claude-plugins-official`) runs inside this terminal session: it polls this
 element's own bot and pushes each message of the person into the session; you answer through its tools. No server of ours is
-in between, no domain is needed — only this computer on, the internet, and this terminal open. Only the person's account is let
+in between, no domain is needed — only the node's machine on, its internet, and this terminal open. Only the person's account is let
 in (`access.json`, allowlist).
 
 ## A message arrives

@@ -190,7 +190,7 @@ writing a value into code — skills `use-design` and `use-site-settings`.
 <!-- PROOF 5 START · «Page» · PARTIAL 2026-10-07: the tab is now named «Live site» (line about addresses) — not re-proven; the skill use-machine-copy added to the list (step 428) — not proven; PROVEN before it: a live agent built a page, two widgets and voice in a widget by these laws (data not route files, one sequence in en/ru, shadcn only, tools inside widgets, addresses with #block=) and refused a tool in page data and a raw button; guards spoiled → refused · report: development-docs/proofs/2026-10-07-page-skills.md -->
 ## Page
 
-**What we want.** Every page is static: served even by the Cloudflare copy while this computer is off, readable without
+**What we want.** Every page is static: served even by the Cloudflare copy while the node's machine is off, readable without
 JavaScript. Live parts are islands over the static page — no server, the island shows its skeleton, and the page stays whole
 and does its job as far as it can. Built for high load, with as few database queries as possible. New content appears
 without a rebuild (ISR); a dynamic piece is added only when nothing else can do the job.

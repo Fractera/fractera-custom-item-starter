@@ -7,18 +7,18 @@
       "path": "components/node-state/open-on-this-computer.client.tsx",
       "export": "ForbiddenWithExit, OpenOnThisComputerButton",
       "what": {
-        "en": "A refusal on the temporary address with its way out: the reason and a button that opens the same page on this computer's address.",
-        "ru": "Отказ на временном адресе с выходом: причина и кнопка, открывающая ту же страницу по адресу этого компьютера."
+        "en": "A refusal on the temporary address with its way out: the reason and a button that opens the same page on the node's own machine.",
+        "ru": "Отказ на временном адресе с выходом: причина и кнопка, открывающая ту же страницу на компьютере, где стоит узел."
       },
-      "how": "<ForbiddenWithExit lang /> where a page is only for the architect at this computer.",
+      "how": "<ForbiddenWithExit lang /> where a page is only for the architect at the node's machine.",
       "words": {
         "en": [
           "forbidden",
-          "open on this computer"
+          "open on the node's machine"
         ],
         "ru": [
           "отказ",
-          "открыть на этом компьютере",
+          "открыть на компьютере, где стоит узел",
           "нет доступа"
         ]
       },
@@ -34,8 +34,8 @@
       "path": "components/node-state/use-node-place.client.ts",
       "export": "useNodePlace, askNodePlace, NodePlaceAnswer",
       "what": {
-        "en": "Where the node lives — a person's computer or a dedicated server — for the browser, from one /api/node/place request per page shared by every widget; also the live servers this computer launched.",
-        "ru": "Где живёт узел — компьютер человека или выделенный сервер — для браузера, из одного запроса /api/node/place на страницу, общего для всех виджетов; плюс живые серверы, запущенные этим компьютером."
+        "en": "Where the node lives — a home computer or a dedicated server — for the browser, from one /api/node/place request per page shared by every widget; also the live servers this node launched.",
+        "ru": "Где живёт узел — домашний компьютер или выделенный сервер — для браузера, из одного запроса /api/node/place на страницу, общего для всех виджетов; плюс живые серверы, запущенные этим узлом."
       },
       "how": "const place = useNodePlace() — undefined while asking, null when the node did not answer; place.kind === \"server\" hides the computer's alarms.",
       "words": {

@@ -3,7 +3,7 @@
 Node knowledge (717-4): read it when a task or the person needs it — it is not a skill and is not in your skill list, so it
 costs nothing until read. Before asking the core how the node works (`ask-core`), look into `.claude/node-knowledge/`.
 
-**When to read:** How this Fractera node reaches the internet through Cloudflare — the tunnel from the home computer, the temporary address of the first start, the person's own domain with a subdomain per element, the copy of public pages in Cloudflare Workers — what it gives and what it limits. Load it whenever the person asks about the internet, the address of the site, a domain, HTTPS, Cloudflare, «why is my site not opening», error 1016/1033/530, «is it safe», «does it cost money», and before you explain where this element can be reached. The thing you cannot guess: there is no server of ours in the path — the person's computer is the server, Cloudflare carries it out through an outbound tunnel, and everything about the address is set on the core's pages, not in this element.
+**When to read:** How this Fractera node reaches the internet through Cloudflare — the tunnel from the home computer, the temporary address of the first start, the person's own domain with a subdomain per element, the copy of public pages in Cloudflare Workers — what it gives and what it limits. Load it whenever the person asks about the internet, the address of the site, a domain, HTTPS, Cloudflare, «why is my site not opening», error 1016/1033/530, «is it safe», «does it cost money», and before you explain where this element can be reached. The thing you cannot guess: there is no server of ours in the path — the node's own machine is the server, Cloudflare carries it out through an outbound tunnel, and everything about the address is set on the core's pages, not in this element.
 
 <!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: development-docs/README.md, «Proof marks») -->
 
@@ -15,7 +15,7 @@ costs nothing until read. Before asking the core how the node works (`ask-core`)
 
 ## How it works
 
-- **The tunnel.** `cloudflared` on this computer opens an **outbound** connection to Cloudflare (`--protocol http2`); visitors
+- **The tunnel.** `cloudflared` on the node's machine opens an **outbound** connection to Cloudflare (`--protocol http2`); visitors
   reach the site through it. No open port, no router setup, HTTPS by Cloudflare, nothing to pay.
 - **First start — a temporary address** (`.claude/node-knowledge/temporary-domain.md`): the node goes on the internet by itself at a free
   `*.trycloudflare.com` address that points at the core's panel.

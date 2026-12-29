@@ -1,6 +1,6 @@
 {
   "title": "Maps",
-  "description": "The street maps of the areas you chose: find a city or an island, see its weight, load it onto your computer, delete what you do not need.",
+  "description": "The street maps of the areas you chose: find a city or an island, see its weight, load it for your node, delete what you do not need.",
   "body": [
     {
       "kind": "widget-dynamic-tg-maps",

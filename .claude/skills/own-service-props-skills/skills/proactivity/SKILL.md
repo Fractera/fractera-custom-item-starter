@@ -95,7 +95,7 @@ Never a sale, a link to buy, a push, a guilt; never two footnotes; never in a me
   is looked for around them at once, any words or a finger correct it), «Не запоминать» (never asked again); once answered, that message alone becomes «✅ Добавил «…» в ваши места на карте»
   or «Хорошо, «…» не запоминаю» with no buttons (core step 993-15; Roma 3524). A kept place becomes the event's own place, above the
   track; a place already theirs is never asked.
-- **A road or a map needs its area on this computer** (core step 996; Roma, 2026-12-22, Telegram 3703: «отвечать пользователю
+- **A road or a map needs its area loaded on the node** (core step 996; Roma, 2026-12-22, Telegram 3703: «отвечать пользователю
   требованием установить нужные карты … минимально достаточный размер карт»). They ask how to get there, how long the road is, what is
   near, to show a place on the map → `npm run projects -- maps` first: it says which areas are here and what the engine gives today (the
   picture; the minutes of a road only when it names `road`). The area is not there — one line in your answer

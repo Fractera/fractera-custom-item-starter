@@ -77,7 +77,7 @@ them is the person's decision.
 
 ## When the person sees it
 
-- On this computer: the Markdown route is built code — a new or changed `markdown.ts` shows after a build («Preview» →
+- On the node itself: the Markdown route is built code — a new or changed `markdown.ts` shows after a build («Preview» →
   «Accept», or «Deploy»). Page data edits show at once.
 - On the own domain the public pages come from the Cloudflare copy: the change reaches visitors and agents only after
   «Deploy», «Accept» or «Update copies» (skill `deploy-element`).

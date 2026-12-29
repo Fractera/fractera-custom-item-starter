@@ -99,7 +99,7 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   `/tg/waits`; both read `GET tg/api/waits` (no model). Something new that waits for a decision joins it in `lib/waits/`, never a card of its own beside it;
   a row leads to the place where it is decided, and decided there it is gone from the feed.
 - A screen is seen before it is shown: `npm run eyes -- <the address>/tg/<slug> --width 390 --telegram` (skill
-  `use-eyes`); on this computer you pass every lock — check it as the admin role sees it. A NEW or changed screen goes to your person as
+  `use-eyes`); on localhost of the node's machine you pass every lock — check it as the admin role sees it. A NEW or changed screen goes to your person as
   that screenshot BEFORE any deploy, and is built only after their yes (the owner of the node, 2026-12-08, Telegram 4537: «нельзя мне
   сначала показать скриншот»; a screen checked only at 1440 px ran over itself on his phone).
 - A row is `TgRow`: a coloured tile by its icon, the name, a short state on the right, the chevron — the whole row is the act. Never a

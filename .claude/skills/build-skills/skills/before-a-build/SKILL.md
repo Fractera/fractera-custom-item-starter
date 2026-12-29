@@ -25,9 +25,11 @@ thinking happens before it.
 Put it into the step's plan (`development-docs/current-step.md`) before the build; every touched cell gets a proof, an untouched one a
 word why.
 
-- **Plane:** this computer (the owner at the machine passes what a server refuses) · a dedicated server (nginx in front; a custom
+- **Plane:** a home computer (the owner at the machine passes what a server refuses) · a dedicated server (nginx in front; a custom
   element runs there as its own Linux user and reaches the core only on loopback with its own key — a POST over a redirect loses its
   body).
+- **The two places:** the person beside the server · the person nine hours away from it: their hour and day, their device and its zone,
+  their Chrome, files and Claude account (`CLAUDE.md`, section 2). The first proves nothing about the second.
 - **Your address:** as born (`<id>.<zone>`) · renamed (`<name>.<zone>` — every saved link, the sign-in return address and the menu must
   follow) · your own domain (another site: sign-in through the centre, its own certificate and cookies).
 - **Caller:** a visitor's browser · your admin in your panel · a neighbour's keyed call · the internet.

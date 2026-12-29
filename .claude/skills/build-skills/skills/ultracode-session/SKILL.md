@@ -17,7 +17,7 @@ description: >
 ## What it is (Claude Code 2.1.319, node step 666)
 
 - Ultracode is standing dynamic-workflow orchestration at any effort level: you write a workflow script, Claude Code's runtime runs it,
-  and its agents run on this computer with this session's tools and permissions — their file edits are auto-approved.
+  and its agents run on the node's machine with this session's tools and permissions — their file edits are auto-approved.
 - The node starts it for one session: Opus at `max` with dynamic workflows on. Every other session of this element starts with workflows
   off and an explicit effort — medium unless your person chose another in Telegram.
 - Only your person turns it on, in Telegram, while you sleep: Opus → Ultracode → the warning about token use → «Продолжить». Never you:

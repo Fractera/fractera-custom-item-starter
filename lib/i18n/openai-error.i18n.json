@@ -2,8 +2,8 @@
   "en": {
     "noKey": "The OpenAI key is not added yet — add it in the node's settings.",
     "badKey": "OpenAI did not accept the key — it is wrong, revoked or belongs to another organization. Check it or create a new one.",
-    "ipBlocked": "OpenAI refused this computer's IP address — add it to the IP allowlist of your organization or project.",
-    "region": "OpenAI does not serve the country or region this computer calls from.",
+    "ipBlocked": "OpenAI refused the node's IP address — add it to the IP allowlist of your organization or project.",
+    "region": "OpenAI does not serve the country or region where the node stands.",
     "noFunds": "The OpenAI account has no credits left — top up the balance; waiting will not help.",
     "spendLimit": "The spend limit you set at OpenAI is reached — raise or remove it.",
     "usageLimit": "Your organization reached the usage limit OpenAI assigned — request a higher limit.",
@@ -13,7 +13,7 @@
     "notFound": "OpenAI does not know the model this node asked for — choose another model in the settings.",
     "forbidden": "The key has no access to this model or service — check the key's permissions at OpenAI.",
     "badRequest": "OpenAI refused the request itself — the node's log has OpenAI's own words.",
-    "unreachable": "The node could not reach OpenAI — check the internet connection of this computer.",
+    "unreachable": "The node could not reach OpenAI — check the internet connection of the node's machine.",
     "timeout": "OpenAI did not answer in time — try again.",
     "upstream": "OpenAI answered with an error — try again; the node's log has OpenAI's own words.",
     "open": "Open at OpenAI"
@@ -21,8 +21,8 @@
   "ru": {
     "noKey": "Ключ OpenAI ещё не добавлен — добавьте его в настройках узла.",
     "badKey": "OpenAI не принял ключ — он неверный, отозван или принадлежит другой организации. Проверьте его или создайте новый.",
-    "ipBlocked": "OpenAI отклонил IP-адрес этого компьютера — добавьте его в список разрешённых адресов организации или проекта.",
-    "region": "OpenAI не обслуживает страну или регион, откуда звонит этот компьютер.",
+    "ipBlocked": "OpenAI отклонил IP-адрес узла — добавьте его в список разрешённых адресов организации или проекта.",
+    "region": "OpenAI не обслуживает страну или регион, где стоит узел.",
     "noFunds": "На счёте OpenAI закончились деньги — пополните баланс; ожидание не поможет.",
     "spendLimit": "Достигнут лимит расходов, который вы поставили в OpenAI, — поднимите или снимите его.",
     "usageLimit": "Организация упёрлась в лимит, назначенный OpenAI, — запросите лимит выше.",
@@ -32,7 +32,7 @@
     "notFound": "OpenAI не знает модель, которую попросил узел, — выберите другую модель в настройках.",
     "forbidden": "У ключа нет доступа к этой модели или службе — проверьте права ключа в OpenAI.",
     "badRequest": "OpenAI отклонил сам запрос — его собственные слова в журнале узла.",
-    "unreachable": "Узел не смог достучаться до OpenAI — проверьте интернет на этом компьютере.",
+    "unreachable": "Узел не смог достучаться до OpenAI — проверьте интернет на компьютере, где он стоит.",
     "timeout": "OpenAI не ответил вовремя — повторите.",
     "upstream": "OpenAI ответил ошибкой — повторите; его собственные слова в журнале узла.",
     "open": "Открыть в OpenAI"

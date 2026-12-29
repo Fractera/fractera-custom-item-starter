@@ -71,11 +71,11 @@ export type TelegramChannelWords = {
 const DICT: Record<string, TelegramChannelWords> = {
   en: {
     loading: "Asking the node…",
-    forbidden: "Only the architect can set up the bot, and only from this computer or your own domain.",
-    exitWhy: "This is closed on the temporary internet address so that nobody with the link can run commands on your computer. Open this page on the computer where the node runs, or connect your own domain.",
-    exitOpen: "Open on this computer",
+    forbidden: "Only the architect can set up the bot, and only from the node's machine or your own domain.",
+    exitWhy: "This is closed on the temporary internet address so that nobody with the link can run commands on the node's machine. Open this page on that machine, or connect your own domain.",
+    exitOpen: "Open on the node's machine",
     intro:
-      "You write to your own bot in Telegram, and Claude Code answers from the folder of this service on this computer. The bot, its token and its list of allowed people are yours — nothing passes through Fractera.",
+      "You write to your own bot in Telegram, and Claude Code answers from the folder of this service on the node's machine. The bot, its token and its list of allowed people are yours — nothing passes through Fractera.",
 
     step1Title: "Create a bot at @BotFather",
     step1Text: "BotFather is Telegram's own bot for making bots. Open it, send {cmd} and answer its two questions.",
@@ -91,7 +91,7 @@ const DICT: Record<string, TelegramChannelWords> = {
     copied: "Copied",
 
     step2Title: "Bring the token",
-    step2Text: "The node checks it with Telegram itself and keeps it on this computer. It is never shown again — only its last four characters.",
+    step2Text: "The node checks it with Telegram itself and keeps it on its own machine. It is never shown again — only its last four characters.",
     tokenLabel: "The bot's token, or BotFather's whole message",
     tokenHint: "looks like 123456789:AA… — or paste BotFather's whole message: the node finds the token itself",
     saveToken: "Save token",
@@ -110,7 +110,7 @@ const DICT: Record<string, TelegramChannelWords> = {
     msgInactive:
       "This message was sent by your node. The agent is off right now. Just start the conversation — send a message and I will offer to turn it on. Or turn the agent on here: {terminal}",
     msgNoSubscription:
-      "This message was sent by your node. Claude Code on this computer is not signed in to a subscription. First sign in: {subscription} — then start the terminal: {terminal}",
+      "This message was sent by your node. Claude Code on the node's machine is not signed in to a subscription. First sign in: {subscription} — then start the terminal: {terminal}",
 
     step4Title: "Write to the bot",
     step4Text: "The bot works inside the Claude Code session of the terminal. You start and stop it in the «Terminal» tab.",
@@ -130,7 +130,7 @@ const DICT: Record<string, TelegramChannelWords> = {
       button: "Remove the bot…",
       dialogTitle: "Remove @{bot} from the node?",
       risks: [
-        "The bot's token, the list of admitted people and its kept messages are erased from this computer for good.",
+        "The bot's token, the list of admitted people and its kept messages are erased from the node's machine for good.",
         "The bot itself stays in Telegram — delete it in @BotFather if it is no longer needed, or connect it again with a new token.",
         "Until a bot is connected again, this agent does not answer in Telegram; the terminal works as before.",
       ],
@@ -140,7 +140,7 @@ const DICT: Record<string, TelegramChannelWords> = {
       done: "The bot is removed. Start again from step 1.",
     },
     notes: [
-      "The bot answers while this computer is on and the agent is running in the terminal.",
+      "The bot answers while the node's machine is on and the agent is running in the terminal.",
       "It spends your Claude subscription — the same limit as the terminal and your own work.",
       "Channels are a research preview by Anthropic: their flags may change.",
     ],
@@ -152,7 +152,7 @@ const DICT: Record<string, TelegramChannelWords> = {
       "token-rejected": "Telegram does not recognise this token. Copy it from BotFather again.",
       "token-used-by-another-bot": "This token already belongs to another bot of this element. Create a separate bot at BotFather.",
       "unknown-slot": "This page has no such bot.",
-      "telegram-unreachable": "Telegram did not answer. Check the internet on this computer.",
+      "telegram-unreachable": "Telegram did not answer. Check the internet on the node's machine.",
       "telegram-refused": "Telegram refused the request.",
       "no-bot-username": "Save the token first.",
       "no-activation": "The link has expired. Get a new one.",
@@ -165,11 +165,11 @@ const DICT: Record<string, TelegramChannelWords> = {
   },
   ru: {
     loading: "Спрашиваю узел…",
-    forbidden: "Настраивать бота может только архитектор и только с этого компьютера или со своего домена.",
-    exitWhy: "На временном адресе в интернете это закрыто, чтобы никто по ссылке не мог выполнять команды на вашем компьютере. Откройте эту страницу на компьютере, где работает узел, или подключите свой домен.",
-    exitOpen: "Открыть на этом компьютере",
+    forbidden: "Настраивать бота может только архитектор и только с компьютера, где стоит узел, или со своего домена.",
+    exitWhy: "На временном адресе в интернете это закрыто, чтобы никто по ссылке не мог выполнять команды на компьютере, где стоит узел. Откройте эту страницу на нём самом или подключите свой домен.",
+    exitOpen: "Открыть на компьютере, где стоит узел",
     intro:
-      "Вы пишете своему боту в Telegram, а отвечает Claude Code из папки этой службы на этом компьютере. Бот, его токен и список допущенных — ваши; через Fractera не проходит ничего.",
+      "Вы пишете своему боту в Telegram, а отвечает Claude Code из папки этой службы на компьютере, где стоит узел. Бот, его токен и список допущенных — ваши; через Fractera не проходит ничего.",
 
     step1Title: "Создайте бота у @BotFather",
     step1Text: "BotFather — собственный бот Telegram для создания ботов. Откройте его, отправьте {cmd} и ответьте на два вопроса.",
@@ -185,7 +185,7 @@ const DICT: Record<string, TelegramChannelWords> = {
     copied: "Скопировано",
 
     step2Title: "Принесите токен",
-    step2Text: "Узел проверит его у самого Telegram и сохранит на этом компьютере. Больше он не показывается — только четыре последних знака.",
+    step2Text: "Узел проверит его у самого Telegram и сохранит у себя. Больше он не показывается — только четыре последних знака.",
     tokenLabel: "Токен бота или всё сообщение BotFather",
     tokenHint: "вида 123456789:AA… — или вставьте сообщение BotFather целиком: узел сам найдёт в нём токен",
     saveToken: "Сохранить токен",
@@ -204,7 +204,7 @@ const DICT: Record<string, TelegramChannelWords> = {
     msgInactive:
       "Это сообщение отправил ваш узел. Агент сейчас выключен. Просто начните диалог — напишите сообщение, и я предложу его включить. Или включите агента по ссылке: {terminal}",
     msgNoSubscription:
-      "Это сообщение отправил ваш узел. Claude Code на этом компьютере не вошёл в подписку. Сначала войдите в подписку: {subscription} — затем запустите терминал: {terminal}",
+      "Это сообщение отправил ваш узел. Claude Code на компьютере, где стоит узел, не вошёл в подписку. Сначала войдите в подписку: {subscription} — затем запустите терминал: {terminal}",
 
     step4Title: "Пишите боту",
     step4Text: "Бот работает внутри сессии Claude Code терминала. Запускаете и останавливаете её вы во вкладке «Терминал».",
@@ -224,7 +224,7 @@ const DICT: Record<string, TelegramChannelWords> = {
       button: "Удалить бота…",
       dialogTitle: "Удалить @{bot} с узла?",
       risks: [
-        "Токен бота, список допущенных и его сохранённые сообщения навсегда стираются с этого компьютера.",
+        "Токен бота, список допущенных и его сохранённые сообщения навсегда стираются с компьютера, где стоит узел.",
         "Сам бот остаётся в Telegram — удалите его в @BotFather, если он больше не нужен, или подключите снова с новым токеном.",
         "Пока бот не подключён снова, этот агент в Telegram не отвечает; терминал работает как прежде.",
       ],
@@ -234,7 +234,7 @@ const DICT: Record<string, TelegramChannelWords> = {
       done: "Бот удалён. Начните заново с шага 1.",
     },
     notes: [
-      "Бот отвечает, пока этот компьютер включён и в терминале запущен агент.",
+      "Бот отвечает, пока включён компьютер, где стоит узел, и в терминале запущен агент.",
       "Он тратит вашу подписку Claude — тот же лимит, что у терминала и вашей работы.",
       "Каналы — исследовательская версия Anthropic: их флаги могут измениться.",
     ],
@@ -246,7 +246,7 @@ const DICT: Record<string, TelegramChannelWords> = {
       "token-rejected": "Telegram не узнаёт этот токен. Скопируйте его у BotFather заново.",
       "token-used-by-another-bot": "Этот токен уже у другого бота этого элемента. Создайте у BotFather отдельного бота.",
       "unknown-slot": "У этой страницы нет такого бота.",
-      "telegram-unreachable": "Telegram не ответил. Проверьте интернет на этом компьютере.",
+      "telegram-unreachable": "Telegram не ответил. Проверьте интернет на компьютере, где стоит узел.",
       "telegram-refused": "Telegram отклонил запрос.",
       "no-bot-username": "Сначала сохраните токен.",
       "no-activation": "Ссылка истекла. Получите новую.",

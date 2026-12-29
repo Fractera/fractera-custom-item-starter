@@ -91,7 +91,7 @@ const DICT: Record<string, GoogleSetupWords> = {
 
     lockedTitle: "Your own domain comes first",
     lockedText:
-      "Google returns a person to a public address after they approve the sign-in, and a node that is reachable only from this computer has no such address. Set the domain up first — otherwise this screen would end in a button that looks configured and never works.",
+      "Google returns a person to a public address after they approve the sign-in, and a node that is reachable only from its own machine has no such address. Set the domain up first — otherwise this screen would end in a button that looks configured and never works.",
     lockedWhere: "The section «Domain and hosting» walks through it, once, in about ten minutes of waiting.",
 
     intro:
@@ -176,7 +176,7 @@ const DICT: Record<string, GoogleSetupWords> = {
     errBoth: "Both values are needed: with one of them the service keeps the provider off, and the screen would lie to you.",
     errShape: "That client id does not look like Google's — they end with .apps.googleusercontent.com. Check you did not paste the secret into the first field.",
     errWhitespace: "There is a space or a line break inside the value. That usually means the copy caught something extra.",
-    errTemporary: "Keys cannot be set from a temporary address: anyone who was sent that link could open this page. Do it from this computer or from your own domain.",
+    errTemporary: "Keys cannot be set from a temporary address: anyone who was sent that link could open this page. Do it from the node's machine or from your own domain.",
     errForbidden: "This needs the architect role.",
     errNetwork: "The node did not answer. Nothing was written.",
     errUnknown: "The node refused and did not say why. Nothing was written.",
@@ -189,7 +189,7 @@ const DICT: Record<string, GoogleSetupWords> = {
 
     lockedTitle: "Сначала собственный домен",
     lockedText:
-      "После согласия человека Google возвращает его по публичному адресу, а у узла, доступного только с этого компьютера, такого адреса нет. Сначала подключите домен — иначе настройка закончится кнопкой, которая выглядит рабочей и не работает.",
+      "После согласия человека Google возвращает его по публичному адресу, а у узла, который открывается только на своём компьютере, такого адреса нет. Сначала подключите домен — иначе настройка закончится кнопкой, которая выглядит рабочей и не работает.",
     lockedWhere: "Это разбирает раздел «Домен и хостинг» — один раз, и почти всё время там уходит на ожидание.",
 
     intro:

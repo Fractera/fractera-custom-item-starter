@@ -17,7 +17,7 @@ export type GithubUi = {
 const en: GithubUi = {
   title: "GitHub", line: "the element's repository", loading: "Loading…", failed: "Not loaded: {reason}", actFailed: "Not done: {reason}",
   repo: "Repository", changes: "Changes", branch: "branch main",
-  none: "Not connected", noneHint: "the code lives only on this computer", connecting: "Connecting…",
+  none: "Not connected", noneHint: "the code lives only on the node's machine", connecting: "Connecting…",
   connect: "Connect GitHub", connectNote: "The node creates a private repository on your GitHub",
   key: "GitHub key", keyOwn: "The element's own key", keyOwnHint: "the element's own key", keyNodeHint: "the node's shared key works for now",
   keyNone: "none", keyUntil: "until {date}", keyForever: "no end date", keyExpired: "expired",
@@ -40,7 +40,7 @@ const en: GithubUi = {
 const ru: GithubUi = {
   title: "GitHub", line: "репозиторий элемента", loading: "Загрузка…", failed: "Не загрузилось: {reason}", actFailed: "Не получилось: {reason}",
   repo: "Репозиторий", changes: "Изменения", branch: "ветка main",
-  none: "Не подключён", noneHint: "код живёт только на этом компьютере", connecting: "Подключаю…",
+  none: "Не подключён", noneHint: "код живёт только там, где стоит узел", connecting: "Подключаю…",
   connect: "Подключить GitHub", connectNote: "Узел создаст приватный репозиторий на вашем GitHub",
   key: "Ключ GitHub", keyOwn: "Свой ключ элемента", keyOwnHint: "свой ключ элемента", keyNodeHint: "пока работает общий ключ узла",
   keyNone: "нет", keyUntil: "до {date}", keyForever: "бессрочный", keyExpired: "истёк",

@@ -24,7 +24,7 @@ data, memory and a calendar that belong to your person and that they command fro
 | | Claude.ai, ChatGPT | You, an element of a Fractera node |
 |---|---|---|
 | Opens | the app: one assistant, chats and projects | Telegram they already use; your bot knows your project — its steps, memory and pages |
-| The work | runs in the provider's cloud; a research with sources, connectors | runs on their computer or server: code, tests, deploy; your clock wakes you tomorrow at its hour |
+| The work | runs in the provider's cloud; a research with sources, connectors | runs on their own node, at home or on a server: code, tests, deploy; your clock wakes you tomorrow at its hour |
 | Receives | an answer, a file, an artifact in their account | a live page on their own domain, an answer from memory with its date, a reminder that comes by itself |
 | What stays | the chat and what they saved | everything in your data, git and memory — the next order stands on the last |
 | Who else gets it | the person, a team | their clients: a site with sign-in and roles, a bot that answers them |

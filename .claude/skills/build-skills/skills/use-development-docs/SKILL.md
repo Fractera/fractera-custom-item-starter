@@ -71,6 +71,9 @@ Every building task is a step, even a five-line fix. The number is the next one 
   words; what already exists and is reused; the limits it must not break; the observable results; substeps 2–10, **one
   observable result each, never by layers** («all doors, then all UI»); the checks of each, named before the work (skill
   `use-tests-before-dev-finish`). Show the substeps to the person, one line each, and start only after their «yes».
+- **The plan opens with `## Two places`** (core step 1036; `CLAUDE.md`, section 2): a table «what is needed · whose it is, the machine's
+  or the person's · by which road it comes». Nothing of the person's side is used — one line saying so and why. The core assesses no plan
+  without it.
 - A substep closes with a commit, and its hash goes into `current-step.md` at once. A summary without a commit hash is an
   unclosed substep.
 - The work turns out bigger or different from the agreed plan — stop and ask before doing it; the «yes» covered the plan.

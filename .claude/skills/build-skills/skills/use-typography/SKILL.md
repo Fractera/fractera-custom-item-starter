@@ -37,7 +37,7 @@ Plain text is not a section on purpose: a section has its own spacing and width;
 { "kind": "text-list", "items": ["Dig", "Plant", "Water"], "ordered": true }
 { "kind": "text-quote", "text": "Less water, more roots.", "cite": "A gardener" }
 { "kind": "text-code", "text": "npm run pages:refresh" }
-{ "kind": "text-table", "head": ["Term", "Meaning"], "rows": [["Node", "Your own computer"]], "align": [null, null] }
+{ "kind": "text-table", "head": ["Term", "Meaning"], "rows": [["Node", "The machine your elements run on"]], "align": [null, null] }
 ```
 
 - Inside a line: `**bold**`, `*italic*`, code in backticks and `[link](address)`; an address starting with `/` is a soft `Link`

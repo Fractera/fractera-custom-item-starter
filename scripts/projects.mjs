@@ -215,7 +215,7 @@ function mediaFiles() {
 async function attachMedia(event, files) {
   if (!files.length) return
   const storage = storageFor(env)
-  if (!storage) { console.log(`===PROJECTS_MEDIA_OWED=== no storage on this computer (REMOTE_DATA_URL and ELEMENT_KEY) — the record is kept without its ${files.length} file(s)`); return }
+  if (!storage) { console.log(`===PROJECTS_MEDIA_OWED=== no storage on this node (REMOTE_DATA_URL and ELEMENT_KEY) — the record is kept without its ${files.length} file(s)`); return }
   for (const f of files) {
     const id = await storage.put(readFileSync(f.path), `step-${basename(f.path)}`, f.type)
     await addEventMedia(sql, { event, media: id, type: f.type })
@@ -296,7 +296,7 @@ const atOf = () => {
   const raw = one('at')
   if (raw === null) return null
   const day = /^\d{4}-\d{2}-\d{2}$/.test(raw.trim()) ? parseAt(`${raw.trim()} ${CHECK_TIME}`) : null // 1006-1: a day named with no minute
-  return (day ? { ...day, timeless: true } : parseAt(raw)) ?? fail('--at "YYYY-MM-DD HH:MM" — the minute on this computer\'s clock, or a day alone (count «tomorrow», «in two days» from `date`)', 2)
+  return (day ? { ...day, timeless: true } : parseAt(raw)) ?? fail('--at "YYYY-MM-DD HH:MM" — the minute on the person\’s clock, or a day alone (count «tomorrow», «in two days» from `date`)', 2)
 }
 /** The matter's nearest event while only its day was named, and now its hour comes for that same day (Roma, 2026-12-23, Telegram 4088: «завтра у меня приём у врача» — the
  *  hour is told later): what was said of it the first time stays — how long, where, what kind, the queue — unless it is said anew. */
@@ -887,7 +887,7 @@ if (cmd === 'cover') {
   let svg = ''
   try { svg = readFileSync(resolve(file), 'utf8') } catch (e) { fail(`the drawing cannot be read: ${clip(e.message, 120)}`, 2) }
   const storage = storageFor(env)
-  if (!storage) fail('no storage on this computer (REMOTE_DATA_URL) — the cover cannot be kept')
+  if (!storage) fail('no storage on this node (REMOTE_DATA_URL) — the cover cannot be kept')
   const model = runModelOf(process.env).model ?? null
   let kept
   try { kept = await keepCover(sql, storage, { node: id, svg, model }) } catch (e) { fail(e.message, 2) }
@@ -1059,7 +1059,7 @@ if (cmd === 'artifact') {
     toPut.set(p.src, { path, type })
   }
   const storage = toPut.size || held.length ? storageFor(env) : null
-  if (toPut.size && !storage) fail('no storage on this computer (REMOTE_DATA_URL and ELEMENT_KEY) — write the artifact without pictures', 2)
+  if (toPut.size && !storage) fail('no storage on this node (REMOTE_DATA_URL and ELEMENT_KEY) — write the artifact without pictures', 2)
   const put = []
   const map = new Map()
   try {

@@ -80,7 +80,7 @@ account that «не должен быть реальным пользовате�
 
 - Only on a site whose rules allow it (§2) and whose terms do not forbid automating an account, several accounts or bots.
 - Ask the person to create a test account there: not their main one and not someone else's, with no personal or payment data, one
-  they are not afraid to lose. Then open the node's login window on this computer (`npm run study -- login <site>`): the person ticks
+  they are not afraid to lose. Then open the node's login window on its own machine (`npm run study -- login <site>`): the person ticks
   three statements, types the site name and signs in himself. You never ask for a password and never create an account.
 - Then study the internal pages in the study pass, naming the areas you need. For each area it chooses: a walk of its own through
   the node's study browser (reads only — a guard refuses every write), a walk the person drives while REA records, or screenshots — and

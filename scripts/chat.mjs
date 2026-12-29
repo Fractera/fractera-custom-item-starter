@@ -75,7 +75,7 @@ async function save(sql, env) {
   if (flags.role === 'assistant' || flags.author === 'agent' || flags.author === 'executor') Object.assign(metadata, runModelOf(process.env))
   const parts = flags.text ? [{ type: 'text', text: String(flags.text) }] : []
   const storage = files.length ? storageFor(env) : null
-  if (files.length && !storage) die('a file needs «Хранилище»: this computer has no data layer (REMOTE_DATA_URL) or this element no key')
+  if (files.length && !storage) die('a file needs «Хранилище»: this node has no data layer (REMOTE_DATA_URL) or this element no key')
   const put = []
   try {
     for (const f of files) {

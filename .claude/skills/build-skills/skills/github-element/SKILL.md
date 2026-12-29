@@ -45,7 +45,7 @@ key, press a button), never ask them to type a command with «!» — put a wind
 | `not-connected` | no repository or key yet — they add the key on the node's GitHub page, then «Create and upload» on this element |
 | `no-write` · `needs-workflow` · `auth-failed` | the key cannot do it — a classic token with `repo` and `workflow` (this element carries `.github/workflows`) |
 | `rejected` | the repository has other history — ask them what to keep; never force |
-| `temporary-address` | the core refused through its temporary address — run it on this computer |
+| `temporary-address` | the core refused through its temporary address — run it on the node's machine |
 
 ## What only the person does
 

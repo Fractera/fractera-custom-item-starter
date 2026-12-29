@@ -20,7 +20,7 @@ and a shift too big. One screenshot would have shown both.
 npm run eyes -- <address> [--click "<text or css>"]… [--measure "<css>"]… [--top] [--width 390] [--dark] [--full] [--telegram]
 ```
 
-- **The address** — your page on this computer: `http://localhost:<your port>/<lang>/<path>` (your port — `npm run passport -- me`).
+- **The address** — your page on the node's machine: `http://localhost:<your port>/<lang>/<path>` (your port — `npm run passport -- me`).
 - **On a dedicated server** (you run as your own user behind the wall — core step 963) the same command goes through the core's door
   `/api/node/eyes`: give a path of YOUR OWN server (`/en`, `/ru/tg`) or `http://localhost:<your port>/…`; a neighbour's address or
   the internet is refused — another element's page is its own agent's to look at. No model and nobody's tokens: the node's one browser,
