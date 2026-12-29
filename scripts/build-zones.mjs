@@ -2,6 +2,7 @@
 // The names are written by hand: Node's own tables say «Испания» for Madrid and keep «Calcutta», «Kiev», «Godthab», names whose files a new Linux no longer has.
 // The grouping is counted: two zones share a row when their walls agree on every day of the coming year, so the list a person scrolls holds sixty-one rows and not four hundred and eighteen.
 //   NAMES  «Zone=Имя» · «>» the dative when the rule below would get it wrong («Часы идут по Афинам») · «<» the English name when it is not the zone's own last word
+//   ON     the places one is ON and not IN («создано на Канарских островах»); the word itself is made from the dative: «Владивостоку» → «во Владивостоке»
 //   ROWS   the cities of a row, Russian | English; a word with a slash is a zone, the first word of a row always is: choosing the row chooses it
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -93,12 +94,25 @@ function dative(name) {
   return /[бвгджзклмнпрстфхцчшщ]$/.test(name) ? `${name}у` : name
 }
 
+const ON = new Set(`America/Adak America/Anguilla America/Antigua America/Aruba America/Barbados America/Cayman America/Curacao America/Dominica America/Grand_Turk America/Grenada America/Guadeloupe America/Jamaica America/Lower_Princes
+America/Martinique America/Miquelon America/Montserrat America/Noronha America/St_Barthelemy America/St_Kitts America/St_Lucia America/St_Thomas America/St_Vincent America/Tortola Asia/Kamchatka Asia/Sakhalin Atlantic/Azores Atlantic/Bermuda
+Atlantic/Canary Atlantic/Faroe Atlantic/Madeira Atlantic/South_Georgia Atlantic/St_Helena Australia/Lindeman Australia/Lord_Howe Europe/Guernsey Europe/Isle_of_Man Europe/Jersey Europe/Malta`.split(/\s+/))
+/** Whole areas of islands and stations, but for the cities in them. */
+const CITIES = new Set(['Indian/Antananarivo', 'Pacific/Auckland', 'Pacific/Honolulu', 'Pacific/Noumea', 'Pacific/Pago_Pago', 'Pacific/Port_Moresby'])
+const isOn = (zone) => ON.has(zone) || (/^(Antarctica|Indian|Pacific)\//.test(zone) && !CITIES.has(zone))
+/** Where it was: «в Мадриде», «во Владивостоке», «на Канарских островах», «на острове Пасхи», «на Сен-Пьере и Микелоне». A name that is the same in the dative is the same here («в Токио», «в Мапуту»). */
+function where(zone, ru, by) {
+  const one = (w) => w.replace(/ию$/, 'ии').replace(/([иы])м$/, '$1х').replace(/([ая])м$/, '$1х').replace(/[ую]$/, 'е')
+  const words = by.split(' '), text = by === ru ? by : words.map((w, i) => (i === 0 || words[i - 1] === 'и' || w === 'островам' ? one(w) : w)).join(' ')
+  return `${isOn(zone) ? 'на' : /^[ВФ][бвгджзклмнпрстфхцчшщь]/.test(text) ? 'во' : 'в'} ${text}`
+}
+
 const names = {}
 for (const [area, list] of Object.entries(NAMES)) for (const entry of list.split(' · ')) {
   const [, zone, ru, by, en] = /^([^=]+)=([^><]+)(?:>([^<]+))?(?:<(.+))?$/.exec(entry)
-  names[`${area}/${zone}`] = [ru, by ?? dative(ru), en ?? zone.split('/').at(-1).replaceAll('_', ' ')]
+  names[`${area}/${zone}`] = [ru, by ?? dative(ru), en ?? zone.split('/').at(-1).replaceAll('_', ' '), where(`${area}/${zone}`, ru, by ?? dative(ru))]
 }
-names.UTC = ['Гринвич', 'Гринвичу', 'UTC']
+names.UTC = ['Гринвич', 'Гринвичу', 'UTC', 'в Гринвиче']
 
 const from = Date.now() - (Date.now() % 86_400_000) + 43_200_000 // noon of Greenwich: of the days the clocks change only the day counts, not the hour of the night
 /** The year of a zone's wall as a string of its shifts. */

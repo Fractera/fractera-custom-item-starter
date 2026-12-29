@@ -14,6 +14,8 @@ import { atLeave, dueAs, toldAtLeave } from "../day/leave.mjs"
 import { lastsWords } from "../day-words.mjs"
 import { CATCH_UP, CATCH_UP_STOP, firstMinute, lateWords, markLate, MINUTE } from "./late.mjs"
 import { setClock } from "../clock.mjs"
+import { trailAt } from "../clock-confirm.mjs"
+import { withRing } from "./mark.mjs"
 import { zonesOnce } from "./zoned.mjs"
 
 // ИСПОЛНИТЕЛЬ РАСПИСАНИЯ ЭЛЕМЕНТА (шаг 465). Владелец 2026-10-12 подтвердил: «сервер элемента РАЗ В МИНУТУ сверяется с часами и
@@ -43,7 +45,7 @@ type Result = { ok: boolean; detail?: string }
 const EVENTS: Record<string, (s: CronSchedule, bound?: Bound) => Promise<Result>> = {
   // `{address}` в тексте — главный адрес элемента (465-5: «…от вашего календаря расположенного в проекте бла-бла-бла»).
   [TELEGRAM_MESSAGE]: async (s) => (s.message?.trim()
-    ? sendToOwner(lateWords(s, s.message.trim(), personLang()).replaceAll("{address}", ownSiteUrl() ?? `http://localhost:${process.env.PORT ?? ""}`))
+    ? sendToOwner(lateWords(s, withRing(s, s.message.trim(), { lang: personLang(), trail: trailAt(process.env.SERVICE_DATA_DIR) }), personLang()).replaceAll("{address}", ownSiteUrl() ?? `http://localhost:${process.env.PORT ?? ""}`))
     : { ok: false, detail: "no message text" }),
   // 968-C2: a matter's alarm — its own executor (never pasted into the face); an entry of no file — the face, after its turn
   [AGENT_TASK]: (s, bound) => (bound ? runMatterClock(s, bound) : wakeOwnAgent(s)),

@@ -15,6 +15,7 @@ import { botOf, removeCard, sendWithButtons, siteOf } from "../../projects/teleg
 import { readSchedule, scheduleFileOf } from "../pen.mjs"
 import { elementDir, type CronSchedule } from "../due"
 import { noticeCore } from "../notice"
+import { trailAt } from "../../clock-confirm.mjs"
 import { lateWords } from "../late.mjs"
 import { personLang, sendToOwner } from "../telegram"
 import { dayMoved, keepDay } from "../../day/keep.mjs"
@@ -114,7 +115,7 @@ async function nudge(through: { s: CronSchedule; file: Row }[]): Promise<Result>
     const href = fileHref(file, lang())
     return { s, file, title: String(file.title), href, link: site ? `${site}${href}` : null }
   })
-  const said = minuteText(items, personLang())
+  const said = minuteText(items, personLang(), trailAt(process.env.SERVICE_DATA_DIR))
   // 1003: the minute was covered by a restart — one line above the matters, never one per matter
   const text = { main: lateWords(items[0].s, said.main, personLang()), own: lateWords(items[0].s, said.own, personLang()) }
   // Telegram 2109 stays true: one copy of a matter's nudge in this chat — `ownBot: false` for an older core, `own` for a new one

@@ -1,7 +1,9 @@
 import { coreUrl } from "../a2a/log"
 import { coreDelivered } from "../projects/clock.mjs"
 import { type CronSchedule } from "./due"
+import { trailAt } from "../clock-confirm.mjs"
 import { lateWords } from "./late.mjs"
+import { withRing } from "./mark.mjs"
 import { personLang, sendToOwner } from "./telegram"
 import { elementId } from "./wake"
 
@@ -19,7 +21,7 @@ import { elementId } from "./wake"
 export async function noticeMainChat(s: CronSchedule): Promise<{ ok: boolean; detail: string }> {
   const said = s.message?.trim()
   if (!said) return { ok: false, detail: "no message text" }
-  const words = lateWords(s, said, personLang()) // 1003: after a restart — the hour it was meant for
+  const lang = personLang(), words = lateWords(s, withRing(s, said, { lang, trail: trailAt(process.env.SERVICE_DATA_DIR) }), lang) // 1003: after a restart — the hour it was meant for; 1036-5: whose hour it is
   // 989-10 (node step 989-9; G3 — two copies in this chat since the core's 893-9): the core FIRST — it delivers the copy in this element's
   // own chat itself (the card, «✅ Выполнено», the follow of the talk); an older core does not (no `own` in its answer), and then this
   // element sends its own as before. Свой бот — свой канал; нет бота — `sendToOwner` молча отвечает «не подключён».
