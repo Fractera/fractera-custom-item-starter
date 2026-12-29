@@ -10,10 +10,10 @@ import { keepZone, keptZone } from '../lib/clock-confirm.mjs'
 import { wallAt } from '../lib/cron/moment.cjs'
 import { elementDirOf } from '../lib/cron/pen.mjs'
 import { elementEnv, sqlFor } from '../lib/projects/store.mjs'
-import { botOf, linkLang } from '../lib/projects/telegram.mjs'
+import { botOf, linkLang, personSpeaks } from '../lib/projects/telegram.mjs'
 import { cityOf, zoneSaid } from '../lib/zones.mjs'
 
-const ROOT = process.cwd(), env = elementEnv(ROOT), LANG = linkLang(env), now = new Date()
+const ROOT = process.cwd(), env = elementEnv(ROOT), LANG = personSpeaks(env) ?? linkLang(env), now = new Date()
 const [cmd, ...rest] = process.argv.slice(2)
 const flag = (name) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] ?? '' : null }
 const fail = (msg) => { console.log(`===CLOCK_FAIL=== ${msg}`); process.exit(1) }
