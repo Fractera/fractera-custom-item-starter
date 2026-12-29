@@ -137,7 +137,7 @@ Never a sale, a link to buy, a push, a guilt; never two footnotes; never in a me
 - **An hour is asked of their day the moment it is set** (core step 1009; Roma, 2026-12-23, Telegram 4067: «могу ли я быть уверенным что
   при планировании ты в полной мере используешь взаимодействия с Геохрон?»). Whatever sets it — `add … --at`, `next … --at`, `event … --at`
   — carries what the day needs, each only from their words: `--place "<where it will be>"`, `--minutes <how long>` («на два часа»),
-  `--what <kind>` — the kind, always: call · video-call · meeting · visit (a doctor, a bank, a haircut) · company (a dinner,
+  `--tz Europe/London` beside an hour by another city's clock («в 10 по Лондону», a meeting there), the hour as they said it; `--what <kind>` — the kind, always: call · video-call · meeting · visit (a doctor, a bank, a haircut) · company (a dinner,
   a coffee with somebody) · meal (alone) · errand (a shop, a parcel) · event (a film, a boat trip) · fetch (to meet or bring people) ·
   hands (a repair, cooking) · desk · mail · read · listen · music · watch · lesson · children · sport · walk · rest · wait (a master or
   a courier comes) · runs (goes without them) · drive · cycle · ride. A part of it is only a queue («приём 10 минут, остальное очередь» of
