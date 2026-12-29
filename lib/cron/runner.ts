@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs"
 import { uptime } from "node:os"
 import { join } from "node:path"
-import { AGENT_TASK, NODE_NOTICE, TELEGRAM_MESSAGE, dueAt, elementDir, hm, readPlan, seedSchedule, ymd, type CronSchedule } from "./due"
+import { AGENT_TASK, NODE_NOTICE, TELEGRAM_MESSAGE, dueAt, elementDir, hm, readPlan, seedSchedule, ymd, type CronSchedule, wordsOf } from "./due"
 import dailyProjectReminder from "./events/daily-project-reminder"
 import mailReminder from "./events/mail-reminder"
 import starterPageLetter from "./events/starter-page-letter"
@@ -44,8 +44,8 @@ import { zonesOnce } from "./zoned.mjs"
 type Result = { ok: boolean; detail?: string }
 const EVENTS: Record<string, (s: CronSchedule, bound?: Bound) => Promise<Result>> = {
   // `{address}` в тексте — главный адрес элемента (465-5: «…от вашего календаря расположенного в проекте бла-бла-бла»).
-  [TELEGRAM_MESSAGE]: async (s) => (s.message?.trim()
-    ? sendToOwner(lateWords(s, withRing(s, s.message.trim(), { lang: personLang(), trail: trailAt(process.env.SERVICE_DATA_DIR) }), personLang()).replaceAll("{address}", ownSiteUrl() ?? `http://localhost:${process.env.PORT ?? ""}`))
+  [TELEGRAM_MESSAGE]: async (s) => (wordsOf(s)
+    ? sendToOwner(lateWords(s, withRing(s, wordsOf(s), { lang: personLang(), trail: trailAt(process.env.SERVICE_DATA_DIR) }), personLang()).replaceAll("{address}", ownSiteUrl() ?? `http://localhost:${process.env.PORT ?? ""}`))
     : { ok: false, detail: "no message text" }),
   // 968-C2: a matter's alarm — its own executor (never pasted into the face); an entry of no file — the face, after its turn
   [AGENT_TASK]: (s, bound) => (bound ? runMatterClock(s, bound) : wakeOwnAgent(s)),

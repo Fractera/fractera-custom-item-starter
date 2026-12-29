@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { coreUrl } from "../a2a/log"
 import { ownId } from "../own-id"
-import { elementDir, type CronSchedule } from "./due"
+import { elementDir, type CronSchedule, wordsOf } from "./due"
 import type { Bound } from "./events/thread-bound"
 import { matterModel, matterPerson, offerArtifact, runMatter } from "../matters/dispatch.mjs"
 
@@ -28,7 +28,7 @@ export function alarmText(s: CronSchedule, bound?: Bound): string {
   const word = "Working process:"
   const said = s.saidAt ? `, set ${s.saidAt}` : ""
   return `${word} Your alarm fired — the calendar entry «${s.name ?? s.id}» (id ${s.id}${said}; ${s.start} ${s.time}, repeat ${s.repeat}). ` +
-    `Its words: «${(s.message ?? "").trim()}». Do what the entry asks. Words for the person go to the core's main agent: ` +
+    `Its words: «${wordsOf(s)}». Do what the entry asks. Words for the person go to the core's main agent: ` +
     `npm run tell-core -- --alarm "<the words>" (skill schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks). ` +
     (bound ? fileWords(s, bound) : "") +
     "Nothing else: no plan, no build. Then finish as usual."
@@ -49,13 +49,13 @@ function fileWords(s: CronSchedule, bound: Bound): string {
  * `matter-executor`. An entry of no file still wakes the face (`wakeOwnAgent`), after its turn (the core, 968-C3).
  */
 export async function runMatterClock(s: CronSchedule, bound: Bound): Promise<{ ok: boolean; detail: string }> {
-  if (!s.thread || !s.message?.trim()) return { ok: false, detail: "no matter or no message text" }
+  if (!s.thread || !wordsOf(s)) return { ok: false, detail: "no matter or no message text" }
   const { chatSql } = await import("../chat/server")
   const tg = await matterPerson(chatSql, s.thread)
   const { model, effort, by } = await matterModel(chatSql, s.thread)
   const step = s.step ? `npm run projects -- mark ${s.step} done --result "<what came of it>"` : `npm run projects -- record ${s.thread} found "<what came of it>"`
   const text = `Your matter's clock fell due: the calendar entry «${s.name ?? s.id}» (id ${s.id}; ${s.start} ${s.time}, repeat ${s.repeat}). ` +
-    `Its words: «${s.message.trim()}». The matter at this minute: ${bound.brief ?? `npm run projects -- brief ${s.thread}`}. Do what the entry asks. ` +
+    `Its words: «${wordsOf(s)}». The matter at this minute: ${bound.brief ?? `npm run projects -- brief ${s.thread}`}. Do what the entry asks. ` +
     `When it is done: ${step}; the next time — npm run projects -- next ${s.thread} "<the event>" --at …. ` + offerArtifact(s.thread, tg) +
     (tg ? `Words for the person: npm run projects -- reply "<your words>" --gist "<one paragraph of their gist>" --chat ${tg} --open ${s.thread}.` : `Only in this talk, no Telegram: npm run chat -- save --chat ${s.thread} --via node --author executor --role assistant --text "<your words>".`)
   const r = (await runMatter(chatSql, { chat: s.thread, title: bound.title, text, why: "clock", model, effort, by })) as { ok: boolean; started?: boolean; queued?: number; reason?: string; noDoor?: boolean }
@@ -67,7 +67,7 @@ export async function runMatterClock(s: CronSchedule, bound: Bound): Promise<{ o
 
 /** Разбудить своего агента. Ответ — для журнала запусков (`data/cron-runs.jsonl`): календарь ядра покажет его. */
 export async function wakeOwnAgent(s: CronSchedule, bound?: Bound): Promise<{ ok: boolean; detail: string }> {
-  if (!s.message?.trim()) return { ok: false, detail: "no message text" }
+  if (!wordsOf(s)) return { ok: false, detail: "no message text" }
   const me = elementId()
   const core = coreUrl()
   const key = process.env.SETTINGS_SECRET?.trim()

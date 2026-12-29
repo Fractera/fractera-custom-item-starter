@@ -45,6 +45,8 @@ export type CronSchedule = {
 }
 export type CronPlan = { repeatsPaused: boolean; events: CronEvent[]; schedules: CronSchedule[] }
 
+/** What an entry says in its minute: its words, or its name when it was kept with a name alone. What was taken into the calendar is never silent there (core step 1036-5). */
+export const wordsOf = (s: Pick<CronSchedule, "message" | "name">): string => s.message?.trim() || s.name?.trim() || ""
 /** Встроенное событие: отправить человеку текст `message` записи. Новое напоминание = запись, а не код. */
 export const TELEGRAM_MESSAGE = "telegram-message"
 /** Встроенное событие (шаг узла 636): разбудить СВОЕГО агента с текстом `message` записи — `lib/cron/wake.ts`. */
