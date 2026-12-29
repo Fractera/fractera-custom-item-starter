@@ -10,7 +10,7 @@
 // canvas call an entry «missed» before it existed). 912-5: an entry that belongs to a file of the Mini App's Projects (`thread`) is
 // changed only through that file — `npm run projects -- next | step | state` — and refused here: the file holds its id.
 // 1036-3: `--time` and `--start` are the hour on the PERSON'S wall, wherever the node's machine stands, and are kept with the zone they confirmed: nobody
-// confirmed it — the hour is refused with what to do (`npm run clock -- ask`); a distance needs no clock. The list stands on their wall of today.
+// confirmed it — the hour is refused with what to do (`npm run clock -- ask --for "<their words>"`); a distance needs no clock. The list stands on their wall of today.
 import '../lib/clock-here.mjs'
 import { boundWhy, catalogOf, distanceOf, elementDirOf, entryOf, lineOf, newEntry, readSchedule } from '../lib/cron/pen.mjs'
 import { editCalendar } from '../lib/engine/hand.mjs'

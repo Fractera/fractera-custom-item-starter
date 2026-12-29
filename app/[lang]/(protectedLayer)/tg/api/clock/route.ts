@@ -1,12 +1,13 @@
 // @api the clock of this element's person: the moment of the server, whose zone it goes by, the clocks of the world, «Да, совпадает»
 import { NextRequest, NextResponse } from "next/server"
 import { readTicket, ticketOfCookie } from "@/lib/auth/telegram-ticket.mjs"
+import { zoneHere, zoneNow } from "@/lib/clock.mjs"
+import { clockKnown } from "@/lib/clock-ask.mjs"
 import { whoseIsWrong } from "@/lib/clock-confirm.mjs"
 import { clockPressed, clockSeen, clocksOf, mayTurn } from "@/lib/clock-door.mjs"
 import { turnNow } from "@/lib/cron/events/thread-bound"
 import { elementDirOf } from "@/lib/cron/pen.mjs"
 import { allowed } from "@/lib/cron/telegram"
-import { clockCame } from "@/lib/engine/loop.mjs"
 import { adminSessionOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
 import { sql } from "../../_libs/day"
 
@@ -49,9 +50,10 @@ export async function POST(req: NextRequest) {
   const dir = dirOf()
   if (!dir) return say({ ok: false, error: "no-data-folder" }, 503)
   try {
-    const said = clockPressed(b, { dir, who: view.who, lang: langOf(req) })
+    const lang = langOf(req), was = zoneNow(), first = zoneHere().from !== "person", said = clockPressed(b, { dir, who: view.who, lang })
     if (!said) return say({ ok: false, error: "no-such-zone" }, 400)
-    if ("kept" in said && (await clockCame(sql, elementDirOf()).catch(() => 0))) turnNow()
+    // the question leaves the chat and what waited is taken up beside the answer: Telegram's seconds are not theirs to wait for
+    if ("kept" in said) void clockKnown({ sql, dir: elementDirOf(), env: process.env, lang, was, first }).then(({ words }) => { if (words) turnNow() }, (e) => console.error("[tg] what waited for the clock waits on:", e))
     return say({ ok: true, ...said })
   } catch (e) {
     console.error("[tg] the person's clock was not kept:", e)

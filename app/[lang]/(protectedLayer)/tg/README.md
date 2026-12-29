@@ -70,6 +70,10 @@ The server stands in one place and its person in another. Until they say whose h
 - **Who is asked:** a person the bot admitted, or the element's own admin who came in by the site. The architect in the panel looks at another person's element and is asked nothing.
 - **Where things are:** the screens — the tool `_tools/tool-person-clock`, its words `_components/tg-clock.i18n.ts`; the door `api/clock/route.ts` (the locks, who looks), `lib/clock-door.mjs` (what it
   says), `lib/clock-confirm.mjs` (what a press means, the pen of `zone.json`), `lib/zones.mjs` (the clocks of the world and their names, `npm run build:zones`).
+- **An hour was named and the clock is not known** — «завтра в 14:00 катер» in the bot, or in the planner's chat: the words wait whole, and one question stands where they were said (`lib/clock-ask.mjs`): the
+  server's hour, why it is asked, the key «Сверить часы» that opens this home. An element with no address of its own has no home to open: the clocks of the world stand as keys under the input line. Asked again
+  under later words, the question leaves its older place. Once the clock is known it becomes «✓ Часы ваши: Владивосток, 23:25» with no key, the words are thought over anew (their «tomorrow» — from the moment
+  they were said), the talk of that day goes over into the person's own day, and the agent is woken with what it could not set. The agent's hand is `npm run clock`.
 - 🔒 **The page counts no zone.** The door says the moment and how far a wall stands from Greenwich, the page adds what has run since the answer came (`askDoor` gives `came`) and prints the sum. What it says
   of the device is only what the device shows: its zone, its hour.
 

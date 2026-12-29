@@ -722,18 +722,21 @@ async function planTurn(ids, inviting = null, several = false) {
     const a = f?.state === 'done' ? JSON.parse(f.answer ?? '{}') : { road: 'waits' }, file = f?.matter ? await getNode(sql, f.matter) : null
     // 1011-11: what is asked stands in the planner's own chat; in the bot the person has only the way in. A question that waits for the answer to another one is asked there too, after it
     const asks = file ? Boolean((await sql("SELECT id FROM tg_questions WHERE matter = ? AND live = 1 AND state = 'open' LIMIT 1", [file.id]))[0]) : false
-    const reply = a.road === 'reminder' ? io.reminded(a) : a.road === 'waits' ? (LANG === 'ru' ? '🗓 Записал. Подумаю и вернусь с вопросом чуть позже.' : '🗓 Noted. I will think it over and come back with a question a little later.') : null
-    return { road: a.road, file, asks, reply, there: file ? await talkedHere(sql, file.id) : false }
+    // 1036-4: it waits for the clock, and the bot has asked them itself; a reminder that waited for anything has sent its own line
+    const clock = a.road === 'waits' && f?.why === 'clock'
+    const reply = clock || (a.road === 'reminder' && f.why) ? null : a.road === 'reminder' ? io.reminded(a) : a.road === 'waits' ? (LANG === 'ru' ? '🗓 Записал. Подумаю и вернусь с вопросом чуть позже.' : '🗓 Noted. I will think it over and come back with a question a little later.') : null
+    return { road: a.road, file, asks, reply, clock, there: file ? await talkedHere(sql, file.id) : false }
   }))
+  // 1036-4: whose clock it is comes before everything else — the invitation goes and comes back once they have answered
   // 1011-14: nothing had to be asked — the invitation goes, the reminder or the card says it all; the core's own message only gives its button back
-  const goes = invited && !outs.some((o) => o.asks || o.road === 'waits'), door = !invited ? 'free' : !goes ? 'stands' : (await closeDoor(env, { of: list, keep: several })) || !several ? 'free' : 'stands'
+  const goes = invited && !outs.some((o) => o.asks || (o.road === 'waits' && !o.clock)), door = !invited ? 'free' : !goes ? 'stands' : (await closeDoor(env, { of: list, keep: several })) || !several ? 'free' : 'stands'
   if (outs.every((o) => o.road === 'face')) fail('this node has no planner behind its door yet: propose or add the matter as your instruction says')
   // `way` — `said` is the way into the planner alone: a word of the talk, nothing that was done
   const row = (o, said, way = false) => ({ road: o.road, matter: o.file?.id ?? null, title: o.file?.title ?? null, said, ...(way ? { way: true } : {}), ...(o.reply ? { reply: o.reply } : {}) })
-  if (several) console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: 'several', door, said: [], plans: outs.map((o) => row(o, o.there ? [] : io.heard.filter((l) => o.file && l.startsWith(`«${o.file.title}»: `)))) })}`)
+  if (several) console.log(`===PROJECTS_PLANNED=== ${JSON.stringify({ road: 'several', door, said: [], plans: outs.map((o) => row(o, o.clock ? io.heard.slice(0, 1) : o.there ? [] : io.heard.filter((l) => o.file && l.startsWith(`«${o.file.title}»: `)), o.clock)) })}`)
   else {
     const [o] = outs, said = o.asks && invited ? [invited] : o.there ? [deskWords(LANG).hello] : io.heard.length ? io.heard : o.file ? (await sql("SELECT text FROM tg_questions WHERE matter = ? AND live = 1 AND shown >= ? AND kind != 'card' ORDER BY rowid", [o.file.id, from])).map((q) => q.text) : []
-    console.log(`===PROJECTS_PLANNED=== ${JSON.stringify(row(o, said, Boolean(o.asks && invited) || o.there))}`)
+    console.log(`===PROJECTS_PLANNED=== ${JSON.stringify(row(o, said, Boolean(o.asks && invited) || o.there || o.clock))}`)
   }
   // the graph and the vectors take the matter behind this command: four seconds nobody waits for (✗ 25 December, Roma, 4448); missed — the next run catches up
   if (outs.some((o) => o.file)) spawn(process.execPath, [fileURLToPath(import.meta.url), 'mirror'], { cwd: ROOT, env: process.env, detached: true, stdio: 'ignore', windowsHide: true }).unref()
@@ -1127,7 +1130,7 @@ try {
       const n = await nextAt(r.id, one('step') ?? plain[1], when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what'), wait: waitSaid() }).catch((e) => {
         // the matter is born and nothing of it is lost: its hour alone waits for the person's clock (1036-3)
         if (e?.code !== 'clock') throw e
-        console.log(`===PROJECTS_CLOCK=== the matter ${r.id} is born, its hour is NOT set: nobody has confirmed this person's clock. Now: npm run clock -- ask; after their answer: npm run projects -- next ${r.id} "${clip(one('step') ?? plain[1], 120)}" --at "${one('at')}" — never add it again`)
+        console.log(`===PROJECTS_CLOCK=== the matter ${r.id} is born, its hour is NOT set: nobody has confirmed this person's clock. Now: npm run clock -- ask --for "<their words with the hour> — npm run projects -- next ${r.id}"; once they have answered your own alarm wakes you with it — never add it again`)
         process.exit(0)
       })
       console.log(`===PROJECTS_NEXT=== ${r.id} · next: ${clip(one('step') ?? plain[1], 120)} · on the clock ${whenOf(n.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${n.entry.id}${n.told} — say the minute to the person in words`)

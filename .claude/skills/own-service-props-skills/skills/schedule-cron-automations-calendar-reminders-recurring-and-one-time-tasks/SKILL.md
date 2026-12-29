@@ -64,8 +64,11 @@ moment is counted from both:
 
 You count «tomorrow» and «in a week» from the day and hour on THEIR clock — the node writes it into every message — never from `date` of
 this machine. `list` stands on their wall of today and names in brackets the hour that was said elsewhere: say both to them.
-**«the clock of this person is not confirmed»** — the hour is not taken: `npm run clock -- ask` asks them which hour it is, and once they
-have answered you set the same entry again. Never put the machine's hour in its place, and never drop what they asked for.
+**«the clock of this person is not confirmed»** — the hour is not taken. `npm run clock -- ask --for "<their words, with the hour>"` asks
+them in their chat and keeps those words: once they have answered your own alarm wakes you with them — set the entry then, by their
+clock, and tell them in one line what stands. Never put the machine's hour in its place, never ask it in words of your own. `npm run
+clock` says whose clock it is and what hour it shows. THEY named their city — «Владивосток · 23:24», «я живу по Лондону» — `npm run
+clock -- set "<the city>" --by "<their words>"`: it tells them itself; a guess of yours is never set.
 
 ## A reminder = one entry
 

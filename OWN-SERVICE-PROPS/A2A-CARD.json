@@ -549,6 +549,7 @@
             "/[lang]/tg/api/place",
             "/[lang]/tg/api/places",
             "/[lang]/tg/api/road",
+            "/[lang]/tg/api/clock",
             "/[lang]/tg/api/day",
             "/[lang]/tg/api/quiz",
             "/[lang]/tg/api/search",
