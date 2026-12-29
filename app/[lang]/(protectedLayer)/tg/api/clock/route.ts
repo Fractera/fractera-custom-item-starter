@@ -21,8 +21,8 @@ import { sql } from "../../_libs/day"
 //   GET ?list=1&phone=<zone>&off=<min>    → the same with { here: { tz, city, off } | null, rows: [{ tz, label, off, mine? }] }
 //   GET ?then=<zone>                      → { ok, change: { by, was, repeats, left } | null }   what would follow (core step 1036-5): what repeats goes by it, the dated ones that keep the former place
 //   POST { do: "confirm", tz, chosen, sure, phone: { tz, off } } → { ok, kept, change } · { ok, ask: { phone, shown } } — the phone shows another hour: nothing is written; `change` — null the first time
-//   POST { do: "here", phone: { tz, off }, before } → { ok, road, …the clock as GET says it }   their phone names its zone at an opening, `before` — what it named at the last one: an arrival is asked about on the
-//                                           home and in their chat at the same minute, nothing is switched; the page asks only when its own zone is another one than last time
+//   POST { do: "here", phone: { tz, off }, before } → { ok, road, place, …the clock as GET says it }   their phone says at an opening where it stands, `before` — the place it was taken for at the last one: an arrival is asked
+//                                           about on the home and in their chat at the same minute, nothing is switched; a page says it only when its device names another zone, or shows another hour, than last time
 //   POST { do: "compare", ahead }         → { ok, wrong: { whose: "server" | "phone" | null, by } | null }   the two moments part: a third clock is asked whose is wrong
 // 403 — another person's clock: the architect in the panel looks and says nothing for them. No model, no timer, never cached.
 export const dynamic = "force-dynamic"
@@ -58,10 +58,10 @@ export async function POST(req: NextRequest) {
   if (!dir) return say({ ok: false, error: "no-data-folder" }, 503)
   try {
     if (b.do === "here") {
-      const { road, asked } = clockHere(b, view, { dir, lang })
+      const { road, asked, place } = clockHere(b, view, { dir, lang })
       if (road === "moved") void raiseMove({ ...at, chat: view.who }).then((r) => { if (!r.ok) console.log(`[tg] they are asked on the home alone, the alarm did not reach their chat: ${r.detail}`) }, (e) => console.error("[tg] the alarm of the move:", e))
       if (road === "back") void settleClock({ ...at, dir: elementDirOf(), was, first: false, asked, back: true }).then(({ words }) => { if (words) turnNow() }, (e) => console.error("[tg] what waited for the clock waits on:", e))
-      return say({ ok: true, road, ...clockSeen(view, { dir, lang }) })
+      return say({ ok: true, road, place, ...clockSeen(view, { dir, lang }) })
     }
     if (!mayTurn(view)) return say({ ok: false, error: "not-yours" }, 403)
     const first = zoneHere().from !== "person", said = clockPressed(b, { dir, who: view.who, lang })

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 export type Face = { day: string; time: string; seconds: string }
 const KEY = "h-11 w-full rounded-[10px] border-0 font-semibold text-[length:var(--fs-body)]"
 
-export function TgClock({ label, face, city, question, alarm, note, children, below, ref }: {
+export function TgClock({ label, face, city, question, alarm, note, children, foot, below, ref }: {
   /** over the day: whose clock it is while it is not theirs yet */
   label?: string | null
   /** none — only the question is asked, the hours stand on its keys */
@@ -22,6 +22,8 @@ export function TgClock({ label, face, city, question, alarm, note, children, be
   note?: string | null
   /** the keys, two in a row */
   children: ReactNode
+  /** one quiet key under them, over the whole width */
+  foot?: ReactNode
   /** under them, from edge to edge: the list of clocks */
   below?: ReactNode
   ref?: Ref<HTMLElement>
@@ -46,16 +48,17 @@ export function TgClock({ label, face, city, question, alarm, note, children, be
       ) : null}
       <p className={cn("text-balance font-semibold text-[length:var(--fs-body-md)] leading-[1.412]", face ? "mt-1.5" : "mt-0.5")} data-block="tg-clock-question">{question}</p>
       <div className="mt-3 grid grid-cols-2 gap-2.5" data-block="tg-clock-keys">{children}</div>
+      {foot ? <div className="mt-1 -mb-1" data-block="tg-clock-foot">{foot}</div> : null}
       {note ? <p className="mt-2 text-[length:var(--fs-small)] leading-5" data-block="tg-clock-note" role="alert">{note}</p> : null}
       {below}
     </section>
   )
 }
 
-/** A key of the clock; `hour` — the second question's: the hour large, its city under it. A press that takes long pales; the usual tenth of a second moves nothing. */
-export function TgClockKey({ quiet, busy, hour, children, className, ...rest }: { quiet?: boolean; busy?: boolean; hour?: string } & Omit<React.ComponentProps<typeof Button>, "variant" | "size">) {
+/** A key of the clock; `hour` — the second question's: the hour large, its city under it; `bare` — the quiet one of the foot, words alone. A press that takes long pales; the usual tenth of a second moves nothing. */
+export function TgClockKey({ quiet, bare, busy, hour, children, className, ...rest }: { quiet?: boolean; bare?: boolean; busy?: boolean; hour?: string } & Omit<React.ComponentProps<typeof Button>, "variant" | "size">) {
   return (
-    <Button aria-busy={busy || undefined} className={cn(KEY, hour && "h-15 flex-col gap-0 px-2 text-[length:calc(1.25rem*var(--type-scale))] leading-6 tabular-nums", "disabled:opacity-100 aria-busy:opacity-70 aria-busy:delay-300", className)} type="button" variant={quiet ? "secondary" : "default"} {...rest}>
+    <Button aria-busy={busy || undefined} className={cn(KEY, bare && "font-medium text-primary hover:bg-transparent hover:text-primary active:opacity-60", hour && "h-15 flex-col gap-0 px-2 text-[length:calc(1.25rem*var(--type-scale))] leading-6 tabular-nums", "disabled:opacity-100 aria-busy:opacity-70 aria-busy:delay-300", className)} type="button" variant={bare ? "ghost" : quiet ? "secondary" : "default"} {...rest}>
       {hour ? <><span>{hour}</span><span className="max-w-full truncate font-medium text-[length:var(--fs-small)] leading-[1.125rem]">{children}</span></> : children}
     </Button>
   )

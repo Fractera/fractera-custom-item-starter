@@ -5,6 +5,7 @@ import type { PersonClockUi } from "@/_tools/tool-person-clock/types/person-cloc
 const en: PersonClockUi = {
   server: "The server's time now", same: "Is it the same as yours?", nowSame: "Is it the same as yours now?", yes: "Yes, it is", change: "Change",
   differs: "{On} it is {there}, but you confirmed {said}", really: "What time is it where you are?",
+  moved: "Yesterday you were in the time zone {was}, today you are in the time zone {city}", movedNow: "Until now you were in the time zone {was}, now you are in the time zone {city}", stay: "I stay by {by}",
   world: "Clocks of the world", mine: "the server's clock", kept: "Your clock: {city}, {time}", failed: "It did not go through. Try again",
   serverAhead: "The server's clock is {by} fast", serverBehind: "The server's clock is {by} slow", deviceAhead: "The clock of {of} is {by} fast", deviceBehind: "The clock of {of} is {by} slow", apart: "The clocks of {of} and of the server are {by} apart",
   minutes: { one: "{n} minute", other: "{n} minutes" }, hours: { one: "{n} hour", other: "{n} hours" },
@@ -24,6 +25,7 @@ const en: PersonClockUi = {
 const ru: PersonClockUi = {
   server: "Текущее серверное время", same: "Совпадает с вашим?", nowSame: "Теперь совпадает с вашим?", yes: "Да, совпадает", change: "Изменить",
   differs: "{On} {there}, а вы подтвердили {said}", really: "Который час у вас на самом деле?",
+  moved: "Вчера вы были в часовом поясе {was}, сегодня вы в часовом поясе {city}", movedNow: "До сих пор вы были в часовом поясе {was}, сейчас вы в часовом поясе {city}", stay: "Остаюсь по {by}",
   world: "Часы мира", mine: "часы сервера", kept: "Часы ваши: {city}, {time}", failed: "Не вышло. Попробуйте ещё раз",
   serverAhead: "Часы сервера спешат на {by}", serverBehind: "Часы сервера отстают на {by}", deviceAhead: "Часы {of} спешат на {by}", deviceBehind: "Часы {of} отстают на {by}", apart: "Часы {of} и сервера расходятся на {by}",
   minutes: { one: "{n} минуту", few: "{n} минуты", many: "{n} минут", other: "{n} минуты" }, hours: { one: "{n} час", few: "{n} часа", many: "{n} часов", other: "{n} часа" },

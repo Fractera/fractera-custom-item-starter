@@ -1,35 +1,29 @@
 "use client"
 // @local — the behaviour of the tool `tool-person-clock` (core step 1036-4): it asks the door whose hour it is and what the clocks of the world show, runs on from the server's moment, carries the press. Every look of the clock
-// — the home, the settings — calls this hook. When the person comes back to the window the door is asked again: a counter of the browser stands still while a phone sleeps.
+// — the home, the settings — calls this hook. When the person comes back to the window the door is asked again: a counter of the browser stands still while a phone sleeps. How the device itself is heard — `device.client.ts`.
 import { useRouter } from "next/navigation"
 import { startTransition, useCallback, useEffect, useRef, useState } from "react"
 import { askDoor } from "@/lib/early-door.mjs"
 import { momentOf, offShown } from "../types/face.mjs"
 import type { Change, Clock, Wall, World, Wrong } from "../types/person-clock"
+import { aheadOf, askClock, deviceSays, post, SAID, type Seen } from "./device.client"
 
-export type Seen = Clock & { came: number }
+export type { Seen } from "./device.client"
 /** What the phone showed when they said yes to another hour: both are asked about once more. */
 export type Twice = { phone: Wall; shown: Wall }
 
 /** The window's own memory: the way back to this screen shows the clock at once. */
 let last: Seen | null = null
 const KEPT = "tg-clock"
-/** What stood here last time — the question, the thin line, nothing — and never an hour: the place is held before the answer comes. The inline script runs before the first paint. */
-export const CLOCK_PLACE = `try{var p=localStorage.getItem("${KEPT}");if(p)document.documentElement.dataset.tgClock=p}catch(e){}`
-const placeOf = (c: Clock) => (c.ask ? "ask" : c.today ? "line" : "none")
+/** What stood here last time — the question, «yesterday there, today here», the thin line, nothing — and never an hour: the place is held before the answer comes. The inline script runs before the first paint, and a device
+ *  that names another zone than at its last opening holds the place of the second. */
+// @person — the zone the phone in their hand names
+export const CLOCK_PLACE = `try{var s=localStorage,p=s.getItem("${KEPT}"),h=s.getItem("${SAID}");if(h&&p!="ask"&&JSON.parse(h).says.split(" ")[0]!=Intl.DateTimeFormat().resolvedOptions().timeZone)p="moved";if(p)document.documentElement.dataset.tgClock=p}catch(e){}`
+const placeOf = (c: Clock) => (c.moved ? "moved" : c.ask ? "ask" : c.today ? "line" : "none")
 function hold(c: Clock) {
   document.documentElement.dataset.tgClock = placeOf(c)
   try { localStorage.setItem(KEPT, placeOf(c)) } catch { /* no storage */ }
 }
-
-const aheadOf = (seen: Seen) => Date.now() - momentOf(seen, performance.now())
-/** What the device in their hand says of itself: the zone it names and how far the hour it SHOWS stands from Greenwich. */
-function deviceSays(seen: Seen) {
-  // @person — the phone they hold: its own zone and its own hour, to lay beside the server's
-  return { tz: Intl.DateTimeFormat().resolvedOptions().timeZone, off: offShown(-new Date().getTimezoneOffset(), aheadOf(seen)) }
-}
-const post = <T,>(door: string, body: object) =>
-  fetch(door, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json() as Promise<T & { ok: boolean }>).catch(() => null)
 
 /** The moment of the server, running: it turns at the edge of that clock's own second. */
 export function useMoment(seen: Seen) {
@@ -68,15 +62,15 @@ export function usePersonClock(door: string) {
   }, [door])
 
   const read = useCallback(async (fresh: boolean) => {
-    const r = await askDoor<Clock & { ok: boolean }>(door, { fresh }).catch(() => null)
+    const r = await askClock(door, fresh).catch(() => null)
     if (!live.current) return
     if (!r?.ok || !r.body.ok) { if (!last) setSilent(true); return } // silent this minute: what stood there stands
     const c: Seen = { ...r.body, came: r.came }
     last = c
     hold(c)
     startTransition(() => setSeen(c))
+    if (c.ask || c.moved) void readWorld(c, fresh)
     if (!c.ask) return
-    void readWorld(c, fresh)
     // two moments a minute apart are worth a question; whether they have parted at all is said by the door
     const ahead = aheadOf(c)
     const w = Math.abs(ahead) < 60_000 ? null : (await post<{ wrong: Wrong | null }>(door, { do: "compare", ahead: Math.round(ahead) }))?.wrong ?? null
@@ -93,16 +87,17 @@ export function usePersonClock(door: string) {
     return () => { live.current = false; window.removeEventListener("tg-refresh", again); document.removeEventListener("visibilitychange", back) }
   }, [read])
 
-  /** «Да, совпадает» about that wall; `sure` — the answer to the second question. */
+  /** «Да, совпадает» about that wall; `sure` — the answer to the second question, and «Остаюсь по Мадриду». */
   const confirm = async (wall: Wall, sure = false) => {
     if (!seen || busy) return
+    const { tz, off } = deviceSays(seen)
     setBusy(wall.tz)
     setFailed(false)
-    const r = await post<{ kept?: Wall; change?: Change | null; ask?: Twice }>(door, { do: "confirm", tz: wall.tz, chosen: chosen !== null, sure, phone: deviceSays(seen) })
+    const r = await post<{ kept?: Wall; change?: Change | null; ask?: Twice }>(door, { do: "confirm", tz: wall.tz, chosen: chosen !== null, sure, phone: { tz, off } })
     if (!live.current) return
     setBusy(null)
     if (r?.ok && r.kept) {
-      last = { ...seen, ...r.kept, confirmed: true, ask: false, today: true }
+      last = { ...seen, ...r.kept, confirmed: true, ask: false, moved: null, today: true }
       hold(last)
       setSeen(last)
       setDone(r.change ?? null)
