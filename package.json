@@ -184,6 +184,7 @@
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/inter": "^5.3.0",
+    "@photostructure/tz-lookup": "11.8.0",
     "@streamdown/cjk": "^1.0.3",
     "@streamdown/code": "^1.1.1",
     "@streamdown/math": "^1.0.2",

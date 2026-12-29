@@ -3,7 +3,7 @@
 //   npm run calendar -- add --event <id> --name "<name>" [--message "<words>"] --time HH:MM --repeat once|daily|weekdays|weekly|monthly|yearly
 //                          --start YYYY-MM-DD [--until YYYY-MM-DD] [--id <id>]
 //   npm run calendar -- add --event <id> --name "<name>" --in 2h|90m|1h30m      «через два часа»: the moment itself, up to three days on
-//   npm run calendar -- add … --time HH:MM --repeat … --start … --of "<the place, in their words>" --tz Europe/London      an hour of a place: «в Лондоне в 10:00»
+//   npm run calendar -- add … --time HH:MM --repeat … --start … --tz Europe/London [--of "<the place, in their words>"]      an hour by another clock: «в 10:00 по Лондону»
 //   npm run calendar -- pause <id> · resume <id> · cancel <id> · repeats off|on
 //
 // Why a command and not a hand edit — the pen's header (the owner of the node, 2026-11-08: a hand-written `saidAt` made the core's
@@ -12,7 +12,11 @@
 // 1036-3: `--time` and `--start` are the hour on the PERSON'S wall, wherever the node's machine stands, and are kept with the zone they confirmed: nobody
 // confirmed it — the hour is refused with what to do (`npm run clock -- ask --for "<their words>"`); a distance needs no clock. The list stands on their wall of today.
 import '../lib/clock-here.mjs'
+import { sureZone } from '../lib/clock-asked.mjs'
+import { hourSaid } from '../lib/cron/mark.mjs'
 import { boundWhy, catalogOf, distanceOf, elementDirOf, entryOf, lineOf, newEntry, readSchedule } from '../lib/cron/pen.mjs'
+import { hourBy, zoneOfCity } from '../lib/cron/place-hour.mjs'
+import { linkLang, personSpeaks } from '../lib/projects/telegram.mjs'
 import { editCalendar } from '../lib/engine/hand.mjs'
 
 const DIR = elementDirOf()
@@ -32,13 +36,18 @@ if (cmd === 'list' || !cmd) {
 if (cmd === 'add') {
   const now = new Date(), far = flag('--in') === null ? null : distanceOf(flag('--in')) ?? fail('--in 2h · 90m · 1h30m — from a minute to 72 hours; a farther day is named: --start with --time')
   if (far !== null && (flag('--time') !== null || flag('--start') !== null)) fail('--in is the whole of it: with --time and --start an hour is named')
+  const lang = personSpeaks(process.env) ?? linkLang(process.env)
   const entry = await change((plan) => {
-    const s = newEntry(plan, { event: flag('--event'), name: flag('--name'), message: flag('--message'), repeat: flag('--repeat') ?? (far === null ? null : 'once'),
-      ...(far === null ? { time: flag('--time'), start: flag('--start'), of: flag('--of'), tz: flag('--tz') } : { at: now.getTime() + far }), until: flag('--until'), id: flag('--id') }, { events: catalogOf(DIR), now })
+    // 1036-7: a zone named beside the hour, or a bare city; the same clock as theirs is simply their hour
+    const repeat = flag('--repeat') ?? (far === null ? null : 'once'), tz = flag('--tz') ?? zoneOfCity(flag('--of')), by = far === null && tz ? hourBy({ tz, of: flag('--of'), repeat, zone: sureZone(), lang }) : null
+    if (far === null && flag('--of') && !tz) throw new Error(`«${flag('--of').slice(0, 60)}»: nobody knows by which clock it goes — name its zone too, --tz Europe/London`)
+    const s = newEntry(plan, { event: flag('--event'), name: flag('--name'), message: flag('--message'), repeat,
+      ...(far === null ? { time: flag('--time'), start: flag('--start'), ...by } : { at: now.getTime() + far }), until: flag('--until'), id: flag('--id') }, { events: catalogOf(DIR), now })
     plan.schedules.push(s)
     return s
   })
-  console.log(`===CALENDAR_OK=== added ${lineOf(entry)}`)
+  const walls = hourSaid(entry, { lang })
+  console.log(`===CALENDAR_OK=== added ${lineOf(entry)}${walls ? `\n===HOUR=== say it so: «${walls}»` : ''}`)
   process.exit(0)
 }
 
