@@ -328,7 +328,7 @@
         "en": "The person's clock",
         "ru": "Часы человека"
       },
-      "version": "1.1.0",
+      "version": "1.1.1",
       "parts": [],
       "scope": "any",
       "what": {
@@ -380,7 +380,7 @@
         "lib/utils",
         "lib/words"
       ],
-      "bodyHash": "077232795bed2a54"
+      "bodyHash": "1641ace06a582829"
     },
     {
       "id": "tool-terminal-paste",
