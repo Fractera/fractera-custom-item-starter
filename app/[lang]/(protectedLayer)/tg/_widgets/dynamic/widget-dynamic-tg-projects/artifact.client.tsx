@@ -114,7 +114,7 @@ function Panel({ artifact, search, lang, dialogUi, ui, onChange }: { artifact: O
 }
 
 export function TgArtifact({ lang, at, dialogUi, ui }: { lang: string; at: string; dialogUi: AppDialogUi; ui: TreeUi }) {
-  useClock() // its hours are drawn again when the clock is changed
+  const clock = useClock()
   const [state, setState] = useState<State>({ kind: "loading" })
   const { set: say } = useArtifactMode()
 
@@ -152,7 +152,7 @@ export function TgArtifact({ lang, at, dialogUi, ui }: { lang: string; at: strin
     <div className="flex flex-col gap-4" data-block="tg-artifact" data-tg-artifact="ready">
       <Panel artifact={artifact} dialogUi={dialogUi} lang={lang} onChange={(a) => { setState({ kind: "ready", artifact: a, search }); say(a.isPublic) }} search={search} ui={ui.artifact} />
       {artifact.cover ? <ArtifactCover alt="" className="rounded-xl border-0" src={`${media.replace("{id}", encodeURIComponent(artifact.cover))}&wide=1`} /> : null}
-      <ArtifactCard artifact={artifact} lang={lang} line={fill(ui.artifact.updated, { when: stampOf(artifact.updatedAt, lang, ui.yesterday) })} media={media} unknown={ui.artifact.unknown} />
+      <ArtifactCard artifact={artifact} lang={lang} line={fill(ui.artifact.updated, { when: stampOf(artifact.updatedAt, lang, ui.yesterday, clock) })} media={media} unknown={ui.artifact.unknown} />
       {artifact.faq.length ? (
         <section className="flex flex-col gap-4 rounded-xl bg-[var(--tg-card)] p-4" data-block="tg-artifact-questions">
           <H2 data-block="fup22" variant="ui">{ui.artifact.questions}</H2>

@@ -11,7 +11,7 @@ import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { ThreadTimelineUi } from "../types/thread-timeline"
-import { bigDayOf, soonOf } from "../types/when"
+import { bigDayOf, soonOf, type TimelineClock } from "../types/when"
 import { DOT, TONE, TONE_TEXT, TONE_TEXT_HOVER } from "./tone"
 
 /** `late` — asked and no answer yet (`at` — when): the card turns to the alarm colour and says so; `again` — when it asks again.
@@ -21,11 +21,11 @@ export type TimelineNextStep = { at: number | null; text: string | null; late?: 
 /** 1.3.0: a button of the next contact's card — its words and what a press does (the caller's); `busy` — its press is under way. */
 export type TimelineNextAction = { id: string; label: string; onPress: () => void; busy?: boolean }
 
-export function TimelineNext({ next, lang, ui, action, actions }: {
-  next: TimelineNextStep; lang: string; ui: ThreadTimelineUi; action?: ReactNode; actions?: TimelineNextAction[]
+export function TimelineNext({ next, lang, clock, ui, action, actions }: {
+  next: TimelineNextStep; lang: string; clock: TimelineClock; ui: ThreadTimelineUi; action?: ReactNode; actions?: TimelineNextAction[]
 }) {
   const place = next.place ?? null
-  const { day, time } = place ? { day: place.name, time: place.radius } : next.at !== null ? bigDayOf(next.at, lang, ui.next) : { day: "", time: "" }
+  const { day, time } = place ? { day: place.name, time: place.radius } : next.at !== null ? bigDayOf(next.at, lang, ui.next, clock) : { day: "", time: "" }
   return (
     <div
       className={cn(TONE[next.late ? "late" : "active"], "flex flex-col gap-1.5 rounded-xl bg-[color-mix(in_oklab,var(--tone)_7%,var(--card))] px-4 py-3.5 ring-2 ring-(--tone)/80")}
@@ -44,7 +44,7 @@ export function TimelineNext({ next, lang, ui, action, actions }: {
         <span className={cn("text-[length:var(--fs-h3)] font-semibold tabular-nums", TONE_TEXT)}>{time}</span>
       </p>
       <p className="text-pretty text-[length:var(--fs-body)] leading-snug text-foreground/80" data-block="thread-timeline-next-words">{next.text?.trim() || ui.next.noWords}</p>
-      {next.late && next.again ? <p className="text-[length:var(--fs-small)] text-muted-foreground" data-block="thread-timeline-next-again">{ui.next.again.replace("{when}", soonOf(next.again, lang))}</p> : null}
+      {next.late && next.again ? <p className="text-[length:var(--fs-small)] text-muted-foreground" data-block="thread-timeline-next-again">{ui.next.again.replace("{when}", soonOf(next.again, lang, clock))}</p> : null}
       {actions?.length ? (
         <div className="mt-1.5 flex gap-2" data-block="thread-timeline-next-actions">
           {actions.map((a) => (

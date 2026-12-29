@@ -1,6 +1,6 @@
 "use client"
 // @local — «План» and «Дела» load with their own screen only (core step 995-2's law, _widgets/README.md): the talk, the artifact and the map ride no
-// other screen. Never drawn on the server: a day stands on this phone's clock and holds the person's own matters. Bound to index.tsx.
+// other screen. Never drawn on the server: a drawn page is kept for a while, and a day turns at its person's midnight and holds their own matters. Bound to index.tsx.
 import dynamic from "next/dynamic"
 import { DayWait } from "./wait"
 

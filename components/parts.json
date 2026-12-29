@@ -23,6 +23,29 @@
           "нет страницы"
         ]
       }
+    },
+    {
+      "id": "page-clock",
+      "kind": "composite",
+      "path": "components/shell/page-clock.tsx",
+      "export": "PageClock",
+      "what": {
+        "en": "Whose hours a page shows: a layout prints it before its first widget, and every screen of that branch goes by the clock of this element's person, whatever device looks at it.",
+        "ru": "Чьи часы показывает страница: макет ветки печатает их до первого виджета, и каждый её экран идёт по часам человека этого элемента, с какого бы устройства на него ни смотрели."
+      },
+      "how": "<PageClock lang={lang} /> first inside the layout of a branch that speaks of the element's own person (tg, mail, browser, admin); its screens ask useClock() of lib/clock.client.ts. A page of other people — a visitor of the site, a customer's account — does not print it: they see their own hours.",
+      "words": {
+        "en": [
+          "clock of a page",
+          "time zone of the person",
+          "whose hours"
+        ],
+        "ru": [
+          "часы страницы",
+          "часовой пояс человека",
+          "чьи это часы"
+        ]
+      }
     }
   ]
 }

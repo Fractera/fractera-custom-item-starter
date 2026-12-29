@@ -18,7 +18,7 @@ type Waiting = { id: string; title: string; place: string; emoji: string; at: nu
 type Answer = { ok?: boolean; matters?: Waiting[]; all?: number }
 
 export function TgWaiting({ lang, ui, yesterday }: { lang: string; ui: ProjectsUi["waiting"]; yesterday: string }) {
-  useClock() // its hours are drawn again when the clock is changed
+  const clock = useClock()
   const [got, setGot] = useState<{ rows: Waiting[]; all: number } | null>(null)
   const load = useCallback(async (fresh = true) => {
     const j = await askDoor<Answer>(`/${lang}/tg/api/choice?open=1`, { fresh }).then((r) => r.body).catch(() => null)
@@ -50,7 +50,7 @@ export function TgWaiting({ lang, ui, yesterday }: { lang: string; ui: ProjectsU
             {/* the act first: on a phone the line's end is cut, and the button's own word must never be what is lost (the bench) */}
             <span className="block truncate text-[length:var(--fs-small)] text-muted-foreground" data-block="tg-waiting-line">
               <span className="font-medium text-primary">{ui.clarify}</span>
-              {["", r.place, whenOf(r.at, lang, yesterday)].filter((x, n) => n === 0 || x).join(" · ")}
+              {["", r.place, whenOf(r.at, lang, yesterday, clock)].filter((x, n) => n === 0 || x).join(" · ")}
             </span>
           </TgRowView>
         ))}

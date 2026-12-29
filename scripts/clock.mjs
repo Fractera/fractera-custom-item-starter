@@ -10,6 +10,7 @@ import { changeOf } from '../lib/clock-change.mjs'
 import { keepZone, keptZone } from '../lib/clock-confirm.mjs'
 import { wallAt } from '../lib/cron/moment.cjs'
 import { elementDirOf, readSchedule } from '../lib/cron/pen.mjs'
+import { redrawPages } from '../lib/pages-redraw.mjs'
 import { elementEnv, sqlFor } from '../lib/projects/store.mjs'
 import { botOf, linkLang, personSpeaks } from '../lib/projects/telegram.mjs'
 import { cityOf, zoneSaid } from '../lib/zones.mjs'
@@ -53,6 +54,7 @@ if (cmd === 'set') {
   if (!dir) fail('this element has no data folder (SERVICE_DATA_DIR)')
   const chat = chatOf(), sql = sqlHere(), was = zoneNow(), first = zoneHere(env).from !== 'person', change = first || was === tz ? null : changeOf(readSchedule(elementDirOf()), { was, tz, now: now.getTime() })
   keepZone(dir, { tz, who: chat, by, source: 'words' }, now)
+  if (tz !== was) await redrawPages(env) // pages drawn by the former wall are thrown away, as after a press on a screen; an element that is off draws them when it rises
   const { words, jobs } = await clockKnown({ sql, dir: elementDirOf(), env, lang: LANG, was, first, now }), said = await saySet({ sql, env, lang: LANG, chat, was, change, now })
   console.log(`===CLOCK_SET=== ${cityOf(tz, LANG)} (${tz}), ${wall(tz)} there now · ${said.ok ? `they have read it in their chat: «${said.text}» — do not repeat it` : `their chat was not reached (${said.detail}): tell them «${said.text}»`}${words ? ` · ${words} of their words are thought over within a minute` : ''}${jobs ? ` · ${jobs} waiting for you: your alarm rings at the next minute` : ''}`)
   process.exit(0)

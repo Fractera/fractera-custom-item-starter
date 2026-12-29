@@ -6,7 +6,7 @@ stay in their tables, the roads and what goes together are the engine's (Geochro
 | File | What it does |
 |---|---|
 | `day.mjs` | a day's matters by their minute, with place, minutes, kind and whether they are done — one reader for «План», «Дела», «Карта дня» and the home |
-| `ways.mjs` · `shown.mjs` · `thread.mjs` | its roads as the screens draw them; the day in the phone's own minutes |
+| `ways.mjs` · `shown.mjs` · `thread.mjs` | its roads as the screens draw them; the day in the minutes of its person's wall |
 | `kinds.mjs` | the kinds of activity, their usual minutes, whose hour is agreed with others — copied from the engine's door `kinds`; `waitOf` — how many of a matter's minutes are only a queue |
 | `shapes.mjs` | a day as the engine is told of it: numbers, points, hours, kinds; a matter with a queue goes out as two at one place, the waiting and the thing itself |
 | `fit.mjs` | one matter against its day: does the person make it, what stands against it, when to leave, the nearest hours that fit |

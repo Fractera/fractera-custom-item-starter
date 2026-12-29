@@ -49,6 +49,9 @@ A person's data — skill `use-personal-data`.
   most expensive query on its page.
 - **Refusals by status:** 401, 403 and 502 are different events and say different words; after a write, reload from the source and
   pass the service's own refusal through.
+- **An hour, a date, «сегодня»** — by the clock of the person this element serves, never by the device that looks: `useClock()` (`lib/clock.client.ts`), in a
+  helper `theClock()`, a named day `sayDay()`; the recipe — `tg/README.md`, «How a page says an hour». A customer in their own account sees their own hours by the
+  same calls. An hour of a place (a salon, a clinic) is said with its place. `check:two-places` refuses the rest.
 - A skeleton of its own shape first; an honest empty state that says WHY («сервис пока этого не сообщает») — never invented data.
 
 ## 5. The page is finished even when its widget is not

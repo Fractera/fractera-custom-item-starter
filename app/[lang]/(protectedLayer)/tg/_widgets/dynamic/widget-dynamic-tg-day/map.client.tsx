@@ -2,7 +2,7 @@
 // @local — «Карта дня»: where the person is to be and when to set off (core step 1006-6; Roma, 2026-12-23, Telegram 3955 to the picture: «Да это то
 // что нужно»; 3916 — what runs at the same minutes opens down). The stops numbered on their own street map and the roads between them; under it the
 // two answers of this minute — when to leave, does the day hold together; then the day in its order, and what never came onto the map. The roads
-// are the engine's count (`tg/api/day?ways=`), the minute is this phone's: one that passes asks nobody. No map, no home, no engine — it says so and
+// are the engine's count (`tg/api/day?ways=`), the minute is the window's clock (`useClock()`): one that passes asks nobody. No map, no home, no engine — it says so and
 // shows the order that is known. Bound to the day's screens.
 
 import { Bike, CarFront, Check, Clock, Footprints, House, Map as MapIcon, MapPinOff, RouteOff, TriangleAlert } from "lucide-react"

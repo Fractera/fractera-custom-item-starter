@@ -61,7 +61,7 @@ function sideAsked(): TgSide {
 export function TgFile({ lang, at, path, title, crumb, where, href, ui, timeline, toChat, dialogUi, stands }: {
   lang: string; at: string; path: string[]; title: string; crumb: string; where: string; href: string; ui: TreeUi; timeline: ThreadTimelineUi; toChat: string; dialogUi: AppDialogUi; stands: StandWords
 }) {
-  useClock() // its hours are drawn again when the clock is changed
+  const clock = useClock()
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
   const inside = useInsideTelegram()
@@ -114,6 +114,7 @@ export function TgFile({ lang, at, path, title, crumb, where, href, ui, timeline
     <ThreadTimeline
       action={toStep}
       className="bg-[var(--tg-card)]"
+      clock={clock}
       lang={lang}
       mediaSrc={mediaSrc}
       placeAction={placeAction}
@@ -141,7 +142,7 @@ export function TgFile({ lang, at, path, title, crumb, where, href, ui, timeline
           <MatterPaperSide data={paper} lang={lang} title={title} ui={ui.chat.sides} where={where}>
             <TgGroup title={ui.artifacts}>
               {data?.artifacts.length ? data.artifacts.map((a, i) => (
-                <TgRowView divided={i > 0} href={`${href}/${a.id}`} key={a.id} media={<FileText aria-hidden className="size-[18px]" />} stamp={whenOf(a.updatedAt, lang, ui.yesterday)} title={a.title} />
+                <TgRowView divided={i > 0} href={`${href}/${a.id}`} key={a.id} media={<FileText aria-hidden className="size-[18px]" />} stamp={whenOf(a.updatedAt, lang, ui.yesterday, clock)} title={a.title} />
               )) : <TgNote>{data ? ui.chat.sides.none : ui.chat.loading}</TgNote>}
             </TgGroup>
             <Collapsible className="flex flex-col gap-3" data-block="tg-file-steps">

@@ -82,6 +82,13 @@ The server stands in one place and its person in another. Until they say whose h
   `zone.json`. A reminder says the same when it rings. Two clocks that show one hour the year round (Madrid, Paris) are no move.
 - 🔒 **The page counts no zone.** The door says the moment and how far a wall stands from Greenwich, the page adds what has run since the answer came (`askDoor` gives `came`) and prints the sum. What it says
   of the device is only what the device shows: its zone, its hour.
+- **How a page says an hour** (core step 1036-5): `const clock = useClock()` (`lib/clock.client.ts`) in a component, `theClock()` (`lib/clock-window.mjs`) in a helper or an event: `clock.today()`,
+  `dayAt(ms)`, `timeAt(ms)`, `hour(ms, lang)`, `say(ms, lang, how)`, `momentOf(day, "14:00")`, `spanOf(day)`. A named day (`2026-12-30`) is nobody's clock: `sayDay(day, lang, how)`, `dayOn(day, 1)`
+  (`lib/clock-wall.mjs`). A phone in Tokyo and a phone in New York show one hour, their person's. `getHours()`, `toLocale…` and `Intl` with no zone are the device's: `check:two-places` refuses them;
+  how long something lasts and how old an answer is — `Date.now()`, a length has no wall. A tool takes the clock from its caller (`<ThreadTimeline clock={clock} …>`).
+- **Who tells a page whose hours these are:** `<PageClock>` (`components/shell/page-clock.tsx`), first in the layouts of `tg/`, `mail/`, `browser/` and `admin/`: the zone and when its wall changes, two
+  years each way; the door says it anew at every opening. A new branch that speaks of the element's own person prints it too. A page of other people — a visitor of the site, a customer's account —
+  does not: there the same calls show them their own hours. Set by words (`npm run clock -- set`), the clock redraws the pages as the press does (`lib/pages-redraw.mjs`).
 
 ## The branches that open from here
 
