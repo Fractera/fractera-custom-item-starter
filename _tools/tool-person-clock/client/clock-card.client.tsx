@@ -51,7 +51,7 @@ const thenRows = (d: Change, ui: PersonClockUi["card"], lang: string) => [
 export function PersonClockCard({ door, lang, ui }: { door: string; lang: string; ui: PersonClockUi }) {
   const c = usePersonClock(door)
   if (!c.seen) return c.silent ? <p className="px-4 py-3.5 text-[length:var(--fs-small)] leading-5" data-block="tg-clock-card-silent">{ui.failed}</p> : <div aria-hidden className="h-[6.625rem]" data-block="tg-clock-card-wait" />
-  return c.seen.ask ? <Asked c={c} lang={lang} seen={c.seen} ui={ui} /> : <Card c={c} lang={lang} seen={c.seen} ui={ui} />
+  return c.seen.ask ? <Asked c={c} lang={lang} seen={c.seen} ui={ui} /> : <Card data-block="nxia0" c={c} lang={lang} seen={c.seen} ui={ui} />
 }
 
 function Card({ c, seen, lang, ui }: { c: ReturnType<typeof usePersonClock>; seen: Seen; lang: string; ui: PersonClockUi }) {
@@ -76,8 +76,8 @@ function Card({ c, seen, lang, ui }: { c: ReturnType<typeof usePersonClock>; see
       <section className="overflow-hidden rounded-xl bg-(--tg-card) px-4 py-3 text-foreground [@media(min-height:40rem)]:scroll-mb-34" data-block="tg-clock-card" ref={card}>
         <div className="flex items-center gap-3" data-block="tg-clock-card-head">
           <div className="min-w-0 flex-1" data-block="tg-clock-card-hour">
-            <p className="font-medium text-[length:var(--fs-small)] leading-5">{c.chosen ? w.next : seen.confirmed ? w.yours : ui.server}</p>
-            <p aria-live="off" className="font-bold text-[length:calc(2.25rem*var(--type-scale))] leading-[1.167] tracking-[-0.02em] tabular-nums" role="timer">{face.time}<span className="font-normal">:{face.seconds}</span></p>
+            <p data-block="tcvda" className="font-medium text-[length:var(--fs-small)] leading-5">{c.chosen ? w.next : seen.confirmed ? w.yours : ui.server}</p>
+            <p data-block="zufmv" aria-live="off" className="font-bold text-[length:calc(2.25rem*var(--type-scale))] leading-[1.167] tracking-[-0.02em] tabular-nums" role="timer">{face.time}<span className="font-normal">:{face.seconds}</span></p>
           </div>
           {seen.may && !c.chosen ? (
             <CollapsibleTrigger asChild>
@@ -91,7 +91,7 @@ function Card({ c, seen, lang, ui }: { c: ReturnType<typeof usePersonClock>; see
           <>
             {c.then === "wait" ? <div aria-busy className={`${BELOW} flex flex-col gap-5 px-4 py-2.5`} data-block="tg-clock-then-wait">{[78, 64].map((n) => <Skeleton className="h-5" data-block="tgcc2" key={n} style={{ width: `${n}%` }} />)}</div> : c.then ? <Lines block="tg-clock-then" rows={thenRows(c.then, w, lang)} sign="text-primary" /> : null}
             <div className={`${c.then ? "-mx-4 border-border border-t px-4 pt-2.5" : "mt-2"} pb-1 text-center`} data-block="tg-clock-card-ask">
-              <p className="text-balance font-semibold text-[length:var(--fs-body-md)] leading-[1.412]">{ui.nowSame}</p>
+              <p data-block="plaif" className="text-balance font-semibold text-[length:var(--fs-body-md)] leading-[1.412]">{ui.nowSame}</p>
               <div className="mt-2.5 grid grid-cols-2 gap-2.5" data-block="tg-clock-card-keys">
                 <TgClockKey busy={c.busy !== null} disabled={c.busy !== null} onClick={() => void c.confirm(wall)} ref={yes}>{ui.yes}</TgClockKey>
                 <CollapsibleTrigger asChild><TgClockKey disabled={c.busy !== null} quiet>{ui.change}</TgClockKey></CollapsibleTrigger>
