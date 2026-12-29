@@ -30,7 +30,9 @@ export function MailDayScreen({ lang, words: w, talk }: { lang: string; words: M
   const today = useClock().today()
   const { state, setState, load } = useMail(lang)
   const [side, setSide] = useState<Side>(() => (asked("side") === "chat" ? "chat" : "letters"))
-  const [day, setDay] = useState(() => { const d = asked("day"); return d && DAY.test(d) && d < today ? d : today })
+  // the day they chose; none — today, and today again after their midnight, as in the Mini App (`useTgDay`): a window left open overnight stood on yesterday
+  const [chosen, choose] = useState<string | null>(() => { const d = asked("day"); return d && DAY.test(d) && d < today ? d : null })
+  const day = chosen ?? today
   const [got, setGot] = useState<Record<string, MailDay | null>>({})
   const router = useRouter(), base = `/${lang}/mail`
   useEffect(() => { const url = new URL(window.location.href); for (const k of ["side", "day"]) url.searchParams.delete(k); window.history.replaceState(window.history.state, "", url) }, [])
@@ -69,7 +71,7 @@ export function MailDayScreen({ lang, words: w, talk }: { lang: string; words: M
   return (
     <div className="flex min-h-dvh flex-col" data-app-column="" data-block="mail-day" data-day={day} data-side={side} data-tg-wallpaper={side === "chat" && known ? "" : undefined}>
       <TgSidesHead
-        acts={known ? <TgDayActs day={day} from={known.first?.since ?? null} lang={lang} onPick={setDay} planned={[]} till={today} today={today} words={w.day} /> : null}
+        acts={known ? <TgDayActs day={day} from={known.first?.since ?? null} lang={lang} onPick={(d) => choose(d === today ? null : d)} planned={[]} till={today} today={today} words={w.day} /> : null}
         crumb={w.title}
         label={w.sides.label}
         menu={menu}
@@ -79,7 +81,7 @@ export function MailDayScreen({ lang, words: w, talk }: { lang: string; words: M
         value={side}
       />
       {!known ? <MailGone absent={state !== "wait" && state?.here === false} onAgain={() => { setState("wait"); void load() }} words={w} />
-        : side === "chat" ? <MailTalk data={data ?? null} day={day} key={day} lang={lang} onLetters={() => turn("letters")} onSettings={() => void load()} onToday={() => setDay(today)} state={known} talk={talk} today={today} words={w} />
+        : side === "chat" ? <MailTalk data={data ?? null} day={day} key={day} lang={lang} onLetters={() => turn("letters")} onSettings={() => void load()} onToday={() => choose(null)} state={known} talk={talk} today={today} words={w} />
         : <DayLetters data={data} day={day} lang={lang} onAgain={() => void read()} state={known} today={today} words={w} />}
     </div>
   )
