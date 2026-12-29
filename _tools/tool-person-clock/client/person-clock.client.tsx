@@ -15,9 +15,10 @@ import { CLOCK_PLACE, type Seen, useMoment, usePersonClock } from "./use-person-
 /** The part of the list that scrolls: down to the foot of the screen once the clock has come to its top. */
 const REST = "max(12rem, calc(100dvh - 19.5rem))"
 const SIGN = { phone: Smartphone, tablet: Tablet, computer: Laptop }
-type Device = keyof typeof SIGN
+export type Device = keyof typeof SIGN
+export const signOf = (device: Device) => SIGN[device]
 /** What they hold: a finger or a mouse, a phone or something larger. */
-const deviceNow = (): Device => (!window.matchMedia("(pointer: coarse)").matches ? "computer" : Math.min(window.screen.width, window.screen.height) < 600 ? "phone" : "tablet")
+export const deviceNow = (): Device => (!window.matchMedia("(pointer: coarse)").matches ? "computer" : Math.min(window.screen.width, window.screen.height) < 600 ? "phone" : "tablet")
 
 /** «Часы сервера отстают на 7 минут». */
 function wrongWords(w: Wrong, device: Device, ui: PersonClockUi, lang: string): string {
@@ -26,6 +27,7 @@ function wrongWords(w: Wrong, device: Device, ui: PersonClockUi, lang: string): 
   return fill(w.whose === "server" ? (w.by > 0 ? ui.serverAhead : ui.serverBehind) : w.whose === "phone" ? (w.by > 0 ? ui.deviceAhead : ui.deviceBehind) : ui.apart, { by, of: ui[device].of })
 }
 
+type Got = ReturnType<typeof usePersonClock>
 type Props = { door: string; lang: string; settings: string; ui: PersonClockUi }
 
 export function PersonClock({ door, lang, settings, ui }: Props) {
@@ -47,7 +49,20 @@ function Kept({ seen, lang, settings, ui }: { seen: Seen; lang: string; settings
   return <TgClockLine href={settings} text={fill(ui.kept, { city: seen.city, time: faceOf(now, seen.off, lang).time })} />
 }
 
-function Asked({ c, seen, lang, ui }: { c: ReturnType<typeof usePersonClock>; seen: Seen; lang: string; ui: PersonClockUi }) {
+/** The phone shows another hour than the one they said yes to: both stand on the keys, and the second answer is taken as it is. */
+export function AskedTwice({ c, twice, now, device, ui }: { c: Got; twice: NonNullable<Got["twice"]>; now: number; device: Device; ui: PersonClockUi }) {
+  const { phone, shown } = twice
+  const key = (w: Wall, quiet: boolean) => <TgClockKey busy={c.busy === w.tz} disabled={c.busy !== null} hour={hourOf(now, w.off)} onClick={() => void c.confirm(w, true)} quiet={quiet}>{w.city}</TgClockKey>
+  return (
+    <TgClock alarm={{ sign: SIGN[device], text: fill(ui.differs, { On: ui[device].On, there: hourOf(now, phone.off), said: hourOf(now, shown.off) }) }} note={c.failed ? ui.failed : null} question={ui.really}>
+      {key(phone, false)}
+      {key(shown, true)}
+    </TgClock>
+  )
+}
+
+/** The question itself, on the home and in the settings alike: nobody has said whose hour it is yet. */
+export function Asked({ c, seen, lang, ui }: { c: Got; seen: Seen; lang: string; ui: PersonClockUi }) {
   const now = useMoment(seen), minute = now - (now % 60_000)
   const [device] = useState(deviceNow)
   const [open, setOpen] = useState(false)
@@ -56,16 +71,7 @@ function Asked({ c, seen, lang, ui }: { c: ReturnType<typeof usePersonClock>; se
   const pick = useCallback((wall: Wall) => { choose(wall); setOpen(false); yes.current?.focus({ preventScroll: true }) }, [choose])
   const note = c.failed ? ui.failed : null
 
-  if (c.twice) {
-    const { phone, shown } = c.twice
-    const key = (w: Wall, quiet: boolean) => <TgClockKey busy={c.busy === w.tz} disabled={c.busy !== null} hour={hourOf(now, w.off)} onClick={() => void c.confirm(w, true)} quiet={quiet}>{w.city}</TgClockKey>
-    return (
-      <TgClock alarm={{ sign: SIGN[device], text: fill(ui.differs, { On: ui[device].On, there: hourOf(now, phone.off), said: hourOf(now, shown.off) }) }} note={note} question={ui.really}>
-        {key(phone, false)}
-        {key(shown, true)}
-      </TgClock>
-    )
-  }
+  if (c.twice) return <AskedTwice c={c} device={device} now={now} twice={c.twice} ui={ui} />
 
   const wall: Wall = c.chosen ?? seen
   const turn = (to: boolean) => {

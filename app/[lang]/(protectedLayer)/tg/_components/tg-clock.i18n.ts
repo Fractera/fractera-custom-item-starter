@@ -12,6 +12,13 @@ const en: PersonClockUi = {
   tablet: { on: "on this tablet", On: "On this tablet", of: "this tablet" },
   // @person — the computer they hold this page open on, never the server
   computer: { on: "on this computer", On: "On this computer", of: "this computer" },
+  card: {
+    yours: "Your time now", next: "The new time", current: "your clock now", goes: "The clock goes by {by}",
+    repeats: { one: "Whatever repeats goes by it now: {n}\u00a0entry", other: "Whatever repeats goes by it now: {n}\u00a0entries" }, repeatsNone: "Whatever repeats goes by it now",
+    left: { one: "With a date, set by {was} time: {n}\u00a0entry. It will ring on time, by {was}", other: "With a date, set by {was} time: {n}\u00a0entries. They will ring on time, by {was}" },
+    willRepeat: { one: "Whatever repeats will go by {by}: {n}\u00a0entry", other: "Whatever repeats will go by {by}: {n}\u00a0entries" }, willRepeatNone: "Whatever repeats will go by {by}",
+    willStay: { one: "With a date, stays by {was}: {n}\u00a0entry", other: "With a date, stay by {was}: {n}\u00a0entries" },
+  },
 }
 
 const ru: PersonClockUi = {
@@ -24,6 +31,15 @@ const ru: PersonClockUi = {
   tablet: { on: "на этом планшете", On: "На этом планшете", of: "этого планшета" },
   // @person — компьютер, на котором у человека открыта эта страница, а не сервер
   computer: { on: "на этом компьютере", On: "На этом компьютере", of: "этого компьютера" },
+  card: {
+    yours: "Ваше текущее время", next: "Новое время", current: "ваши часы сейчас", goes: "Часы идут по {by}",
+    repeats: { one: "Всё, что повторяется, пойдёт по нему: {n}\u00a0запись", few: "Всё, что повторяется, пойдёт по нему: {n}\u00a0записи", many: "Всё, что повторяется, пойдёт по нему: {n}\u00a0записей", other: "Всё, что повторяется, пойдёт по нему: {n}\u00a0записи" },
+    repeatsNone: "Всё, что повторяется, пойдёт по нему",
+    left: { one: "С датой, оставлена по {was}: {n}\u00a0запись. Прозвенит вовремя, по {was}", few: "С датой, оставлены по {was}: {n}\u00a0записи. Прозвенят вовремя, по {was}", many: "С датой, оставлены по {was}: {n}\u00a0записей. Прозвенят вовремя, по {was}", other: "С датой, оставлены по {was}: {n}\u00a0записи. Прозвенят вовремя, по {was}" },
+    willRepeat: { one: "Всё, что повторяется, пойдёт по {by}: {n}\u00a0запись", few: "Всё, что повторяется, пойдёт по {by}: {n}\u00a0записи", many: "Всё, что повторяется, пойдёт по {by}: {n}\u00a0записей", other: "Всё, что повторяется, пойдёт по {by}: {n}\u00a0записи" },
+    willRepeatNone: "Всё, что повторяется, пойдёт по {by}",
+    willStay: { one: "С датой останется по {was}: {n}\u00a0запись", few: "С датой останутся по {was}: {n}\u00a0записи", many: "С датой останутся по {was}: {n}\u00a0записей", other: "С датой останутся по {was}: {n}\u00a0записи" },
+  },
 }
 
 export const tgClockUi = (lang: string): PersonClockUi => (lang === "ru" ? ru : en)

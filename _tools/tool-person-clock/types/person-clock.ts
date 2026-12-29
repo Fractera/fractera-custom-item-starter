@@ -3,8 +3,10 @@ import type { Plural } from "@/lib/words"
 
 /** A clock of the world: its zone, its city in the reader's language, how far its wall stands from Greenwich now, minutes to the east. */
 export type Wall = { tz: string; city: string; off: number }
-/** What the door says of the clock the element goes by: `at` — the server's moment, ms; `ask` — this very viewer is asked whether the hour is theirs; `today` — they confirmed it this day. */
-export type Clock = Wall & { at: number; confirmed: boolean; ask: boolean; today: boolean }
+/** What the door says of the clock the element goes by: `at` — the server's moment, ms; `may` — whose it is may be said by this viewer; `ask` — they are asked whether the hour is theirs; `today` — they confirmed it this day. */
+export type Clock = Wall & { at: number; confirmed: boolean; may: boolean; ask: boolean; today: boolean }
+/** What living by another clock means for what is planned: both clocks as they stand in «по …», how many repeat and go with the person, how many dated ones keep the former place. */
+export type Change = { by: string; was: string; repeats: number; left: number }
 export type ZoneRow = { tz: string; label: string; off: number; mine?: true }
 /** Every clock of the planet, west to east, and apart from them the one this phone lives by. */
 export type World = { here: Wall | null; rows: ZoneRow[] }
@@ -26,4 +28,6 @@ export type PersonClockUi = {
   serverAhead: string; serverBehind: string; deviceAhead: string; deviceBehind: string; apart: string
   minutes: Plural; hours: Plural
   phone: DeviceUi; tablet: DeviceUi; computer: DeviceUi
+  /** the card of the settings (`PersonClockCard`): its names, what follows a choice (`{by}`), what was done (`{by}`, `{was}`); `None` — nothing repeats yet */
+  card: { yours: string; next: string; current: string; goes: string; repeats: Plural; repeatsNone: string; left: Plural; willRepeat: Plural; willRepeatNone: string; willStay: Plural }
 }

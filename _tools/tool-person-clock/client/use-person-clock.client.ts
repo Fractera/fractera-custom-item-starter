@@ -1,10 +1,11 @@
 "use client"
 // @local — the behaviour of the tool `tool-person-clock` (core step 1036-4): it asks the door whose hour it is and what the clocks of the world show, runs on from the server's moment, carries the press. Every look of the clock
 // — the home, the settings — calls this hook. When the person comes back to the window the door is asked again: a counter of the browser stands still while a phone sleeps.
+import { useRouter } from "next/navigation"
 import { startTransition, useCallback, useEffect, useRef, useState } from "react"
 import { askDoor } from "@/lib/early-door.mjs"
 import { momentOf, offShown } from "../types/face.mjs"
-import type { Clock, Wall, World, Wrong } from "../types/person-clock"
+import type { Change, Clock, Wall, World, Wrong } from "../types/person-clock"
 
 export type Seen = Clock & { came: number }
 /** What the phone showed when they said yes to another hour: both are asked about once more. */
@@ -55,7 +56,10 @@ export function usePersonClock(door: string) {
   const [twice, setTwice] = useState<Twice | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
-  const live = useRef(true)
+  /** What would follow the clock they took, while it is asked — «wait»; what followed the one they confirmed. Null — nothing to say: the first clock, or the same one. */
+  const [then, setThen] = useState<Change | "wait" | null>(null)
+  const [done, setDone] = useState<Change | null>(null)
+  const live = useRef(true), asked = useRef<string | null>(null), router = useRouter()
 
   const readWorld = useCallback(async (c: Seen, fresh = true) => {
     const d = deviceSays(c)
@@ -94,18 +98,33 @@ export function usePersonClock(door: string) {
     if (!seen || busy) return
     setBusy(wall.tz)
     setFailed(false)
-    const r = await post<{ kept?: Wall; ask?: Twice }>(door, { do: "confirm", tz: wall.tz, chosen: chosen !== null, sure, phone: deviceSays(seen) })
+    const r = await post<{ kept?: Wall; change?: Change | null; ask?: Twice }>(door, { do: "confirm", tz: wall.tz, chosen: chosen !== null, sure, phone: deviceSays(seen) })
     if (!live.current) return
     setBusy(null)
     if (r?.ok && r.kept) {
       last = { ...seen, ...r.kept, confirmed: true, ask: false, today: true }
       hold(last)
       setSeen(last)
+      setDone(r.change ?? null)
+      drop()
+      setWorld(null)
       window.dispatchEvent(new Event("tg-refresh")) // which day is today depends on this clock: the neighbours ask again
+      router.refresh() // and what the server drew by the former wall is drawn anew
     } else if (r?.ok && r.ask) setTwice(r.ask)
     else setFailed(true)
   }
-  const choose = (wall: Wall) => { setChosen(wall); setFailed(false) }
+  /** Nothing is taken from the list any more. */
+  const drop = () => { asked.current = null; setChosen(null); setThen(null); setTwice(null) }
+  const choose = (wall: Wall) => {
+    setChosen(wall)
+    setFailed(false)
+    setDone(null)
+    if (!seen?.confirmed) return
+    asked.current = wall.tz
+    setThen("wait")
+    void askDoor<{ ok: boolean; change: Change | null }>(`${door}?then=${encodeURIComponent(wall.tz)}`, { fresh: true }).catch(() => null)
+      .then((r) => { if (live.current && asked.current === wall.tz) setThen(r?.ok && r.body.ok ? r.body.change : null) })
+  }
 
-  return { seen, silent, world, wrong, chosen, twice, busy, failed, confirm, choose, askWorld: () => { if (seen && !world) void readWorld(seen) } }
+  return { seen, silent, world, wrong, chosen, twice, busy, failed, then, done, confirm, choose, askWorld: () => { if (seen && !world) void readWorld(seen) } }
 }

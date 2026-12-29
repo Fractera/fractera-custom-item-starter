@@ -14,6 +14,8 @@ export type SettingsUi = {
   /** core step 996: the row into «Карты» and what its quiet line says */
   maps: MapsRowUi
   browser: BrowserRowUi
+  /** core step 1036-5: the group of the person's clock; its own words — `_components/tg-clock.i18n.ts` */
+  clock: string
 }
 
 const en: SettingsUi = {
@@ -26,6 +28,7 @@ const en: SettingsUi = {
   example: "none yet — an example: {names}", until: "until {date}", mcp: "MCP connectors", noMcp: "none",
   keys: "Keys", keysHint: "third-party keys — enter or replace in a secure form",
   browser: { title: "Browser", hint: "sites in your Chrome, by your word", works: "On, checked {ago}", off: "Off", why: { forbidden: "Off", chrome_closed: "Chrome on the laptop is closed", away: "The laptop is asleep or offline", no_extension: "The extension is missing", not_seen: "Signed in with another account", choose: "Choose which one", claude_limit: "Claude's limit is used up" } },
+  clock: "Clock",
   maps: { title: "Maps", hint: "streets drawn by your own node", none: "None yet", loading: "Loading {name}", many: { one: "{n} map", other: "{n} maps" }, line: "{maps}, {size}" },
 }
 
@@ -40,6 +43,7 @@ const ru: SettingsUi = {
   mcp: "MCP-коннекторы", noMcp: "нет",
   keys: "Ключи", keysHint: "сторонние ключи — ввести или заменить в защищённой форме",
   browser: { title: "Браузер", hint: "сайты в вашем Chrome, по вашей просьбе", works: "Включён, проверен {ago}", off: "Выключен", why: { forbidden: "Выключен", chrome_closed: "Chrome на ноутбуке закрыт", away: "Ноутбук спит или без сети", no_extension: "Нет расширения", not_seen: "Вход под другим аккаунтом", choose: "Выберите, какой", claude_limit: "Лимит Claude исчерпан" } },
+  clock: "Часы",
   maps: { title: "Карты", hint: "улицы рисует твой узел", none: "Пока ни одной", loading: "Загружается {name}", many: { one: "{n} карта", few: "{n} карты", many: "{n} карт", other: "{n} карты" }, line: "{maps}, {size}" },
 }
 

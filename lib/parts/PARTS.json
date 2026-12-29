@@ -328,14 +328,14 @@
         "en": "The person's clock",
         "ru": "Часы человека"
       },
-      "version": "1.0.0",
+      "version": "1.1.0",
       "parts": [],
       "scope": "any",
       "what": {
-        "en": "Shows a large running clock with the server's own hour, asks whether it is the same as the person's, and lets them choose the clock of the place they are in: the clock of the phone in their hand stands apart on top, every other clock of the planet scrolls under it from west to east with its hour now. A phone that shows another hour than the one confirmed is asked about once more, with both hours as keys. Kept — one thin line says whose clock it is, until the end of their day.",
-        "ru": "Показывает большие идущие часы со временем сервера, спрашивает, совпадает ли оно с временем человека, и даёт выбрать часы того места, где он находится: часы телефона в его руке стоят отдельно сверху, под ними прокруткой все часы планеты с запада на восток, у каждых их время сейчас. Телефон показывает не тот час, который подтвердили, — спрашивает ещё раз, оба часа стоят на кнопках. Часы сохранены — до конца дня одна тонкая строка говорит, чьи они."
+        "en": "Shows a large running clock with the server's own hour, asks whether it is the same as the person's, and lets them choose the clock of the place they are in: the clock of the phone in their hand stands apart on top, every other clock of the planet scrolls under it from west to east with its hour now. A phone that shows another hour than the one confirmed is asked about once more, with both hours as keys. Kept — one thin line says whose clock it is, until the end of their day. In the settings the same clock stands smaller and for good (PersonClockCard): «Change» opens the list under it, a clock taken says what will follow — what repeats goes by it, how many dated entries keep the former place — and after «Yes» the same is said as done.",
+        "ru": "Показывает большие идущие часы со временем сервера, спрашивает, совпадает ли оно с временем человека, и даёт выбрать часы того места, где он находится: часы телефона в его руке стоят отдельно сверху, под ними прокруткой все часы планеты с запада на восток, у каждых их время сейчас. Телефон показывает не тот час, который подтвердили, — спрашивает ещё раз, оба часа стоят на кнопках. Часы сохранены — до конца дня одна тонкая строка говорит, чьи они. В настройках те же часы стоят меньше и всегда (PersonClockCard): «Изменить» открывает под ними список, выбранные часы говорят, что будет дальше: всё, что повторяется, пойдёт по ним, сколько записей с датой останутся по прежнему месту, — а после «Да» говорят то же как сделанное."
       },
-      "how": "PersonClock takes the address of its door, the language, where the thin line leads and its words (types/person-clock.ts, PersonClockUi); it draws nothing while nobody is asked. The door (GET, GET ?list=1&phone=&off=, POST confirm and compare) says the moment and how far a wall stands from Greenwich, in minutes; types/face.mjs adds the two and prints the sum, so the page counts no zone. TgClock (the face with its question, its keys and one sentence of alarm on an orange edge) and TgZoneList (the clocks of the world) are used apart too, with the hook usePersonClock.",
+      "how": "PersonClock takes the address of its door, the language, where the thin line leads and its words (types/person-clock.ts, PersonClockUi); it draws nothing while nobody is asked. The door (GET, GET ?list=1&phone=&off=, POST confirm and compare) says the moment and how far a wall stands from Greenwich, in minutes; types/face.mjs adds the two and prints the sum, so the page counts no zone. TgClock (the face with its question, its keys and one sentence of alarm on an orange edge) and TgZoneList (the clocks of the world) are used apart too, with the hook usePersonClock. PersonClockCard takes the door, the language and the words alone; the door's GET ?then=<zone> and the answer to confirm say what a change means (Change).",
       "words": {
         "en": [
           "tool-person-clock",
@@ -358,9 +358,11 @@
       ],
       "usedBy": [
         "app/[lang]/(protectedLayer)/tg/_components/tg-clock.i18n.ts",
-        "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/index.tsx"
+        "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-home/index.tsx",
+        "app/[lang]/(protectedLayer)/tg/_widgets/static/widget-static-tg-settings/index.tsx"
       ],
       "body": [
+        "_tools/tool-person-clock/client/clock-card.client.tsx",
         "_tools/tool-person-clock/client/person-clock.client.tsx",
         "_tools/tool-person-clock/client/tg-clock.client.tsx",
         "_tools/tool-person-clock/client/tg-zone-list.client.tsx",
@@ -378,7 +380,7 @@
         "lib/utils",
         "lib/words"
       ],
-      "bodyHash": "5f9dbee9577a90eb"
+      "bodyHash": "077232795bed2a54"
     },
     {
       "id": "tool-terminal-paste",
@@ -2185,6 +2187,7 @@
         "_tools/thread-timeline/client/timeline-next.tsx",
         "_tools/thread-timeline/client/timeline-scheme.client.tsx",
         "_tools/thread-timeline/client/timeline-step.client.tsx",
+        "_tools/tool-person-clock/client/clock-card.client.tsx",
         "_tools/tool-person-clock/client/tg-clock.client.tsx",
         "_tools/tool-person-clock/client/tg-zone-list.client.tsx",
         "_tools/voice-input/client/voice-input.client.tsx",
@@ -2499,6 +2502,7 @@
       },
       "usedBy": [
         "_tools/thread-timeline/client/timeline-step.client.tsx",
+        "_tools/tool-person-clock/client/clock-card.client.tsx",
         "_tools/tool-person-clock/client/person-clock.client.tsx",
         "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-connect/steps.client.tsx",
         "app/[lang]/(protectedLayer)/tg/_components/tg-home-agent.client.tsx",
@@ -3148,6 +3152,7 @@
       "usedBy": [
         "_tools/thread-timeline/client/thread-timeline.client.tsx",
         "_tools/thread-timeline/client/timeline-scheme.client.tsx",
+        "_tools/tool-person-clock/client/clock-card.client.tsx",
         "_tools/tool-person-clock/client/tg-zone-list.client.tsx",
         "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/skeleton.tsx",
         "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-journal/journal.client.tsx",
