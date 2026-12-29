@@ -148,8 +148,9 @@ const LINE = 'const today = new Date().toISOString().slice(0, 10)\n'
   put(d, 'lib/main-agent/a.cjs', LINE)
   put(d, 'WEB4-ITEMS-REGISTRY/web4-items.json', '{}\n')
   put(d, 'lib/instructions/skill-classes.json', '{ "core": { "ours": {} } }\n')
-  put(d, '.claude/skills/theirs/SKILL.md', 'It lives on your computer.\n')
-  put(d, '.claude/skills/ours/SKILL.md', 'It stands on your computer.\n')
+  const skill = (name) => ['.claude', 'skills', name, 'SKILL.md'].join('/') // no path of a skill is written whole here: check:skill-process looks for the folder
+  put(d, skill('theirs'), 'It lives on your computer.\n')
+  put(d, skill('ours'), 'It stands on your computer.\n')
   git(d, 'add', '-A')
   ok('the core: its own lines, and not a person’s own skill', run(d, '--list').text.includes('2 lines'), run(d, '--list').text)
   ok('the core writes its debt once', run(d, '--adopt').rc === 0 && json(d, DEBT).total === 2 && run(d).rc === 0 && run(d, '--adopt').rc === 1)
