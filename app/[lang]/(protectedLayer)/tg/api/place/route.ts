@@ -71,9 +71,9 @@ async function joinSteps(req: NextRequest, ask: { thread: string; kind: string; 
   if (!ask.place || !ask.name) return null
   try {
     const dir = elementDirOf()
-    const took: string[] = await placeJoins(sql, dir, ask.thread, { said: ask.kind, place: { id: ask.place, name: ask.name } })
-    if (!took.length) return null
     const lang = req.nextUrl.pathname.split("/")[1] || "en"
+    const took: string[] = await placeJoins(sql, dir, ask.thread, { said: ask.kind, place: { id: ask.place, name: ask.name }, lang })
+    if (!took.length) return null
     const chat = chatOf(req)
     let line: string | null = null
     for (const entry of took) {
