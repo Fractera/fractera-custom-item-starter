@@ -22,9 +22,9 @@ const FACT = "text-[length:calc(0.9375rem*var(--type-scale))] leading-5"
 const BELOW = "-mx-4 mt-3 border-border border-t"
 
 /** Lines with their signs, a hairline between two: what follows a choice, or what was done. */
-function Lines({ rows, sign, block }: { rows: { icon: LucideIcon; text: ReactNode }[]; sign: string; block: string }) {
+function Lines({ rows, sign, name }: { rows: { icon: LucideIcon; text: ReactNode }[]; sign: string; name: string }) {
   return (
-    <ul className={BELOW} data-block={block}>
+    <ul className={BELOW} data-block={name}>
       {rows.map(({ icon: Icon, text }, i) => (
         <li className={`relative flex gap-2.5 px-4 py-2.5 ${FACT}${i ? " before:absolute before:top-0 before:right-0 before:left-11 before:h-px before:bg-border" : ""}`} data-block="tg-clock-line-row" key={i}>
           <Icon aria-hidden className={`mt-px size-[18px] shrink-0 ${sign}`} />
@@ -83,10 +83,10 @@ function Card({ c, seen, lang, ui }: { c: ReturnType<typeof usePersonClock>; see
           ) : null}
         </div>
         <p className="text-[length:var(--fs-small)] leading-5" data-block="tg-clock-card-day">{face.day} · {unbroken(wall.city)}</p>
-        {c.done && !c.chosen && !open ? <div className="-mb-3" data-block="tg-clock-card-done" role="status"><Lines block="tg-clock-done" rows={doneRows(c.done, w, lang)} sign="text-[color-mix(in_oklab,var(--tg-tile-green)_72%,var(--foreground))]" /></div> : null}
+        {c.done && !c.chosen && !open ? <div className="-mb-3" data-block="tg-clock-card-done" role="status"><Lines name="tg-clock-done" rows={doneRows(c.done, w, lang)} sign="text-[color-mix(in_oklab,var(--tg-tile-green)_72%,var(--foreground))]" /></div> : null}
         {c.chosen ? (
           <>
-            {c.then === "wait" ? <div aria-busy className={`${BELOW} flex flex-col gap-5 px-4 py-2.5`} data-block="tg-clock-then-wait">{[78, 64].map((n) => <Skeleton className="h-5" data-block="tgcc2" key={n} style={{ width: `${n}%` }} />)}</div> : c.then ? <Lines block="tg-clock-then" rows={thenRows(c.then, w, lang)} sign="text-primary" /> : null}
+            {c.then === "wait" ? <div aria-busy className={`${BELOW} flex flex-col gap-5 px-4 py-2.5`} data-block="tg-clock-then-wait">{[78, 64].map((n) => <Skeleton className="h-5" data-block="tgcc2" key={n} style={{ width: `${n}%` }} />)}</div> : c.then ? <Lines name="tg-clock-then" rows={thenRows(c.then, w, lang)} sign="text-primary" /> : null}
             <div className={`${c.then ? "-mx-4 border-border border-t px-4 pt-2.5" : "mt-2"} pb-1 text-center`} data-block="tg-clock-card-ask">
               <p data-block="plaif" className="text-balance font-semibold text-[length:var(--fs-body-md)] leading-[1.412]">{ui.nowSame}</p>
               <div className="mt-2.5 grid grid-cols-2 gap-2.5" data-block="tg-clock-card-keys">
