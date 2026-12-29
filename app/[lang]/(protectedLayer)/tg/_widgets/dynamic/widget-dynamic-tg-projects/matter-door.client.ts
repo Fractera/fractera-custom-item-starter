@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 
-export type MatterEvent = { id: string; title: string; what: string | null; done: boolean; doneAt?: number | null; day: string | null; time: string | null; until: string | null; place: { name: string; address: string | null; lat: number | null; lon: number | null } | null }
+export type MatterEvent = { id: string; title: string; what: string | null; done: boolean; doneAt?: number | null; day: string | null; time: string | null; until: string | null; /** by whose clock its hour lives (1036-5) */ mark?: string | null; place: { name: string; address: string | null; lat: number | null; lon: number | null } | null }
 export type MatterPaper = { id: string; title: string; state: string; today: string; day: string | null; draft: boolean; events: MatterEvent[]; people: string[] }
 
 export function useMatterPaper(lang: string, id: string, on: boolean) {

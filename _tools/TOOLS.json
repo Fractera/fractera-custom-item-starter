@@ -299,7 +299,7 @@
       "id": "tool-person-clock",
       "entry": "client/person-clock.client.tsx",
       "dir": "_tools/tool-person-clock",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "parts": [],
       "scope": "any",
       "needs": [

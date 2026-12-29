@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { cn } from "@/lib/utils"
+import { TgMark } from "./tg-mark"
 import { TILE, type TgTone } from "./tg-tone"
 
 export type TgRowViewProps = {
@@ -22,6 +23,10 @@ export type TgRowViewProps = {
   hint?: string | null
   /** a short value on the right: a count, a date */
   aside?: string | null
+  /** core step 1036-5 (the agreed screen 8): the hour of an entry on the right — as large as the title, bold, in the colour of the text */
+  hour?: string | null
+  /** core step 1036-5: by whose clock that hour lives, under the hint («оставлено по Владивостоку: 5 января, 14:00») */
+  mark?: string | null
   /** 916: the status marks on the right, before the chevron (Roma, Telegram 4007) — the title never moves */
   marks?: ReactNode
   /** an inner address of the Mini App, or the site (`external`) */
@@ -49,7 +54,7 @@ export type TgRowViewProps = {
   pressed?: boolean
 }
 
-export function TgRowView({ media, picture, tone, title, hint, aside, marks, href, external, soon, divided, children, stamp, dim, clamp, strong, middle, onPress, pressed }: TgRowViewProps) {
+export function TgRowView({ media, picture, tone, title, hint, aside, hour, mark, marks, href, external, soon, divided, children, stamp, dim, clamp, strong, middle, onPress, pressed }: TgRowViewProps) {
   const body = (
     <>
       {media ? <ItemMedia className={cn("size-9 rounded-[10px]", picture ? "bg-muted" : tone ? `${TILE[tone]} text-(--tg-tile-fg)` : "bg-muted text-foreground", middle && "group-has-[[data-slot=item-description]]/item:translate-y-0 group-has-[[data-slot=item-description]]/item:self-center")} variant={picture ? "image" : "default"}>{media}</ItemMedia> : null}
@@ -61,12 +66,14 @@ export function TgRowView({ media, picture, tone, title, hint, aside, marks, hre
           </div>
         ) : <ItemTitle className={cn("text-[length:var(--fs-body)] leading-snug", clamp && "line-clamp-2", strong && "font-semibold")}>{title}</ItemTitle>}
         {hint ? <ItemDescription className="line-clamp-1 text-[length:var(--fs-small)]">{hint}</ItemDescription> : null}
+        <TgMark text={mark} />
         {children}
       </ItemContent>
       <ItemActions className="gap-1.5 text-muted-foreground">
         {soon ? <Badge data-block="qbjpk" variant="secondary">{soon}</Badge> : null}
         {marks}
         {aside ? <span className="text-[length:var(--fs-small)] tabular-nums">{aside}</span> : null}
+        {hour ? <span className="font-semibold text-[length:var(--fs-body)] text-foreground tabular-nums">{hour}</span> : null}
         {href || (onPress && pressed === undefined) ? <ChevronRight aria-hidden className="size-4 opacity-60" /> : null}
       </ItemActions>
     </>

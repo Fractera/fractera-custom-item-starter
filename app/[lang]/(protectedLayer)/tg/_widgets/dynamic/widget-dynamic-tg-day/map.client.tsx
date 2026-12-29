@@ -110,7 +110,7 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
     }
   }
   const stopRow = ({ stop: m, state, on, beside }: Thread["rows"][number]): DayStop => ({
-    id: m.id, n: numbers.get(m.id) ?? 0, title: m.title, time: clockOf(m.from), state, now: on ? ui.now : null, moved: m.movedTo, matter: m, open: open(beside),
+    id: m.id, n: numbers.get(m.id) ?? 0, title: m.title, time: clockOf(m.from), state, now: on ? ui.now : null, moved: m.movedTo, mark: m.movedTo ? null : m.mark, matter: m, open: open(beside),
     hint: m.movedTo ? m.place ?? null : fill(m.assumed ? w.about : w.until, { p: m.place ?? "", t: clock(m.to) }),
   })
   const end = thread.rows.at(-1), back = end?.home ? null : end?.trip ?? null
@@ -124,8 +124,8 @@ export function DayMap({ matters, timeless, roads, wait, away, again, now, today
     ...(back && !back.to ? [{ stop: { id: "back", n: null, title: w.back, hint: null, time: clock(back.arrive), state: back.state === "done" ? "done" as const : "ahead" as const }, trip: null }] : []),
   ]
   const off = [
-    ...thread.off.map((m) => ({ id: m.id, title: m.title, href: m.chat, hint: fill(w.noPlace, { t: clockOf(m.from) }), Icon: MapPinOff })),
-    ...timeless.filter((m) => !m.done).map((m) => ({ id: m.id, title: m.title, href: m.chat, hint: w.noTime, Icon: Clock })),
+    ...thread.off.map((m) => ({ id: m.id, title: m.title, href: m.chat, hint: fill(w.noPlace, { t: clockOf(m.from) }), mark: m.movedTo ? null : m.mark, Icon: MapPinOff })),
+    ...timeless.filter((m) => !m.done).map((m) => ({ id: m.id, title: m.title, href: m.chat, hint: w.noTime, mark: null, Icon: Clock })),
   ]
   const missed = off.length ? (
     <TgGroup title={w.off}>{off.map(({ id, Icon, ...r }, i) => <TgRowView {...r} divided={i > 0} key={id} media={<Icon aria-hidden className={I} />} tone="gray" />)}</TgGroup>

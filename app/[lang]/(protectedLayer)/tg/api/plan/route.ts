@@ -11,6 +11,7 @@ import { personZone } from "@/lib/projects/telegram.mjs"
 import { getNode } from "@/lib/projects/threads.mjs"
 import { adminOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
 import { sql } from "../../_libs/day"
+import { marker } from "../../_libs/mark"
 import { personOf } from "../../_libs/person"
 
 // THE DAY'S CHAT (core step 1011-11; Roma, 2026-12-24, Telegram 4252, 4270, 4285, 4293). «План» reads and writes here.
@@ -46,7 +47,7 @@ export async function GET(req: NextRequest) {
   const lang = personLang(), zone = personZone(process.env), of = q.get("matter")
   try {
     if (of !== null) {
-      const matter = ID.test(of) ? await matterSheet(sql, { dir: elementDirOf(), id: of, zone }) : null
+      const matter = ID.test(of) ? await matterSheet(sql, { dir: elementDirOf(), id: of, zone, mark: marker(req.nextUrl.pathname.split("/")[1] || "en") }) : null
       return matter ? say({ ok: true, matter }) : say({ ok: false, error: "no-matter" }, 404)
     }
     const chat = await dayChat(sql, { dir: elementDirOf(), day, before, lang, href: req.nextUrl.pathname.split("/")[1] || "en", zone })

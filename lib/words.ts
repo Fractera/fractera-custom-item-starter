@@ -10,6 +10,9 @@ export function plural(forms: Plural, n: number, lang: string): string {
   return (forms[rule] ?? forms.other).replace("{n}", String(n))
 }
 
+/** For a line on a screen: a city never breaks at its hyphen («Нью-Йорк»), a number never parts from the word after it («5 января», «2 записи»). A message of a chat keeps the plain signs. */
+export const unbroken = (text: string) => text.replaceAll("-", "\u2011").replace(/(\d) (?=\p{L})/gu, "$1\u00a0")
+
 /** `{key}` holes of a phrase filled with values. */
 export function fill(phrase: string, values: Record<string, string | number>): string {
   return phrase.replace(/\{(\w+)\}/g, (hole, key: string) => (key in values ? String(values[key]) : hole))

@@ -7,7 +7,7 @@ import { type ReactNode, useCallback, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Skeleton } from "@/components/ui/skeleton"
-import { fill, plural } from "@/lib/words"
+import { fill, plural, unbroken } from "@/lib/words"
 import { faceOf } from "../types/face.mjs"
 import type { Change, PersonClockUi, Wall } from "../types/person-clock"
 import { Asked, AskedTwice, deviceNow, signOf } from "./person-clock.client"
@@ -20,9 +20,6 @@ const REST = "min(18rem, max(12rem, calc(100dvh - 21rem)))"
 const FACT = "text-[length:calc(0.9375rem*var(--type-scale))] leading-5"
 /** From edge to edge under the clock. */
 const BELOW = "-mx-4 mt-3 border-border border-t"
-
-/** A city never breaks at its hyphen: «Нью-Йорк». */
-const whole = (city: string) => city.replaceAll("-", "\u2011")
 
 /** Lines with their signs, a hairline between two: what follows a choice, or what was done. */
 function Lines({ rows, sign, block }: { rows: { icon: LucideIcon; text: ReactNode }[]; sign: string; block: string }) {
@@ -39,13 +36,13 @@ function Lines({ rows, sign, block }: { rows: { icon: LucideIcon; text: ReactNod
 }
 
 const doneRows = (d: Change, ui: PersonClockUi["card"], lang: string) => [
-  { icon: Check, text: whole(fill(ui.goes, d)) },
-  { icon: Check, text: d.repeats ? plural(ui.repeats, d.repeats, lang) : ui.repeatsNone },
-  ...(d.left ? [{ icon: Check, text: whole(fill(plural(ui.left, d.left, lang), d)) }] : []),
+  { icon: Check, text: unbroken(fill(ui.goes, d)) },
+  { icon: Check, text: unbroken(d.repeats ? plural(ui.repeats, d.repeats, lang) : ui.repeatsNone) },
+  ...(d.left ? [{ icon: Check, text: unbroken(fill(plural(ui.left, d.left, lang), d)) }] : []),
 ]
 const thenRows = (d: Change, ui: PersonClockUi["card"], lang: string) => [
-  { icon: Repeat, text: whole(fill(d.repeats ? plural(ui.willRepeat, d.repeats, lang) : ui.willRepeatNone, d)) },
-  ...(d.left ? [{ icon: CalendarClock, text: whole(fill(plural(ui.willStay, d.left, lang), d)) }] : []),
+  { icon: Repeat, text: unbroken(fill(d.repeats ? plural(ui.willRepeat, d.repeats, lang) : ui.willRepeatNone, d)) },
+  ...(d.left ? [{ icon: CalendarClock, text: unbroken(fill(plural(ui.willStay, d.left, lang), d)) }] : []),
 ]
 
 export function PersonClockCard({ door, lang, ui }: { door: string; lang: string; ui: PersonClockUi }) {
@@ -85,7 +82,7 @@ function Card({ c, seen, lang, ui }: { c: ReturnType<typeof usePersonClock>; see
             </CollapsibleTrigger>
           ) : null}
         </div>
-        <p className="text-[length:var(--fs-small)] leading-5" data-block="tg-clock-card-day">{face.day} · {whole(wall.city)}</p>
+        <p className="text-[length:var(--fs-small)] leading-5" data-block="tg-clock-card-day">{face.day} · {unbroken(wall.city)}</p>
         {c.done && !c.chosen && !open ? <div className="-mb-3" data-block="tg-clock-card-done" role="status"><Lines block="tg-clock-done" rows={doneRows(c.done, w, lang)} sign="text-[color-mix(in_oklab,var(--tg-tile-green)_72%,var(--foreground))]" /></div> : null}
         {c.chosen ? (
           <>

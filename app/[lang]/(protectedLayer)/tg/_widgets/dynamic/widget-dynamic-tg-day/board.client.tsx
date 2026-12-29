@@ -9,6 +9,7 @@ import { ArrowRight, Check, ChevronRight, Clock } from "lucide-react"
 import Link from "@/components/tg/tg-link.client"
 import { memo, type ReactNode, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { TgMark } from "@/components/tg/tg-mark"
 import type { TgTone } from "@/components/tg/tg-tone"
 import { clockOf } from "@/lib/day-words.mjs"
 import { nextAfter, ownAt, runsAt } from "@/lib/day/shown.mjs"
@@ -70,7 +71,7 @@ const NeedleCard = memo(function NeedleCard({ current, next, beside, onNow, word
       </div>
       <div className="flex flex-col gap-0.5" data-block="tg-board-what">
         <p data-block="cq3xr" className="line-clamp-2 font-semibold text-[length:var(--fs-h4)] leading-tight">{current ? current.title : words.free}</p>
-        {current ? <MatterPath path={current.path} place={current.place} /> : <p data-block="pbssi" className="truncate text-[length:var(--fs-small)] text-(--tg-quiet)">{next ? words.next.replace("{m}", next.title) : words.freeHint}</p>}
+        {current ? <><MatterPath path={current.path} place={current.place} />{current.movedTo ? null : <TgMark text={current.mark} />}</> : <p data-block="pbssi" className="truncate text-[length:var(--fs-small)] text-(--tg-quiet)">{next ? words.next.replace("{m}", next.title) : words.freeHint}</p>}
       </div>
       {current ? <MatterActs {...acting} lang={lang} matter={current} words={words} /> : offer}
     </div>

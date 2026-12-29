@@ -31,9 +31,10 @@ export const TgZoneList = memo(function TgZoneList({ world, minute, sign, word, 
   world: World | null; minute: number; sign: LucideIcon; word: string; mine: string; label: string; height: string; onPick: (wall: Wall) => void
 }) {
   if (!world) {
+    // as high as the list that comes: the screen has scrolled to its place already and nothing moves under the finger (✗ 29 Dec 2026: the card grew past the foot of the screen after the scroll)
     return (
-      <div aria-busy className="flex flex-col gap-3.5 p-4" data-block="tg-zones-wait">
-        {[72, 48, 60, 40].map((w) => <Skeleton className="h-5" data-block="tg-zones-wait-row" key={w} style={{ width: `${w}%` }} />)}
+      <div aria-busy className="flex flex-col gap-7 overflow-hidden px-4 py-5" data-block="tg-zones-wait" style={{ height: `calc(3.875rem + ${height})` }}>
+        {[72, 48, 60, 40, 66, 52, 58].map((w) => <Skeleton className="h-5 shrink-0" data-block="tg-zones-wait-row" key={w} style={{ width: `${w}%` }} />)}
       </div>
     )
   }

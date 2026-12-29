@@ -74,6 +74,12 @@ The server stands in one place and its person in another. Until they say whose h
   server's hour, why it is asked, the key «Сверить часы» that opens this home. An element with no address of its own has no home to open: the clocks of the world stand as keys under the input line. Asked again
   under later words, the question leaves its older place. Once the clock is known it becomes «✓ Часы ваши: Владивосток, 23:25» with no key, the words are thought over anew (their «tomorrow» — from the moment
   they were said), the talk of that day goes over into the person's own day, and the agent is woken with what it could not set. The agent's hand is `npm run clock`.
+- **In «Настройки» it stands for good** (core step 1036-5; the screens 5–7): the same clock, smaller, running, its city, «Изменить» with the same list under it. A clock taken says what follows before anything is
+  written — how many entries repeat and will go by the new wall, how many dated ones keep the former — and the same as done after «Да, совпадает»: `lib/clock-change.mjs`, one counting for this card and for
+  `npm run clock -- set`. A kept clock throws away the pages drawn by the former wall. The way back is the same key.
+- **By whose clock an hour lives** is said under the entry: «оставлено по Владивостоку: 5 января, 14:00», «создано в Нью-Йорке», «по Лондону: 10:00» — `markOf` (`lib/cron/mark.mjs`), for a screen
+  `marker(lang)` (`_libs/mark.ts`), drawn by `TgMark` (`components/tg/tg-mark.tsx`; a row takes it as `mark`, its hour as `hour`). Who never moved sees none: the zones they lived by before are the `trail` of
+  `zone.json`. A reminder says the same when it rings. Two clocks that show one hour the year round (Madrid, Paris) are no move.
 - 🔒 **The page counts no zone.** The door says the moment and how far a wall stands from Greenwich, the page adds what has run since the answer came (`askDoor` gives `came`) and prints the sum. What it says
   of the device is only what the device shows: its zone, its hour.
 

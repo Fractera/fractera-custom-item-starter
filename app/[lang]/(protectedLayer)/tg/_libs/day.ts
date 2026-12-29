@@ -8,6 +8,7 @@ import { db } from "@/lib/db"
 import { roadKept } from "@/lib/maps/road.mjs"
 import { runningNow } from "@/lib/matters/dispatch.mjs"
 import { listMyPlaces } from "@/lib/projects/my-places.mjs"
+import { marker } from "./mark"
 import { groupsBySlug } from "./projects"
 
 // THE DAY FOR THE SCREENS (core step 1006-2): what `lib/day/day.mjs` gathers, dressed for the Mini App — the path of a matter in the person's
@@ -23,6 +24,8 @@ export type DayRow = {
   id: string; entry: string | null; file: string | null; title: string; path: string; tone: TgTone; icon: string; chat: string; done: boolean; /** when it was closed */ doneAt?: number | null
   /** `starts` — `from` once more: the screens turn `from` into the minute of a day */
   from: number; starts: number; to: number; assumed: boolean; itself: boolean; running?: boolean; movedTo: number | null; text: string | null; place: DayPlace | null
+  /** 1036-5: by whose clock its hour lives, in words; null — by the one of today */
+  mark: string | null
   /** what «План» draws of its matter: the freshest artifact, how many there are, the drawn cover */
   art: string | null; arts: number; cover: string | null
 }
@@ -54,7 +57,7 @@ export async function dayFor(lang: string, person: Person, span: Span, months: S
   const plan = readSchedule(elementDirOf())
   const now = Math.floor(Date.now() / 1000)
   const runs = now >= span.from && now < span.to ? await runningNow() : []
-  const [day, planned] = await Promise.all([dayOf(sql, plan, { ...span, now, person, runs }), months ? plannedIn(sql, plan, months) : undefined])
+  const [day, planned] = await Promise.all([dayOf(sql, plan, { ...span, now, person, runs, mark: marker(lang) }), months ? plannedIn(sql, plan, months) : undefined])
   const faces = await facesOf(sql, day.matters.map((r: Row) => r.file))
   const groups = groupsBySlug(lang)
   const dress = (r: Row) => {
@@ -69,7 +72,7 @@ export async function dayFor(lang: string, person: Person, span: Span, months: S
   }
   const matters = day.matters.map((r: Row) => ({
     ...dress(r), entry: r.file ? r.entry : null, file: r.file, from: r.from, starts: r.from, to: r.to, assumed: r.assumed, itself: r.itself,
-    ...(r.running ? { running: true } : {}), movedTo: r.movedTo, text: r.text, place: r.place,
+    ...(r.running ? { running: true } : {}), movedTo: r.movedTo, text: r.text, place: r.place, mark: r.mark ?? null,
     ...(faces.get(r.file) ?? { art: null, arts: 0, cover: null }),
   }))
   return { now, matters, timeless: day.timeless.map((r: Row) => ({ ...dress(r), ...(r.check ? { check: true } : {}) })), ...(planned ? { planned } : {}) }

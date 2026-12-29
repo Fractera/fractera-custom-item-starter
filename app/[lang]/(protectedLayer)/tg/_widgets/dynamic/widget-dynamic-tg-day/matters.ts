@@ -13,7 +13,7 @@ export type DayMatter = {
   id: string; title: string; path: string; from: number; to: number; tone: TgTone; chat: string
   starts?: number; leave?: number; itself?: boolean; done?: boolean; doneAt?: number | null; assumed?: boolean; place?: string; point?: { lat: number; lon: number } | null; text?: string
   entry?: string | null; file?: string | null; icon?: string; movedTo?: string | null; movedAt?: number | null
-  art?: string | null; arts?: number; cover?: string | null
+  art?: string | null; arts?: number; cover?: string | null; /** by whose clock its hour lives, in words (1036-5) */ mark?: string | null
 }
 
 export function mattersOf(day: Day, iso: string, today: string, lang: string): DayMatter[] {

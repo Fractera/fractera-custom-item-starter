@@ -2,6 +2,8 @@ import "server-only"
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { type CronSchedule, isOff, occursOn, readPlan } from "@/lib/cron/due"
+import { ymd } from "@/lib/cron/occurs.mjs"
+import { passed } from "@/lib/cron/pen.mjs"
 import { elementRoot } from "@/lib/page-tree"
 
 // What this element knows about itself from its own folder, for the Mini App's home, «Cron» and «Настройки» (node step 821; the
@@ -68,16 +70,17 @@ export function settingsFilled(f: ElementFacts): number {
   return [f.instruction, f.project, f.skills > 0, f.subscriptions.length > 0, f.mcp.length > 0].filter(Boolean).length
 }
 
-export type CalendarEntry = CronSchedule & { on: boolean; today: boolean }
+/** `past` — one time, and its minute is behind. */
+export type CalendarEntry = CronSchedule & { on: boolean; today: boolean; past: boolean }
 
-/** The element's calendar (data/cron.json): every entry with whether it is on and runs today; the nearest of today after now. */
-export function calendarFacts(): { entries: CalendarEntry[]; next: CalendarEntry | null } {
+/** The element's calendar (data/cron.json) by its hours: every entry with whether it is on, runs today, is behind; `today` — the day on the person's wall; the nearest of today after now. */
+export function calendarFacts(): { entries: CalendarEntry[]; next: CalendarEntry | null; today: string } {
   const plan = readPlan()
-  if (!plan) return { entries: [], next: null }
   const now = new Date()
+  if (!plan) return { entries: [], next: null, today: ymd(now) }
   const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
   const entries = plan.schedules
-    .map((s) => ({ ...s, on: !isOff(plan, s), today: !isOff(plan, s) && occursOn(s, now) }))
+    .map((s) => ({ ...s, on: !isOff(plan, s), today: !isOff(plan, s) && occursOn(s, now), past: passed(s, now) }))
     .sort((a, b) => a.time.localeCompare(b.time))
-  return { entries, next: entries.find((e) => e.today && e.time >= hhmm) ?? null }
+  return { entries, next: entries.find((e) => e.today && e.time >= hhmm) ?? null, today: ymd(now) }
 }

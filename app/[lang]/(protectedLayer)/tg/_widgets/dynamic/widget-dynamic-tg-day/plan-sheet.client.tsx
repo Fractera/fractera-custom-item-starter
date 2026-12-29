@@ -23,7 +23,7 @@ export function PlanSheet({ day, lang, matters, timeless, done, ui, words }: { d
       <TgPaper line={all ? fill(ui.done, { n: closed, of: all }) : null} title={long}>
         {own.length ? (
           <TgPaperPart title={ui.byHour}>
-            {own.map((m) => <TgPaperRow busy={busy} crossed={Boolean(m.done || m.movedTo)} done={Boolean(m.done)} form={acting.asked === m.id ? <MatterForm {...acting} lang={lang} matter={m} words={words} /> : null} hint={hint(m)} href={m.chat} key={m.id} onTick={m.entry && !m.movedTo ? () => acting.onAsk(m) : undefined} title={m.title} />)}
+            {own.map((m) => <TgPaperRow busy={busy} crossed={Boolean(m.done || m.movedTo)} done={Boolean(m.done)} form={acting.asked === m.id ? <MatterForm {...acting} lang={lang} matter={m} words={words} /> : null} hint={hint(m)} href={m.chat} key={m.id} mark={m.movedTo ? null : m.mark} onTick={m.entry && !m.movedTo ? () => acting.onAsk(m) : undefined} title={m.title} />)}
           </TgPaperPart>
         ) : null}
         {timeless.length ? <TgPaperPart title={ui.noTime}>{timeless.map((m) => <TgPaperRow done={m.done} hint={m.path} href={m.chat} key={m.id} title={m.title} />)}</TgPaperPart> : null}

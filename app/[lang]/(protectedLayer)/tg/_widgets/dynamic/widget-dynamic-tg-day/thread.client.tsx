@@ -8,6 +8,7 @@ import { ArrowRight, House, Undo2 } from "lucide-react"
 import type { ReactNode } from "react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Badge } from "@/components/ui/badge"
+import { TgMark } from "@/components/tg/tg-mark"
 import { TILE } from "@/components/tg/tg-tone"
 import { cn } from "@/lib/utils"
 import { type Acting, MatterActs } from "./acts.client"
@@ -18,7 +19,7 @@ import type { DayUi } from "./ui.i18n"
 /** `moved` — it was to be today and stands on another day now: the thread keeps its place, quiet; `thin` — a road that fits, its spare minutes do not. */
 export type StopState = "ahead" | "thin" | "late" | "done" | "moved"
 /** `n` — its number, null — home (`open` — what they do there); `now` — its word: the person is here at this minute; `matter` — whose stop it is: it opens to its two acts. */
-export type DayStop = { id: string; n: number | null; title: string; hint: string | null; time: string | null; state: StopState; now?: string | null; moved?: string | null; matter?: DayMatter; open?: DayOpen | null }
+export type DayStop = { id: string; n: number | null; title: string; hint: string | null; /** by whose clock its hour lives (1036-5) */ mark?: string | null; time: string | null; state: StopState; now?: string | null; moved?: string | null; matter?: DayMatter; open?: DayOpen | null }
 /** A road — or free minutes before it (`free`). */
 export type DayTrip = { leave: string; title: string; hint?: string | null; state: StopState; now?: string | null; free?: boolean; open?: DayOpen | null }
 export type ThreadRow = { stop: DayStop; free?: DayTrip | null; trip: DayTrip | null }
@@ -100,6 +101,7 @@ function Stop({ stop, before, after, words, lang, ...acting }: Acting & { stop: 
         <span className={cn("flex min-w-0 flex-1 flex-col justify-center py-1.5", quiet && QUIET)} data-block="tg-day-stop-words">
           <span className="line-clamp-2 text-[length:var(--fs-body)] font-medium leading-snug" data-block="tg-day-stop-title">{stop.title}</span>
           {stop.hint ? <span className={cn("line-clamp-2 text-[length:var(--fs-small)] leading-snug", !quiet && QUIET)}>{stop.hint}</span> : null}
+          <TgMark className={quiet ? QUIET : undefined} text={stop.mark} />
           {stop.moved ? <span className={cn("flex items-center gap-1 text-[length:var(--fs-small)] font-medium", BLUE)} data-block="tg-day-moved"><ArrowRight aria-hidden className="size-3.5" />{stop.moved}</span> : null}
         </span>
         <Plus open={stop.open} />

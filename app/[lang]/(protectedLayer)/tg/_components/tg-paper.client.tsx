@@ -5,6 +5,7 @@
 import Link from "@/components/tg/tg-link.client"
 import type { ReactNode } from "react"
 import { Checkbox } from "@/components/ui/checkbox"
+import { TgMark } from "@/components/tg/tg-mark"
 import { H2, H3 } from "@/components/ui/typography"
 import { cn } from "@/lib/utils"
 
@@ -31,12 +32,13 @@ export function TgPaperPart({ title, children }: { title: string; children: Reac
   )
 }
 
-/** `onTick` — the tick is touched: the form is asked for (core step 1011-15), nothing is closed by it; none: it cannot be moved here; `form` — that form, open under this row; `href` — where its name leads. */
-export function TgPaperRow({ title, hint, href, done, crossed = done, busy, onTick, error, form }: { title: string; hint: string | null; href?: string; done: boolean; crossed?: boolean; busy?: boolean; onTick?: () => void; error?: string | null; form?: ReactNode }) {
+/** `onTick` — the tick is touched: the form is asked for (core step 1011-15), nothing is closed by it; none: it cannot be moved here; `form` — that form, open under this row; `href` — where its name leads; `mark` — by whose clock its hour lives (1036-5). */
+export function TgPaperRow({ title, hint, mark, href, done, crossed = done, busy, onTick, error, form }: { title: string; hint: string | null; mark?: string | null; href?: string; done: boolean; crossed?: boolean; busy?: boolean; onTick?: () => void; error?: string | null; form?: ReactNode }) {
   const words = (
     <>
       <span className={cn("text-[length:var(--fs-lead)] leading-7", crossed && "text-muted-foreground line-through decoration-1")}>{title}</span>
       {hint ? <span className={PAPER_QUIET}>{hint}</span> : null}
+      <TgMark text={mark} />
       {error ? <span className="text-[length:var(--fs-small)] text-destructive" role="alert">{error}</span> : null}
     </>
   )

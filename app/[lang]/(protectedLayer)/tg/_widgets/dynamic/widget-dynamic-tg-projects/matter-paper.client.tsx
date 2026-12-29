@@ -39,7 +39,7 @@ export function MatterPaperSide({ data, title, where, lang, ui, children }: { da
       <TgPaper line={line} title={title}>
         {paper ? days.map((day) => (
           <TgPaperPart key={day ?? "none"} title={day ? dayLong(day, lang) : ui.noDay}>
-            {paper.events.filter((e) => e.day === day).map((e) => <TgPaperRow busy={busy} done={e.done} form={open && asked === e.id ? <TgDoneForm busy={busy} done={e.done} doneAt={e.doneAt} error={undone === e.id ? ui.notDone : null} lang={lang} onNo={() => ask(e)} onYes={() => void tick(e.id, e.done).then((ok) => { if (ok) setAsked(null) })} ui={ui.form} when={whenOf(e)} /> : null} hint={hint(e)} key={e.id} onTick={open ? () => ask(e) : undefined} title={e.title} />)}
+            {paper.events.filter((e) => e.day === day).map((e) => <TgPaperRow busy={busy} done={e.done} form={open && asked === e.id ? <TgDoneForm busy={busy} done={e.done} doneAt={e.doneAt} error={undone === e.id ? ui.notDone : null} lang={lang} onNo={() => ask(e)} onYes={() => void tick(e.id, e.done).then((ok) => { if (ok) setAsked(null) })} ui={ui.form} when={whenOf(e)} /> : null} hint={hint(e)} key={e.id} mark={e.mark} onTick={open ? () => ask(e) : undefined} title={e.title} />)}
           </TgPaperPart>
         )) : failed ? <div className="flex flex-col items-start gap-3" data-block="tg-matter-paper-failed" role="alert"><p data-block="mp1fl">{ui.failed}</p><Button className="h-11" onClick={() => void read()} variant="secondary">{ui.again}</Button></div>
           : <div aria-busy="true" className="flex flex-col gap-3" data-block="tg-matter-paper-wait"><Skeleton className="h-7 w-3/5" /><Skeleton className="h-7 w-4/5" /></div>}

@@ -68,7 +68,10 @@ this machine. `list` stands on their wall of today and names in brackets the hou
 them in their chat and keeps those words: once they have answered your own alarm wakes you with them — set the entry then, by their
 clock, and tell them in one line what stands. Never put the machine's hour in its place, never ask it in words of your own. `npm run
 clock` says whose clock it is and what hour it shows. THEY named their city — «Владивосток · 23:24», «я живу по Лондону» — `npm run
-clock -- set "<the city>" --by "<their words>"`: it tells them itself; a guess of yours is never set.
+clock -- set "<the city>" --by "<their words>"`: it tells them itself; a guess of yours is never set. THEY moved — «я теперь живу по
+Нью-Йорку», «считай по Лондону» — the same command: from today what repeats goes by the new clock, a dated one keeps the place it was
+said in and rings on time; the command counts them, names them and says so in their chat, you add nothing. A trip still ahead («в
+пятницу лечу в Нью-Йорк») changes no clock.
 
 ## A reminder = one entry
 
