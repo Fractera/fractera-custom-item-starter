@@ -8,8 +8,11 @@
 // today's notices; the same three items stand in the drawer, first after «Главная». 1006-3: another day by the calendar beside it.
 // 1012-2 (the screens 25–27 agreed in Telegram 4571–4577): the browser's plate between «Сегодня» and the agent, only when it needs the person.
 // 1015 (Roma, 2026-12-26, Telegram 4853, 4857, 4860): under it, apart, the plate of the mail while it is not connected; then «Ждёт вас» — the node's cards, the matters' questions, the letters — and «Уведомления», above the agent.
+// 1036-4 (Roma, 2026-12-29, Telegram 5894, 5896; the screens 1–4 agreed in 5939): above «Сегодня» — the clock, until the person says whose hour it is: which day is today depends on it.
 
 import { elementName } from "../../../_libs/element-name"
+import { PersonClock } from "@/_tools/tool-person-clock/client/person-clock.client"
+import { tgClockUi } from "../../../_components/tg-clock.i18n"
 import { TgHomeAgent } from "../../../_components/tg-home-agent.client"
 import { TgAgent } from "../../../_components/tg-agent.client"
 import { earlyStart } from "@/lib/early-door.mjs"
@@ -49,12 +52,13 @@ export function Widget({ lang }: { lang: string }) {
   return (
     <div className="flex flex-col gap-5 pb-10" data-block="tg-home" data-app-column="">
       {/* 1013-2: the home's two questions leave with its first frame, not after its scripts */}
-      <script dangerouslySetInnerHTML={{ __html: earlyStart([{ url: `${base}/api/agent` }, { url: `${base}/api/day`, day: true }, { url: `/${lang}/browser/api/browser` }, { url: `${base}/api/waits` }, { url: `/${lang}/mail/api/mail` }]) }} />
+      <script dangerouslySetInnerHTML={{ __html: earlyStart([{ url: `${base}/api/agent` }, { url: `${base}/api/day`, day: true }, { url: `/${lang}/browser/api/browser` }, { url: `${base}/api/waits` }, { url: `/${lang}/mail/api/mail` }, { url: `${base}/api/clock` }]) }} />
       <TgHead line={ui.line} refresh={ui.refresh} title={elementName(lang)} />
       <div className="flex flex-col gap-6 px-3" data-block="tg-home-body">
         {/* 944-4 (core step 944, Roma 204): while the agent's Claude account stands, the home is ONE screen — why, when, one way out */}
         <TgStopGate lang={lang} ui={tgClaudeStopUi(lang)}>
         <TgSearch lang={lang} ui={ui.search} />
+        <PersonClock door={`${base}/api/clock`} lang={lang} settings={`${base}/settings`} ui={tgClockUi(lang)} />
         <TgToday
           base={base}
           lang={lang}

@@ -61,6 +61,18 @@ same thing on the computer.
   `meta.json`: `"project": "<group>/<item>"`), its tasks in the calendar (`data/cron.json`, the same `project`). Skill
   `telegram-mini-app`, §3b.
 
+## The clock on the home (core step 1036-4; Roma, 29 Dec 2026, Telegram 5894, 5896; the screens agreed in 5939)
+
+The server stands in one place and its person in another. Until they say whose hour it is, the element knows no hour of theirs: the calendar takes none and the words that named one wait.
+- **What stands there**, above «Сегодня» (which day is today depends on it): the server's own hour, large, its seconds running; «Совпадает с вашим?»; «Да, совпадает» and «Изменить». The
+  list under it — the clock of the thing in their hand first, then the 61 clocks of the planet from west to east. A row pressed writes nothing: the clock turns and asks again. The phone shows another
+  hour than the one they said yes to — both hours stand on the keys, and the second answer is taken as it is. Confirmed — one thin line till the end of their day, then nothing.
+- **Who is asked:** a person the bot admitted, or the element's own admin who came in by the site. The architect in the panel looks at another person's element and is asked nothing.
+- **Where things are:** the screens — the tool `_tools/tool-person-clock`, its words `_components/tg-clock.i18n.ts`; the door `api/clock/route.ts` (the locks, who looks), `lib/clock-door.mjs` (what it
+  says), `lib/clock-confirm.mjs` (what a press means, the pen of `zone.json`), `lib/zones.mjs` (the clocks of the world and their names, `npm run build:zones`).
+- 🔒 **The page counts no zone.** The door says the moment and how far a wall stands from Greenwich, the page adds what has run since the answer came (`askDoor` gives `came`) and prints the sum. What it says
+  of the device is only what the device shows: its zone, its hour.
+
 ## The branches that open from here
 
 `browser/` (the node's browser, core step 1012-2) and `mail/` (the person's mail, 1015) are branches of their own with the Mini App's look: the home pays for them with one small island each. What they share with this branch

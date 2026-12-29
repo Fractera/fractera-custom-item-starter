@@ -296,6 +296,49 @@
       }
     },
     {
+      "id": "tool-person-clock",
+      "entry": "client/person-clock.client.tsx",
+      "dir": "_tools/tool-person-clock",
+      "version": "1.0.0",
+      "parts": [],
+      "scope": "any",
+      "needs": [
+        "browser"
+      ],
+      "npmDeps": [],
+      "usedBy": [
+        "tg/_widgets/static/widget-static-tg-home"
+      ],
+      "en": {
+        "title": "The person's clock",
+        "what": "Shows a large running clock with the server's own hour, asks whether it is the same as the person's, and lets them choose the clock of the place they are in: the clock of the phone in their hand stands apart on top, every other clock of the planet scrolls under it from west to east with its hour now. A phone that shows another hour than the one confirmed is asked about once more, with both hours as keys. Kept — one thin line says whose clock it is, until the end of their day.",
+        "how": "PersonClock takes the address of its door, the language, where the thin line leads and its words (types/person-clock.ts, PersonClockUi); it draws nothing while nobody is asked. The door (GET, GET ?list=1&phone=&off=, POST confirm and compare) says the moment and how far a wall stands from Greenwich, in minutes; types/face.mjs adds the two and prints the sum, so the page counts no zone. TgClock (the face with its question, its keys and one sentence of alarm on an orange edge) and TgZoneList (the clocks of the world) are used apart too, with the hook usePersonClock.",
+        "value": "A server stands in one place and its person in another: until they say whose hour it is, every «tomorrow at 14:00» may ring at 23:00. One tap settles it, and a wrong tap is caught by the phone itself."
+      },
+      "ru": {
+        "title": "Часы человека",
+        "what": "Показывает большие идущие часы со временем сервера, спрашивает, совпадает ли оно с временем человека, и даёт выбрать часы того места, где он находится: часы телефона в его руке стоят отдельно сверху, под ними прокруткой все часы планеты с запада на восток, у каждых их время сейчас. Телефон показывает не тот час, который подтвердили, — спрашивает ещё раз, оба часа стоят на кнопках. Часы сохранены — до конца дня одна тонкая строка говорит, чьи они.",
+        "how": "PersonClock получает адрес своей двери, язык, куда ведёт тонкая строка, и слова (types/person-clock.ts, PersonClockUi); пока никого не спрашивают, не рисует ничего. Дверь (GET, GET ?list=1&phone=&off=, POST confirm и compare) говорит момент и на сколько минут стена стоит от Гринвича; types/face.mjs складывает их и печатает сумму, поэтому страница не считает поясов. TgClock (лицо часов с вопросом, кнопками и одной строкой тревоги на оранжевой рамке) и TgZoneList (часы мира) берутся и отдельно, вместе с хуком usePersonClock.",
+        "value": "Сервер стоит в одном месте, человек живёт в другом: пока он не сказал, чьё это время, каждое «завтра в 14:00» может прозвенеть в 23:00. Одно нажатие это решает, а ошибочное нажатие ловит сам телефон."
+      },
+      "words": {
+        "en": [
+          "clock",
+          "time zone picker",
+          "is this your time",
+          "running clock with seconds",
+          "world clocks list"
+        ],
+        "ru": [
+          "часы",
+          "выбор часового пояса",
+          "совпадает ли время",
+          "идущие часы с секундами",
+          "список часов мира"
+        ]
+      }
+    },
+    {
       "id": "voice-input",
       "entry": "client/voice-input.client.tsx",
       "dir": "_tools/voice-input",

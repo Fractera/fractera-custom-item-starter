@@ -93,6 +93,10 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
   one line, «Вы отметили это 25 дек, 11:45:22» under it. It holds in EVERY feed: the bot's chat, a matter, a day, the mail. One maker — `lib/chat/small-card.mjs`, the chat tool draws it
   (`small`), in the bot `lib/projects/small-in-bot.mjs`. 🔒 The deed settles a question, never the key alone: the engine marks it with the very fact that closed the matter
   (`settleChat`), so no road forgets it. A new feed or a new card takes this maker; never a second small card, never a big one left behind an answer.
+- **The clock comes first** (core step 1036-4; the owner of the node, 2026-12-29, Telegram 5894, 5896: «начинаться он должен с того что показывает текущее серверное время … а у вас?»).
+  Above «Сегодня» stands the hour of the SERVER with its seconds running and one question, «Совпадает с вашим?», until your person has said whose hour it is; for that day one thin line says so, then
+  nothing stands there. Until then no hour of theirs is kept (`npm run calendar` refuses it), and the words that named one wait. It is the tool `_tools/tool-person-clock` with its door
+  `tg/api/clock`; `tg/README.md`, «The clock». 🔒 A screen of yours counts no zone and never reads the hour of the device: the server says the moment and the wall it stands on.
 - **No new button on the home, ever** (the owner of the node, 2026-12-26, Telegram 4761: «Сегодня почта завтра Messenger послезавтра что ещё домашний пылесос. У нас уже очень много видео
   создано в интерфейсе там три кнопки»). A new thing of the person's day is a row of «Дела»; what waits for them is one card «Ждут вас» under the three buttons.
   That card (core step 1015) counts what they were asked about their matters and did not answer and the letters somebody waits for, and opens the feed
