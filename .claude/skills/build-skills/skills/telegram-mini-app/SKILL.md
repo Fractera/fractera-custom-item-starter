@@ -96,7 +96,9 @@ Inside Telegram the person signs in once with the node's sign-in form, the same 
 - **The clock comes first** (core step 1036-4; the owner of the node, 2026-12-29, Telegram 5894, 5896: «начинаться он должен с того что показывает текущее серверное время … а у вас?»).
   Above «Сегодня» stands the hour of the SERVER with its seconds running and one question, «Совпадает с вашим?», until your person has said whose hour it is; for that day one thin line says so, then
   nothing stands there. Until then no hour of theirs is kept (`npm run calendar` refuses it), and the words that named one wait: the question goes where they were said (`lib/clock-ask.mjs`). It is the tool `_tools/tool-person-clock` with its door
-  `tg/api/clock`; `tg/README.md`, «The clock». At the foot of «Настройки» the same clock stands for good: «Изменить» is where they move (1036-5). An entry of the calendar in a list of yours says by whose clock its
+  `tg/api/clock`; `tg/README.md`, «The clock». At the foot of «Настройки» the same clock stands for good: «Изменить» is where they move (1036-5).
+  They were seen where another clock goes — it comes back above «Сегодня» on an orange edge, «Вчера вы были в часовом поясе Мадрид, сегодня вы в часовом поясе Лондон», with «Остаюсь по Мадриду» under its keys, and the bot's chat
+  asks the same (1036-6): their phone is laid beside the clock at every opening by `<PageClock>` of the layout, so a new branch of theirs prints it and does nothing more. An entry of the calendar in a list of yours says by whose clock its
   hour lives: `mark={marker(lang)(entry)}` of the row (`tg/_libs/mark.ts`). 🔒 A screen of yours counts no zone and never reads the hour of the device: the server says the moment and the wall it stands on.
 - **No new button on the home, ever** (the owner of the node, 2026-12-26, Telegram 4761: «Сегодня почта завтра Messenger послезавтра что ещё домашний пылесос. У нас уже очень много видео
   создано в интерфейсе там три кнопки»). A new thing of the person's day is a row of «Дела»; what waits for them is one card «Ждут вас» under the three buttons.

@@ -77,6 +77,12 @@ The server stands in one place and its person in another. Until they say whose h
 - **In «Настройки» it stands for good** (core step 1036-5; the screens 5–7): the same clock, smaller, running, its city, «Изменить» with the same list under it. A clock taken says what follows before anything is
   written — how many entries repeat and will go by the new wall, how many dated ones keep the former — and the same as done after «Да, совпадает»: `lib/clock-change.mjs`, one counting for this card and for
   `npm run clock -- set`. A kept clock throws away the pages drawn by the former wall. The way back is the same key.
+- **They have moved** (core step 1036-6; the screens 10–12). Two roads tell it. Their device: `PhoneArrival` of the tool, mounted by `<PageClock>` in `tg/`, `mail/`, `browser/` and `admin/`, lays what the device says now — the zone
+  it names, an hour set by hand — beside what it said at its last opening here (`localStorage`, `tg-clock-device`), and only a difference is sent to the door: `POST { do: "here", phone, before }`. Their words: the node's quick router
+  marks them, or the agent runs `npm run clock -- moved`. The rule is one, `moveOf` of `lib/clock-moved.mjs`: an ARRIVAL is asked about and never a zone, so a laptop at home is silent, the second trip asks again, and Madrid → Paris is
+  silence. The question is one file, `clock-ask.json` beside `zone.json` (`lib/clock-asked.mjs`); while it stands the old clock goes on, and an hour they name waits (`clockSure`).
+  Asked in two places at the same minute — this card, on an orange edge, and one chat with the clocks of the world as keys under the input line (`raiseMove`) — and closed in both by one answer (`settleClock`): «Да, совпадает», «Остаюсь
+  по Мадриду», a clock of the list, a key in the chat (the node's code takes it, no model runs), or their words. Another person's phone and the architect in the panel ask nothing.
 - **By whose clock an hour lives** is said under the entry: «оставлено по Владивостоку: 5 января, 14:00», «создано в Нью-Йорке», «по Лондону: 10:00» — `markOf` (`lib/cron/mark.mjs`), for a screen
   `marker(lang)` (`_libs/mark.ts`), drawn by `TgMark` (`components/tg/tg-mark.tsx`; a row takes it as `mark`, its hour as `hour`). Who never moved sees none: the zones they lived by before are the `trail` of
   `zone.json`. A reminder says the same when it rings. Two clocks that show one hour the year round (Madrid, Paris) are no move.
