@@ -134,7 +134,7 @@ import { homedir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { entryChecks } from '../lib/cron/occurs.mjs'
-import { catalogOf, dayLineOf, elementDirOf, entryOf, parseAt, passed, readSchedule } from '../lib/cron/pen.mjs'
+import { atMoment, catalogOf, dayLineOf, distanceOf, elementDirOf, entryOf, parseAt, passed, readSchedule, whoseHour } from '../lib/cron/pen.mjs'
 import { CHECK_TIME, MINUTE_FILES_MAX, agenda, coreDelivered, isCheck, isQuiet, timeLost, timeNamedSince } from '../lib/projects/clock.mjs'
 import { KINDS as RECORD_KINDS, STATES, addEvent, addEventMedia, addFolder, children, ensureTables, fileNumbers, filesUnder, getNode, isId, listEvents, mediaOfEvents, newId, numbersOf, pathOf, projectOf, setSummary } from '../lib/projects/threads.mjs'
 import { addPlanned, leadAt, leadEnds, leadWaits, markEvent, matterState, placeEnds, renamed } from '../lib/engine/moves.mjs'
@@ -252,7 +252,7 @@ function placeOf(project) {
 const CAL = elementDirOf(ROOT)
 const checks = () => entryChecks(readSchedule(CAL))
 const modeOf = () => (has('work') ? 'work' : 'nudge')
-const whenOf = (s) => `${s.start} ${s.time}${s.repeat !== 'once' ? ` · ${s.repeat}${s.until ? ` until ${s.until}` : ''}` : ''}${dayLineOf(s)}`
+const whenOf = (s) => `${s.start} ${s.time}${whoseHour(s)}${s.repeat !== 'once' ? ` · ${s.repeat}${s.until ? ` until ${s.until}` : ''}` : ''}${dayLineOf(s)}`
 /** Core step 1006-1: where the step is — one of the person's own places by the words said; 1009: else the place on their map that carries the name
  *  («Леруа», «аэропорт»), the nearest to their home — said to them, so a wrong one is corrected; else the words alone. → the entry's part, its
  *  point of today and what the agent is told. */
@@ -295,8 +295,10 @@ const MODE_WORDS = { nudge: 'the person gets the words and the matter\'s link (n
 const atOf = () => {
   const raw = one('at')
   if (raw === null) return null
+  const far = raw.trim().startsWith('+') ? distanceOf(raw.trim().slice(1)) : null // 1036-3: «через два часа» — the moment itself
+  if (far) return atMoment(Date.now() + far)
   const day = /^\d{4}-\d{2}-\d{2}$/.test(raw.trim()) ? parseAt(`${raw.trim()} ${CHECK_TIME}`) : null // 1006-1: a day named with no minute
-  return (day ? { ...day, timeless: true } : parseAt(raw)) ?? fail('--at "YYYY-MM-DD HH:MM" — the minute on the person\’s clock, or a day alone (count «tomorrow», «in two days» from `date`)', 2)
+  return (day ? { ...day, timeless: true } : parseAt(raw)) ?? fail('--at "YYYY-MM-DD HH:MM" — the minute on the person\’s clock, a day alone (count «tomorrow», «in two days» from the person\’s clock the node tells you), or a distance: --at "+2h"', 2)
 }
 /** The matter's nearest event while only its day was named, and now its hour comes for that same day (Roma, 2026-12-23, Telegram 4088: «завтра у меня приём у врача» — the
  *  hour is told later): what was said of it the first time stays — how long, where, what kind, the queue — unless it is said anew. */
@@ -1122,7 +1124,12 @@ try {
     // 1009: a matter told with its hour («завтра в 12 катер в Лос-Гигантес») is planned in the same command — its place is where it WILL be
     const when = atOf()
     if (when) {
-      const n = await nextAt(r.id, one('step') ?? plain[1], when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what'), wait: waitSaid() })
+      const n = await nextAt(r.id, one('step') ?? plain[1], when, { mode: modeOf(), say: one('say'), repeat: one('repeat') ?? 'once', until: one('until'), minutes: minutesSaid(), where: one('place'), what: one('what'), wait: waitSaid() }).catch((e) => {
+        // the matter is born and nothing of it is lost: its hour alone waits for the person's clock (1036-3)
+        if (e?.code !== 'clock') throw e
+        console.log(`===PROJECTS_CLOCK=== the matter ${r.id} is born, its hour is NOT set: nobody has confirmed this person's clock. Now: npm run clock -- ask; after their answer: npm run projects -- next ${r.id} "${clip(one('step') ?? plain[1], 120)}" --at "${one('at')}" — never add it again`)
+        process.exit(0)
+      })
       console.log(`===PROJECTS_NEXT=== ${r.id} · next: ${clip(one('step') ?? plain[1], 120)} · on the clock ${whenOf(n.entry)}: ${MODE_WORDS[modeOf()]} · calendar entry ${n.entry.id}${n.told} — say the minute to the person in words`)
     } else await sayPlace(r.event)
     if (when) { /* its hour is on the clock already: no check beside it */ } else if (r.check) console.log(`its first check is on the clock: ${whenOf(r.check)} (tomorrow), a nudge with its button — calendar entry ${r.check.id}; ${CHECK_SAY}: npm run projects -- next ${r.id} "<the nearest event>" --at "YYYY-MM-DD HH:MM"`)

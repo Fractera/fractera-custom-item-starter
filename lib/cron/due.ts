@@ -1,10 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
-import { hm, isOff, occursOn, ymd } from "./occurs.mjs"
+import { isOff } from "./occurs.mjs"
 import { dueAs } from "../day/leave.mjs"
+import { atMoment, onToday } from "./pen.mjs"
 import { join } from "node:path"
 
 // РАСПИСАНИЕ ЭЛЕМЕНТА — ЧТЕНИЕ И «ПОРА ЛИ» (шаг 465). Правило «бывает ли в этот день» то же, что у календаря ядра
-// (cron-calendar.client.tsx). Времена — местные часы компьютера узла.
+// (cron-calendar.client.tsx). Времена — часы человека этого элемента (1036-3): в файле час, как он сказан, и его пояс, отсюда — час на сегодняшней стене.
 //
 // 🔒 465-4 (владелец 2026-10-12: «автоматизация рабочего процесса не должна приводить к сборке проекта … Только строительный
 // процесс должен приводить к сборке»). Два файла разной природы:
@@ -37,6 +38,10 @@ export type CronSchedule = {
   leave?: { day: string; for: string; time: string; minutes: number; by: string }
   /** 1009: set by the clock on a run of that minute; never written into the schedule. */
   dueFrom?: string
+  /** 1036-3 (`moment.cjs`): the zone the hour was said in; `at` — the moment itself, when it was said as a distance; `of` — the place whose clock it goes by; `said` — what was
+   *  said, when today's wall shows another hour: in memory alone. */
+  tz?: string; at?: string; of?: string
+  said?: { start: string; time: string; tz?: string; shown: string }
 }
 export type CronPlan = { repeatsPaused: boolean; events: CronEvent[]; schedules: CronSchedule[] }
 
@@ -61,7 +66,7 @@ const readJson = (file: string): Record<string, unknown> | null => {
 /**
  * Нет расписания человека — создать его один раз из `seed` (первый старт элемента = «регистрация»). Зовётся при старте сервера.
  * 465-5 (владелец 2026-10-12: «Новому пользователю … одной автоматической задачей через 24 часа после регистрации»): запись засева
- * с `afterHours` становится разовой на «сейчас + N часов» — дата и время считаются здесь, по местным часам компьютера.
+ * с `afterHours` становится разовой на «сейчас + N часов» — это сам момент (1036-3): часов на стене для него знать не нужно.
  */
 export function seedSchedule(now = new Date()): boolean {
   if (existsSync(scheduleFile())) return false
@@ -70,8 +75,7 @@ export function seedSchedule(now = new Date()): boolean {
   if (!seed) return false
   const schedules = (seed.schedules ?? []).map(({ afterHours, ...s }) => {
     if (typeof afterHours !== "number") return s
-    const at = new Date(now.getTime() + afterHours * 3_600_000)
-    return { ...s, repeat: "once", start: ymd(at), time: hm(at) }
+    return { ...s, repeat: "once", ...atMoment(now.getTime() + afterHours * 3_600_000) }
   })
   mkdirSync(join(elementDir(), "data"), { recursive: true })
   writeFileSync(scheduleFile(), JSON.stringify({ repeatsPaused: seed.repeatsPaused === true, schedules }, null, 2) + "\n")
@@ -84,6 +88,7 @@ export function readPlan(): CronPlan | null {
   if (!catalog && !own) return null
   const schedules = ((Array.isArray(own?.schedules) ? own.schedules : []) as CronSchedule[])
     .filter((s) => s && typeof s.id === "string" && /^\d{2}:\d{2}$/.test(s.time) && REPEATS.has(s.repeat) && /^\d{4}-\d{2}-\d{2}$/.test(s.start))
+    .map((s) => onToday(s))
   const events = (Array.isArray(catalog?.events) ? catalog.events : []) as CronEvent[]
   return { repeatsPaused: own?.repeatsPaused === true, events, schedules }
 }
@@ -93,5 +98,5 @@ export { ymd, hm, occursOn, isOff } from "./occurs.mjs"
 
 /** Расписания, которым пора в эту минуту. */
 export function dueAt(plan: CronPlan, minute: Date): CronSchedule[] {
-  return plan.schedules.filter((s) => dueAs(s, minute) !== null && !isOff(plan, s) && occursOn(s, minute))
+  return plan.schedules.filter((s) => !isOff(plan, s) && dueAs(s, minute) !== null)
 }

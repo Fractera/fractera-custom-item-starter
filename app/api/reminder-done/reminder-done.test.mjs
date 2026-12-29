@@ -1,6 +1,7 @@
 // Samples of the door reminder-done (node step 989-11; `npm run test:reminder-done`): «✅ Выполнено» by the entry's kind, a reminder
 // settled in words, the follow's peek that writes nothing, and the refusals. A real SQLite in memory, the calendar in a temp folder.
 // Exit code 1 on any miss.
+import '../../../lib/cron/test-person.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { mkdtempSync, readFileSync } from 'node:fs'

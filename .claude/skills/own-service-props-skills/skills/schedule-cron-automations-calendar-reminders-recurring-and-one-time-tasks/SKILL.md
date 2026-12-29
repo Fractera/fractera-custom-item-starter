@@ -50,8 +50,22 @@ storage, vectors and graph — «Backup → Cron events»).
 | `lib/cron/` | yes | the clock (once a minute) and the event handlers | only the build process |
 
 The server reads `data/cron.json` and the switch every minute — a change is live within a minute. While `automation.cron` is `false`
-nothing runs, whatever the entries say. Times are the **local time of the computer**.
+nothing runs, whatever the entries say. Times stand on **your person's wall**, wherever the node's machine is (section «Whose hour it is»).
 While the computer is off or the element is stopped, a run is skipped and **not made up later** (the calendar shows «skipped»).
+
+## Whose hour it is
+
+Your person may live nine hours away from the machine, and they fly. An entry keeps the hour as they SAID it and its zone (`tz`), and the
+moment is counted from both:
+- a dated hour («завтра в 14:00») rings at that hour of the place where it was said, wherever they are by then;
+- «через два часа» is the moment itself — `--in 2h`, never an hour you worked out;
+- what repeats («каждый день в 08:00») goes by the clock of wherever they are today;
+- an hour of a place («5 января в 10:00, встреча в Лондоне») goes by the clock of that place — `--of "Лондон" --tz Europe/London`.
+
+You count «tomorrow» and «in a week» from the day and hour on THEIR clock — the node writes it into every message — never from `date` of
+this machine. `list` stands on their wall of today and names in brackets the hour that was said elsewhere: say both to them.
+**«the clock of this person is not confirmed»** — the hour is not taken: `npm run clock -- ask` asks them which hour it is, and once they
+have answered you set the same entry again. Never put the machine's hour in its place, and never drop what they asked for.
 
 ## A reminder = one entry
 
@@ -70,6 +84,7 @@ canvas call an entry «missed» before it existed). The entry it writes:
   "time": "09:00",
   "repeat": "once",
   "start": "2026-10-13",
+  "tz": "Asia/Vladivostok",
   "enabled": true
 }
 ```
@@ -89,7 +104,7 @@ canvas call an entry «missed» before it existed). The entry it writes:
 - `time` — `HH:MM`, 24 hours. `repeat` — `once` (on `start` only) · `daily` · `weekdays` (Mon–Fri) · `weekly` (the weekday of
   `start`) · `monthly` (the day of month of `start`) · `yearly` (the day and month of `start`). `start` — `YYYY-MM-DD`; `until` —
   optional last day.
-- «In a week», «tomorrow», «on the 10th» — you count the date from today's date on this computer (`date`), and the answer names it in
+- «In a week», «tomorrow», «on the 10th» — you count the date from today on your person's clock, and the answer names it in
   words («во вторник, 10 ноября, в 9:00»): the person catches a wrong date there.
 - `enabled: false` — paused. `repeatsPaused: true` (top of the file) — **all repeating** entries off, `once` ones still run.
 - `id` — short, unique, never reused: the run log points at it.
@@ -99,6 +114,8 @@ canvas call an entry «missed» before it existed). The entry it writes:
 | The person | You (`npm run calendar -- …`) | Your answer — one or two lines |
 |---|---|---|
 | «remind me tomorrow at 9 to call mum» | `add --event node-notice --name … --message … --time 09:00 --repeat once --start <tomorrow>` | «Готово: завтра, 13 октября, в 9:00 напомню позвонить маме.» |
+| «remind me in two hours to turn off the oven» | `add --event node-notice --name … --message … --in 2h` | «Готово: в 16:40 напомню выключить духовку.» |
+| «on 5 January at 10, the meeting in London» | `add … --time 10:00 --repeat once --start <year>-01-05 --of "Лондон" --tz Europe/London` | «Готово: 5 января в 10:00 по Лондону, у вас это 20:00.» |
 | «on weekdays at 9:30 …» | `repeat: weekdays` | «Готово: по будням в 9:30 — …» |
 | «every Monday at 9:30» | `repeat: weekly`, `start` = next Monday | «Готово: по понедельникам в 9:30, начиная с 19 октября.» |
 | «every year on 10 March — mum's birthday» | `repeat: yearly`, `start` = the next 10 March | «Готово: каждый год 10 марта в 9:00 напомню о дне рождения мамы.» |

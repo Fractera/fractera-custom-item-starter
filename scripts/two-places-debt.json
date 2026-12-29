@@ -20,11 +20,8 @@
       "why": "their own computer: the Chrome with the Claude extension they opened there"
     }
   ],
-  "total": 47,
+  "total": 46,
   "owed": {
-    "words": {
-      ".claude/skills/own-service-props-skills/skills/schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks/SKILL.md": 1
-    },
     "screen": {
       "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/index.client.tsx": 1,
       "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-connect/connect.client.tsx": 1,

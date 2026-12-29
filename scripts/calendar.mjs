@@ -2,13 +2,17 @@
 //   npm run calendar -- list
 //   npm run calendar -- add --event <id> --name "<name>" [--message "<words>"] --time HH:MM --repeat once|daily|weekdays|weekly|monthly|yearly
 //                          --start YYYY-MM-DD [--until YYYY-MM-DD] [--id <id>]
+//   npm run calendar -- add --event <id> --name "<name>" --in 2h|90m|1h30m      «через два часа»: the moment itself, up to three days on
+//   npm run calendar -- add … --time HH:MM --repeat … --start … --of "<the place, in their words>" --tz Europe/London      an hour of a place: «в Лондоне в 10:00»
 //   npm run calendar -- pause <id> · resume <id> · cancel <id> · repeats off|on
 //
 // Why a command and not a hand edit — the pen's header (the owner of the node, 2026-11-08: a hand-written `saidAt` made the core's
 // canvas call an entry «missed» before it existed). 912-5: an entry that belongs to a file of the Mini App's Projects (`thread`) is
 // changed only through that file — `npm run projects -- next | step | state` — and refused here: the file holds its id.
+// 1036-3: `--time` and `--start` are the hour on the PERSON'S wall, wherever the node's machine stands, and are kept with the zone they confirmed: nobody
+// confirmed it — the hour is refused with what to do (`npm run clock -- ask`); a distance needs no clock. The list stands on their wall of today.
 import '../lib/clock-here.mjs'
-import { boundWhy, catalogOf, elementDirOf, entryOf, lineOf, newEntry, readSchedule } from '../lib/cron/pen.mjs'
+import { boundWhy, catalogOf, distanceOf, elementDirOf, entryOf, lineOf, newEntry, readSchedule } from '../lib/cron/pen.mjs'
 import { editCalendar } from '../lib/engine/hand.mjs'
 
 const DIR = elementDirOf()
@@ -26,9 +30,11 @@ if (cmd === 'list' || !cmd) {
 }
 
 if (cmd === 'add') {
+  const now = new Date(), far = flag('--in') === null ? null : distanceOf(flag('--in')) ?? fail('--in 2h · 90m · 1h30m — from a minute to 72 hours; a farther day is named: --start with --time')
+  if (far !== null && (flag('--time') !== null || flag('--start') !== null)) fail('--in is the whole of it: with --time and --start an hour is named')
   const entry = await change((plan) => {
-    const s = newEntry(plan, { event: flag('--event'), name: flag('--name'), message: flag('--message'), time: flag('--time'), repeat: flag('--repeat'),
-      start: flag('--start'), until: flag('--until'), id: flag('--id') }, { events: catalogOf(DIR) })
+    const s = newEntry(plan, { event: flag('--event'), name: flag('--name'), message: flag('--message'), repeat: flag('--repeat') ?? (far === null ? null : 'once'),
+      ...(far === null ? { time: flag('--time'), start: flag('--start'), of: flag('--of'), tz: flag('--tz') } : { at: now.getTime() + far }), until: flag('--until'), id: flag('--id') }, { events: catalogOf(DIR), now })
     plan.schedules.push(s)
     return s
   })
