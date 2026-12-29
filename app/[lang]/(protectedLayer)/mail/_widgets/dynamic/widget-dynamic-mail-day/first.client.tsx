@@ -5,6 +5,7 @@ import { Mail } from "lucide-react"
 import { useState } from "react"
 import { TgNotice } from "@/components/tg/tg-notice"
 import { Button } from "@/components/ui/button"
+import { useClock } from "@/lib/clock.client"
 import { dayWord, type MailFirst, type MailState } from "@/lib/mail/face"
 import { fill } from "@/lib/words"
 import { DigestSheet } from "../../../_components/digest-sheet.client"
@@ -13,9 +14,9 @@ import type { MailWords } from "../../../_libs/words.i18n"
 const KEY = "h-11 rounded-[11px] text-[length:var(--fs-body)]"
 
 export function FirstCheck({ lang, state, first, words: w, onLetters, onSettings }: { lang: string; state: MailState; first: MailFirst; words: MailWords; onLetters: () => void; onSettings: () => void }) {
-  const [sheet, setSheet] = useState(false), f = w.first, day = dayWord(first.since, lang), about = state.box?.address ?? w.title
+  const clock = useClock(), [sheet, setSheet] = useState(false), f = w.first, day = dayWord(first.since, lang), about = state.box?.address ?? w.title
   if (!first.ended) return <TgNotice Icon={Mail} about={about} text={fill(f.going, { day, done: first.done, total: first.total })} title={f.reading} tone="ask" />
-  const hour = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(new Date(first.ended * 1000))
+  const hour = clock.hour(first.ended * 1000, lang)
   return (
     <>
       <TgNotice

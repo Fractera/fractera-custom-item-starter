@@ -7,11 +7,13 @@ import { TgRowView } from "@/components/tg/tg-row"
 import { agoOf } from "@/lib/browser/ago.mjs"
 import { readBrowser } from "@/lib/browser/door.client"
 import { type BrowserState, type Reason, reasonOf } from "@/lib/browser/face"
+import { useClock } from "@/lib/clock.client"
 import { fill } from "../../../_libs/words"
 
 export type BrowserRowUi = { title: string; hint: string; works: string; off: string; why: Record<Reason, string> }
 
 export function TgBrowserRow({ lang, ui }: { lang: string; ui: BrowserRowUi }) {
+  useClock() // its hours are drawn again when the clock is changed
   const [state, setState] = useState<BrowserState | null>(null)
   useEffect(() => {
     let gone = false

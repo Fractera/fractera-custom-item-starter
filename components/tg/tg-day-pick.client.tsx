@@ -7,6 +7,7 @@ import { CalendarDays, Undo2 } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { sayDay } from "@/lib/clock-wall.mjs"
 import { dateOf, isoOf, weekStart } from "@/lib/day-words.mjs"
 
 // the month is a library of its own weight: it comes with the first press, never with the home
@@ -18,9 +19,10 @@ export type TgDayWords = { pick: string; back: string; legend: string; next: str
 export type TgDayPickProps = { lang: string; day: string; today: string; planned: string[]; words: TgDayWords; onPick: (iso: string) => void; from?: string | null; till?: string | null }
 
 /** The calendar behind its button: `planned` — the days that hold something, `YYYY-MM-DD`. */
-export function TgDayPicker({ lang, day, planned, words, onPick, from, till }: TgDayPickProps) {
+export function TgDayPicker({ lang, day, today, planned, words, onPick, from, till }: TgDayPickProps) {
   const [open, setOpen] = useState(false)
-  const say = (d: Date, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang, how).format(d)
+  // the calendar hands over a day as its own `Date`: only its name is taken, the same on every wall
+  const say = (d: Date, how: Intl.DateTimeFormatOptions) => sayDay(isoOf(d), lang, how)
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger asChild>
@@ -40,6 +42,7 @@ export function TgDayPicker({ lang, day, planned, words, onPick, from, till }: T
           onSelect={(d?: Date) => { if (d) onPick(isoOf(d)); setOpen(false) }}
           selected={dateOf(day)}
           showOutsideDays={false}
+          today={dateOf(today)}
           weekStartsOn={weekStart(lang) as 0 | 1 | 6}
         />
         {planned.length || !(from || till) ? <p className="flex items-center gap-2 px-2 pt-2 text-[length:var(--fs-small)] text-muted-foreground" data-block="tg-day-legend"><span aria-hidden className="size-1.5 shrink-0 rounded-full bg-(--tg-tile-orange)" />{words.legend}</p> : null}

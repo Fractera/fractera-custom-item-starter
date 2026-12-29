@@ -9,7 +9,8 @@ import { TgDayActs } from "@/components/tg/tg-day-pick.client"
 import { type TgSideTab, TgSidesHead } from "@/components/tg/tg-sides.client"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { dayLine, isoOf } from "@/lib/day-words.mjs"
+import { useClock } from "@/lib/clock.client"
+import { dayLine } from "@/lib/day-words.mjs"
 import { askMail } from "@/lib/mail/door.client"
 import { type MailDay, stepOf } from "@/lib/mail/face"
 import { MailGone } from "../../../_components/mail-gone.client"
@@ -26,7 +27,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/
 const asked = (name: string) => new URLSearchParams(window.location.search).get(name)
 
 export function MailDayScreen({ lang, words: w, talk }: { lang: string; words: MailWords; talk: TalkUi }) {
-  const today = isoOf(new Date())
+  const today = useClock().today()
   const { state, setState, load } = useMail(lang)
   const [side, setSide] = useState<Side>(() => (asked("side") === "chat" ? "chat" : "letters"))
   const [day, setDay] = useState(() => { const d = asked("day"); return d && DAY.test(d) && d < today ? d : today })

@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button"
 import { H2, Small } from "@/components/ui/typography"
 import { tgPost } from "@/components/tg/tg-bridge.client"
 import { TgSheet } from "@/components/tg/tg-sheet"
+import { dayOn, monthLater } from "@/lib/clock-wall.mjs"
+import { theClock } from "@/lib/clock-window.mjs"
 import { fill } from "../../../_libs/words"
 import type { ChoiceUi, LaterId } from "./ui.i18n"
 
@@ -21,19 +23,16 @@ type Done = { title: string; line: string; mark?: string }
 const PICKS: Exclude<Pick, "drop">[] = ["work", "later", "talk"]
 const LATER: LaterId[] = ["m30", "h1", "h4", "tomorrow", "week", "month"]
 
-/** The minute each «later» stands for, on the person's own clock. */
-export function laterAt(id: LaterId, now = new Date()): Date {
-  const d = new Date(now)
-  d.setSeconds(0, 0)
-  if (id === "m30") d.setMinutes(d.getMinutes() + 30)
-  else if (id === "h1") d.setHours(d.getHours() + 1)
-  else if (id === "h4") d.setHours(d.getHours() + 4)
-  else if (id === "tomorrow") d.setDate(d.getDate() + 1)
-  else if (id === "week") d.setDate(d.getDate() + 7)
-  else d.setMonth(d.getMonth() + 1)
-  return d
+const MINUTE = 60_000
+/** The moment (ms) each «later» stands for: so many minutes on, or this very hour of another day on the wall of this element's person. */
+export function laterAt(id: LaterId, clock = theClock()): number {
+  const now = Math.floor(clock.now() / MINUTE) * MINUTE, day = clock.dayAt(now), on = (d: string) => clock.momentOf(d, clock.timeAt(now))
+  if (id === "m30") return now + 30 * MINUTE
+  if (id === "h1") return now + 60 * MINUTE
+  if (id === "h4") return now + 240 * MINUTE
+  return on(id === "tomorrow" ? dayOn(day, 1) : id === "week" ? dayOn(day, 7) : monthLater(day))
 }
-const wordsOf = (d: Date, lang: string) => new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d)
+const wordsOf = (at: number, lang: string) => theClock().say(at, lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 
 type Pressed = { ok?: boolean; error?: string; queued?: number; href?: string | null }
 async function press(lang: string, body: object): Promise<Pressed> {
@@ -66,11 +65,11 @@ export function TgChoice({ id, lang, ui }: { id: string; lang: string; ui: Choic
   // a choice made — the window says it and closes itself (outside Telegram nothing closes; the words stay)
   useEffect(() => { if (!done) return; const t = setTimeout(() => tgPost("web_app_close"), 1800); return () => clearTimeout(t) }, [done])
 
-  const choose = async (pick: Pick, at?: Date) => {
+  const choose = async (pick: Pick, at?: number) => {
     if (!matter) return
-    setBusy(at ? at.toISOString() : pick)
+    setBusy(at ? String(at) : pick)
     setError(null)
-    const r = await press(lang, { id: matter.id, do: pick, ...(at ? { when: Math.floor(at.getTime() / 1000) } : {}) })
+    const r = await press(lang, { id: matter.id, do: pick, ...(at ? { when: Math.floor(at / 1000) } : {}) })
     setBusy(null)
     if (!r.ok) { setError(fill(ui.failed, { reason: r.error ?? "?" })); return }
     if (pick === "talk") { if (r.href) router.push(r.href); return }

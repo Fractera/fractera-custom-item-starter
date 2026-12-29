@@ -13,6 +13,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Eyebrow, Metric, Small } from "@/components/ui/typography"
+import { theClock } from "@/lib/clock-window.mjs"
+import { useClock } from "@/lib/clock.client"
 import { askDoor } from "@/lib/early-door.mjs"
 import { cn } from "@/lib/utils"
 import { askWaits, lastWaits } from "@/lib/waits/door.client"
@@ -99,13 +101,13 @@ function AgentWait() {
 
 export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: TgAgentUi; waitUi: TgWaitUi; dialogUi: AppDialogUi }) {
   const [got, setGot] = useState<Answer | "loading" | "error">("loading")
-  const [at, setAt] = useState<Date | null>(null)
+  const clock = useClock(), [at, setAt] = useState<number | null>(null)
   const [open, setOpen] = useState(false)
   const [waits, setWaits] = useState<Waits | null>(() => lastWaits())
   const load = useCallback((fresh = true) => {
     askDoor<{ ok?: boolean } & Partial<Answer>>(`/${lang}/tg/api/agent`, { fresh })
       // 1013: a transition — an early answer is drawn after the screen is awake, never in one piece with its waking
-      .then(({ body: b }) => startTransition(() => { setGot(b?.ok && b.agent ? (b as Answer) : "error"); setAt(new Date()) }))
+      .then(({ body: b }) => startTransition(() => { setGot(b?.ok && b.agent ? (b as Answer) : "error"); setAt(theClock().now()) }))
       .catch(() => setGot("error"))
     void askWaits(lang, fresh).then((w) => { if (w) startTransition(() => setWaits(w)) })
   }, [lang])
@@ -125,7 +127,7 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
   }, [load])
 
   if (got === "loading") return <AgentWait />
-  const time = at ? at.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : ""
+  const time = at ? clock.hour(at, lang) : ""
   const said = got === "error" ? null : got, hidden = new Set(twice.split(" "))
   // 893 (Roma 2827, 2849, 2860, 2864): two carousels — what waits for the person's hands and the notices; a card opens its window
   const rows = <TgWait asks={said?.asks ?? []} dialogUi={dialogUi} lang={lang} notices={(said?.notices ?? []).filter((n) => !hidden.has(n.id))} reload={() => load()} title={(n) => (n ? fill(ui.asksCount, { n }) : ui.asks)} ui={waitUi} waits={waits} />
@@ -138,7 +140,7 @@ export function TgHomeAgent({ lang, ui, waitUi, dialogUi }: { lang: string; ui: 
       <Small data-block="tgh02">{title}</Small>
       <Metric data-block="tgh03" className="text-[length:var(--fs-h3)] tabular-nums">{x ? `${x.used} %` : "—"}</Metric>
       {x ? <Progress aria-label={title} className={cn("h-1.5", x.used >= 85 && BAR.red)} value={Math.min(100, x.used)} /> : null}
-      <Small data-block="tgh04">{x?.resetsAt ? fill(ui.resets, { time: new Date(x.resetsAt).toLocaleString(lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }) }) : ui.notMeasured}</Small>
+      <Small data-block="tgh04">{x?.resetsAt ? fill(ui.resets, { time: clock.say(new Date(x.resetsAt).getTime(), lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }) }) : ui.notMeasured}</Small>
     </div>
   )
   const out = a.claude && (a.claude.state === "none" || a.claude.state === "inactive") ? a.claude : null

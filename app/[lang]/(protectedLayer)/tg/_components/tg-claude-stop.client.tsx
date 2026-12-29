@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Metric, Small } from "@/components/ui/typography"
 import { tgPost } from "@/components/tg/tg-bridge.client"
 import { askDoor } from "@/lib/early-door.mjs"
+import { theClock } from "@/lib/clock-window.mjs"
 import type { TgClaudeStopUi } from "./tg-claude-stop.i18n"
 
 /** `said` (993-11-5) — the very words the element's bot says about it in Telegram; an older core gives none. */
@@ -50,7 +51,7 @@ export function TgClaudeStop({ got, ui, onSignIn }: { got: ClaudeStopGot; ui: Tg
     if (!limit || !stop.until) return
     const at = Date.parse(stop.until)
     const tick = () => {
-      const ms = at - Date.now()
+      const ms = at - theClock().now()
       if (ms <= 0) { window.clearInterval(t); window.setTimeout(() => window.location.reload(), 3000); return }
       setCd(left(ms, ui.days))
     }

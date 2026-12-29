@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import type { ChatThinking } from "@/_tools/chat/types/chat"
+import { theClock } from "@/lib/clock-window.mjs"
 import type { TreeUi } from "./ui.i18n"
 
 const EVERY_MS = 3_000
@@ -54,10 +55,10 @@ export function useMatterRun({ lang, chat, ui, onStart, onEnd }: {
   const line = (t: number, word: string) => ({ head: ui.run.head.replace("{at}", wallOf(t)).replace("{who}", ui.run.who), text: word })
   const lines = now.steps?.length
     ? now.steps.map((s) => line(s.t, wordOf(ui.run.steps, s.key) ?? ui.run.steps.work))
-    : [line(now.since ?? Date.now(), wordOf(ui.acts, now.act) ?? ui.run.steps.think)]
+    : [line(now.since ?? theClock().now(), wordOf(ui.acts, now.act) ?? ui.run.steps.think)]
   return { text: lines[lines.length - 1].text, lines }
 }
 
-/** HH:MM:SS on the phone's own wall — the person's. */
-const wallOf = (t: number) => new Date(t).toTimeString().slice(0, 8)
+/** HH:MM:SS on the wall of this element's person. */
+const wallOf = (t: number) => theClock().say(t, "en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
 const wordOf = (words: Record<string, string>, key: string | null | undefined) => (key && Object.hasOwn(words, key) ? words[key] : null)

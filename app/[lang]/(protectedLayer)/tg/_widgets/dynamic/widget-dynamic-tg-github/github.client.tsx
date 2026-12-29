@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button"
 import { tgPost } from "@/components/tg/tg-bridge.client"
 import { useInsideTelegram } from "../../../_components/tg-to-chat.client"
 import { TgGroup, TgNote, TgRow } from "@/components/tg/tg-list.client"
+import { theClock } from "@/lib/clock-window.mjs"
+import { useClock } from "@/lib/clock.client"
 import { buildAct, readBuild, when, type BuildKey, type BuildState } from "../../../_libs/build-door"
 import { fill, plural } from "../../../_libs/words"
 import type { GithubUi } from "./ui.i18n"
@@ -19,7 +21,7 @@ const launch = () => { try { return sessionStorage.getItem("tg-init") ?? "" } ca
 
 /** The row's words: its account and end date as GitHub said when the key was saved; none — the node's shared key may stand in. */
 function keyRow(k: BuildKey | undefined, ui: GithubUi, lang: string, opening: boolean) {
-  const date = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso.slice(0, 10) : d.toLocaleDateString(lang, { day: "numeric", month: "short" }) }
+  const date = (iso: string) => { const at = Date.parse(iso); return Number.isNaN(at) ? iso.slice(0, 10) : theClock().say(at, lang, { day: "numeric", month: "short" }) }
   return {
     title: k?.own && k.login ? k.login : ui.keyOwn,
     hint: k?.own ? ui.keyOwnHint : k?.node ? ui.keyNodeHint : undefined,
@@ -29,6 +31,7 @@ function keyRow(k: BuildKey | undefined, ui: GithubUi, lang: string, opening: bo
 }
 
 export function TgGithub({ lang, ui }: { lang: string; ui: GithubUi }) {
+  useClock() // its hours are drawn again when the clock is changed
   const [state, setState] = useState<BuildState | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState<"push" | "pull" | "connect" | null>(null)

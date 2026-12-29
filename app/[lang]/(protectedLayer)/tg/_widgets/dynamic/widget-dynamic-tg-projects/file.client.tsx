@@ -34,6 +34,7 @@ import { TgRowView } from "@/components/tg/tg-row"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { useClock } from "@/lib/clock.client"
 import { far } from "@/lib/projects/geo.mjs"
 import { type TgSide, TgSides } from "../../../_components/tg-sides.client"
 import { toTalkEnd } from "@/components/tg/tg-talk-end.client"
@@ -60,6 +61,7 @@ function sideAsked(): TgSide {
 export function TgFile({ lang, at, path, title, crumb, where, href, ui, timeline, toChat, dialogUi, stands }: {
   lang: string; at: string; path: string[]; title: string; crumb: string; where: string; href: string; ui: TreeUi; timeline: ThreadTimelineUi; toChat: string; dialogUi: AppDialogUi; stands: StandWords
 }) {
+  useClock() // its hours are drawn again when the clock is changed
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
   const inside = useInsideTelegram()

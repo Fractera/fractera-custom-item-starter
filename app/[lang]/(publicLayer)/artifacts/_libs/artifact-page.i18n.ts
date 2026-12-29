@@ -1,4 +1,6 @@
 // The words of an artifact's page on the site (node step 968-G1a-1) — a visitor's and its owner's. `{when}`, `{tool}` are filled in place.
+import { theClock } from "@/lib/clock-window.mjs"
+
 export type ArtifactPageUi = {
   kind: string; updated: string; copy: string; copied: string; copyFailed: string; unknown: string
   /** the page of a private artifact: its owner sees it after the sign-in, nobody else */
@@ -38,5 +40,5 @@ export const artifactPageUi = (lang: string): ArtifactPageUi => DICT[lang] ?? en
 /** A day in the page's language: «15 декабря 2026 г.». The same on the server and in the browser — a day in UTC, no clock of a reader. */
 export const dayOf = (unix: number, lang: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(unix * 1000))
 
-/** A moment in the page's language, to the minute, on the wall of the element’s person (the process lives by their zone, lib/clock.mjs): «17 декабря 2026 г., 10:52». */
-export const momentOf = (unix: number, lang: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(unix * 1000))
+/** A moment in the page's language, to the minute, on the wall of the element’s person (lib/clock-window.mjs): «17 декабря 2026 г., 10:52». */
+export const momentOf = (unix: number, lang: string) => theClock().say(unix * 1000, lang, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })

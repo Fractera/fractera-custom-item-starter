@@ -8,6 +8,7 @@ import { Rocket } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { TgGroup, TgNote, TgRow } from "@/components/tg/tg-list.client"
+import { useClock } from "@/lib/clock.client"
 import { buildAct, readBuild, when, type BuildState } from "../../../_libs/build-door"
 import { fill, plural } from "../../../_libs/words"
 import type { DeployUi } from "./ui.i18n"
@@ -15,6 +16,7 @@ import type { DeployUi } from "./ui.i18n"
 const WATCH_MS = 20_000
 
 export function TgDeploy({ lang, ui }: { lang: string; ui: DeployUi }) {
+  useClock() // its hours are drawn again when the clock is changed
   const [state, setState] = useState<BuildState | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)

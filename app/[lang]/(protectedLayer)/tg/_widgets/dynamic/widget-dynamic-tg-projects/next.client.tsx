@@ -14,28 +14,28 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { dayOn } from "@/lib/clock-wall.mjs"
+import { theClock } from "@/lib/clock-window.mjs"
 import type { TreeUi } from "./ui.i18n"
 
 type Ui = TreeUi["contact"]
 type Quick = keyof Ui["soon"]
 type Choice = Quick | "own"
 
-const atHour = (d: Date, days: number, h: number) => { const x = new Date(d); x.setDate(x.getDate() + days); x.setHours(h, 0, 0, 0); return x }
-
-/** The quick minutes from now on the person's own clock; «tonight at 19:00» only while it is before 18:00. */
-export function quickMinutes(now = new Date()): { id: Quick; at: Date }[] {
-  const hour = new Date(now.getTime() + 3_600_000)
-  hour.setSeconds(0, 0)
-  const list: { id: Quick; at: Date }[] = [{ id: "hour", at: hour }]
-  if (now.getHours() < 18) list.push({ id: "evening", at: atHour(now, 0, 19) })
-  list.push({ id: "tomorrow", at: atHour(now, 1, 10) }, { id: "days3", at: atHour(now, 3, 10) }, { id: "week", at: atHour(now, 7, 10) })
-  return list
+/** The quick moments (ms) from now, on the wall of this element's person; «tonight at 19:00» only while it is before 18:00 there. */
+export function quickMinutes(clock = theClock()): { id: Quick; at: number }[] {
+  const now = clock.now(), today = clock.dayAt(now), at = (days: number, time: string) => clock.momentOf(dayOn(today, days), time)
+  return [
+    { id: "hour", at: Math.floor(now / 60_000) * 60_000 + 3_600_000 },
+    ...(clock.timeAt(now) < "18:00" ? [{ id: "evening" as const, at: at(0, "19:00") }] : []),
+    { id: "tomorrow", at: at(1, "10:00") }, { id: "days3", at: at(3, "10:00") }, { id: "week", at: at(7, "10:00") },
+  ]
 }
 
-const pad = (n: number) => String(n).padStart(2, "0")
-/** A datetime-local field's value: «2026-12-08T10:00». */
-const fieldValue = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-const wordsOf = (d: Date, lang: string) => new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d)
+/** A datetime-local field speaks of a wall and names no zone — «2026-12-08T10:00»: here it is the wall of this element's person. */
+const fieldValue = (at: number, clock = theClock()) => `${clock.dayAt(at)}T${clock.timeAt(at)}`
+const fieldMoment = (value: string, clock = theClock()) => { const at = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value) ? clock.momentOf(value.slice(0, 10), value.slice(11, 16)) : NaN; return Number.isNaN(at) ? null : at }
+const wordsOf = (at: number, lang: string) => theClock().say(at, lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 
 async function pressNext(lang: string, body: object): Promise<{ ok?: boolean; error?: string; ask?: string }> {
   try {
@@ -47,13 +47,12 @@ async function pressNext(lang: string, body: object): Promise<{ ok?: boolean; er
 }
 
 function TgNextDialog({ open, onOpenChange, onMove, busy, error, lang, ui, dialogUi }: {
-  open: boolean; onOpenChange: (o: boolean) => void; onMove: (to: Date) => void; busy: boolean; error: string | null; lang: string; ui: Ui; dialogUi: AppDialogUi
+  open: boolean; onOpenChange: (o: boolean) => void; onMove: (to: number) => void; busy: boolean; error: string | null; lang: string; ui: Ui; dialogUi: AppDialogUi
 }) {
   const [choice, setChoice] = useState<Choice>("tomorrow")
   const [own, setOwn] = useState("")
   const quick = useMemo(() => (open ? quickMinutes() : []), [open])
-  const ownAt = own ? new Date(own) : null
-  const target = choice === "own" ? (ownAt && !Number.isNaN(ownAt.getTime()) ? ownAt : null) : quick.find((q) => q.id === choice)?.at ?? null
+  const target = choice === "own" ? fieldMoment(own) : quick.find((q) => q.id === choice)?.at ?? null
   return (
     <AppDialog
       description={ui.text}
@@ -88,7 +87,7 @@ function TgNextDialog({ open, onOpenChange, onMove, busy, error, lang, ui, dialo
           </Field>
         </RadioGroup>
         {choice === "own" ? (
-          <Input aria-label={ui.own} data-tg-next-own="" disabled={busy} min={fieldValue(new Date())} onChange={(e) => setOwn(e.target.value)} type="datetime-local" value={own} />
+          <Input aria-label={ui.own} data-tg-next-own="" disabled={busy} min={fieldValue(theClock().now())} onChange={(e) => setOwn(e.target.value)} type="datetime-local" value={own} />
         ) : null}
         {error ? <Alert data-block="tg-next-error" variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
       </div>
@@ -114,11 +113,11 @@ export function useNextContact({ file, lang, ui, dialogUi, onDone }: { file: str
     else setError(ui.failed)
   }, [file, lang, ui, onDone])
 
-  const move = useCallback(async (to: Date) => {
+  const move = useCallback(async (to: number) => {
     if (!file) return
     setBusy("move")
     setError(null)
-    const r = await pressNext(lang, { file, do: "move", when: Math.floor(to.getTime() / 1000), said: ui.moved.replace("{when}", wordsOf(to, lang)) })
+    const r = await pressNext(lang, { file, do: "move", when: Math.floor(to / 1000), said: ui.moved.replace("{when}", wordsOf(to, lang)) })
     setBusy(null)
     if (r.ok) {
       setOpen(false)

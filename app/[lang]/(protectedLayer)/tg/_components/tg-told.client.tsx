@@ -6,15 +6,17 @@
 import { Check, MapPin, MessageCircle } from "lucide-react"
 import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
-import { daysFrom, dayWords, isoOf } from "@/lib/day-words.mjs"
+import { sayDay } from "@/lib/clock-wall.mjs"
+import { theClock } from "@/lib/clock-window.mjs"
+import { daysFrom, dayWords } from "@/lib/day-words.mjs"
 import type { Told, ToldPlace } from "@/lib/maps/told.mjs"
 import { far } from "@/lib/projects/geo.mjs"
 
 /** «вчера», else the date; an old one says its year. */
 function dayOf(at: number, lang: string) {
-  const [day, today] = [isoOf(new Date(at)), isoOf(new Date())]
+  const clock = theClock(), day = clock.dayAt(at), today = clock.today()
   if (daysFrom(today, day) >= -1) return dayWords(day, today, lang)
-  return new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }) }).format(at)
+  return sayDay(day, lang, { day: "numeric", month: "long", ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }) })
 }
 
 /** `line` — the map has no such place: said right above their words, as a person would; without it the group stands under its own head. */

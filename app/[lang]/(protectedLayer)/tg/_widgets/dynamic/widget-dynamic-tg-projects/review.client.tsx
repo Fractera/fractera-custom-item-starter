@@ -16,6 +16,8 @@ import { tgPost } from "@/components/tg/tg-bridge.client"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { smallCard } from "@/lib/chat/small-card.mjs"
+import { dayOn } from "@/lib/clock-wall.mjs"
+import { theClock } from "@/lib/clock-window.mjs"
 import { placeQuestion } from "@/lib/projects/review-place.mjs"
 import type { MatterFace } from "@/components/tg/tg-chat-message"
 import { TgMatterSheet } from "./matter-window.client"
@@ -38,16 +40,10 @@ function useAsked(): string | null {
   return id
 }
 
-/** 10:00 on the person's own clock, `days` after today — the hour a postponed matter comes back. */
-function laterAt(days: number, now = new Date()): Date {
-  const d = new Date(now)
-  d.setDate(d.getDate() + days)
-  d.setHours(10, 0, 0, 0)
-  return d
-}
-
-// the day as the talk's own bubbles say it: Intl with the page's language
-const dayWords = (d: Date, lang: string) => d.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "long" })
+/** 10:00 on the wall of this element's person, `days` after today — the hour a postponed matter comes back, ms. */
+const laterAt = (days: number, clock = theClock()) => clock.momentOf(dayOn(clock.today(), days), "10:00")
+/** The day as the talk's own bubbles say it. */
+const dayWords = (at: number, lang: string) => theClock().say(at, lang, { weekday: "short", day: "numeric", month: "long" })
 
 export function useMatterReview({ file, matter, face, inside, lang, review, reload }: {
   file: string; matter: string; /** its cover, when the talk knows it already */ face: MatterFace | null; /** a branch is open — the question belongs to the matter's own talk */ inside: boolean; lang: string; review: MatterReview; reload: () => void
@@ -67,7 +63,7 @@ export function useMatterReview({ file, matter, face, inside, lang, review, relo
     busy.current = true
     setSheet(null)
     setFailed(false)
-    setSettled({ id, small: smallCard({ title: matter, ...face, at: Date.now(), to }, { lang }) })
+    setSettled({ id, small: smallCard({ title: matter, ...face, at: theClock().now(), to }, { lang }) })
     try {
       const r = await fetch(`/${lang}/tg/api/next`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ file, review: id, ...act }) })
       if (!((await r.json()) as { ok?: boolean }).ok) throw new Error("refused")
@@ -99,7 +95,7 @@ export function useMatterReview({ file, matter, face, inside, lang, review, relo
 
   const move = (days: number) => {
     const at = laterAt(days)
-    if (sheet) void press(sheet, { do: "move", when: Math.floor(at.getTime() / 1000), said: ui.movedSaid.replace("{when}", dayWords(at, lang)) }, at.getTime())
+    if (sheet) void press(sheet, { do: "move", when: Math.floor(at / 1000), said: ui.movedSaid.replace("{when}", dayWords(at, lang)) }, at)
   }
 
   return {

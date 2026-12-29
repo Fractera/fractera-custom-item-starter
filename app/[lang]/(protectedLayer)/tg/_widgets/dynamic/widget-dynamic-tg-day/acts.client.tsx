@@ -32,7 +32,7 @@ export function useActing(done: (entry: string, back?: boolean) => Promise<boole
 
 /** The form of a matter of the day. */
 export function MatterForm({ matter, lang, words, busy, failed, onAsk, onDone }: Acting & { matter: DayMatter; lang: string; words: DayUi }) {
-  return <TgDoneForm busy={busy} done={Boolean(matter.done)} doneAt={matter.doneAt} error={failed === matter.id ? words.notDone : null} lang={lang} onNo={() => onAsk(matter)} onYes={() => onDone(matter)} ui={words.form} when={matter.starts ? { at: new Date(matter.starts * 1000), hour: true } : null} />
+  return <TgDoneForm busy={busy} done={Boolean(matter.done)} doneAt={matter.doneAt} error={failed === matter.id ? words.notDone : null} lang={lang} onNo={() => onAsk(matter)} onYes={() => onDone(matter)} ui={words.form} when={matter.starts ? { at: matter.starts * 1000, hour: true } : null} />
 }
 
 /** `tight` — in a column of the thread: smaller words, the same height for a finger. */

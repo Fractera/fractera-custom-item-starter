@@ -10,10 +10,11 @@
 //     --adopt          the first debt of the core or of a template; in an element that takes this guard with code of its own — the lines it had
 //                      before that day become its own debt, once; a kind of a sign that came later is taken in the same way
 //
-// Eight kinds of a sign (one line each; what to do instead is said with the refusal):
+// Nine kinds of a sign (one line each; what to do instead is said with the refusal):
 //   hour      a day or an hour of the machine or of Greenwich where the person's is meant
 //   silence   an unknown zone replaced by the machine's, the architect's or UTC without a word
 //   screen    a page that counts or prints by the clock of the device that looks at it
+//   now       the device's own «now» in a page, and any hour of the device in a helper the pages draw with (1036-5): a file named without `.client`
 //   desktop   the folders and programs of a desktop computer: a server has none, a person's are not here
 //   account   the Claude account of the machine taken for the person's
 //   system    the name of the server's system in a page or a text for a person
@@ -25,7 +26,7 @@
 //    by kind and file. It only falls: a line more than it says is refused, and so is a debt raised by hand (compared with the last commit).
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, writeSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, posix, resolve } from 'node:path'
 
 const args = process.argv.slice(2)
 const has = (k) => args.includes(k)
@@ -65,6 +66,7 @@ const UTC_CUT = /toISOString\(\)\s*(\.slice|\.substring|\.substr|\.split|\.repla
 const STAMP = /toISOString\(\)\.replace\(\/\[[^\]]*\]\/g/ // a whole stamp made fit for a file's name is no day of anybody's
 const MACHINE_ZONE = /resolvedOptions\(\)\s*\.timeZone|getTimezoneOffset\(/
 const ZONE_WORD = /zone|\btz\b|TZ\b/i
+const NOW = /new Date\(\s*\)/
 // The clock's own module and the module that counts moments are where the zone is allowed to be asked.
 const CLOCK_FILES = /^lib\/clock(-here)?\.mjs$|(^|\/)moment\.cjs$|^lib\/node\/person-zone\.cjs$|^lib\/usage-ledger\.cjs$|\/usage-ledger\.cjs$/
 
@@ -77,6 +79,23 @@ const WHOSE = "(?:your|the person['’]s|a person['’]s|their|his|her|the owner
 const HOME = '(?:computer|laptop|mac|macbook|desktop)'
 const POSSESSIVE = new RegExp(`\\b${WHOSE} (?:own |home )?${HOME}\\b|(?:^|[^а-яё])(?:ваш|твой|твоём|твоем|вашем|вашего|твоего|вашему|твоему|вашим|твоим)(?:[а-яё]*) (?:собственн[а-яё]+ |домашн[а-яё]+ )?(?:компьютер|ноутбук|мак(?![а-яё]))|компьютер(?:е|а|у|ом)? (?:человека|владельца|архитектора)`, 'i')
 const THIS = new RegExp(`\\bthis (?:very )?${HOME}\\b|(?:^|[^а-яё])(?:этот|этом|этого|этому|этим)(?: же| самом)? (?:компьютер|ноутбук|мак(?![а-яё]))`, 'i')
+
+/** What a page is made of: every module a client file takes in, through any number of hands. It is drawn on the device that looks, whatever its own name says. */
+const TAKES = /^\s*(?:import|export)\s+(?!type\b)([^;'"]*?)\bfrom\s*['"]([^'"]+)['"]/gm
+const inPages = (() => {
+  const have = new Set(files), roots = files.filter((f) => CODE.test(f) && !isTest(f) && clientOf(f, readIf(f) ?? '')), out = new Set(roots)
+  const found = (from, name) => {
+    const base = name.startsWith('@/') ? name.slice(2) : /^\.\.?\//.test(name) ? posix.join(posix.dirname(from), name) : null
+    return base && ['', '.ts', '.tsx', '.mjs', '.js', '/index.ts', '/index.tsx'].map((end) => base + end).find((f) => have.has(f))
+  }
+  for (const f of roots) for (const [, names, from] of (readIf(f) ?? '').matchAll(TAKES)) {
+    const inside = /^\{([^}]*)\}\s*$/.exec(names.trim())?.[1]
+    if (inside?.split(',').every((n) => !n.trim() || /^\s*type\s/.test(n))) continue // types alone are not in the page
+    const to = found(f, from)
+    if (to && CODE.test(to) && !out.has(to)) { out.add(to); roots.push(to) }
+  }
+  return out
+})()
 
 /** Is this limit an option of a call that runs a program: the call opened here or up to three lines above and is not closed yet. */
 const RUNS = /\b(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\(/g
@@ -109,8 +128,13 @@ const KINDS = {
         || /catch\s*\{\s*return\s+(Intl\.DateTimeFormat|['"`](UTC|Europe\/))/.test(l)),
   },
   screen: {
-    say: "a page counts or prints by the clock of the device that looks — the server sends the moment and the person's zone, the page prints with `timeZone`; «today» and «now» come from the server's answer",
+    say: "a page counts or prints by the clock of the device that looks — in an element `useClock()` of lib/clock.client.ts says it on the wall of its person; in the core the server sends the moment and the zone, the page prints with `timeZone`",
     of: (l, x) => x.code && x.client && (LOCAL.test(l) || BUILD.test(l) || (SHOWN.test(l) && !MACHINE_ZONE.test(l) && !/timeZone/.test(callAt(x.lines, x.i)))),
+  },
+  now: {
+    say: "the device's own «now» in a page, or its hour in a helper the pages draw with — `useClock()` of lib/clock.client.ts, in a helper `theClock()` of lib/clock-window.mjs (the core: from the server's answer); how long something lasts is `Date.now()`",
+    of: (l, x) => x.code && inPages.has(x.f) && !CLOCK_FILES.test(x.f) && (NOW.test(l)
+      || (!x.client && (LOCAL.test(l) || BUILD.test(l) || (SHOWN.test(l) && !MACHINE_ZONE.test(l) && !/timeZone/.test(callAt(x.lines, x.i)))))),
   },
   desktop: {
     say: "a desktop computer's folder or program — a server has none, and the person's are not on this machine: ask their own device on a page they opened, or the browser of the node",

@@ -6,7 +6,7 @@ import { Mail } from "lucide-react"
 import { startTransition, useEffect, useState } from "react"
 import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
-import { isoOf } from "@/lib/day-words.mjs"
+import { useClock } from "@/lib/clock.client"
 import { askMail, readMail } from "@/lib/mail/door.client"
 import { type MailDay, type MailState, reasonOf, stepOf } from "@/lib/mail/face"
 import { fill, plural } from "../_libs/words"
@@ -28,7 +28,7 @@ function lineOf(s: MailState, d: MailDay | null, ui: MailRowUi, lang: string): s
 }
 
 export function TgMailDay({ lang, ui }: { lang: string; ui: MailRowUi }) {
-  const today = isoOf(new Date()), [line, setLine] = useState<Line | null>(() => kept(today))
+  const today = useClock().today(), [line, setLine] = useState<Line | null>(() => kept(today))
   useEffect(() => {
     let gone = false
     const read = async (fresh: boolean) => {

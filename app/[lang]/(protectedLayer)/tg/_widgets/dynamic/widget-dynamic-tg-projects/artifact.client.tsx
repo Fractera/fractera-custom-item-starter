@@ -22,6 +22,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { H2, P } from "@/components/ui/typography"
+import { useClock } from "@/lib/clock.client"
 import { inline } from "@/lib/content/inline"
 import { openOutside } from "../../../_components/tg-location.client"
 import type { OwnArtifact } from "../../../_libs/threads"
@@ -113,6 +114,7 @@ function Panel({ artifact, search, lang, dialogUi, ui, onChange }: { artifact: O
 }
 
 export function TgArtifact({ lang, at, dialogUi, ui }: { lang: string; at: string; dialogUi: AppDialogUi; ui: TreeUi }) {
+  useClock() // its hours are drawn again when the clock is changed
   const [state, setState] = useState<State>({ kind: "loading" })
   const { set: say } = useArtifactMode()
 

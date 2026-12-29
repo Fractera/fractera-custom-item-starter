@@ -8,7 +8,6 @@ import { TgRowView } from "@/components/tg/tg-row"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Skeleton } from "@/components/ui/skeleton"
-import { isoOf } from "@/lib/day-words.mjs"
 import { hourOf } from "@/lib/mail/face"
 import { openedBy } from "@/lib/tg-back.mjs"
 import { askWaits, type Heard, lastWaits } from "@/lib/waits/door.client"
@@ -32,7 +31,7 @@ const Wait = () => (
 )
 
 export function WaitsFeed({ lang, ui, icons }: { lang: string; ui: WaitsUi; icons: Record<string, ReactNode> }) {
-  const [got, setGot] = useState<Heard | null | "wait">(() => lastWaits() ?? "wait"), { pick } = useTgDay(), today = isoOf(new Date())
+  const [got, setGot] = useState<Heard | null | "wait">(() => lastWaits() ?? "wait"), { pick, today } = useTgDay()
   const [bare, setBare] = useState<ReadonlySet<string>>(new Set()) // the covers that did not come: their rows wear the icon of their group
   const read = useCallback(async (fresh = true) => { const w = await askWaits(lang, fresh); setGot((had) => w ?? (had === "wait" ? null : had)) }, [lang])
   useEffect(() => {

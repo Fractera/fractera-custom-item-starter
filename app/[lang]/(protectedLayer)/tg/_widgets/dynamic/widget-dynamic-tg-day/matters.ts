@@ -1,9 +1,10 @@
-// @local — the rows of the day's door as «План», «Дела» and «Карта дня» draw them (core step 1006-4): in the minutes of the day on this phone's
-// wall, the moved ones with the words of where they stand now. Pure; bound to this widget.
+// @local — the rows of the day's door as «План», «Дела» and «Карта дня» draw them (core step 1006-4): in the minutes of the day on the wall of
+// this element's person (the clock is handed in), the moved ones with the words of where they stand now. Pure; bound to this widget.
 
 import type { TgTone } from "@/components/tg/tg-tone"
-import { clockOf, dayWords, isoOf } from "@/lib/day-words.mjs"
-import { inMinutes, minuteIn, spanOf } from "@/lib/day/shown.mjs"
+import type { PageClock } from "@/lib/clock-window.mjs"
+import { dayWords } from "@/lib/day-words.mjs"
+import { inMinutes } from "@/lib/day/shown.mjs"
 import type { DayTrip, Ways } from "../../../_components/tg-day-data.client"
 import type { Day } from "../../../_libs/day"
 
@@ -16,24 +17,23 @@ export type DayMatter = {
   art?: string | null; arts?: number; cover?: string | null; /** by whose clock its hour lives, in words (1036-5) */ mark?: string | null
 }
 
-export function mattersOf(day: Day, iso: string, today: string, lang: string): DayMatter[] {
-  const span = spanOf(iso)
-  return inMinutes(day.matters, span).map(({ place, text, movedTo, ...r }) => {
+export function mattersOf(day: Day, iso: string, lang: string, clock: PageClock): DayMatter[] {
+  const span = clock.spanOf(iso)
+  return inMinutes(day.matters, (at) => clock.minuteIn(at, span)).map(({ place, text, movedTo, ...r }) => {
     const here = movedTo !== null && movedTo >= span.from && movedTo < span.to
-    const to = movedTo === null ? null : new Date(movedTo * 1000)
-    const clock = to ? clockOf(to.getHours() * 60 + to.getMinutes()) : ""
+    const to = movedTo === null ? null : movedTo * 1000, hour = to === null ? "" : clock.timeAt(to)
     return {
       ...r, text: text ?? undefined, place: place?.name, point: place?.lat !== undefined && place.lon !== undefined ? { lat: place.lat, lon: place.lon } : null,
-      movedTo: to ? (here ? clock : `${dayWords(isoOf(to), today, lang)}, ${clock}`) : null, movedAt: here && movedTo !== null ? minuteIn(movedTo, span) : null,
+      movedTo: to === null ? null : here ? hour : `${dayWords(clock.dayAt(to), clock.today(), lang)}, ${hour}`, movedAt: here && movedTo !== null ? clock.minuteIn(movedTo, span) : null,
     }
   })
 }
 
 /** The roads of the day in its minutes (1006-6); a road out of home may begin before the day does. */
 export type Roads = Omit<Ways, "trips"> & { trips: DayTrip[] }
-export function roadsOf(ways: Ways | null, iso: string): Roads | null {
-  const span = spanOf(iso)
-  return ways && { ...ways, trips: ways.trips.map((t) => ({ ...t, leave: t.leave === null ? null : minuteIn(t.leave, span) })) }
+export function roadsOf(ways: Ways | null, iso: string, clock: PageClock): Roads | null {
+  const span = clock.spanOf(iso)
+  return ways && { ...ways, trips: ways.trips.map((t) => ({ ...t, leave: t.leave === null ? null : clock.minuteIn(t.leave, span) })) }
 }
 /** The matters with the minute to set off for each: the dotted line before a row of «Дела», «свободно до» of both. */
 export function withLeave(matters: DayMatter[], roads: Roads | null): DayMatter[] {

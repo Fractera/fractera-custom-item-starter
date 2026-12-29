@@ -3,6 +3,7 @@ import { AccessGate } from "@/components/auth/access-gate.client"
 import { PROTECTED_GROUP_ROLES } from "@/lib/roles"
 import { accessGateUi } from "@/components/auth/access-gate.i18n"
 import { appDialogUi } from "@/components/dialog/app-dialog.i18n"
+import { PageClock } from "@/components/shell/page-clock"
 import { TgBridge } from "@/components/tg/tg-bridge.client"
 
 // The lock of the branch «browser» — the node's browser seen from this element (core step 1012-2; Roma, 2026-12-25, Telegram 4615: a branch of its
@@ -15,6 +16,7 @@ export default async function Layout(
   return (
     <AccessGate roles={PROTECTED_GROUP_ROLES.admin} lang={lang} ui={accessGateUi(lang)} dialogUi={appDialogUi(lang)}>
       <div data-block="browser-app" data-tg-app="" className="min-h-dvh bg-[var(--tg-page)] text-foreground">
+        <PageClock lang={lang} />
         <TgBridge home={`/${lang}/browser`} top={`/${lang}/tg`} />
         <div data-block="browser-column" className="mx-auto w-full max-w-xl"><TgGoing>{children}</TgGoing></div>
       </div>

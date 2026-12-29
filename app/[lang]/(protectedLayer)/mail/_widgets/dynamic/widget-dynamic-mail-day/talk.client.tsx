@@ -8,7 +8,7 @@ import { type StoredMessage, toChatMessage } from "@/components/tg/tg-chat-messa
 import { TG_DOCK } from "@/components/tg/tg-dock"
 import { toTalkEnd, useStayAtEnd } from "@/components/tg/tg-talk-end.client"
 import { Button } from "@/components/ui/button"
-import { isoOf } from "@/lib/day-words.mjs"
+import { useClock } from "@/lib/clock.client"
 import { oneKeyboard } from "@/lib/chat/one-keyboard.mjs"
 import { drawDraft, LIVE } from "@/lib/mail/draft-face.mjs"
 import { type MailDay, type MailState, namesOf } from "@/lib/mail/face"
@@ -71,8 +71,8 @@ export function MailTalk({ lang, day, today, state, data, words: w, talk: ui, on
   }, [ask, read, pressed, talk, t])
 
   // the first check belongs to the day it ended on; while it goes on — to today
-  const first = state.first ?? null, checked = first && (first.ended ? isoOf(new Date(first.ended * 1000)) === day : day === today) ? first : null
-  const kept = useMemo<ChatMessage[]>(() => (talk?.messages ?? []).map((m) => ({ ...toChatMessage(m, lang, NOBODY), who: null, day: null, ...cardOf(m, lang, pressed) })), [talk, lang, pressed])
+  const clock = useClock(), first = state.first ?? null, checked = first && (first.ended ? clock.dayAt(first.ended * 1000) === day : day === today) ? first : null
+  const kept = useMemo<ChatMessage[]>(() => (talk?.messages ?? []).map((m) => ({ ...toChatMessage(m, lang, NOBODY), who: null, day: null, ...cardOf(m, lang, pressed) })), [talk, lang, pressed, clock])
   const live = useMemo<ChatMessage[]>(() => {
     if (checked || !data) return []
     const n = plural(w.letters.count, data.letters, lang), k = data.waiting.length + (data.more?.waiting ?? 0), names = namesOf(data.waiting, lang, w.letters.more, k)

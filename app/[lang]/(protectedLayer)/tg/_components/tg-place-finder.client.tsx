@@ -11,6 +11,7 @@ import { TgGroup, TgNote } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Spinner } from "@/components/ui/spinner"
+import { useClock } from "@/lib/clock.client"
 import { mapsHref } from "@/lib/maps/words.mjs"
 import { far, findSaved } from "@/lib/projects/geo.mjs"
 import { fill } from "../_libs/words"
@@ -45,6 +46,7 @@ const TONE = { home: "green", work: "orange", place: "blue" } as const
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
 export function TgPlaceFinder({ lang, ui, areas, places, near, spot, onSpot, ownHref, start, look: mark = "place" }: Props) {
+  useClock() // its hours are drawn again when the clock is changed
   const [words, setWords] = useState(start?.words ?? "")
   const [answer, setAnswer] = useState<PlacesAnswer | null>(null)
   const [busy, setBusy] = useState(false)

@@ -10,6 +10,7 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Eyebrow } from "@/components/ui/typography"
+import { useClock } from "@/lib/clock.client"
 import { cn } from "@/lib/utils"
 import { branchesOf, type ThreadTimelineUi, type TimelineStep } from "../types/thread-timeline"
 import { soonOf, stampOf, whenOf } from "../types/when"
@@ -34,6 +35,7 @@ export function ThreadTimeline({ steps, lang, ui, action, className, next, nextA
   /** the surface of every card — the place's own card colour (default: the card token) */
   className?: string
 }) {
+  useClock() // its hours are drawn again when the clock is changed
   const tree = useMemo(() => (steps ? branchesOf(steps) : null), [steps])
   // one opened step at a time (Roma, Telegram 3655): opening a step folds the one that was open
   const [openId, setOpenId] = useState<string | null>(null)

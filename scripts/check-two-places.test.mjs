@@ -33,6 +33,7 @@ const SPOILED = [
   ['silence', 'lib/zone-2.mjs', 'const tz = kept.zone || Intl.DateTimeFormat().resolvedOptions().timeZone'],
   ['screen', 'app/later.client.tsx', 'd.setDate(d.getDate() + 1)'],
   ['screen', 'app/when.client.tsx', "const words = new Date(at).toLocaleString('ru', { day: 'numeric', month: 'long' })"],
+  ['now', 'app/today.client.tsx', 'const today = isoOf(new Date())'],
   ['desktop', 'lib/chrome.mjs', "const profiles = join(home, 'Library/Application Support/Google/Chrome')"],
   ['desktop', 'lib/open.mjs', "spawn('osascript', ['-e', 'activate application \"Chrome\"'])"],
   ['account', 'lib/account.mjs', "const mail = JSON.parse(execFileSync('claude', ['auth', 'status'])).email"],
@@ -65,6 +66,21 @@ const SPOILED = [
   put(d, 'scripts/says.mjs', 'const evening = new Date().getHours() >= 18\n') // a command is a process of its own
   const r = run(d)
   ok('the zone given to the process holds in it, and not in a command', r.rc === 1 && r.text.includes('scripts/says.mjs:1') && !r.text.includes('lib/late.mjs'), r.text)
+}
+
+// ── what a page is made of: a helper with a plain name is drawn on the device that looks too (1036-5) ────────────────────────────────────────
+{
+  const d = repo(), HOURS = "export const when = (at, lang) => new Intl.DateTimeFormat(lang, { hour: '2-digit' }).format(at)\nexport const start = () => new Date()\n"
+  put(d, 'lib/clock.mjs', 'export const setClock = () => {}\n')
+  put(d, 'instrumentation.ts', "export async function register() {\n  const { setClock } = await import('./lib/clock.mjs')\n  setClock()\n}\n")
+  put(d, 'app/row.client.tsx', "import { when } from '@/lib/say'\nimport {\n  hour,\n} from \"../lib/deep\"\nimport type { Kind } from '@/lib/kind'\nimport { type Shape } from '@/lib/shape'\nconst lasts = Date.now() - since\n")
+  put(d, 'lib/say.ts', HOURS)
+  put(d, 'lib/deep/index.ts', "export { hour } from '../more.mjs'\n"); put(d, 'lib/more.mjs', 'export const hour = (d) => d.getHours()\n')
+  for (const f of ['lib/server.mjs', 'lib/kind.ts', 'lib/shape.ts']) put(d, f, HOURS) // the server's own, and two of which a page takes the types alone
+  const seen = run(d, '--list', 'now').text.split('\n').filter((l) => l.startsWith('now ')).map((l) => l.split(' ')[1]).sort()
+  ok('the helpers of a page, through any number of hands, and nothing of the server\'s', JSON.stringify(seen) === JSON.stringify(['lib/more.mjs:1', 'lib/say.ts:1', 'lib/say.ts:2']), seen.join(' '))
+  put(d, 'lib/say.ts', "export const when = (at, lang) => theClock().say(at, lang, { hour: '2-digit' })\n"); put(d, 'lib/more.mjs', "export const hour = (at) => theClock().timeAt(at)\n")
+  ok('said by the clock of the window they are silent', run(d).rc === 0, run(d).text)
 }
 
 // ── the same things done rightly ──────────────────────────────────────────────────────────────────────────────────────────────────────────

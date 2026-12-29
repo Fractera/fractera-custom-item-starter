@@ -26,7 +26,7 @@ function asked(name: string): string | null {
 }
 
 export function PlanScreen({ lang, ui, plan, words, talk, finder, now }: { lang: string; ui: DayUi; plan: PlanUi; words: TgDayUi; talk: TalkWords; finder: PlaceFinderUi; now: number }) {
-  const { day: iso, today, pick } = useTgDay()
+  const { day: iso, today, pick, clock } = useTgDay()
   const [side, setSide] = useState<TgSide>(() => { const s = asked("side"); return s === "map" || s === "artifact" ? s : "chat" })
   const [change, setChange] = useState<string | null>(() => asked("change"))
   const [offer] = useState<string | null>(() => asked("offer"))
@@ -34,8 +34,8 @@ export function PlanScreen({ lang, ui, plan, words, talk, finder, now }: { lang:
   const { day, planned, state, again, done } = useDayData(lang, iso)
   const onMap = side === "map" ? day : null, ahead = iso >= today
   const { ways, away, again: roadsAgain, state: counted } = useDayWays(lang, iso, onMap)
-  const roads = useMemo(() => roadsOf(ways, iso), [ways, iso])
-  const matters = useMemo(() => withLeave(day ? mattersOf(day, iso, today, lang) : [], roads), [day, iso, today, lang, roads])
+  const roads = useMemo(() => roadsOf(ways, iso, clock), [ways, iso, clock])
+  const matters = useMemo(() => withLeave(day ? mattersOf(day, iso, lang, clock) : [], roads), [day, iso, today, lang, roads, clock])
   const timeless = useMemo(() => day?.timeless.filter((t) => !t.check) ?? [], [day])
   const lighter = useDayOffer(lang, iso, onMap, ahead, again)
   // the sheet and the map show what the talk has just agreed

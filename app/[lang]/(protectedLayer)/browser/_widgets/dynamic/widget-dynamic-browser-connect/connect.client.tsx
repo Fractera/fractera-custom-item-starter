@@ -14,6 +14,7 @@ import { doorOf, hearMessage, press } from "@/lib/browser/door.client"
 import type { BrowserState } from "@/lib/browser/face"
 import { oneKeyboard } from "@/lib/chat/one-keyboard.mjs"
 import { TgNotice } from "@/components/tg/tg-notice"
+import { theClock } from "@/lib/clock-window.mjs"
 import { drawing } from "../../../_libs/drawings"
 import { shrink } from "./photo.client"
 import { ConnectTop, type Mark } from "./top.client"
@@ -39,7 +40,7 @@ export function Connect({ lang, ui, workWord }: { lang: string; ui: ConnectUi; w
 
   const add = useCallback((from: "user" | "assistant", text: string, more: Partial<Line> = {}) => {
     n.current += 1
-    const id = `c${n.current}`, time = new Date().toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })
+    const id = `c${n.current}`, clock = theClock(), time = clock.hour(clock.now(), lang)
     setLines((l) => [...l, { id, from, text, time, ...more }])
   }, [lang])
   const key = (label: string, v: string): ChatButton[] => [{ label, press: v }]

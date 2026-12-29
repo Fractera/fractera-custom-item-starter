@@ -9,7 +9,7 @@ import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { isoOf } from "@/lib/day-words.mjs"
+import { useClock } from "@/lib/clock.client"
 import { actMail, mailDoor } from "@/lib/mail/door.client"
 import { hourOf, type Letter } from "@/lib/mail/face"
 import { fill } from "@/lib/words"
@@ -23,7 +23,7 @@ const I = "size-[18px]"
 
 export function LetterScreen({ lang, id, words: w }: { lang: string; id: string; words: MailWords }) {
   const [got, setGot] = useState<Got | null | "wait">("wait"), [said, setSaid] = useState(""), [busy, setBusy] = useState(false)
-  const l = w.letter, router = useRouter()
+  const clock = useClock(), l = w.letter, router = useRouter()
   const read = useCallback(async () => {
     setGot("wait")
     try { const r = await fetch(`${mailDoor(lang)}?letter=${encodeURIComponent(id)}`, { cache: "no-store" }); setGot((await r.json().catch(() => null)) as Got | null) } catch { setGot(null) }
@@ -42,8 +42,8 @@ export function LetterScreen({ lang, id, words: w }: { lang: string; id: string;
       {got?.error && got.error !== "silent" ? <p className="px-6 pt-10 text-center text-[length:var(--fs-body)]" data-block="mllt1" role="alert">{got.error === "closed" ? l.closed : got.why ?? l.gone}</p> : <MailGone absent={got?.here === false} onAgain={() => void read()} words={w} />}
     </div>
   )
-  const today = isoOf(new Date()), [last, ...older] = [...got.letters].sort((a, b) => b.at - a.at)
-  const when = (at: number) => { const d = new Date(at * 1000), t = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(d); return isoOf(d) === today ? fill(l.todayAt, { t }) : `${hourOf(at, today, lang)}, ${t}` }
+  const today = clock.today(), [last, ...older] = [...got.letters].sort((a, b) => b.at - a.at)
+  const when = (at: number) => { const t = clock.hour(at * 1000, lang); return clock.dayAt(at * 1000) === today ? fill(l.todayAt, { t }) : `${hourOf(at, today, lang)}, ${t}` }
   const quiet = async () => {
     setBusy(true)
     const r = await actMail(lang, { do: "mark", id: card.id, state: "know", remember: "sender" })

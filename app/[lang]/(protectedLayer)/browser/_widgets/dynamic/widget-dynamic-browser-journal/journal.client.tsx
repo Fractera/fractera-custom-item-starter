@@ -7,13 +7,14 @@ import { ItemGroup } from "@/components/ui/item"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TgRowView } from "@/components/tg/tg-row"
 import { doorOf } from "@/lib/browser/door.client"
+import { useClock } from "@/lib/clock.client"
 import type { BrowserWords } from "../../../_libs/words.i18n"
 
 type Line = { n: number; at: number; who: string; site: string; action: string; allow: boolean }
 const PAGE = 20
 
 export function Journal({ lang, words: w }: { lang: string; words: BrowserWords }) {
-  const [lines, setLines] = useState<Line[] | null>(null)
+  const clock = useClock(), [lines, setLines] = useState<Line[] | null>(null)
   const [end, setEnd] = useState(false)
   const [failed, setFailed] = useState(false)
   const read = useCallback(async (before: number | null) => {
@@ -32,7 +33,7 @@ export function Journal({ lang, words: w }: { lang: string; words: BrowserWords 
       {failed ? <TgNote>{w.silent}</TgNote> : !lines ? <Skeleton className="h-40 rounded-xl" /> : lines.length ? (
         <ItemGroup className="overflow-hidden rounded-xl bg-[var(--tg-card)]" data-block="browser-journal-card">
           {lines.map((l, i) => (
-            <TgRowView aside={l.allow ? w.allowed : w.refused} divided={i > 0} hint={`${w.did[l.action] ?? l.action} · ${new Date(l.at < 1e12 ? l.at * 1000 : l.at).toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`} key={l.n} title={l.site || w.you} />
+            <TgRowView aside={l.allow ? w.allowed : w.refused} divided={i > 0} hint={`${w.did[l.action] ?? l.action} · ${clock.say(l.at < 1e12 ? l.at * 1000 : l.at, lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`} key={l.n} title={l.site || w.you} />
           ))}
         </ItemGroup>
       ) : <TgNote>{w.journalNone}</TgNote>}

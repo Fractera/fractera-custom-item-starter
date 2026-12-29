@@ -3,19 +3,22 @@
 // check two hours old, the Claude account had changed since. An answer older than ten minutes, or made under another account, is worth nothing: whoever shows it asks for a new one.
 // 🔒 A check is a run of a model in «Браузер»: it is asked when the screen opens, when the person comes back to it, refreshes it or presses — never by a clock. «Браузер» itself keeps one check at a time, and one a minute.
 import { startTransition, useCallback, useEffect, useRef, useState } from "react"
+import { useClock } from "../clock.client"
+import { theClock } from "../clock-window.mjs"
 import { checkBrowser, readBrowser } from "./door.client"
 import { type BrowserState, type Look, needsCheck } from "./face"
 
 const KEPT = "tg-browser-plate" // the last answer: the card stands from the first frame of the next opening, nothing jumps
 
 export function useFreshBrowser(lang: string) {
+  useClock() // its hours are drawn again when the clock is changed
   const [state, setState] = useState<BrowserState | null>(null), [look, setLook] = useState<Look>("none")
-  const [asked, setAsked] = useState(false), [now, setNow] = useState(() => Date.now())
+  const [asked, setAsked] = useState(false), [now, setNow] = useState(() => theClock().now())
   const last = useRef<BrowserState | null>(null), busy = useRef(false), live = useRef(true)
 
   const take = useCallback((s: BrowserState) => {
     last.current = s
-    startTransition(() => { setState(s); setNow(Date.now()) })
+    startTransition(() => { setState(s); setNow(theClock().now()) })
     try { localStorage.setItem(KEPT, JSON.stringify(s)) } catch { /* no storage */ }
   }, [])
   /** What a press of the person brought: it is the newest there is. */
@@ -51,7 +54,7 @@ export function useFreshBrowser(lang: string) {
     const again = () => void ask({ fresh: true }), back = () => { if (document.visibilityState === "visible") again() }
     window.addEventListener("tg-refresh", again)
     document.addEventListener("visibilitychange", back)
-    const words = setInterval(() => setNow(Date.now()), 30_000) // «3 минуты назад» alone: nobody is asked
+    const words = setInterval(() => setNow(theClock().now()), 30_000) // «3 минуты назад» alone: nobody is asked
     return () => { live.current = false; clearInterval(words); window.removeEventListener("tg-refresh", again); document.removeEventListener("visibilitychange", back) }
   }, [ask])
   return { state, look, asked, now, took, check: () => void ask({ fresh: true, must: true }) }

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
 import Link from "@/components/tg/tg-link.client"
 import { hourOf as mailHour } from "@/lib/mail/face"
-import { isoOf } from "@/lib/day-words.mjs"
+import { useClock } from "@/lib/clock.client"
 import { rowsOf, type WaitRow, type Waits } from "@/lib/waits/face"
 import type { TgWaitUi } from "./tg-wait.i18n"
 import { fill, hourOf, kindOf, TgWaitWindow, type WaitAsk, type WaitNotice } from "./tg-wait-window.client"
@@ -31,7 +31,7 @@ const TILE = "flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-xl bg-[var(--
 const MOST = 6
 
 export function TgWait({ lang, ui, dialogUi, asks, notices, waits, reload, title }: { waits: Waits | null; lang: string; ui: TgWaitUi; dialogUi: AppDialogUi; asks: WaitAsk[]; notices: WaitNotice[]; reload: () => void; title: (n: number) => React.ReactNode }) {
-  const [win, setWin] = useState<Win>(null)
+  const clock = useClock(), [win, setWin] = useState<Win>(null)
   const [msg, setMsg] = useState("")
   useEffect(() => {
     const m = /^(ask|notice):([a-f0-9]{8})$/.exec(new URLSearchParams(window.location.search).get("open") ?? "")
@@ -60,7 +60,7 @@ export function TgWait({ lang, ui, dialogUi, asks, notices, waits, reload, title
     )
   }
   const { now, later } = waits ? rowsOf(waits, lang, ui) : { now: [], later: [] }, rows = [...now, ...later], left = Math.max(0, rows.length - MOST) + (waits?.more ?? 0), all = asks.length + rows.length + (waits?.more ?? 0)
-  const many = asks.length + Math.min(rows.length, MOST) + (left ? 1 : 0) > 1, size = many ? "flex-[0_0_85%] snap-start" : "flex-1", today = isoOf(new Date())
+  const many = asks.length + Math.min(rows.length, MOST) + (left ? 1 : 0) > 1, size = many ? "flex-[0_0_85%] snap-start" : "flex-1", today = clock.today()
   // a matter's question, or a letter: whose it is, the question itself, one key that leads where it is answered
   const waiting = (r: WaitRow) => (
     <div className={cn(TILE, "cursor-default", size)} data-block="tg-home-waits" key={r.key}>

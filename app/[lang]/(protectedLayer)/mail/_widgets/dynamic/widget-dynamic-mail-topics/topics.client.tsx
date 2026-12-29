@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { isoOf } from "@/lib/day-words.mjs"
+import { useClock } from "@/lib/clock.client"
 import { actMail, askMail } from "@/lib/mail/door.client"
 import { dayWord, type Letter, type Topics } from "@/lib/mail/face"
 import { cn } from "@/lib/utils"
@@ -38,7 +38,7 @@ function useLetters(lang: string, query: string | null) {
 }
 
 function Letters({ lang, query, words: w }: { lang: string; query: string; words: MailWords }) {
-  const { got, read } = useLetters(lang, query), day = isoOf(new Date())
+  const { got, read } = useLetters(lang, query), day = useClock().today()
   if (got === "wait") return <Wait rows={3} />
   if (!got) return <MailGone absent={false} onAgain={() => void read()} words={w} />
   if (!got.list.length) return <TgNote>{w.topics.none}</TgNote>

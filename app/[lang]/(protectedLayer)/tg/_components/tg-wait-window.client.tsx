@@ -11,6 +11,7 @@ import { AppDialog } from "@/components/dialog/app-dialog.client"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Small } from "@/components/ui/typography"
+import { theClock } from "@/lib/clock-window.mjs"
 import type { TgWaitUi } from "./tg-wait.i18n"
 import { TgWaitAnswer, type WaitFile } from "./tg-wait-answer.client"
 
@@ -39,7 +40,7 @@ function matterLinks(text: string, lang: string): { words: string; links: { path
 
 export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (h, k: string) => (k in v ? String(v[k]) : h))
 export const kindOf = (a: WaitAsk) => (a.secret ? "key" : a.copy ? "cmd" : a.href ? "link" : "ask") as "key" | "cmd" | "link" | "ask"
-export const hourOf = (iso: string, lang: string) => { try { return new Date(iso).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) } catch { return iso } }
+export const hourOf = (iso: string, lang: string) => { const at = Date.parse(iso); return Number.isNaN(at) ? iso : theClock().hour(at, lang) }
 
 /** The launch Telegram signed for this Mini App — the core's key form checks it with this element's bot (kept by the bridge). */
 export const launch = () => { try { return sessionStorage.getItem("tg-init") ?? "" } catch { return "" } }

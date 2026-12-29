@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { ItemGroup } from "@/components/ui/item"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useClock } from "@/lib/clock.client"
 import { cn } from "@/lib/utils"
 import { TgRowView } from "@/components/tg/tg-row"
 import { DEFAULT_SORT, type SortKey } from "../../../_libs/sort-order"
@@ -53,6 +54,7 @@ const WaitRows = ({ divided = false }: { divided?: boolean }) => (
 )
 
 export function TgLevel({ lang, at, base, place, ui, dialogUi }: { lang: string; at: string; base: string; place: string; ui: TreeUi; dialogUi: AppDialogUi }) {
+  useClock() // its hours are drawn again when the clock is changed
   const [numbers, setNumbers] = useState<Numbers | null>(null)
   const [rows, setRows] = useState<TreeRow[] | null>(null)
   const [next, setNext] = useState<number | null>(null)

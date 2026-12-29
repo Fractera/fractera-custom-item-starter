@@ -1,6 +1,8 @@
 // What «Почта» says about the box and its letters, turned into what a screen shows (core step 1015, part 1). Pure: the branch `mail/`, «Дела» and the home read the same words, so no two screens
 // name one letter differently. The bodies are the element's own contract (`GET /api/contract` of whoever gives `mailbox`).
 import { smallCard } from "@/lib/chat/small-card.mjs"
+import { dayOn, sayDay } from "@/lib/clock-wall.mjs"
+import { theClock } from "@/lib/clock-window.mjs"
 
 export type MailReason = { code: string; title: string; why: string; at?: number; retryAt?: number; until?: number; sure?: boolean }
 export type MailSettings = { on: boolean; gmailLabels: boolean; urgentNow: boolean; digest: { on: boolean; at: string }; spamOut: boolean; name?: string | null; notYet?: string[] }
@@ -45,24 +47,22 @@ export const reasonOf = (s: MailState | null): MailReason | null => s?.reasons?.
 
 /** What the home says of the mail: `connect` — nobody connected it, `password` — Google does not take its password, `works` — connected today; null — nothing to say: all is well, the person turned it off, or there is none here. */
 export type MailPlate = { kind: "connect" | "password" | "works"; address?: string | null }
-export function mailPlate(s: MailState | null, now = new Date()): MailPlate | null {
+export function mailPlate(s: MailState | null, now = theClock().now()): MailPlate | null {
   const step = stepOf(s)
   if (step === "connect") return { kind: "connect" }
   if (step !== "day" || !s || s.state === "off" || s.settings?.on === false) return null
   if (asksPassword(reasonOf(s)) || s.state === "no_password") return { kind: "password" }
-  return s.consentAt && new Date(s.consentAt * 1000).toDateString() === now.toDateString() ? { kind: "works", address: s.box?.address ?? null } : null
+  return s.consentAt && theClock().dayAt(s.consentAt * 1000) === theClock().dayAt(now) ? { kind: "works", address: s.box?.address ?? null } : null
 }
 
-const dayOf = (iso: string, lang: string) => { const [y, m, d] = iso.split("-").map(Number); return new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(new Date(y, m - 1, d)) }
 /** «15 декабря». */
-export const dayWord = (iso: string | null | undefined, lang: string) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? dayOf(iso, lang) : "")
+export const dayWord = (iso: string | null | undefined, lang: string) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? sayDay(iso, lang, { day: "numeric", month: "long" }) : "")
 
-/** «11:48» for a letter of this day, «вчера» for one of the day before, «18 дек» for an older one — on the clock of whoever reads. */
+/** «11:48» for a letter of this day, «вчера» for one of the day before, «18 дек» for an older one — on the wall of this element's person. */
 export function hourOf(at: number, day: string, lang: string): string {
-  const d = new Date(at * 1000), iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
-  const [y, m, n] = day.split("-").map(Number), eve = new Date(y, m - 1, n - 1).toDateString() === d.toDateString()
-  if (eve) return new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(-1, "day")
-  return iso === day ? new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(d) : new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(d).replace(".", "")
+  const clock = theClock(), ms = at * 1000, iso = clock.dayAt(ms)
+  if (iso === dayOn(day, -1)) return new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(-1, "day")
+  return iso === day ? clock.hour(ms, lang) : clock.say(ms, lang, { day: "numeric", month: "short" }).replace(".", "")
 }
 
 /** The two lines of a row. Whoever waits is named first and then what they want; of the rest the thing comes first and then whose it is and till when. */
@@ -75,7 +75,7 @@ export function linesOf(l: Letter, lang: string): { title: string; hint: string 
 /** «Вы ответили 26 дек, 14:12:05» — what a letter that was dealt with looks like: the thin card of every feed (core step 1016), an envelope for a cover. */
 export function doneCard(l: Letter, { lang, answered, marked, href }: { lang: string; answered: string; marked: string; href: string }) {
   const { title, hint } = linesOf(l, lang), name = l.who && l.line && title !== l.line ? `${l.who}: ${l.line}` : title || hint
-  const at = l.doneAt ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date(l.doneAt * 1000)).replace(".", "") : ""
+  const at = l.doneAt ? theClock().say(l.doneAt * 1000, lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(".", "") : ""
   return smallCard({ title: name, line: (l.did === "marked" ? marked : answered).replace("{at}", () => at), sign: "✉️", href }, { lang })
 }
 

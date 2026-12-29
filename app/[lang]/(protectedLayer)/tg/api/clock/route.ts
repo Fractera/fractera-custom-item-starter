@@ -14,7 +14,7 @@ import { sql } from "../../_libs/day"
 
 // THE PERSON'S CLOCK (core step 1036-4; Roma, 2026-12-29, Telegram 5894, 5896, the screens 1–4 agreed in 5939). The server stands in one place, its person in another: until they say whose hour it is, nothing
 // here knows an hour of theirs. What it answers and what a press means — `lib/clock-door.mjs`; here are the locks and who looks.
-//   GET                                   → { ok, at, tz, off, city, confirmed, may, ask, today }   `at` — the moment, ms; `off` — how far that wall stands from Greenwich, minutes; `ask` — this very viewer is asked
+//   GET                                   → { ok, at, tz, off, turns, city, confirmed, may, ask, today }   `at` — the moment, ms; `off` — how far that wall stands from Greenwich, minutes; `ask` — this very viewer is asked
 //   GET ?list=1&phone=<zone>&off=<min>    → the same with { here: { tz, city, off } | null, rows: [{ tz, label, off, mine? }] }
 //   GET ?then=<zone>                      → { ok, change: { by, was, repeats, left } | null }   what would follow (core step 1036-5): what repeats goes by it, the dated ones that keep the former place
 //   POST { do: "confirm", tz, chosen, sure, phone: { tz, off } } → { ok, kept, change } · { ok, ask: { phone, shown } } — the phone shows another hour: nothing is written; `change` — null the first time
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     if (!said) return say({ ok: false, error: "no-such-zone" }, 400)
     // the question leaves the chat and what waited is taken up beside the answer: Telegram's seconds are not theirs to wait for
     const change = "kept" in said && !first ? changeSeen(readSchedule(elementDirOf()), { was, tz: said.kept.tz, lang }) : null
-    if ("kept" in said && said.kept.tz !== was) for (const app of ["tg", "mail", "browser"]) revalidatePath(`/[lang]/(protectedLayer)/${app}`, "layout") // pages drawn by the former wall
+    if ("kept" in said && said.kept.tz !== was) for (const app of ["tg", "mail", "browser", "admin"]) revalidatePath(`/[lang]/(protectedLayer)/${app}`, "layout") // pages drawn by the former wall
     if ("kept" in said) void clockKnown({ sql, dir: elementDirOf(), env: process.env, lang, was, first }).then(({ words }) => { if (words) turnNow() }, (e) => console.error("[tg] what waited for the clock waits on:", e))
     return say({ ok: true, ...said, ...("kept" in said ? { change } : {}) })
   } catch (e) {

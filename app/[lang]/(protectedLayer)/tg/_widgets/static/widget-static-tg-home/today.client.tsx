@@ -13,7 +13,8 @@ import { TgGroup } from "@/components/tg/tg-list.client"
 import { TgRowView } from "@/components/tg/tg-row"
 import { TILE, type TgTone } from "@/components/tg/tg-tone"
 import { clockOf, daysFrom } from "@/lib/day-words.mjs"
-import { factsOf, minuteIn, spanOf } from "@/lib/day/shown.mjs"
+import type { PageClock } from "@/lib/clock-window.mjs"
+import { factsOf } from "@/lib/day/shown.mjs"
 import { cn } from "@/lib/utils"
 import { TgDayHead, useTgDay } from "../../../_components/tg-day.client"
 import type { TgDayUi } from "../../../_components/tg-day.i18n"
@@ -23,8 +24,8 @@ import { fill, plural } from "../../../_libs/words"
 export type TodayTile = { slug: "plan" | "deeds" | "geochron"; media: ReactNode; tone: TgTone; title: string; hint: string }
 
 /** What the day says under each tile; `ahead` — how many days from today. */
-function linesOf(f: ReturnType<typeof factsOf>, iso: string, ahead: number, lang: string, w: TgDayUi): Record<TodayTile["slug"], string> {
-  const t = (at: number) => clockOf(minuteIn(at, spanOf(iso)))
+function linesOf(f: ReturnType<typeof factsOf>, iso: string, ahead: number, lang: string, w: TgDayUi, clock: PageClock): Record<TodayTile["slug"], string> {
+  const t = (at: number) => clockOf(clock.minuteIn(at, clock.spanOf(iso)))
   const plan = !f.own ? w.empty
     : f.next && ahead >= 0 ? (ahead ? fill(w.first, { t: t(f.next.from) }) : f.next.on ? fill(w.on, { t: t(f.next.to) }) : fill(w.then, { t: t(f.next.from) }))
     : ahead >= 0 && !f.timed && !f.done ? w.noTime
@@ -37,11 +38,11 @@ function linesOf(f: ReturnType<typeof factsOf>, iso: string, ahead: number, lang
 }
 
 export function TgToday({ title, tiles, base, lang, words }: { title: string; tiles: TodayTile[]; base: string; lang: string; words: TgDayUi }) {
-  const { day, today, pick } = useTgDay()
+  const { day, today, pick, clock } = useTgDay()
   const { day: data, planned } = useDayData(lang, day)
   const ahead = daysFrom(today, day)
   const facts = data ? factsOf(data, data.now) : null
-  const lines = facts ? linesOf(facts, day, ahead, lang, words) : null
+  const lines = facts ? linesOf(facts, day, ahead, lang, words, clock) : null
   const free = Boolean(facts && !facts.own)
   const quiet = free && ahead !== 0
   const plan = { hint: words.planHint, media: <MessageCirclePlus aria-hidden className="size-[18px]" />, title: words.plan, tone: "blue" as const }

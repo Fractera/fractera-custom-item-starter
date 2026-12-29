@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { ChatButton, ChatMessage } from "@/_tools/chat/types/chat"
 import { smallCard } from "@/lib/chat/small-card.mjs"
+import { theClock } from "@/lib/clock-window.mjs"
+import { useClock } from "@/lib/clock.client"
 import { askOf } from "@/lib/waits/face"
 import { fill } from "@/lib/words"
 import type { TreeUi } from "./ui.i18n"
@@ -24,8 +26,8 @@ export function useMatterAsk({ lang, matter, inside, rows, ui, onDone }: {
   lang: string; matter: string; /** a branch is open: the question belongs to the matter's own talk */ inside: boolean; rows: { id: string; metadata?: { at?: number } }[]; ui: TreeUi["chat"]["asked"]; onDone: () => void
 }): { place: (list: ChatMessage[]) => ChatMessage[]; onKey: (key: ChatButton) => void; busy: boolean; failed: string } {
   const [id, setId] = useState<string | null>(null), [ask, setAsk] = useState<Ask | null>(null), [taken, setTaken] = useState<string | null>(null), [busy, setBusy] = useState(false), [failed, setFailed] = useState("")
-  const opened = useRef(0), door = `/${lang}/tg/api/ask`
-  useEffect(() => { const v = new URLSearchParams(window.location.search).get("ask") ?? ""; opened.current = Date.now(); if (ID.test(v)) setId(v) }, [])
+  const clock = useClock(), opened = useRef(0), door = `/${lang}/tg/api/ask`
+  useEffect(() => { const v = new URLSearchParams(window.location.search).get("ask") ?? ""; opened.current = theClock().now(); if (ID.test(v)) setId(v) }, [])
   // asked again whenever the talk is read again — it is while their words are thought over: they may have been the answer. One that was open when they came stays, without its keys; one answered long ago never comes
   useEffect(() => {
     if (!id) return
@@ -46,11 +48,11 @@ export function useMatterAsk({ lang, matter, inside, rows, ui, onDone }: {
     })
   }, [id, door, onDone, ui])
 
-  const words = ask ? askOf(ask.text, matter) : "", when = ask ? new Date(ask.at * 1000) : null
+  const words = ask ? askOf(ask.text, matter) : ""
   const message: ChatMessage | null = !ask || inside ? null
     : taken !== null ? { id: `${PRESS}${ask.id}`, from: "assistant", text: null, small: smallCard({ title: words, line: fill(ui.answered, { what: taken }) }, { lang }) }
     : {
-      id: `${PRESS}${ask.id}`, from: "assistant", text: words, who: ui.who, time: when ? new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(when) : null,
+      id: `${PRESS}${ask.id}`, from: "assistant", text: words, who: ui.who, time: clock.hour(ask.at * 1000, lang),
       buttons: ask.open && ask.options.length ? inRows(ask.options.map((o) => (o.href ? { label: o.label, href: o.href } : { label: o.label, press: `${PRESS}${o.v}` }))) : undefined,
     }
   return {

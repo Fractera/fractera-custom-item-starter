@@ -11,6 +11,7 @@ import { TG_DOCK } from "@/components/tg/tg-dock"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { oneKeyboard } from "@/lib/chat/one-keyboard.mjs"
+import { useClock } from "@/lib/clock.client"
 import { lastChoice } from "@/lib/matters/choice.mjs"
 import { type ChatMessageWords, toChatMessage } from "@/components/tg/tg-chat-message"
 import { currentPoint } from "../../../_components/tg-location.client"
@@ -34,6 +35,7 @@ const AS: Record<string, PlaceAs> = { home: "home", work: "work", name: "name", 
 export function PlanTalk({ lang, day, today, change, offer, ui, way, talk: words, finder, onToday, onChanged }: {
   lang: string; day: string; today: string; change: string | null; offer: string | null; ui: PlanUi; way: DayUi["way"]; talk: TalkWords; finder: PlaceFinderUi; onToday: () => void; onChanged: () => void
 }) {
+  useClock() // its hours are drawn again when the clock is changed
   const [picked, setPicked] = useState<{ model: string; effort: string } | null>(null) // the person's own touch in this window
   const [model, setModel] = useState<string | null>(null) // null — not known before the first reading: the door names it
   const { talk, failed, read, post, earlier } = usePlanTalk(lang, day, model, change, offer)

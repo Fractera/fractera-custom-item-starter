@@ -3,6 +3,7 @@
 // asks (1011-15), its «Подтвердить» closes the step by the day's own door, the name leads into the matter's chat. 🔒 Nothing of it is kept: it is drawn from the calendar at every reading, so it never tells an hour that has moved. Bound to this widget.
 
 import { EmptyState } from "@/components/ui/empty-state"
+import { sayDay } from "@/lib/clock-wall.mjs"
 import { clockOf } from "@/lib/day-words.mjs"
 import { cn } from "@/lib/utils"
 import type { DayTimeless } from "../../../_libs/day"
@@ -16,7 +17,7 @@ import type { DayUi } from "./ui.i18n"
 export function PlanSheet({ day, lang, matters, timeless, done, ui, words }: { day: string; lang: string; matters: DayMatter[]; timeless: DayTimeless[]; done: (entry: string, back?: boolean) => Promise<boolean>; ui: PlanUi["sheet"]; words: DayUi }) {
   const acting = useActing(done), { busy } = acting
   const own = matters.filter((m) => !m.itself), all = own.length + timeless.length, closed = own.filter((m) => m.done).length + timeless.filter((m) => m.done).length
-  const [y, mo, d] = day.split("-").map(Number), long = new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long" }).format(new Date(y, mo - 1, d))
+  const long = sayDay(day, lang, { weekday: "long", day: "numeric", month: "long" })
   const hint = (m: DayMatter) => [m.movedTo ? fill(words.moved, { t: m.movedTo }) : `${clockOf(m.from)}${m.assumed ? "" : `–${clockOf(m.to % 1440)}`}`, m.place].filter(Boolean).join(" · ")
   return (
     <div className="flex flex-1 flex-col gap-3 px-3 pt-1 pb-10" data-block="tg-plan-sheet">

@@ -18,42 +18,14 @@
       "file": "app/[lang]/(publicLayer)/_data/ru.json",
       "lines": 1,
       "why": "their own computer: the Chrome with the Claude extension they opened there"
+    },
+    {
+      "kind": "now",
+      "file": "components/ai-elements/prompt-input.tsx",
+      "lines": 1,
+      "why": "other people's code (AI Elements), kept as it comes: the name of a screenshot's file"
     }
   ],
-  "total": 46,
-  "owed": {
-    "screen": {
-      "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/index.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-connect/connect.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/browser/_widgets/dynamic/widget-dynamic-browser-journal/journal.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-box/box.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-closed/closed.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-day/first.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/mail/_widgets/dynamic/widget-dynamic-mail-letter/letter.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/tg/_components/tg-done-form.client.tsx": 3,
-      "app/[lang]/(protectedLayer)/tg/_components/tg-home-agent.client.tsx": 2,
-      "app/[lang]/(protectedLayer)/tg/_components/tg-told.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/tg/_components/tg-wait-window.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-build/deploy-row.client.tsx": 2,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-choice/choice.client.tsx": 7,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day-ask/ask.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/plan-sheet.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-day/screen.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-github/github.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-place-new/pick.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/asked.client.ts": 1,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-branches.client.tsx": 1,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-paper.client.tsx": 2,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/matter-stands.client.tsx": 2,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/next.client.tsx": 4,
-      "app/[lang]/(protectedLayer)/tg/_widgets/dynamic/widget-dynamic-tg-projects/review.client.tsx": 3,
-      "components/tg/tg-day-pick.client.tsx": 1,
-      "components/ui/calendar.tsx": 1
-    },
-    "silence": {
-      "lib/day/ways.mjs": 1,
-      "lib/engine/choices.mjs": 1,
-      "lib/projects/telegram.mjs": 1
-    }
-  }
+  "total": 0,
+  "owed": {}
 }

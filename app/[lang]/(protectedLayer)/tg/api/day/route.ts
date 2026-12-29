@@ -9,12 +9,12 @@ import { dayFor, offerOf, sql, waysFor } from "../../_libs/day"
 import { personOf } from "../../_libs/person"
 
 // THE DAY'S ONE DOOR (core step 1006-2; Roma, 2026-12-23, Telegram 3955): «План», «Дела», the home's tiles and «Карта дня» read a day here.
-//   GET ?from=&to=[&mfrom=&mto=]   → { ok, now, matters, timeless, planned? }   `from`, `to` — the phone's own midnights of that day, unix
+//   GET ?from=&to=[&mfrom=&mto=]   → { ok, now, matters, timeless, planned? }   `from`, `to` — the midnights of that day on the wall of this element's person, unix
 //                                    seconds (22–26 hours: a day of the changing clocks); `mfrom`, `mto` — the months the calendar shows (≤ 130
-//                                    days): `planned` — the moments something is meant for, the browser makes them days of its own wall
-//   GET ?from=&to=&ways=<the phone's zone>   → { ok, ways }   the roads between the day's stops (1006-6), counted by the node's engine of time and
+//                                    days): `planned` — the moments something is meant for, the page makes them days of that same wall
+//   GET ?from=&to=&ways=1   → { ok, ways }   the roads between the day's stops (1006-6), counted by the node's engine of time and
 //                                    place, which may have to wake: asked after the day itself; `ways.ok: false` — it did not answer
-//   GET ?from=&to=&offer=<the phone's zone>  → { ok, offer }   what would make this day lighter (1009): one proposal of the same engine, in words, or null — nothing to
+//   GET ?from=&to=&offer=1  → { ok, offer }   what would make this day lighter (1009): one proposal of the same engine, in words, or null — nothing to
 //                                    propose, refused before, or nobody answered; it is pressed at `tg/api/day-ask` by its id
 //   POST { do: "undone", entry, from } → { ok }   the tick is taken back: the row lives again with its hour, 409 — it is not done, or its matter is closed (1011-11)
 //   POST { do: "done", entry, from } → { ok, did, why? }   «Выполнено»: the row's own thing closed for the day that began at `from`
@@ -38,8 +38,8 @@ export async function GET(req: NextRequest) {
   const months = q.has("mfrom") ? spanOf(q.get("mfrom"), q.get("mto"), 24, 130 * 24) : null
   if (!span || (q.has("mfrom") && !months)) return answer({ ok: false, error: "bad-span" }, 400)
   try {
-    if (q.has("offer")) return answer({ ok: true, offer: await offerOf(req.nextUrl.pathname.split("/")[1] || "en", personOf(req), span, q.get("offer")) })
-    if (q.has("ways")) return answer({ ok: true, ways: await waysFor(personOf(req), span, q.get("ways")) })
+    if (q.has("offer")) return answer({ ok: true, offer: await offerOf(req.nextUrl.pathname.split("/")[1] || "en", personOf(req), span) })
+    if (q.has("ways")) return answer({ ok: true, ways: await waysFor(personOf(req), span) })
     return answer({ ok: true, ...(await dayFor(req.nextUrl.pathname.split("/")[1] || "en", personOf(req), span, months)) })
   } catch (err) {
     console.error("[tg] the day was not read:", err)

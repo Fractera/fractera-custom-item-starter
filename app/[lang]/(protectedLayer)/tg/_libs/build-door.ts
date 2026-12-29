@@ -1,6 +1,7 @@
 // The Mini App's GitHub and «Развёртывание» ask one door of their branch (core step 929): `tg/api/build`, which asks the core with this
 // element's own key. The state's shape and the two calls — no markup here.
 
+import { theClock } from "@/lib/clock-window.mjs"
 export type BuildVersion = { hash: string; at: string; subject: string }
 /** Core step 938-5: the element's OWN GitHub key as GitHub described it when it was saved; `node` — the node's shared key stands in. */
 export type BuildKey = { own: boolean; login: string | null; expires: string | null; expired: boolean; node: boolean }
@@ -29,8 +30,8 @@ export async function buildAct(lang: string, act: "push" | "pull" | "connect" | 
   }
 }
 
-/** A moment in the person's own words and zone: «7 дек., 21:04». */
+/** A moment in words, on the wall of this element's person: «7 дек., 21:04». */
 export const when = (iso: string | null, lang: string) => {
-  if (!iso) return ""
-  try { return new Date(iso).toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) } catch { return iso }
+  const at = Date.parse(iso ?? "")
+  return Number.isNaN(at) ? iso ?? "" : theClock().say(at, lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 }

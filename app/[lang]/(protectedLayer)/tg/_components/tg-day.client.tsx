@@ -10,7 +10,9 @@ import { ChevronLeft, Undo2 } from "lucide-react"
 import { TgDayActs, TgDayPicker, type TgDayPickProps } from "@/components/tg/tg-day-pick.client"
 import { Button } from "@/components/ui/button"
 import { Eyebrow, H2 } from "@/components/ui/typography"
-import { dayLine, dayWords, isoOf } from "@/lib/day-words.mjs"
+import { useClock } from "@/lib/clock.client"
+import { theClock } from "@/lib/clock-window.mjs"
+import { dayLine, dayWords } from "@/lib/day-words.mjs"
 import { cn } from "@/lib/utils"
 
 let chosen: string | null = null // the window's own memory: gone with the window
@@ -20,17 +22,17 @@ function first(): string | null {
   if (!read && typeof window !== "undefined") {
     read = true
     const d = new URLSearchParams(window.location.search).get("day")
-    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d !== isoOf(new Date())) chosen = d
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d !== theClock().today()) chosen = d
   }
   return chosen
 }
 
-/** The day chosen in this window; today when nothing was chosen, and today again after midnight. */
+/** The day chosen in this window; today when nothing was chosen, and today again after midnight. Which day is today — by the clock of this element's person (`clock`), never by the phone's. */
 export function useTgDay() {
-  const today = isoOf(new Date())
+  const clock = useClock(), today = clock.today()
   const [day, set] = useState<string | null>(first)
   const pick = (iso: string) => { chosen = iso === today ? null : iso; set(chosen) }
-  return { today, day: day ?? today, pick }
+  return { today, day: day ?? today, pick, clock }
 }
 
 /** The head of a group: `todayWord` — the group's own word for today, already in the person's language. */

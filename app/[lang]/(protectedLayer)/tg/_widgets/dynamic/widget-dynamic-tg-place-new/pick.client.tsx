@@ -7,13 +7,14 @@ import { StreetMap } from "@/components/maps/street-map.client"
 import { TgGroup, TgNote, TgRow } from "@/components/tg/tg-list.client"
 import { Button } from "@/components/ui/button"
 import { Small } from "@/components/ui/typography"
+import { theClock } from "@/lib/clock-window.mjs"
 import { distanceM, far } from "@/lib/projects/geo.mjs"
 import { areaAt, type MapArea, type MyPlace } from "../../../_components/tg-places-door.client"
 import { fill } from "../../../_libs/words"
 import { BIG, PlaceScreen } from "./shared.client"
 import type { PlaceNewUi } from "./ui.i18n"
 
-const dayOf = (unix: number, lang: string) => (unix ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric" }).format(new Date(unix * 1000)) : "—")
+const dayOf = (unix: number, lang: string) => (unix ? theClock().say(unix * 1000, lang, { day: "numeric", month: "long", year: "numeric" }) : "—")
 
 type Props = { place: MyPlace; areas: MapArea[]; point: { lat: number; lon: number } | null; lang: string; ui: PlaceNewUi; matter: string; back: string; busy: boolean; error: string | null; mapLabel: string; onUse: () => void }
 

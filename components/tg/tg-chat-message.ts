@@ -4,6 +4,7 @@
 
 import type { ChatAttachment, ChatCard, ChatMessage, ChatQuote, ChatSmall } from "@/_tools/chat/types/chat"
 import { settledOf, smallCard } from "@/lib/chat/small-card.mjs"
+import { theClock } from "@/lib/clock-window.mjs"
 
 type Part = { type: string; text?: string; url?: string; mediaType?: string; filename?: string; data?: { rows?: { label: string; href: string }[][] } & Partial<ChatCard> & Partial<ChatQuote> }
 export type StoredMessage = { id: string; role: string; parts: Part[]; metadata?: { at?: number; author?: string; model?: string; effort?: string; sender?: string; review?: string; matter?: string; ask?: string; note?: boolean; below?: boolean; href?: string; past?: ChatSmall; small?: ChatSmall; settled?: unknown; draft?: { state: string; hash?: string }; build?: { state?: string } } }
@@ -57,17 +58,17 @@ export function toChatMessage(m: StoredMessage, lang: string, ui: ChatMessageWor
   const card = (m.parts.find((p) => p.type === "data-card")?.data ?? null) as ChatCard | null
   // 993-11-3: while the build works its card says everything — the order's words come back with its end (the builder's answer)
   const quiet = Boolean(card) && AT_WORK.includes(m.metadata?.build?.state ?? "")
-  const when = at ? new Date(at) : null
+  const clock = theClock(), when = typeof at === "number" ? at : at ? Date.parse(String(at)) : null
   return {
     id: m.id,
     // the person on the right; every other voice — the agent, a party relayed by it (Вася), the clock — on the left (the mock r2)
     from: m.metadata?.author?.startsWith("person:") ? "user" : "assistant",
     text: quiet ? null : (files.length && PLACEHOLDER.test(said.trim()) ? "" : said) || null,
     who: voiceOf(m, ui.voice) || whoOf(m.metadata?.author, ui.who) || null,
-    at: when ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(when) : null,
+    at: when ? clock.say(when, lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : null,
     // 968-B4: the bubbles' day line and the time inside a bubble
-    day: when ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(when) : null,
-    time: when ? new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(when) : null,
+    day: when ? clock.say(when, lang, { day: "numeric", month: "long" }) : null,
+    time: when ? clock.hour(when, lang) : null,
     attachments: files,
     buttons: keys.length ? keys : undefined,
     card: card?.title ? card : null,

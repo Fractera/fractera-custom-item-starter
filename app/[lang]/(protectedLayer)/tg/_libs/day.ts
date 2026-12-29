@@ -1,9 +1,10 @@
 import "server-only"
 import { toneOf, type TgTone } from "@/components/tg/tg-tone"
+import { zoneNow } from "@/lib/clock.mjs"
 import { readSchedule, elementDirOf } from "@/lib/cron/pen.mjs"
 import { dayOf, facesOf, plannedIn } from "@/lib/day/day.mjs"
 import { offerFor, type PlanAsk } from "@/lib/day/plan.mjs"
-import { waysOf, zoneOf } from "@/lib/day/ways.mjs"
+import { waysOf } from "@/lib/day/ways.mjs"
 import { db } from "@/lib/db"
 import { roadKept } from "@/lib/maps/road.mjs"
 import { runningNow } from "@/lib/matters/dispatch.mjs"
@@ -36,20 +37,20 @@ export type Day = { now: number; matters: DayRow[]; timeless: DayTimeless[]; pla
 type Person = { who: string | null; alone: boolean }
 type Span = { from: number; to: number }
 
-/** The roads of a day (1006-6): from the person's home through its stops and back, counted by the node's engine as «Дорога» says. `zone` — the
- *  phone's own. The phone names the day, never a point: what goes to the engine is gathered here. */
-export async function waysFor(person: Person, span: Span, zone: string | null) {
+/** The roads of a day (1006-6): from the person's home through its stops and back, counted by the node's engine as «Дорога» says, by the clock of this
+ *  element's person. The phone names the day, never a point or a zone: what goes to the engine is gathered here. */
+export async function waysFor(person: Person, span: Span) {
   const now = Math.floor(Date.now() / 1000)
   const [{ matters }, places, road] = await Promise.all([dayOf(sql, readSchedule(elementDirOf()), { ...span, now, person }), listMyPlaces(sql, person), roadKept(sql, person)])
   const home = places.find((p: Row) => p.mine && p.kind === "home") ?? null
-  const ways = await waysOf(matters, { from: span.from, now, zone: zoneOf(zone), home, road })
+  const ways = await waysOf(matters, { from: span.from, now, zone: zoneNow(), home, road })
   return ways.ok && home ? { ...ways, homeName: home.name as string } : ways
 }
 
 export type DayOffer = Pick<PlanAsk, "id" | "sign" | "title" | "line" | "foot" | "rows">
 /** What would make this day lighter (1009, line 4), or null. A question of the screen: it is kept as asked, so it is never told a second time in the chat. */
-export async function offerOf(lang: string, person: Person, span: Span, zone: string | null): Promise<DayOffer | null> {
-  const { offer } = await offerFor(sql, elementDirOf(), { at: span.from + 43_200, lang, person, zone: zoneOf(zone) })
+export async function offerOf(lang: string, person: Person, span: Span): Promise<DayOffer | null> {
+  const { offer } = await offerFor(sql, elementDirOf(), { at: span.from + 43_200, lang, person, zone: zoneNow() })
   return offer && { id: offer.id, sign: offer.sign, title: offer.title, line: offer.line, foot: offer.foot, rows: offer.rows }
 }
 

@@ -6,16 +6,15 @@
 import { Rocket } from "lucide-react"
 import { useEffect, useState } from "react"
 import { TgRowView } from "@/components/tg/tg-row"
+import { theClock } from "@/lib/clock-window.mjs"
 import { readBuild } from "../../../_libs/build-door"
 import { fill } from "../../../_libs/words"
 import type { DeployRowUi } from "./build.i18n"
 
 const short = (iso: string, lang: string) => {
-  const t = new Date(iso)
-  if (Number.isNaN(t.getTime())) return iso
-  return t.toDateString() === new Date().toDateString()
-    ? t.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })
-    : t.toLocaleDateString(lang, { day: "numeric", month: "short" })
+  const at = Date.parse(iso), clock = theClock()
+  if (Number.isNaN(at)) return iso
+  return clock.dayAt(at) === clock.today() ? clock.hour(at, lang) : clock.say(at, lang, { day: "numeric", month: "short" })
 }
 
 export function DeployRow({ lang, title, href, ui }: { lang: string; title: string; href: string; ui: DeployRowUi }) {

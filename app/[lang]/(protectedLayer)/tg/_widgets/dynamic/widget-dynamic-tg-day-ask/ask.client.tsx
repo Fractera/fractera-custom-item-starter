@@ -9,6 +9,7 @@ import { tgPost } from "@/components/tg/tg-bridge.client"
 import { TgSheet } from "@/components/tg/tg-sheet"
 import { Button } from "@/components/ui/button"
 import { H2, Small } from "@/components/ui/typography"
+import { useClock } from "@/lib/clock.client"
 import { fill } from "../../../_libs/words"
 import type { DayAskUi } from "./ui.i18n"
 
@@ -37,7 +38,7 @@ export function TgDayAsk({ id, lang, ui }: { id: string; lang: string; ui: DayAs
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<Done | null>(null)
   const door = `/${lang}/tg/api/day-ask`
-  const hour = (at: number) => new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(new Date(at * 1000))
+  const clock = useClock(), hour = (at: number) => clock.hour(at * 1000, lang)
 
   const press = useCallback(async (body: { do: "take"; to: number } | { do: "leave" }) => {
     setBusy(body.do === "take" ? body.to : "keep")

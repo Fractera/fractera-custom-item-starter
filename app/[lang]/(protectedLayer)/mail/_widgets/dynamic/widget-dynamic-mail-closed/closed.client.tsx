@@ -7,6 +7,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useClock } from "@/lib/clock.client"
 import { actMail, askMail } from "@/lib/mail/door.client"
 import type { Closed } from "@/lib/mail/face"
 import { cn } from "@/lib/utils"
@@ -20,13 +21,13 @@ export function ClosedList({ lang, words: w }: { lang: string; words: MailWords 
   const [list, setList] = useState<Closed[] | null | "wait">("wait"), [absent, setAbsent] = useState(false)
   const [moving, setMoving] = useState<string | null>(null), [note, setNote] = useState("")
   const [adding, setAdding] = useState(false), [value, setValue] = useState(""), [name, setName] = useState("")
-  const c = w.closed
+  const clock = useClock(), c = w.closed
   const load = useCallback(async () => { const r = await askMail<{ list: Closed[]; here?: boolean }>(lang, "closed=1", { fresh: true }); setAbsent(r?.here === false); setList(r?.list ?? null) }, [lang])
   useEffect(() => { void load() }, [load])
 
   if (list === "wait") return <div aria-busy="true" className="px-3 pt-3.5" data-block="mail-closed-wait"><Skeleton className="h-44 rounded-xl" /></div>
   if (!list) return <MailGone absent={absent} onAgain={() => { setList("wait"); void load() }} words={w} />
-  const day = (at: number) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(at * 1000)).replace(".", "")
+  const day = (at: number) => clock.say(at * 1000, lang, { day: "numeric", month: "short" }).replace(".", "")
   const turn = async (one: Closed, on: boolean) => {
     setNote("")
     setMoving(one.id)

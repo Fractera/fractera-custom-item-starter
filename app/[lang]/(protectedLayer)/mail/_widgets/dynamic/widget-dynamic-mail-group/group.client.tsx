@@ -6,7 +6,7 @@ import { TgBranchHead } from "@/components/tg/tg-branch-head"
 import { TgGroup, TgNote } from "@/components/tg/tg-list.client"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { isoOf } from "@/lib/day-words.mjs"
+import { useClock } from "@/lib/clock.client"
 import { actMail, askMail } from "@/lib/mail/door.client"
 import type { Letter, MailRule, Offer } from "@/lib/mail/face"
 import { plural } from "@/lib/words"
@@ -21,7 +21,7 @@ const AGAIN = 4000, TRIES = 22
 type Got = { rule: MailRule; unread: number; list: ((Letter | Offer) & { unread?: boolean })[]; next?: string | null; here?: boolean; reading?: boolean; phrase?: string | null }
 
 export function Group({ lang, rule, w, r }: { lang: string; rule: string; w: MailWords; r: RulesWords["group"] }) {
-  const [got, setGot] = useState<Got | null | "wait">("wait"), seen = useRef(false), tries = useRef(0), [tired, setTired] = useState(false), day = isoOf(new Date())
+  const [got, setGot] = useState<Got | null | "wait">("wait"), seen = useRef(false), tries = useRef(0), [tired, setTired] = useState(false), day = useClock().today()
   const read = useCallback(async (cursor: string | null = null) => {
     const a = await askMail<Got>(lang, `group=${encodeURIComponent(rule)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, { fresh: true })
     setGot((had) => (a?.list ? (cursor && had && had !== "wait" ? { ...had, list: [...had.list, ...a.list], next: a.next ?? null } : a) : cursor ? had : null))

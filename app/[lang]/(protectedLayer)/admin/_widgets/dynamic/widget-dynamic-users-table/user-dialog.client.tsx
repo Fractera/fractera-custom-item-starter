@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableHeader } from "@/components/ui/table"
+import { useClock } from "@/lib/clock.client"
 import { ALL_ROLES } from "@/lib/roles"
 import type { UsersTableUi } from "./ui.i18n"
 import type { AppUserRow } from "./index.client"
@@ -250,6 +251,7 @@ type HistoryRow = Record<string, unknown>
 
 /** История одного свойства — страницы с сервера, новые сверху. */
 function HistoryTable({ userId, kind, ui, lang }: { userId: string; kind: HistoryKind; ui: UsersTableUi; lang: string }) {
+  const clock = useClock()
   const [page, setPage] = useState(1)
   const [data, setData] = useState<{ rows: HistoryRow[]; total: number; perPage: number } | "loading" | "failed">("loading")
   useEffect(() => {
@@ -266,7 +268,7 @@ function HistoryTable({ userId, kind, ui, lang }: { userId: string; kind: Histor
   if (data === "failed") return <p data-block="pbbmg" className="text-sm text-destructive" role="alert">{ui.failed}</p>
   if (data.rows.length === 0) return <p data-block="upfax" className="text-sm text-muted-foreground" data-history-empty>{kind === "messenger" ? ui.messengerEmpty : ui.historyEmpty}</p>
 
-  const when = (s: unknown) => (typeof s === "string" && s ? new Date(s.replace(" ", "T") + "Z").toLocaleString(lang === "ru" ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" }) : ui.noName)
+  const when = (s: unknown) => (typeof s === "string" && s ? clock.say(Date.parse(`${s.replace(" ", "T")}Z`), lang === "ru" ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" }) : ui.noName)
   const roles = (s: unknown) => { try { return (JSON.parse(String(s)) as string[]).join(", ") } catch { return ui.noName } }
   const what = (r: HistoryRow): string => {
     if (kind === "roles") return `${r.before ? roles(r.before) : ui.noName} → ${roles(r.after)}`

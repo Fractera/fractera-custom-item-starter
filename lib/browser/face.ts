@@ -1,6 +1,7 @@
 // What «Браузер» says about itself, turned into what a screen shows (core step 1012-2). Pure: the plate on the Mini App's home, «Работа в браузере»
 // and «Сейчас нельзя» read the same words, so no two screens name one state differently.
 
+import { theClock } from "@/lib/clock-window.mjs"
 export const REASONS = ["forbidden", "chrome_closed", "away", "no_extension", "not_seen", "choose", "claude_limit"] as const
 export type Reason = (typeof REASONS)[number]
 
@@ -34,7 +35,7 @@ export function reasonOf(s: BrowserState): Reason | null {
 /** How long an answer of the browser is worth anything: older than that, whoever shows it asks again. */
 export const FRESH_MS = 10 * 60_000
 /** Allowed, and the last answer is old, was given under another Claude account, or is being worked out this minute. */
-export function needsCheck(s: BrowserState | null, now = Date.now()): boolean {
+export function needsCheck(s: BrowserState | null, now = theClock().now()): boolean {
   if (!s?.here || !s.allowed) return false
   return s.stale === true || s.ready === "checking" || !s.checkedAt || now - s.checkedAt * 1000 > FRESH_MS
 }

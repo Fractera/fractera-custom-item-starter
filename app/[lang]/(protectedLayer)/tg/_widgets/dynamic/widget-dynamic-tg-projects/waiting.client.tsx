@@ -10,6 +10,7 @@ import { whenOf } from "@/_tools/thread-timeline/types/when"
 import { TgRowView } from "@/components/tg/tg-row"
 import { ItemGroup } from "@/components/ui/item"
 import { Eyebrow } from "@/components/ui/typography"
+import { useClock } from "@/lib/clock.client"
 import { askDoor } from "@/lib/early-door.mjs"
 import type { ProjectsUi } from "./ui.i18n"
 
@@ -17,6 +18,7 @@ type Waiting = { id: string; title: string; place: string; emoji: string; at: nu
 type Answer = { ok?: boolean; matters?: Waiting[]; all?: number }
 
 export function TgWaiting({ lang, ui, yesterday }: { lang: string; ui: ProjectsUi["waiting"]; yesterday: string }) {
+  useClock() // its hours are drawn again when the clock is changed
   const [got, setGot] = useState<{ rows: Waiting[]; all: number } | null>(null)
   const load = useCallback(async (fresh = true) => {
     const j = await askDoor<Answer>(`/${lang}/tg/api/choice?open=1`, { fresh }).then((r) => r.body).catch(() => null)

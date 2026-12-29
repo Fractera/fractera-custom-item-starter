@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { H4 } from "@/components/ui/typography"
+import { useClock } from "@/lib/clock.client"
 import { ALL_ROLES } from "@/lib/roles"
 import type { UsersTableUi } from "./ui.i18n"
 import { BatchBar } from "./batch-bar.client"
@@ -74,6 +75,7 @@ export function UsersTable({ lang, ui, dialogUi }: { lang: string; ui: UsersTabl
 }
 
 function AppUsers({ lang, ui, dialogUi }: { lang: string; ui: UsersTableUi; dialogUi: AppDialogUi }) {
+  const clock = useClock()
   const [selected, setSelected] = useState<string[]>([])
   const [editing, setEditing] = useState<AppUserRow | null>(null)
   const [query, setQuery] = useState<ServerTableQuery>({ q: "", page: 1, perPage: SERVER_PER_PAGE[0] })
@@ -102,7 +104,7 @@ function AppUsers({ lang, ui, dialogUi }: { lang: string; ui: UsersTableUi; dial
 
   useEffect(() => { void load() }, [load])
 
-  const date = (s: string) => new Date(s.replace(" ", "T") + "Z").toLocaleDateString(lang === "ru" ? "ru-RU" : "en-GB", { dateStyle: "medium" })
+  const date = (s: string) => clock.say(Date.parse(`${s.replace(" ", "T")}Z`), lang === "ru" ? "ru-RU" : "en-GB", { dateStyle: "medium" })
   const cell = "px-4 py-3 align-top"
   const setFilter = (next: Partial<Filters>) => { setFilters((f) => ({ ...f, ...next })); setQuery((q) => ({ ...q, page: 1 })) }
 

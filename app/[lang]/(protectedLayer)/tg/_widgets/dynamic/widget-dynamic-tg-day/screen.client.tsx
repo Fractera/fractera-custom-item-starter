@@ -1,14 +1,15 @@
 "use client"
 // @local — the screens of a day (core steps 1006-4, 1006-6, 1011-11; Roma, Telegram 3955, 4285, 4293). «План» — the day as a matter: its chat, its sheet, its map (plan.client.tsx). «Дела» — one clock with its
 // scale and everything that runs at its minute; «Карта дня» has no scale: its roads come after the day and give «Дела» their «leave by». The day opens at this minute, another day at its first matter;
-// the needle that stands at «now» goes with the phone's clock, and nothing is asked of the server for it. Bound to this widget (index.tsx).
+// the needle that stands at «now» goes with the clock of this element's person (1036-5), and nothing is asked of the server for it. Bound to this widget (index.tsx).
 
 import { MessageCirclePlus, RotateCw } from "lucide-react"
 import Link from "@/components/tg/tg-link.client"
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { useClock } from "@/lib/clock.client"
 import { dotsOf, openAt } from "@/lib/day/shown.mjs"
 import { cn } from "@/lib/utils"
 import type { DayTimeless } from "../../../_libs/day"
@@ -34,18 +35,18 @@ import { DayWait } from "./wait"
 
 export type DayScreenProps = { which: "plan" | "deeds" | "map"; lang: string; ui: DayUi; plan: PlanUi; talk: TalkWords; finder: PlaceFinderUi; words: TgDayUi; mail: MailRowUi }
 
-const minuteNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() }
-/** This phone's minute, moving with its clock while the screen is seen. */
+/** The minute on the wall of this element's person, moving while the screen is seen. */
 function useMinute(): number {
+  const clock = useClock(), minuteNow = useCallback(() => { const [h, m] = clock.timeAt(clock.now()).split(":").map(Number); return h * 60 + m }, [clock])
   const [m, set] = useState(minuteNow)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
-    const tick = () => { set(minuteNow()); timer = setTimeout(tick, 60_050 - (Date.now() % 60_000)) }
-    timer = setTimeout(tick, 60_050 - (Date.now() % 60_000))
+    const tick = () => { set(minuteNow()); timer = setTimeout(tick, 60_050 - (clock.now() % 60_000)) }
+    tick()
     const back = () => { if (!document.hidden) set(minuteNow()) }
     document.addEventListener("visibilitychange", back)
     return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", back) }
-  }, [])
+  }, [clock, minuteNow])
   return m
 }
 
@@ -86,11 +87,11 @@ export function TgDayScreen(p: DayScreenProps) {
 }
 
 function DayScreen({ which, lang, ui, words, minute, mail }: Pick<DayScreenProps, "lang" | "ui" | "words" | "mail"> & { which: "deeds" | "map"; minute: number }) {
-  const { day: iso, today, pick } = useTgDay()
+  const { day: iso, today, pick, clock } = useTgDay()
   const { day, planned, state, again, done } = useDayData(lang, iso)
   const { ways, away, again: roadsAgain, state: counted } = useDayWays(lang, iso, day)
-  const roads = useMemo(() => roadsOf(ways, iso), [ways, iso])
-  const matters = useMemo(() => withLeave(day ? mattersOf(day, iso, today, lang) : [], roads), [day, iso, today, lang, roads])
+  const roads = useMemo(() => roadsOf(ways, iso, clock), [ways, iso, clock])
+  const matters = useMemo(() => withLeave(day ? mattersOf(day, iso, lang, clock) : [], roads), [day, iso, today, lang, roads, clock])
   // a check of the code is no matter of this day: it is on the calendar, and its reminder comes by itself
   const timeless = useMemo(() => day?.timeless.filter((t) => !t.check) ?? [], [day])
   const bare = day !== null && !matters.length && !timeless.length

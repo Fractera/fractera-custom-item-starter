@@ -16,6 +16,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
+import { theClock } from "@/lib/clock-window.mjs"
 import type { TreeUi } from "./ui.i18n"
 
 export type Tile = { id: string; title: string; parent: string | null; state: "open" | "closed"; stateAt: number; reason: string | null; lastAt: number; lastLine: string; branches: number }
@@ -24,7 +25,7 @@ type Words = TreeUi["chat"]["branch"]
 
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (h, k: string) => (k in v ? String(v[k]) : h))
 export const stampOf = (ms: number, lang: string, time = true) =>
-  new Intl.DateTimeFormat(lang, time ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "long" }).format(new Date(ms))
+  theClock().say(ms, lang, time ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "long" })
 
 /** The branch the screen stands in — the address's `#b=<id>`, followed on every hash change (back walks up). */
 export function useBranchHash(): string | null {

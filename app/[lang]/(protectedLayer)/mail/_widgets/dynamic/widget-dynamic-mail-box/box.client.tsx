@@ -11,6 +11,7 @@ import { openOutside } from "@/components/tg/tg-outside.client"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useClock } from "@/lib/clock.client"
 import { actMail } from "@/lib/mail/door.client"
 import { reasonOf, stepOf, type MailSettings } from "@/lib/mail/face"
 import { cn } from "@/lib/utils"
@@ -27,7 +28,7 @@ export function Box({ lang, words: w }: { lang: string; words: MailWords }) {
   const [turning, setTurning] = useState<{ what: Turned | "on"; to: boolean } | null>(null)
   const [note, setNote] = useState(""), [sheet, setSheet] = useState<"off" | "digest" | null>(null)
   const [left, setLeft] = useState<{ note: string; passwordPage?: string } | null>(null) // what stays at Google after the mail was turned off, in the mail's own words
-  const router = useRouter(), b = w.box, base = `/${lang}/mail`
+  const clock = useClock(), router = useRouter(), b = w.box, base = `/${lang}/mail`
 
   if (state === "wait") return <div aria-busy="true" className="flex flex-col gap-3 px-3 pt-3.5" data-block="mail-box-wait"><Skeleton className="h-[4.1rem] rounded-xl" />{[0, 1, 2].map((i) => <Skeleton className="h-[4.4rem] rounded-xl" key={i} />)}{[0, 1, 2, 3].map((i) => <Skeleton className="h-[47px] rounded-xl" key={i} />)}</div>
   if (!state?.here) return <MailGone absent={state?.here === false} onAgain={() => void load()} words={w} />
@@ -36,7 +37,7 @@ export function Box({ lang, words: w }: { lang: string; words: MailWords }) {
     <div className="flex flex-col gap-3 px-3 pt-3.5" data-block="mail-box-none"><TgWay href={`${base}/connect`} title={w.allow.title} /></div>
   )
   const reason = reasonOf(state), off = !s.on, soon = (k: Turned) => Boolean(s.notYet?.includes(k))
-  const looked = state.looked ? new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(new Date(state.looked * 1000)) : null
+  const looked = state.looked ? clock.hour(state.looked * 1000, lang) : null
   const line = fill(looked ? b.looked : b.notYet, { address: state.box?.address ?? "", at: looked ?? "" })
 
   const set = async (what: Turned | "on", to: boolean, body: Partial<MailSettings>) => {

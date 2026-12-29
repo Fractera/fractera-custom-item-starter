@@ -14,6 +14,7 @@ import type { ChatMessage } from "@/_tools/chat/types/chat"
 import { AppDialog } from "@/components/dialog/app-dialog.client"
 import type { AppDialogUi } from "@/components/dialog/app-dialog.i18n"
 import { tgPost } from "@/components/tg/tg-bridge.client"
+import { theClock } from "@/lib/clock-window.mjs"
 import { lives, popsUp, standKey, standOf } from "@/lib/tg-stands.mjs"
 import { type ClaudeStop, type ClaudeStopGot, TgClaudeStop } from "../../../_components/tg-claude-stop.client"
 import type { TgClaudeStopUi } from "../../../_components/tg-claude-stop.i18n"
@@ -97,11 +98,11 @@ export function useMatterStands({ lang, ui, words, dialogUi }: { lang: string; u
 /** The node's own message at the end of the talk — the words Telegram's message says, its one button opens the window in place. */
 function messageOf({ key, ask, claude, since, ui, stop, lang }: { key: string; ask: WaitAsk | null; claude: ClaudeStopGot | null; since: string | null; ui: TreeUi["chat"]; stop: TgClaudeStopUi; lang: string }): ChatMessage | null {
   const made = (text: string, iso: string | null, label: string, own: boolean): ChatMessage => {
-    const at = iso ? new Date(iso) : null
+    const at = iso ? Date.parse(iso) : null, clock = theClock()
     return {
       id: `stand:${key}`, from: "assistant", text, who: own ? ui.voice.hq : ui.voice.node,
-      time: at ? new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(at) : null,
-      day: at ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(at) : null,
+      time: at ? clock.hour(at, lang) : null,
+      day: at ? clock.say(at, lang, { day: "numeric", month: "long" }) : null,
       buttons: [[{ label, href: `${window.location.pathname}?stand=${encodeURIComponent(key)}` }]],
     }
   }
