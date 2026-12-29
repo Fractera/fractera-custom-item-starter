@@ -155,6 +155,42 @@ const LINE = 'const today = new Date().toISOString().slice(0, 10)\n'
   ok('the core writes its debt once', run(d, '--adopt').rc === 0 && json(d, DEBT).total === 2 && run(d).rc === 0 && run(d, '--adopt').rc === 1)
 }
 
+// the eighth kind (1036-2): the time a test gives to a program; a limit of the running code, and a number that is only data, are not it
+{
+  const d = repo()
+  const LIMITS = [
+    ['lib/run.test.mjs', "const r = spawnSync(process.execPath, [f], { encoding: 'utf8', timeout: 60_000 })"],
+    ['lib/two-lines.test.mjs', "const run = (el) => spawnSync(process.execPath, [join(el, 'a.mjs')],\n  { cwd: el, env: { ...env, A: '(' }, timeout: 60000 })"],
+    ['scripts/test-all.mjs', 'const t = setTimeout(() => child.kill(), 240_000)'],
+    ['lib/named.test.mjs', "test('a long one', { timeout: 5000 }, async () => {})"],
+  ]
+  for (const [f, text] of LIMITS) put(d, f, `${text}\n`)
+  const bad4 = run(d, '--list').text
+  ok('a limit in a test is seen, on one line and on two', LIMITS.every(([f]) => bad4.includes(`limit ${f}:`)) && bad4.includes('4 lines'), bad4)
+  put(d, 'lib/run.test.mjs', "import { limit } from '../scripts/proof-limit.mjs'\nconst r = spawnSync(process.execPath, [f], { encoding: 'utf8', timeout: limit(60_000) })\n")
+  put(d, 'lib/two-lines.test.mjs', "test('a verdict', () => {\n  const deny = run({ tool_input: { command: 'x', timeout: 600000 } })\n  const hook = { type: 'command', timeout: 30 }\n})\n")
+  put(d, 'scripts/test-all.mjs', 'const t = setTimeout(() => child.kill(), limit(240_000))\n')
+  put(d, 'lib/named.test.mjs', "const day = new Date().toISOString().slice(0, 10) // a test names the wrong line on purpose\n")
+  put(d, 'lib/run.mjs', "const r = spawnSync('git', ['log'], { timeout: 60_000 })\n")
+  ok('a limit that knows its machine, a number that is data, a limit of the running code: silent', run(d).rc === 0, run(d).text)
+}
+// a kind that came later: its old lines are taken in once, and not one line of the kinds that were there
+{
+  const OLD = "const KINDS = {\n  hour: {\n  },\n  silence: {\n  },\n  screen: {\n  },\n  desktop: {\n  },\n  account: {\n  },\n  system: {\n  },\n  words: {\n  },\n}\n", RUN = "const r = spawnSync('a', [], { timeout: 60_000 })\n"
+  const core = repo(), DEBT = 'lib/instructions/two-places-debt.json'
+  put(core, 'lib/main-agent/a.cjs', LINE); put(core, 'WEB4-ITEMS-REGISTRY/web4-items.json', '{}\n'); put(core, 'lib/instructions/skill-classes.json', '{ "core": {} }\n')
+  put(core, 'lib/a.test.mjs', RUN); put(core, 'scripts/check-two-places.mjs', OLD); git(core, 'add', '-A')
+  put(core, DEBT, JSON.stringify({ total: 1, owed: { hour: { 'lib/main-agent/a.cjs': 1 } }, lawful: [] })); commit(core, 'the guard of seven kinds')
+  ok('the core: the new kind is refused before it is taken in', run(core).rc === 1)
+  put(core, 'lib/main-agent/b.cjs', LINE); git(core, 'add', '-A')
+  ok('the core takes the new kind in, and only it', run(core, '--adopt').rc === 0 && json(core, DEBT).owed.limit['lib/a.test.mjs'] === 1 && !json(core, DEBT).owed.hour['lib/main-agent/b.cjs'] && /b\.cjs/.test(run(core).text), run(core).text)
+  const el = repo()
+  put(el, 'lib/a.test.mjs', RUN); put(el, 'scripts/check-two-places.mjs', OLD); put(el, 'scripts/two-places-debt.json', '{ "total": 0, "owed": {}, "lawful": [] }\n')
+  put(el, 'lib/day.mjs', LINE); put(el, 'scripts/two-places-own.json', '{ "total": 1, "owed": { "hour": { "lib/day.mjs": 1 } } }\n'); commit(el, 'an element with its own debt')
+  put(el, 'lib/new.test.mjs', RUN)
+  ok('an element: its old lines of the new kind, not the one written since', run(el, '--adopt').rc === 0 && json(el, 'scripts/two-places-own.json').owed.limit['lib/a.test.mjs'] === 1 && !json(el, 'scripts/two-places-own.json').owed.limit['lib/new.test.mjs'] && json(el, 'scripts/two-places-own.json').owed.hour['lib/day.mjs'] === 1 && /new\.test\.mjs/.test(run(el).text), run(el).text)
+}
+
 for (const d of made) rmSync(d, { recursive: true, force: true })
 console.log(bad ? `✗ ${bad} of ${n} failed\n===TWO_PLACES_TEST_FAILED===` : `✓ check:two-places tried by spoiling: ${n} cases\n===TWO_PLACES_TEST_OK===`)
 process.exit(bad ? 1 : 0)

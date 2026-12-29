@@ -8,9 +8,9 @@
 //   node scripts/check-two-places.mjs [<folder>]     exit 1 with every line that is not in the debt
 //     --list [kind]    every line found, the debt too        --lower   write the debt down to what is left (it never goes up)
 //     --adopt          the first debt of the core or of a template; in an element that takes this guard with code of its own — the lines it had
-//                      before that day become its own debt, once
+//                      before that day become its own debt, once; a kind of a sign that came later is taken in the same way
 //
-// Seven kinds of a sign (one line each; what to do instead is said with the refusal):
+// Eight kinds of a sign (one line each; what to do instead is said with the refusal):
 //   hour      a day or an hour of the machine or of Greenwich where the person's is meant
 //   silence   an unknown zone replaced by the machine's, the architect's or UTC without a word
 //   screen    a page that counts or prints by the clock of the device that looks at it
@@ -18,6 +18,7 @@
 //   account   the Claude account of the machine taken for the person's
 //   system    the name of the server's system in a page or a text for a person
 //   words     «this computer», «your computer» said about the server
+//   limit     in a test: the time given to a program, written for the machine the test was written on
 // A lawful line says why, on it or on the line above: `// @node — <why it is the machine's>` · `// @utc — <why the day is Greenwich's>`
 // · `// @person — <whose own device it is>`: their laptop is theirs, not the server (`<!-- @node — … -->` in a document). A file that carries no comments (JSON) stands in `lawful` of the debt with its reason.
 // 🔒 THE DEBT (`scripts/two-places-debt.json`, in the core `lib/instructions/two-places-debt.json`): what was there on the day the guard came,
@@ -48,7 +49,9 @@ const SKIP = new RegExp([
   /(^|\/)check-two-places\.mjs$|(^|\/)two-places-(debt|own)\.json$/,
   /^lib\/parts\/PARTS\.json$/, // written from the parts' own cards
 ].map((r) => r.source).join('|'))
-const files = tracked.filter((f) => /\.(tsx?|[mc]?jsx?|json|md)$/.test(f) && !SKIP.test(f) && existsSync(at(f))
+/** The tests: they name wrong lines on purpose, and one kind alone is theirs. */
+const isTest = (f) => /\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test-[\w.-]+\.[cm]?js$/.test(f) && !/(^|\/)check-two-places\.test\.mjs$|^(public|data|logs|study|node_modules|\.next|WEB4-ITEMS)\//.test(f)
+const files = tracked.filter((f) => /\.(tsx?|[mc]?jsx?|json|md)$/.test(f) && (!SKIP.test(f) || isTest(f)) && existsSync(at(f))
   && !(known && /^\.claude\/skills\//.test(f) && !known.has(f.split('/')[2]))) // a person's own skill on their node is theirs
 
 // ── what a line may be ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -74,6 +77,13 @@ const WHOSE = "(?:your|the person['’]s|a person['’]s|their|his|her|the owner
 const HOME = '(?:computer|laptop|mac|macbook|desktop)'
 const POSSESSIVE = new RegExp(`\\b${WHOSE} (?:own |home )?${HOME}\\b|(?:^|[^а-яё])(?:ваш|твой|твоём|твоем|вашем|вашего|твоего|вашему|твоему|вашим|твоим)(?:[а-яё]*) (?:собственн[а-яё]+ |домашн[а-яё]+ )?(?:компьютер|ноутбук|мак(?![а-яё]))|компьютер(?:е|а|у|ом)? (?:человека|владельца|архитектора)`, 'i')
 const THIS = new RegExp(`\\bthis (?:very )?${HOME}\\b|(?:^|[^а-яё])(?:этот|этом|этого|этому|этим)(?: же| самом)? (?:компьютер|ноутбук|мак(?![а-яё]))`, 'i')
+
+/** Is this limit an option of a call that runs a program: the call opened here or up to three lines above and is not closed yet. */
+const RUNS = /\b(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\(/g
+const inRun = ({ lines, i }) => {
+  const s = [...lines.slice(Math.max(0, i - 3), i), lines[i]].join('\n'), upTo = s.slice(0, s.lastIndexOf('timeout'))
+  return [...upTo.matchAll(RUNS)].some((m) => [...upTo.slice(m.index)].reduce((n, c) => n + (c === '(' ? 1 : c === ')' ? -1 : 0), 0) > 0)
+}
 
 /** The whole call a line opens: its options may stand below it. */
 const callAt = (lines, i) => lines.slice(i, i + 7).join(' ').split(/;\s|\)\s*\)\s*;?\s{2,}\S/)[0]
@@ -119,17 +129,22 @@ const KINDS = {
     comments: true,
     of: (l, x) => (POSSESSIVE.test(l) || (!x.comment && THIS.test(x.code ? l.replace(/(^|\s)\/\/\s.*$/, '') : l))),
   },
+  limit: {
+    say: "a limit in a test written for this machine — a person's server is slower and a good commit falls there: `timeout: limit(60_000)`, `limit` of scripts/proof-limit.mjs (the node times its machine and gives the factor)",
+    tests: true,
+    of: (l, x) => (/\btimeout:\s*\d/.test(l) && (inRun(x) || /\b(test|it)\([^,]*,\s*\{[^}]*timeout:/.test(l))) || /\bsetTimeout\([^;]*\b(kill|SIGKILL|SIGTERM|abort)\b[^;]*,\s*\d[\d_]{3,}\s*\)/.test(l),
+  },
 }
 
 // ── the reading ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** Every sign of one text: { kind, f, n, text }. */
 const scan = (f, whole) => {
   const text = f === 'CLAUDE.md' ? whole.split(CORE ? /^Entries:$/m : /^## 11\. This element/m)[0] : whole // below it are the node's own entries
-  const code = CODE.test(f), client = code && clientOf(f, text), lines = text.split(/\r?\n/), out = []
+  const code = CODE.test(f), client = code && clientOf(f, text), theirs = isTest(f), lines = text.split(/\r?\n/), out = []
   lines.forEach((l, i) => {
     if (!l.trim() || WHY.test(l) || WHY.test(lines[i - 1] ?? '')) return
     const x = { f, i, text, lines, code, client, comment: code && COMMENT.test(l) }
-    for (const [kind, k] of Object.entries(KINDS)) if ((k.comments || !x.comment) && k.of(l, x)) out.push({ kind, f, n: i + 1, text: l.trim().slice(0, 170) })
+    for (const [kind, k] of Object.entries(KINDS)) if ((k.tests ? theirs : !SKIP.test(f)) && (k.comments || !x.comment) && k.of(l, x)) out.push({ kind, f, n: i + 1, text: l.trim().slice(0, 170) })
   })
   return out
 }
@@ -162,6 +177,13 @@ const beforeGuard = () => {
   return line[a] ?? null
 }
 
+/** The kinds of a sign the guard of the last commit did not know: their first debt is not one raised by hand. */
+const fresh = (() => {
+  let was = null
+  try { was = git('show', 'HEAD:scripts/check-two-places.mjs') } catch { return [] }
+  return Object.keys(KINDS).filter((k) => !new RegExp(`^  ${k}: \\{`, 'm').test(was))
+})()
+
 /** What is over the debt, by kind and file; the last lines of a file are named, the newest usually stand there. */
 const over = []
 for (const [kind, byFile] of Object.entries(seen)) for (const [f, list] of Object.entries(byFile)) {
@@ -176,7 +198,7 @@ for (const file of [DEBT, OWN].filter(Boolean)) {
   const now = parse(readIf(file) ?? '')
   if (!before || !now) continue
   const [a, b] = [sum(before.owed), sum(now.owed)]
-  for (const k of Object.keys(KINDS)) if (b[k] > a[k]) raised.push(`${file}: ${k} ${a[k]} → ${b[k]}`)
+  for (const k of Object.keys(KINDS)) if (b[k] > a[k] && !fresh.includes(k)) raised.push(`${file}: ${k} ${a[k]} → ${b[k]}`)
 }
 
 if (has('--list')) {
@@ -187,20 +209,20 @@ if (has('--list')) {
   process.exit(0)
 }
 if (has('--adopt') || has('--lower')) {
-  if (has('--adopt') && !CORE && ownFile) { console.error(`✗ ${OWN} is there already: an element takes its old lines in once`); process.exit(1) }
+  if (has('--adopt') && !CORE && ownFile && !fresh.length) { console.error(`✗ ${OWN} is there already: an element takes its old lines in once`); process.exit(1) }
   const first = has('--adopt') && !readIf(DEBT) // the core's and a template's: an element's comes with its template
-  if (has('--adopt') && CORE && !first) { console.error(`✗ ${DEBT} is there already: the core's debt was written once`); process.exit(1) }
+  if (has('--adopt') && CORE && !first && !fresh.length) { console.error(`✗ ${DEBT} is there already: the core's debt was written once`); process.exit(1) }
   const before = has('--adopt') && !CORE && !first ? beforeGuard() : null
-  if (has('--adopt') && !CORE && !first && !before) { console.error('✗ this element was born with the guard: it has no old lines, the found ones are mended'); process.exit(1) }
-  const then = (kind, f) => { try { return scan(f, git('show', `${before}:${f}`)).filter((x) => x.kind === kind).length } catch { return 0 } }
+  if (has('--adopt') && !CORE && !first && !before && !fresh.length) { console.error('✗ this element was born with the guard: it has no old lines, the found ones are mended'); process.exit(1) }
+  const then = (kind, f) => { try { return scan(f, git('show', `${fresh.includes(kind) ? 'HEAD' : before}:${f}`)).filter((x) => x.kind === kind).length } catch { return 0 } }
   const left = {}, own = {}
   for (const [kind, byFile] of Object.entries(seen)) for (const [f, list] of Object.entries(byFile)) {
     const n = Math.max(0, list.length - lawfulOf(kind, f))
     if (!n) continue
-    if (first) { (left[kind] ??= {})[f] = n; continue }
+    if (first || (CORE && has('--adopt') && fresh.includes(kind))) { (left[kind] ??= {})[f] = n; continue }
     const base = Math.min(n, debtFile.owed?.[kind]?.[f] ?? 0)
     if (base) (left[kind] ??= {})[f] = base
-    const rest = has('--adopt') ? Math.min(n - base, then(kind, f)) : Math.min(n - base, ownFile?.owed?.[kind]?.[f] ?? 0)
+    const rest = has('--adopt') && (!ownFile || fresh.includes(kind)) ? Math.min(n - base, then(kind, f)) : Math.min(n - base, ownFile?.owed?.[kind]?.[f] ?? 0)
     if (rest > 0) (own[kind] ??= {})[f] = rest
   }
   const { owed: _o, total: _t, ...head } = debtFile
