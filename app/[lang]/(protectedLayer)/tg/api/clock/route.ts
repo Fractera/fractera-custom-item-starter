@@ -1,0 +1,60 @@
+// @api the clock of this element's person: the moment of the server, whose zone it goes by, the clocks of the world, «Да, совпадает»
+import { NextRequest, NextResponse } from "next/server"
+import { readTicket, ticketOfCookie } from "@/lib/auth/telegram-ticket.mjs"
+import { whoseIsWrong } from "@/lib/clock-confirm.mjs"
+import { clockPressed, clockSeen, clocksOf, mayTurn } from "@/lib/clock-door.mjs"
+import { turnNow } from "@/lib/cron/events/thread-bound"
+import { elementDirOf } from "@/lib/cron/pen.mjs"
+import { allowed } from "@/lib/cron/telegram"
+import { clockCame } from "@/lib/engine/loop.mjs"
+import { adminSessionOfMiniApp, fromOwnPage } from "../../_libs/admin-only"
+import { sql } from "../../_libs/day"
+
+// THE PERSON'S CLOCK (core step 1036-4; Roma, 2026-12-29, Telegram 5894, 5896, the screens 1–4 agreed in 5939). The server stands in one place, its person in another: until they say whose hour it is, nothing
+// here knows an hour of theirs. What it answers and what a press means — `lib/clock-door.mjs`; here are the locks and who looks.
+//   GET                                   → { ok, at, tz, off, city, confirmed, ask, today }   `at` — the moment, ms; `off` — how far that wall stands from Greenwich, minutes; `ask` — this very viewer is asked
+//   GET ?list=1&phone=<zone>&off=<min>    → the same with { here: { tz, city, off } | null, rows: [{ tz, label, off, mine? }] }
+//   POST { do: "confirm", tz, chosen, sure, phone: { tz, off } } → { ok, kept } · { ok, ask: { phone, shown } } — the phone shows another hour: nothing is written
+//   POST { do: "compare", ahead }         → { ok, wrong: { whose: "server" | "phone" | null, by } | null }   the two moments part: a third clock is asked whose is wrong
+// 403 — another person's clock: the architect in the panel looks and says nothing for them. No model, no timer, never cached.
+export const dynamic = "force-dynamic"
+
+const say = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } })
+const langOf = (req: NextRequest) => req.nextUrl.pathname.split("/")[1] || "en"
+const dirOf = () => process.env.SERVICE_DATA_DIR?.trim() ?? ""
+
+/** Who looks. The ticket is read here once more: at the machine itself a session is the architect's whatever ticket came with it. */
+async function viewerOf(req: NextRequest) {
+  const { status, session } = await adminSessionOfMiniApp(req)
+  if (!session) return { status, view: null }
+  const ticket = readTicket(ticketOfCookie(req.headers.get("cookie")), (process.env.SETTINGS_SECRET ?? "").trim()), people = allowed()
+  return { status, view: { ticket, people, architect: (session.roles ?? []).includes("architect"), who: ticket ?? (people.length === 1 ? people[0] : session.userId) } }
+}
+
+export async function GET(req: NextRequest) {
+  const { status, view } = await viewerOf(req)
+  if (!view) return say({ ok: false }, status)
+  const lang = langOf(req), q = req.nextUrl.searchParams, off = q.get("off")
+  return say({ ok: true, ...clockSeen(view, { dir: dirOf(), lang }), ...(q.has("list") ? clocksOf({ phone: q.get("phone"), off: off && /^-?\d{1,3}$/.test(off) ? Number(off) : null, lang }) : {}) })
+}
+
+export async function POST(req: NextRequest) {
+  const { status, view } = await viewerOf(req)
+  if (!view) return say({ ok: false }, status)
+  if (!fromOwnPage(req)) return say({ ok: false, error: "not-here" }, 403)
+  const b = (await req.json().catch(() => null)) as Record<string, unknown> | null
+  if (b?.do === "compare") return say({ ok: true, wrong: await whoseIsWrong(Number(b.ahead)) })
+  if (b?.do !== "confirm") return say({ ok: false, error: "bad-body" }, 400)
+  if (!mayTurn(view)) return say({ ok: false, error: "not-yours" }, 403)
+  const dir = dirOf()
+  if (!dir) return say({ ok: false, error: "no-data-folder" }, 503)
+  try {
+    const said = clockPressed(b, { dir, who: view.who, lang: langOf(req) })
+    if (!said) return say({ ok: false, error: "no-such-zone" }, 400)
+    if ("kept" in said && (await clockCame(sql, elementDirOf()).catch(() => 0))) turnNow()
+    return say({ ok: true, ...said })
+  } catch (e) {
+    console.error("[tg] the person's clock was not kept:", e)
+    return say({ ok: false, error: "not-kept" }, 500)
+  }
+}
